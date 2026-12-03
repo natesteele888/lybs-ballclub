@@ -268,6 +268,41 @@
     draw();
   }
 
+  // Month and Week on the family Schedule (Nathan, Dec 3: "within the month
+  // mode... you should be able to click that... and say whether or not you
+  // can go"): the day's events as the same cards the list uses, so a tap
+  // opens the field banner, details, Directions and Going / Not going /
+  // Need a Ride with seats. Returns fill(slot, iso): true once it drew the
+  // day's cards; false (slot untouched) for a day with nothing still to come,
+  // so js/calendar-view.js keeps its own rows there (scores, past games).
+  // Loads once per calendar render, shared by every day.
+  function dayCards(opts) {
+    opts = opts || {};
+    const t = opts.teamId;
+    let ready = null;
+    const load = () => ready || (ready = Promise.all([loadSources(t), photoCtx(t), window.Rsvp ? window.Rsvp.ensureLoaded(t, true) : null]).then(([src, pc]) => {
+      const ctx = Object.assign({ t, name: opts.name, coach: !!opts.isCoach }, pc);
+      const today = window.todayIso();
+      const events = buildEvents(src, today).filter(e => opts.showPractices !== false || e.kindLabel === 'Game');
+      const played = (src.games || []).filter(g => g && g.date && g.ourScore != null && g.oppScore != null);
+      return { ctx, events, played, today };
+    }));
+    return async function fill(slot, iso) {
+      const { ctx, events, played, today } = await load();
+      const day = events.filter(e => e.date === iso);
+      if (!day.length) return false;
+      function draw() {
+        slot.innerHTML = day.map(e => eventRow(e, false, ctx)).join('') + played.filter(g => g.date === iso).map(g => {
+          const r = g.ourScore > g.oppScore ? 'W' : g.ourScore < g.oppScore ? 'L' : 'T';
+          return `<div class="listRow" role="button" tabindex="0" data-un-open="game|${esc(g.id)}"><div class="listRowMain"><div class="listRowTitle">${g.homeAway === 'Away' ? '@' : 'vs'} ${esc(g.opponent || 'TBD')}</div><div class="listRowSub">${esc(dayText(g.date, today))}${g.location ? ' · ' + esc(g.location) : ''}</div></div><span class="badge badge${r}">${r} ${esc(g.ourScore)}-${esc(g.oppScore)}</span></div>`;
+        }).join('');
+        wireEvents(slot, ctx, day, draw, opts);
+      }
+      draw();
+      return true;
+    };
+  }
+
   async function render(el, opts) {
     opts = opts || {};
     const t = opts.teamId, coach = !!opts.isCoach, board = !!opts.isBoard;
@@ -316,6 +351,7 @@
           ${rest.length > list.length ? `<button class="btn btnGhost" type="button" data-un-more style="width:100%;">Show all ${rest.length}</button>` : ''}` : ''}
         <button class="btn btnGhost" type="button" data-un-cal style="width:100%;margin-top:10px;">Add the schedule to my phone's calendar</button>
         ${!coach && !board && opts.onOpenRules ? '<button class="btn btnGhost" type="button" data-un-rules style="width:100%;margin-top:8px;">League rules</button>' : ''}
+        ${!coach && !board && opts.personal && opts.uid && window.FanView ? '<button class="btn btnGhost" type="button" data-un-fans style="width:100%;margin-top:8px;">Invite grandparents and fans</button>' : ''}
         ${!coach && !board && opts.personal && window.FamilyJoin ? '<button class="btn btnGhost" type="button" data-un-another style="width:100%;margin-top:8px;">Another player on a different team? Add that team</button>' : ''}
         ${standingsHtml()}
         ${post ? `
@@ -340,6 +376,7 @@
       on('[data-un-rules]', () => opts.onOpenRules && opts.onOpenRules());
       on('[data-un-cal]', () => opts.onOpenCalendar && opts.onOpenCalendar());
       on('[data-un-another]', () => window.FamilyJoin.openAnother());
+      on('[data-un-fans]', () => window.FanView.openInvite({ teamId: t, uid: opts.uid, name: opts.name, teamName: cfg.shortName || cfg.name || '' }));
       on('[data-un-tell]', () => window.TeamAlerts.openComposer({ teamId: t, events, name: opts.name, onSent: () => render(el, opts) }));
       on('[data-un-tell-all]', () => window.TeamAlerts.openComposer({ teamId: t, name: opts.name, league: true, onSent: () => render(el, opts) }));
       const ph = el.querySelector('[data-un-photo]');
@@ -348,5 +385,5 @@
     draw();
   }
 
-  window.UpNext = { render, renderSchedule, buildEvents, _test: { toMins, fmtMins, dayText, buildEvents, divisionRows, directionsTo } };
+  window.UpNext = { render, renderSchedule, dayCards, buildEvents, _test: { toMins, fmtMins, dayText, buildEvents, divisionRows, directionsTo } };
 })();

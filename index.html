@@ -35,7 +35,7 @@
      this is what actually uses them early. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="css/styles.css?v=234">
+<link rel="stylesheet" href="css/styles.css?v=235">
 <!-- Situations Trainer's own scoped "Sandlot" design system -- deliberately
      separate from styles.css, see css/situations.css's own header comment. -->
 <link rel="stylesheet" href="css/situations.css?v=195">
@@ -305,7 +305,7 @@
      cached one of those JSON files keeps serving it forever, even after the
      file changes on disk. Bump this alongside the ?v= bump whenever any
      data/*.json file changes. -->
-<script defer>window.BUILD_V = '20261203o';</script>
+<script defer>window.BUILD_V = '20261203p';</script>
 
 <!-- Theme toggle -- standalone and self-contained since both .topBarThemeBtn
      instances (public view + app shell) need it, independent of sign-in
@@ -389,18 +389,19 @@
 <script defer src="js/calendar-export.js?v=194"></script>
 <script defer src="js/pitch-count-import.js?v=209"></script>
 <script defer src="js/mac-report.js?v=210"></script>
-<script defer src="js/schedule.js?v=212"></script>
+<script defer src="js/schedule.js?v=213"></script>
 <script defer src="js/practices.js?v=196"></script>
 <script defer src="js/field-schedule.js?v=6"></script>
 <script defer src="js/field-photos.js?v=2"></script>
 <!-- The family side: RSVP records, Up Next, Team Feed, alerts, team-code join. -->
 <script defer src="js/rsvp.js?v=9"></script>
 <script defer src="js/team-alerts.js?v=4"></script>
-<script defer src="js/team-feed.js?v=1"></script>
-<script defer src="js/up-next.js?v=11"></script>
+<script defer src="js/team-feed.js?v=2"></script>
+<script defer src="js/up-next.js?v=12"></script>
 <script defer src="js/family-gear.js?v=1"></script>
-<script defer src="js/family-join.js?v=2"></script>
-<script defer src="js/calendar-view.js?v=197"></script>
+<script defer src="js/family-join.js?v=3"></script>
+<script defer src="js/fan-view.js?v=1"></script>
+<script defer src="js/calendar-view.js?v=198"></script>
 <script defer src="js/roster.js?v=212"></script>
 <script defer src="js/song-requests.js?v=211"></script>
 <script defer src="js/drill-baserunning.js?v=194"></script>
@@ -413,7 +414,7 @@
 <script defer src="js/awards.js?v=194"></script>
 <script defer src="js/equipment.js?v=194"></script>
 <script defer src="js/signals.js?v=194"></script>
-<script defer src="js/team-access.js?v=195"></script>
+<script defer src="js/team-access.js?v=196"></script>
 <script defer src="js/coach-notes.js?v=194"></script>
 <script defer src="js/player-benchmarks.js?v=194"></script>
 <script defer src="js/practice-plan.js?v=195"></script>
@@ -1026,6 +1027,8 @@
           mode: scheduleListMode,
           field: famField || undefined,
           hidePractices: familySchedule() && !familyShowPractices,
+          // A family taps an event here to answer Going / Not going / Need a Ride, as in the list.
+          dayCards: familySchedule() && window.UpNext && window.UpNext.dayCards ? window.UpNext.dayCards({ teamId: TEAM_ID, name: SESSION.name, showPractices: familyShowPractices }) : undefined,
           canEdit: canEdit(),
           onOpenGame: id => { scheduleView = { mode: 'detail', kind: 'game', id }; renderScheduleTab(); },
           onOpenPractice: id => { scheduleView = { mode: 'detail', kind: 'practice', id }; renderScheduleTab(); },
@@ -1237,6 +1240,7 @@
       window.UpNext.render(document.getElementById('tab-upnext'), {
         teamId: TEAM_ID, isCoach: canEdit(), isBoard: IS_BOARD, name: SESSION.name,
         personal: window.__activeAuthMode === 'google',
+        uid: window.googleAuth && window.googleAuth.currentUser && window.googleAuth.currentUser() ? window.googleAuth.currentUser().uid : null,
         onOpenGame: id => { scheduleView = { mode: 'detail', kind: 'game', id }; switchTab('schedule'); },
         onOpenPractice: id => { scheduleView = { mode: 'detail', kind: 'practice', id }; switchTab('schedule'); },
         onOpenField: () => switchTab(canEdit() || IS_BOARD ? 'fields' : 'schedule'),
@@ -1380,7 +1384,7 @@
      paths. -->
 <!-- board-invite.js: a coach link from the Dashboard, handled by access-control.js after a Google sign-in. -->
 <script defer src="js/board-invite.js?v=212"></script>
-<script defer src="js/access-control.js?v=214"></script>
+<script defer src="js/access-control.js?v=215"></script>
 <!-- public-view.js wires up #publicViewLink/#publicViewBack -- needs
      TEAM_REGISTRY, LeagueInfo, Standings, and LeagueEvents to already
      exist, no ordering constraint relative to auth.js/access-control.js

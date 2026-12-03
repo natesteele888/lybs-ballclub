@@ -62,8 +62,12 @@
       id: g.id, opponent: g.opponent, date: g.date, arriveTime: g.arriveTime,
       gameTime: g.gameTime, homeAway: g.homeAway, location: g.location,
       gameType: g.gameType, status: g.status, ourScore: g.ourScore, oppScore: g.oppScore,
+      // The GameChanger recap a coach pasted (Dec 3, for fans, js/fan-view.js):
+      // a gc.com link only, so nothing else rides along.
+      recapUrl: validRecapUrl(g.recapUrl) ? g.recapUrl.trim() : null,
     };
   }
+  function validRecapUrl(u) { return /^https:\/\/([a-z0-9-]+\.)*gc\.com(\/[^\s"'<>]*)?$/i.test(String(u || '').trim()); }
 
   // Game Ball -- a completed-game-only highlight (game.gameBall =
   // {playerId, name} or null), same "attached to the item" shape as rsvps/
@@ -513,6 +517,7 @@
             <label>Location / address<input id="fLocation" value="${escapeHtml(game.location || '')}"></label>
             <label>Our score<input type="number" id="fOurScore" value="${game.ourScore != null ? game.ourScore : ''}"></label>
             <label>Opponent score<input type="number" id="fOppScore" value="${game.oppScore != null ? game.oppScore : ''}"></label>
+            <label>GameChanger recap link (optional)<input type="url" id="fRecapUrl" inputmode="url" placeholder="https://web.gc.com/..." value="${escapeHtml(game.recapUrl || '')}"></label>
             <label>Notes<textarea id="fNotes">${escapeHtml(game.notes || '')}</textarea></label>
             <div class="detailActions">
               <button class="btn" id="saveBtn">Save</button>
@@ -535,6 +540,8 @@
           const opp = containerEl.querySelector('#fOppScore').value;
           updated.ourScore = our === '' ? null : Number(our);
           updated.oppScore = opp === '' ? null : Number(opp);
+          const recap = containerEl.querySelector('#fRecapUrl').value.trim();
+          updated.recapUrl = validRecapUrl(recap) ? recap : null;
           if (opts.onSave) withBusyButton(btnEvt.target, 'Saving...', () => opts.onSave(updated));
         });
         containerEl.querySelector('#cancelBtn').addEventListener('click', () => opts.onCancel && opts.onCancel());

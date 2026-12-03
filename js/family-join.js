@@ -110,7 +110,7 @@
         <div class="familyJoinCard">
           <div class="familyJoinTitle">Join your team</div>
           ${said ? `<p class="familyJoinNote">The coach didn't let this account in yet${said.why ? `: “${esc(said.why)}”` : '.'} Check the code with your coach and try again.</p>` : ''}
-          <p>Signed in as ${esc(user.email)}. Type the team code your coach gave you.</p>
+          <p>Signed in as ${esc(user.email)}. Type the team code your coach gave you, or the fan code a family sent you.</p>
           <input id="fjCode" class="familyJoinCode" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="8" placeholder="Team code" aria-label="Team code">
           <input id="fjPlayer" maxlength="60" placeholder="Your player's first name (helps the coach)" aria-label="Your player's first name">
           <input id="fjNote" maxlength="160" placeholder="Anything the coach should know (optional)" aria-label="Note for the coach">
@@ -122,7 +122,19 @@
         const err = slot.querySelector('#fjErr');
         err.textContent = '';
         const code = String(slot.querySelector('#fjCode').value || '').toUpperCase().replace(/[\s-]/g, '');
-        if (!validCode(code)) { err.textContent = 'Team codes are 6 letters and numbers. Check it with your coach.'; return; }
+        // An 8-letter fan code from a family (js/fan-view.js): no coach yes
+        // needed, the family's invite is the permission.
+        if (window.FanView && window.FanView._test.isFanCode(code)) {
+          btn.disabled = true;
+          try {
+            const why = await window.FanView.join(user, code, token);
+            if (why) { err.textContent = why; return; }
+            if (!(await window.FanView.openIfFan(user, token))) err.textContent = "Couldn't open the team just now. Try again.";
+          } catch (e) { err.textContent = "Couldn't use that code just now. Try again."; }
+          finally { btn.disabled = false; }
+          return;
+        }
+        if (!validCode(code)) { err.textContent = 'Team codes are 6 letters and numbers, fan codes 8. Check it with whoever sent it.'; return; }
         btn.disabled = true;
         try {
           const teamId = await window.dbGet(`joinCodes/${code}`, token).catch(() => null);

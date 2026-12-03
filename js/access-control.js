@@ -342,6 +342,8 @@
     // coach's yes (js/family-join.js), the GameChanger way.
     if (!grants.board && window.FamilyJoin) {
       showMessage('');
+      // A fan a family invited (js/fan-view.js): games, scores, standings.
+      if (window.FanView && await window.FanView.openIfFan(user, token).catch(() => false)) return;
       if (await window.FamilyJoin.showOnLogin(user, token).catch(() => false)) return;
     }
     showMessage(grants.board

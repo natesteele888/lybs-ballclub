@@ -28,6 +28,11 @@
    the month grid a game day is tinted gold and shows "vs"/"@" and the
    opponent, a practice shows a blue "Practice" bar; in the lists a game
    has a gold stripe, GAME and home or away, a practice a blue stripe.
+
+   A family can answer from here too (Nathan, Dec 3): with opts.dayCards
+   (UpNext.dayCards) a day's events show as the list's own cards, and a
+   tap opens them in place with Going / Not going / Need a Ride. Days
+   with nothing still to come keep the plain rows.
    ============================================================ */
 (function () {
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -179,6 +184,14 @@
     });
   }
 
+  // Swap a day's plain rows for the family's tap-to-answer cards.
+  function fillDays(root, opts) {
+    if (!opts.dayCards) return;
+    root.querySelectorAll('[data-cal-day]').forEach(slot => {
+      Promise.resolve(opts.dayCards(slot, slot.dataset.calDay)).then(drew => { if (drew) slot.classList.add('calDayCards'); }).catch(() => {});
+    });
+  }
+
   window.CalendarView = {
     render(containerEl, teamId, opts) {
       opts = opts || {};
@@ -220,7 +233,7 @@
           <div class="calDayPanel" ${selectedDate ? `data-date="${selectedDate}"` : ''}>
             ${selectedDate ? `
               <div class="sectionLabel">${escapeHtml(new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }))}</div>
-              ${dayEntries.length ? `<div class="listBody">${dayEntries.map(rowHtml).join('')}</div>` : '<div class="emptyState">Nothing scheduled for us.</div>'}
+              ${dayEntries.length ? `<div class="listBody" data-cal-day="${selectedDate}">${dayEntries.map(rowHtml).join('')}</div>` : '<div class="emptyState">Nothing scheduled for us.</div>'}
               ${addButtonsHtml(opts)}
               ${leagueSectionHtml(selectedDate)}
             ` : '<div class="helpText">Tap a day to see what\'s on it.</div>'}
@@ -236,6 +249,7 @@
         });
         wireRows(containerEl, opts);
         wireAddButtons(containerEl, opts);
+        fillDays(containerEl, opts);
       }
 
       function renderWeek() {
@@ -251,7 +265,7 @@
           days.push(`
             <div class="calWeekDay ${iso === today ? 'calWeekDayToday' : ''}" data-date="${iso}">
               <div class="calWeekDayHead">${escapeHtml(d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }))}</div>
-              ${entries.length ? `<div class="listBody">${entries.map(rowHtml).join('')}</div>` : '<div class="emptyState">Nothing scheduled for us.</div>'}
+              ${entries.length ? `<div class="listBody" data-cal-day="${iso}">${entries.map(rowHtml).join('')}</div>` : '<div class="emptyState">Nothing scheduled for us.</div>'}
               ${addButtonsHtml(opts)}
               ${leagueSectionHtml(iso)}
             </div>`);
@@ -273,6 +287,7 @@
         });
         wireRows(containerEl, opts);
         wireAddButtons(containerEl, opts);
+        fillDays(containerEl, opts);
       }
 
       if (opts.mode === 'week') renderWeek();

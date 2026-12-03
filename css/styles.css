@@ -1984,3 +1984,31 @@ a { color: var(--lybs-blue-bright); }
   .fsTeamRow [data-t="gcName"] { grid-column: 1 / 2; }
   .fsTeamRow [data-t="cbCode"] { grid-column: 2 / -1; }
 }
+
+/* ---- Fans (js/fan-view.js): games, scores and standings, no RSVPs ---- */
+#fanView { min-height: 100vh; }
+.fanGame .unHead { cursor: default; }
+.fanGameFoot { padding: 0 15px 12px; }
+.fanGameFoot .btn, .fanRecap { min-height: 40px; text-decoration: none; display: inline-flex; align-items: center; }
+.fanResult { display: flex; flex-direction: column; gap: 10px; }
+.fanResultTop { display: flex; align-items: center; gap: 12px; }
+.fanResultTop .badge { flex: none; font-size: 14px; }
+.fanResultWho { display: flex; flex-direction: column; min-width: 0; }
+.fanResultWho b { color: var(--text); font-size: 16px; }
+.fanResultWho span { color: var(--text2); font-size: 13px; }
+.fanRecap { align-self: flex-start; }
+.fanLineWrap { overflow-x: auto; }
+.fanLine { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 100%; }
+.fanLine th, .fanLine td { padding: 4px 6px; text-align: center; color: var(--text); border-bottom: 1px solid var(--card-border); }
+.fanLine thead th { color: var(--text2); font-weight: 600; }
+.fanLine tbody th { text-align: left; white-space: nowrap; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+.fanLine .fanLineTot { font-weight: 700; }
+.fanLine tbody tr:last-child th, .fanLine tbody tr:last-child td { border-bottom: 0; }
+.fanInviteForm input:not([type]) { width: 100%; box-sizing: border-box; min-height: 48px; font-size: 16px; margin-top: 8px; }
+.fanInviteForm .btn { width: 100%; min-height: 48px; margin-top: 10px; }
+.fanCheck { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--text); font-size: 15px; line-height: 1.35; }
+.fanCheck input { width: 22px; height: 22px; flex: none; accent-color: var(--gold); }
+.fanInviteTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fanInviteTop b { color: var(--text); font-size: 16px; }
+.fanCodeBig { font: 700 30px/1.1 var(--font-display); letter-spacing: 0.16em; color: var(--text); margin: 8px 0 2px; user-select: all; }
+.calDayCards { gap: 10px; }

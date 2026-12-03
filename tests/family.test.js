@@ -15,7 +15,7 @@ const deq = (a, b, m) => assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b
 const win = { escapeHtml: s => String(s), todayIso: () => '2099-04-06', TYPE_LABEL: { batting: 'Batting practice' } };
 win.window = win;
 const ctx = vm.createContext(Object.assign(win, { console, Date, Promise, Math }));
-['rsvp', 'family-join', 'team-feed', 'team-alerts', 'up-next', 'field-photos', 'family-gear'].forEach(f =>
+['rsvp', 'family-join', 'team-feed', 'team-alerts', 'up-next', 'field-photos', 'family-gear', 'fan-view'].forEach(f =>
   vm.runInContext(fs.readFileSync(path.join(__dirname, `../js/${f}.js`), 'utf8'), ctx, { filename: f }));
 
 /* ---- team codes and join requests ---- */
@@ -246,5 +246,35 @@ const fieldAlerts = fs.readFileSync(path.join(__dirname, '../functions/field-ale
 (fieldAlerts.match(/url: '([^']+)'/g) || []).forEach(u => assert.ok(tabs.includes(u.slice(6, -1)), u));
 assert.ok(/badge: '\.\/assets\/images\/badge-96\.png'/.test(sw), 'branded status-bar badge');
 assert.ok(fs.existsSync(path.join(__dirname, '../assets/images/badge-96.png')));
+
+/* ---- fans (js/fan-view.js, Dec 3) ---- */
+{
+  const F = win.FanView._test;
+  let k = 0;
+  const fc = F.makeFanCode(() => (k++ % 10) / 10);
+  assert.ok(F.isFanCode(fc) && fc.length === 8 && /^[A-Z0-9]{8}$/.test(fc), 'an 8-letter code the rules accept');
+  assert.ok(!F.isFanCode('K7PQ3M'), 'a 6-letter team code is not a fan code');
+  assert.ok(!win.FamilyJoin._test.validCode(fc), 'and a fan code is not a team code');
+  const iv = F.inviteRecord({ team: 'sb10-blue', pid: ' Sam ', forName: '', by: 'u1', byName: 'Pat Example', feed: 0, now: 5 });
+  deq(iv, { team: 'sb10-blue', pid: 'Sam', forName: 'A fan', by: 'u1', byName: 'Pat Example', feed: false, at: 5 }, 'trimmed, feed off unless ticked');
+  deq(F.joinUpdates('ABCDEFGH', iv, { uid: 'f1', name: 'Sue Example' }, 9), {
+    'fans/sb10-blue/f1': { code: 'ABCDEFGH', pid: 'Sam', forName: 'A fan', by: 'u1', feed: false, name: 'Sue Example', at: 9 },
+    'fanInvites/ABCDEFGH/used': { uid: 'f1', name: 'Sue Example', at: 9 },
+  }, 'joining copies what the family allowed and marks the invite used, in one update');
+  assert.ok(F.validRecapUrl('https://web.gc.com/teams/abc/schedule/xyz/recap'));
+  assert.ok(F.validRecapUrl(' https://gc.com/game-123 '));
+  assert.ok(!F.validRecapUrl('http://web.gc.com/x'), 'https only');
+  assert.ok(!F.validRecapUrl('https://evil-gc.com/x') && !F.validRecapUrl('https://gc.com.evil.io/x'), 'gc.com only');
+  assert.ok(!F.validRecapUrl('javascript:alert(1)') && !F.validRecapUrl('https://web.gc.com/"><img>'), 'nothing that breaks out of the link');
+  const gs = [{ id: 'a', date: '2099-04-01', ourScore: 9, oppScore: 4 }, { id: 'b', date: '2099-04-20', gameTime: '6:00 PM' }, { id: 'c', date: '2099-04-08' }, { id: 'd', date: '2099-04-07', ourScore: 2, oppScore: 3 }, { id: 'e', date: '2099-04-02' }];
+  deq(F.upcoming(gs, '2099-04-06').map(g => g.id), ['c', 'b'], 'upcoming: still to play, soonest first');
+  deq(F.results(gs).map(g => g.id), ['d', 'a'], 'results: newest first');
+  const ls = F.lineScoreHtml({ us: { scores: [0, 3, 1], totals: [4, 7, 1] }, them: { scores: [2, 0], totals: [2, 5, 0] } }, 'Groton');
+  assert.ok(/<th>3<\/th><th>R<\/th>/.test(ls) && />x<\/td>/.test(ls) && /Groton/.test(ls), 'line score: innings, R H E, x for the inning not batted');
+  assert.strictEqual(F.lineScoreHtml(null), '');
+  const sched = fs.readFileSync(path.join(__dirname, '../js/schedule.js'), 'utf8');
+  assert.ok(/recapUrl: validRecapUrl\(g\.recapUrl\)/.test(sched), 'the public schedule carries only a checked recap link');
+  assert.ok(/root\.child\('fans'\)\.child\(\$teamId\)\.child\(auth\.uid\)\.child\('feed'\)\.val\(\) == true/.test(fs.readFileSync(path.join(__dirname, '../database.rules.json'), 'utf8')), 'the feed opens to a fan only with feed allowed');
+}
 
 console.log('family tests passed');

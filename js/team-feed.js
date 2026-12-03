@@ -92,13 +92,16 @@
 
   async function render(el, opts) {
     opts = opts || {};
-    const t = opts.teamId, coach = !!(opts.isCoach || opts.isBoard);
-    const canPost = coach || !!(opts.personal && opts.uid);
+    // readOnly: a fan the inviting parent let see the feed (js/fan-view.js).
+    // They read the posts and nothing else: no posting, no waiting list.
+    const ro = !!opts.readOnly;
+    const t = opts.teamId, coach = !ro && !!(opts.isCoach || opts.isBoard);
+    const canPost = !ro && (coach || !!(opts.personal && opts.uid));
     el.innerHTML = '<div class="emptyState">Loading&hellip;</div>';
     const [posts, queue, mine] = await Promise.all([
       window.dbGet(`${base(t)}/posts`).catch(() => null),
       coach ? window.dbGet(`${base(t)}/queue`).catch(() => null) : null,
-      !coach && opts.uid ? window.dbGet(`${base(t)}/mine/${opts.uid}`).catch(() => null) : null,
+      !coach && !ro && opts.uid ? window.dbGet(`${base(t)}/mine/${opts.uid}`).catch(() => null) : null,
     ]);
     let myQueue = [];
     if (mine) {
@@ -138,7 +141,9 @@
     }
 
     function draw() {
-      el.innerHTML = `
+      el.innerHTML = ro ? `
+        ${list.length ? list.slice(0, shown).map(postHtml).join('') : '<div class="emptyState">Nothing posted yet.</div>'}
+        ${list.length > shown ? '<button class="btn btnGhost" id="feedMore" type="button" style="width:100%;">Show more</button>' : ''}` : `
         <div class="drillHero">
           <div class="drillHeroTitle">Team Feed</div>
           <div class="drillHeroSub">Photos and shout-outs from the team. Only the team sees them${coach ? '' : ', and the coach okays each one first'}.</div>

@@ -116,6 +116,7 @@
             <div class="drillHeroSub">Let families in with the team code, or invite one by email.</div>
           </div>
           <div id="taJoinSlot"></div>
+          <div id="taFanSlot"></div>
           <div class="sectionLabel" style="margin-top:16px;">Has access</div>
           <div class="listBody">${granted.length ? granted.map(personRowHtml).join('') : '<div class="emptyState">Nobody has been individually invited yet.</div>'}</div>
           <div class="sectionLabel" style="margin-top:16px;">Pending invites</div>
@@ -140,6 +141,10 @@
             onChange: async () => { granted = await loadAccessList(teamId); refresh(); },
           });
         }
+
+        // Fans the families invited (js/fan-view.js), each with Remove.
+        const fanSlot = containerEl.querySelector('#taFanSlot');
+        if (fanSlot && window.FanView) window.FanView.coachList(fanSlot, teamId);
 
         const inviteBtn = containerEl.querySelector('#taInviteBtn');
         if (inviteBtn) inviteBtn.addEventListener('click', () => { inviting = true; refresh(); });
