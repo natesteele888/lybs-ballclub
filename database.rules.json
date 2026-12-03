@@ -556,6 +556,15 @@
         "ref": {
           ".validate": "newData.isString() && newData.val().length <= 80"
         },
+        "to": {
+          ".validate": "(newData.val() == 'field' || newData.val() == 'div') && newData.parent().child('toId').exists()"
+        },
+        "toId": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+        },
+        "toName": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
         "$other": {
           ".validate": false
         }

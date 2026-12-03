@@ -106,6 +106,10 @@ await ok('another coach cannot alert this team', assertFails(set(ref(coachB, `te
 await ok('an unknown alert kind is refused', assertFails(set(ref(coachA, `teams/${A}/alerts/a4`), Object.assign({}, alert, { kind: 'pay' }))));
 await ok('the board tells every team', assertSucceeds(set(ref(board, 'leagueAlerts/l1'), Object.assign({}, alert, { kind: 'weather' }))));
 await ok('a coach cannot tell every team', assertFails(set(ref(coachA, 'leagueAlerts/l2'), alert)));
+await ok('the board alerts one division', assertSucceeds(set(ref(board, 'leagueAlerts/l3'), Object.assign({}, alert, { to: 'div', toId: '10U Softball', toName: '10U Softball' }))));
+await ok('a field alert needs which field', assertFails(set(ref(board, 'leagueAlerts/l4'), Object.assign({}, alert, { to: 'field' }))));
+await ok('no other audience kinds', assertFails(set(ref(board, 'leagueAlerts/l5'), Object.assign({}, alert, { to: 'everyone', toId: 'x' }))));
+await ok('a coach cannot alert a division', assertFails(set(ref(coachA, 'leagueAlerts/l6'), Object.assign({}, alert, { to: 'div', toId: '10U Softball' }))));
 await ok('a family reads league alerts', assertSucceeds(get(ref(fam, 'leagueAlerts'))));
 await ok('signed-out cannot', assertFails(get(ref(anon, 'leagueAlerts'))));
 await ok('a family says going', assertSucceeds(set(ref(fam, `teams/${A}/rsvp/g-1/Pat Example`), { a: 'in', n: 'Pat Example', at: 5 })));

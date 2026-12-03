@@ -1654,12 +1654,11 @@ a { color: var(--lybs-blue-bright); }
 .alertBannerText { margin-top: 4px; color: var(--text); font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
 .alertBannerMeta { margin-top: 4px; color: var(--text3); font-size: 12px; }
 
-.alertsToggle {
-  display: flex; gap: 12px; align-items: center; justify-content: space-between;
-  padding: 12px 14px; margin: 4px 0 12px; border-radius: 14px;
-  background: var(--card); border: 1px solid var(--card-border);
-}
-.alertsToggle .btn { flex: none; min-height: 44px; }
+/* The top bar's phone-alerts bell (same round button as the theme toggle). */
+.topBarBellBtn { color: var(--text2); }
+.topBarBellBtn.topBarBellOn { color: #fff; background: var(--lybs-blue); border-color: var(--lybs-blue); box-shadow: 0 0 14px rgba(46,82,232,0.55); }
+:root[data-theme="light"] .topBarBellBtn.topBarBellOn { color: #fff; }
+.topBarBellBtn:disabled { opacity: .6; }
 
 .alertCompose { display: flex; flex-direction: column; gap: 10px; }
 .alertCompose label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text2); }

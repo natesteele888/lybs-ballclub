@@ -35,7 +35,7 @@
      this is what actually uses them early. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="css/styles.css?v=220">
+<link rel="stylesheet" href="css/styles.css?v=221">
 <!-- Situations Trainer's own scoped "Sandlot" design system -- deliberately
      separate from styles.css, see css/situations.css's own header comment. -->
 <link rel="stylesheet" href="css/situations.css?v=195">
@@ -161,6 +161,8 @@
            js/social-submit.js in the modal sheet at the bottom of body,
            not a nav tab: a one-off action, not a place to browse to. -->
       <button class="topBarShareBtn hide" id="topBarShareBtn" title="Share to Social">Share</button>
+      <!-- Phone alerts on/off for the open team (js/team-alerts.js wireBell). -->
+      <button class="topBarThemeBtn topBarBellBtn hide" id="topBarBellBtn" type="button" aria-pressed="false" aria-label="Phone alerts"></button>
       <div class="whoami" id="whoamiLabel"></div>
     </div>
   </div>
@@ -303,7 +305,7 @@
      cached one of those JSON files keeps serving it forever, even after the
      file changes on disk. Bump this alongside the ?v= bump whenever any
      data/*.json file changes. -->
-<script defer>window.BUILD_V = '20261203b';</script>
+<script defer>window.BUILD_V = '20261203c';</script>
 
 <!-- Theme toggle -- standalone and self-contained since both .topBarThemeBtn
      instances (public view + app shell) need it, independent of sign-in
@@ -392,9 +394,9 @@
 <script defer src="js/field-schedule.js?v=4"></script>
 <!-- The family side: RSVP records, Up Next, Team Feed, alerts, team-code join. -->
 <script defer src="js/rsvp.js?v=1"></script>
-<script defer src="js/team-alerts.js?v=1"></script>
+<script defer src="js/team-alerts.js?v=3"></script>
 <script defer src="js/team-feed.js?v=1"></script>
-<script defer src="js/up-next.js?v=2"></script>
+<script defer src="js/up-next.js?v=3"></script>
 <script defer src="js/family-join.js?v=2"></script>
 <script defer src="js/calendar-view.js?v=194"></script>
 <script defer src="js/roster.js?v=212"></script>
@@ -1279,6 +1281,9 @@
         window.logOutOfApp(teamId, role);
       }
     };
+    const bell = document.getElementById('topBarBellBtn');
+    bell.classList.toggle('hide', !window.TeamAlerts);
+    if (window.TeamAlerts) window.TeamAlerts.wireBell(bell, teamId, role === 'coach' ? 'coach' : 'family');
     document.getElementById('topBarShareBtn').classList.toggle('hide', !canEdit());
     document.getElementById('topBarSwitchBtn').classList.toggle('hide', !IS_BOARD);
     document.getElementById('topBarTeamSwitchBtn').classList.toggle('hide', MY_TEAMS.length < 2);

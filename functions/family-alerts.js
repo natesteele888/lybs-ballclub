@@ -62,16 +62,32 @@ function teamAlert(rec, teamName, aid) {
     urgent: rec.kind === 'cancel' || rec.kind === 'weather',
   };
 }
-/* The board's "Tell every team" (leagueAlerts/{aid}). */
+/* The board's league alert (leagueAlerts/{aid}): every team, or only one
+   field's teams or one division's (rec.to 'field' | 'div', rec.toId = the
+   field id or division name, rec.toName = what families read). */
 function leagueAlert(rec, aid) {
   if (!rec || !rec.title) return null;
+  const who = rec.to === 'field' || rec.to === 'div' ? cut(rec.toName || rec.toId, 40) : '';
   return {
-    title: cut(`LYBS: ${rec.title}`, 80),
+    title: cut(`LYBS${who ? ' ' + who : ''}: ${rec.title}`, 80),
     body: cut(rec.text || rec.title, 200),
     tag: cut('league-alert-' + (aid || rec.at || ''), 60),
     url: '#upnext',
     urgent: rec.kind === 'cancel' || rec.kind === 'weather',
   };
+}
+/* Which teams a league alert goes to. fsTeams = fieldSched/teams
+   ({fieldId: {teamId: {name, division}}}). null = every team. */
+function audienceTeams(rec, fsTeams) {
+  if (!rec || (rec.to !== 'field' && rec.to !== 'div')) return null;
+  const all = fsTeams || {}, out = new Set();
+  const want = String(rec.toId || '').trim().toLowerCase();
+  if (!want) return [];
+  if (rec.to === 'field') Object.keys(all[rec.toId] || {}).forEach(t => out.add(t));
+  else Object.keys(all).forEach(f => Object.keys(all[f] || {}).forEach(t => {
+    if (String((all[f][t] || {}).division || '').trim().toLowerCase() === want) out.add(t);
+  }));
+  return Array.from(out);
 }
 
 /* The Schedule tab: a game called off, put off or moved, inside two weeks.
@@ -146,6 +162,6 @@ function feedQueuedAlert(q, teamName) {
 
 module.exports = {
   dayText, timeText, whenText, soon,
-  teamAlert, leagueAlert, gameChanges, practiceChanges, fieldDropped,
+  teamAlert, leagueAlert, audienceTeams, gameChanges, practiceChanges, fieldDropped,
   joinRequestAlert, feedQueuedAlert,
 };

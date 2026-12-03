@@ -17,7 +17,7 @@
 
    A coach sees the same page plus: "Tell the team" (alerts), the
    names behind each RSVP count, and how many families and posts are
-   waiting for their OK. The board also gets "Tell every team".
+   waiting for their OK. The board also gets "League alert" (every team, one field or one division).
 
    window.UpNext.render(el, opts)
      opts.teamId, opts.isCoach, opts.isBoard, opts.name (RSVP name)
@@ -142,11 +142,10 @@
         ${coach || board ? `
           <div class="upNextCoachBar">
             ${coach ? '<button class="btn" type="button" data-un-tell>Tell the team</button>' : ''}
-            ${board ? '<button class="btn btnGhost" type="button" data-un-tell-all>Tell every team</button>' : ''}
+            ${board ? '<button class="btn btnGhost" type="button" data-un-tell-all>League alert</button>' : ''}
             ${joinN ? `<button class="btn btnGhost" type="button" data-un-access>${joinN} famil${joinN === 1 ? 'y' : 'ies'} waiting to join</button>` : ''}
             ${feedN ? `<button class="btn btnGhost" type="button" data-un-feed>${feedN} post${feedN === 1 ? '' : 's'} waiting for your OK</button>` : ''}
           </div>` : ''}
-        ${window.TeamAlerts ? window.TeamAlerts.alertsToggleHtml(t) : ''}
         <div class="sectionLabel">Next up</div>
         ${events.length ? eventRow(events[0], true) : '<div class="emptyState">Nothing on the schedule yet. Games and practices show here as soon as the coach adds them.</div>'}
         ${rest.length ? `<div class="sectionLabel">Coming up</div>${list.map(e => eventRow(e)).join('')}
@@ -165,7 +164,6 @@
     }
     function wire() {
       if (window.Rsvp) window.Rsvp.wireChips(el, t, opts.name, draw);
-      if (window.TeamAlerts) window.TeamAlerts.wireToggle(el, t, coach ? 'coach' : 'family', draw);
       const on = (sel, fn) => el.querySelectorAll(sel).forEach(b => {
         b.addEventListener('click', fn);
         b.addEventListener('keydown', e => { if (e.key === 'Enter') fn.call(b, e); });

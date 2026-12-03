@@ -62,8 +62,9 @@
    in functions/family-alerts.js):
      onTeamAlert       -- a coach taps "Tell the team" -> every family and
                          coach phone on that team with alerts on.
-     onLeagueAlert     -- the board taps "Tell every team" (all fields
-                         closed for weather...) -> every phone, once each.
+     onLeagueAlert     -- the board sends a league alert to every team, or
+                         one field's or one division's teams (fields closed
+                         for weather...) -> those phones, once each.
      onScheduleChange  -- a game in the next two weeks cancelled,
                          postponed or moved -> that team's phones.
      onPracticesChange -- a practice in the next two weeks removed or moved.
@@ -306,11 +307,17 @@ exports.onTeamAlert = onValueCreated(Object.assign({ ref: '/teams/{teamId}/alert
   await sendTeam(teamId, FamilyAlerts.teamAlert(event.data.val(), await teamName(teamId), aid));
 });
 exports.onLeagueAlert = onValueCreated(Object.assign({ ref: '/leagueAlerts/{aid}' }, DB_TRIGGER), async event => {
-  const payload = FamilyAlerts.leagueAlert(event.data.val(), event.params.aid);
+  const rec = event.data.val();
+  const payload = FamilyAlerts.leagueAlert(rec, event.params.aid);
   if (!payload) return;
+  // One field or one division: only the teams the Field Time list puts there.
+  const only = rec && (rec.to === 'field' || rec.to === 'div')
+    ? FamilyAlerts.audienceTeams(rec, (await admin.database().ref('fieldSched/teams').get()).val())
+    : null;
   const all = (await admin.database().ref('pushSubs').get()).val() || {};
   const seen = new Set();
   for (const teamId of Object.keys(all)) {
+    if (only && !only.includes(teamId)) continue;
     for (const w of ['family', 'coach']) {
       if (all[teamId] && all[teamId][w]) await sendAll(admin.database().ref(`pushSubs/${teamId}/${w}`), payload, seen);
     }

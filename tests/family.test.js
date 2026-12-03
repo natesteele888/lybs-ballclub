@@ -73,6 +73,12 @@ deq(A.preset('cancel', ev), { title: 'Practice cancelled', text: 'Practice Tue A
 assert.ok(!/\d:\d\d/.test(A.preset('weather', null).text), 'the weather preset invents no time');
 deq(A.recent([{ at: 100 }, { at: 1 }, null, { at: 50 }], 100 + 3600000).map(a => a.at), [100, 50, 1], 'newest first');
 assert.strictEqual(A.recent([{ at: 1 }], 1 + 49 * 3600000).length, 0, 'gone after two days');
+deq(A.alertRecord({ kind: 'weather', title: 'Closed', by: 'Board', now: 5, to: 'div', toId: '10U Softball', toName: '10U Softball' }), { kind: 'weather', title: 'Closed', text: '', at: 5, by: 'Board', to: 'div', toId: '10U Softball', toName: '10U Softball' });
+assert.ok(!('to' in A.alertRecord({ kind: 'note', title: 'x', now: 1, to: 'all', toId: '' })), 'every team saves no to');
+const fsT2 = { f1: { t1: { division: '10U Softball' } }, f2: { t2: { division: '12U' } } };
+assert.ok(A.forTeam({ title: 'x' }, 't2', fsT2), 'league-wide shows everywhere');
+assert.ok(A.forTeam({ to: 'field', toId: 'f1' }, 't1', fsT2) && !A.forTeam({ to: 'field', toId: 'f1' }, 't2', fsT2));
+assert.ok(A.forTeam({ to: 'div', toId: '10u softball' }, 't1', fsT2) && !A.forTeam({ to: 'div', toId: '10U Softball' }, 't2', fsT2));
 
 /* ---- Up Next ---- */
 const U = win.UpNext._test;
@@ -112,6 +118,14 @@ const ta = FA.teamAlert({ kind: 'cancel', title: 'Practice cancelled', text: 'Fi
 deq(ta, { title: '10U Blue: Practice cancelled', body: 'Field is flooded.', tag: 'team-alert-a1', url: '#upnext', urgent: true });
 assert.strictEqual(FA.leagueAlert({ kind: 'note', title: 'Picture day' }, 'l1').urgent, false);
 assert.strictEqual(FA.teamAlert(null, 'x'), null);
+// League alerts: every team, one field, or one division.
+const fsT = { 'fitz-softball': { 'sb8-red': { division: '8U Softball' }, 'sb10-blue': { division: '10U Softball' } }, 'marshall-upper': { 'sb12-navy': { division: '12U Softball' }, 'sb10-gray': { division: '10U softball ' } } };
+assert.strictEqual(FA.audienceTeams({ title: 'x' }, fsT), null, 'no to = every team');
+deq(FA.audienceTeams({ to: 'field', toId: 'fitz-softball' }, fsT).sort(), ['sb10-blue', 'sb8-red']);
+deq(FA.audienceTeams({ to: 'div', toId: '10U Softball' }, fsT).sort(), ['sb10-blue', 'sb10-gray'], 'division match ignores case and spaces');
+deq(FA.audienceTeams({ to: 'field', toId: 'nowhere' }, fsT), []);
+assert.strictEqual(FA.leagueAlert({ kind: 'weather', title: 'Fields closed', to: 'field', toId: 'fitz-softball', toName: 'Fitzgerald Softball' }, 'l2').title, 'LYBS Fitzgerald Softball: Fields closed');
+assert.strictEqual(FA.leagueAlert({ kind: 'weather', title: 'Fields closed' }, 'l3').title, 'LYBS: Fields closed');
 
 const games = [
   { id: 'g1', date: '2099-04-08', gameTime: '5:30 PM', opponent: 'Made-up Town', homeAway: 'Home' },

@@ -7,8 +7,11 @@
      1. A coach taps "Tell the team" (this file): practice cancelled,
         game cancelled, weather, a change, or anything else. Saved at
         teams/{teamId}/alerts/{aid} {kind, title, text, at, by}.
-     2. The board taps "Tell every team" (this file, board only), e.g.
-        all fields closed for weather: leagueAlerts/{aid}, same shape.
+     2. The board sends a league alert (this file, board only), e.g.
+        all fields closed for weather: leagueAlerts/{aid}, same shape,
+        to every team or only one field's or one division's teams
+        (to: 'field' | 'div', toId, toName; the teams come from the
+        Field Time team list, fieldSched/teams). Coaches can't send one.
      3. On its own: a game on the Schedule tab marked cancelled or
         postponed, or moved, within the next two weeks; a practice
         removed or moved in that window; a Field Time booking dropped
@@ -53,6 +56,9 @@
       at: o.now, by: String(o.by || 'Coach').slice(0, 60),
     };
     if (o.ref) rec.ref = String(o.ref).slice(0, 80);
+    if ((o.to === 'field' || o.to === 'div') && o.toId) {
+      rec.to = o.to; rec.toId = String(o.toId).slice(0, 40); rec.toName = String(o.toName || o.toId).slice(0, 60);
+    }
     return rec;
   }
   // What the coach's preset buttons fill in, given an event from Up Next.
@@ -72,18 +78,30 @@
       window.dbGet(`teams/${teamId}/alerts`).catch(() => null),
       window.dbGet('leagueAlerts').catch(() => null),
     ]);
-    const all = Object.keys(mine || {}).map(id => Object.assign({ id, scope: 'team' }, mine[id]))
-      .concat(Object.keys(league || {}).map(id => Object.assign({ id, scope: 'league' }, league[id])));
+    let lg = Object.keys(league || {}).map(id => Object.assign({ id, scope: 'league' }, league[id]));
+    // A field or division alert shows only on the teams it went to.
+    if (lg.some(a => a.to === 'field' || a.to === 'div')) {
+      const fsTeams = await window.dbGet('fieldSched/teams').catch(() => null);
+      lg = lg.filter(a => forTeam(a, teamId, fsTeams));
+    }
+    const all = Object.keys(mine || {}).map(id => Object.assign({ id, scope: 'team' }, mine[id])).concat(lg);
     return recent(all, Date.now());
   }
 
+  // Same test as functions/family-alerts.js audienceTeams(), for one team.
+  function forTeam(a, teamId, fsTeams) {
+    if (a.to !== 'field' && a.to !== 'div') return true;
+    const all = fsTeams || {}, want = String(a.toId || '').trim().toLowerCase();
+    if (a.to === 'field') return !!(all[a.toId] || {})[teamId];
+    return Object.keys(all).some(f => all[f] && all[f][teamId] && String(all[f][teamId].division || '').trim().toLowerCase() === want);
+  }
   function bannerHtml(alerts) {
     if (!alerts.length) return '';
     return alerts.slice(0, 3).map(a => `
       <div class="alertBanner alertBanner-${esc(a.kind)}" role="status">
         <span class="alertBannerIcon" aria-hidden="true">${(KINDS[a.kind] || KINDS.note).icon}</span>
         <div class="alertBannerBody">
-          <div class="alertBannerTitle">${esc(a.title)}${a.scope === 'league' ? ' <span class="alertBannerScope">League</span>' : ''}</div>
+          <div class="alertBannerTitle">${esc(a.title)}${a.scope === 'league' ? ` <span class="alertBannerScope">${esc(a.toName || 'League')}</span>` : ''}</div>
           ${a.text ? `<div class="alertBannerText">${esc(a.text)}</div>` : ''}
           <div class="alertBannerMeta">${esc(a.by)} · ${esc(new Date(a.at).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' }))}</div>
         </div>
@@ -146,30 +164,54 @@
     markOn(teamId, false);
   }
 
-  function alertsToggleHtml(teamId) {
+  // The bell in the top bar, next to the name: tap to turn this phone's
+  // alerts on or off for the open team. Filled bell = on, outlined = off.
+  const BELL_ON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/></svg>';
+  const BELL_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 21.2a1.8 1.8 0 0 0 1.75-1.4h-3.5A1.8 1.8 0 0 0 12 21.2zM18 16v-5a6 6 0 0 0-4.6-5.84V4.2a1.4 1.4 0 0 0-2.8 0v.96A6 6 0 0 0 6 11v5l-1.8 1.8v.4h15.6v-.4z"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 3l16 18"/></svg>';
+  function drawBell(btn, teamId) {
     const on = onHere(teamId);
-    return `
-      <div class="alertsToggle">
-        <div><b>Phone alerts</b><div class="helpText" style="margin:2px 0 0;">${on ? 'On for this phone: cancellations, weather and team news.' : 'Get a buzz when a practice or game is called off, or the weather turns.'}</div></div>
-        <button class="btn btnSmall ${on ? 'btnGhost' : ''}" type="button" data-alerts-toggle>${on ? 'Turn off' : 'Turn on'}</button>
-      </div>`;
+    btn.innerHTML = on ? BELL_ON : BELL_OFF;
+    btn.classList.toggle('topBarBellOn', on);
+    btn.setAttribute('aria-pressed', String(on));
+    btn.title = on ? 'Phone alerts on: tap to turn off' : 'Phone alerts off: tap to turn on';
+    btn.setAttribute('aria-label', btn.title);
   }
-  function wireToggle(el, teamId, who, redraw) {
-    const b = el.querySelector('[data-alerts-toggle]');
-    if (!b) return;
-    b.onclick = async () => {
-      b.disabled = true;
-      if (onHere(teamId)) await turnOff(teamId, who); else if (await turnOn(teamId, who)) window.showToast('Alerts are on for this phone.');
-      b.disabled = false;
-      if (redraw) redraw();
+  // btn: the top bar's bell. who: 'family' or 'coach'.
+  function wireBell(btn, teamId, who) {
+    if (!btn) return;
+    drawBell(btn, teamId);
+    btn.onclick = async () => {
+      btn.disabled = true;
+      if (onHere(teamId)) { await turnOff(teamId, who); window.showToast('Phone alerts off for this team.'); }
+      else if (await turnOn(teamId, who)) window.showToast('Phone alerts on: cancellations, weather and team news.');
+      btn.disabled = false;
+      drawBell(btn, teamId);
     };
   }
 
   /* ---------- coach: Tell the team ---------- */
   // events: Up Next's upcoming list, to pick which one the alert is about.
-  function openComposer(opts) {
+  // The board's choices for who a league alert reaches: every team, one
+  // field, or one division (from the Field Time fields and team list).
+  async function audienceOptions() {
+    const [fields, teams] = await Promise.all([
+      window.dbGet('fieldSched/fields').catch(() => null),
+      window.dbGet('fieldSched/teams').catch(() => null),
+    ]);
+    const out = [{ to: 'all', id: '', label: 'Every team in the league' }];
+    Object.keys(teams || {}).forEach(f => {
+      if (!Object.keys(teams[f] || {}).length) return;
+      out.push({ to: 'field', id: f, label: ((fields || {})[f] || {}).name || f });
+    });
+    const divs = new Set();
+    Object.keys(teams || {}).forEach(f => Object.keys(teams[f] || {}).forEach(t => { const d = String((teams[f][t] || {}).division || '').trim(); if (d) divs.add(d); }));
+    Array.from(divs).sort().forEach(d => out.push({ to: 'div', id: d, label: d }));
+    return out;
+  }
+  async function openComposer(opts) {
     const { teamId, events, name, league } = opts;
     const evs = (events || []).slice(0, 15);
+    const aud = league ? await audienceOptions() : [];
     const html = `
       <div class="alertCompose">
         <div class="alertKinds" role="group" aria-label="What kind of alert">
@@ -180,12 +222,17 @@
             <select id="acEvent"><option value="">Not about one event</option>
               ${evs.map((e, i) => `<option value="${i}">${esc(e.title)}, ${esc(e.whenText)}</option>`).join('')}
             </select></label>` : ''}
+        ${league ? `
+          <label>Send to
+            <select id="acTo">
+              ${aud.map((a, i) => `<option value="${i}">${a.to === 'field' ? 'Field: ' : a.to === 'div' ? 'Division: ' : ''}${esc(a.label)}</option>`).join('')}
+            </select></label>` : ''}
         <label>Title<input id="acTitle" maxlength="80"></label>
         <label>Message<textarea id="acText" maxlength="240" rows="3"></textarea></label>
-        <p class="helpText">${league ? 'Goes to every family and coach on every team with alerts on.' : 'Goes to every family and coach on this team with alerts on, and shows at the top of Up Next for two days.'}</p>
-        <button class="btn" id="acSend" type="button" style="width:100%;">${league ? 'Tell every team' : 'Tell the team'}</button>
+        <p class="helpText" id="acHelp">${league ? 'Goes to every family and coach on every team with alerts on.' : 'Goes to every family and coach on this team with alerts on, and shows at the top of Up Next for two days.'}</p>
+        <button class="btn" id="acSend" type="button" style="width:100%;">${league ? 'Send league alert' : 'Tell the team'}</button>
       </div>`;
-    window.openInfoModal(league ? 'Tell every team' : 'Tell the team', html);
+    window.openInfoModal(league ? 'League alert' : 'Tell the team', html);
     const box = document.getElementById('infoModalBody');
     let kind = 'cancel';
     const fill = () => {
@@ -202,10 +249,18 @@
     });
     const sel = box.querySelector('#acEvent');
     if (sel) sel.onchange = fill;
+    const toSel = box.querySelector('#acTo');
+    if (toSel) toSel.onchange = () => {
+      const a = aud[Number(toSel.value)];
+      box.querySelector('#acHelp').textContent = a.to === 'all'
+        ? 'Goes to every family and coach on every team with alerts on.'
+        : `Goes only to families and coaches on ${a.to === 'field' ? 'teams that play at ' : ''}${a.label}${a.to === 'div' ? ' teams' : ''} with alerts on.`;
+    };
     fill();
     box.querySelector('#acSend').onclick = async () => {
       const ev = sel && sel.value !== '' ? evs[Number(sel.value)] : null;
-      const rec = alertRecord({ kind, title: box.querySelector('#acTitle').value, text: box.querySelector('#acText').value, by: name, now: Date.now(), ref: ev && ev.key });
+      const a = toSel ? aud[Number(toSel.value)] : null;
+      const rec = alertRecord({ kind, title: box.querySelector('#acTitle').value, text: box.querySelector('#acText').value, by: name, now: Date.now(), ref: ev && ev.key, to: a && a.to, toId: a && a.id, toName: a && a.label });
       if (!rec.text && !rec.title) return;
       const btn = box.querySelector('#acSend');
       btn.disabled = true;
@@ -220,7 +275,7 @@
   }
 
   window.TeamAlerts = {
-    loadRecent, bannerHtml, alertsToggleHtml, wireToggle, turnOn, turnOff, onHere, openComposer, KINDS,
-    _test: { alertRecord, preset, recent },
+    loadRecent, bannerHtml, wireBell, drawBell, turnOn, turnOff, onHere, openComposer, KINDS,
+    _test: { alertRecord, preset, recent, forTeam },
   };
 })();
