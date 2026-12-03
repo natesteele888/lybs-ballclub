@@ -23,6 +23,11 @@
    FieldSchedule.teamBookings) so the calendar has everything, and
    opts.hidePractices leaves practices out (the family Schedule's
    Practices on/off switch).
+
+   Games and practices look different at a glance (Nathan, Dec 3): in
+   the month grid a game day is tinted gold and shows "vs"/"@" and the
+   opponent, a practice shows a blue "Practice" bar; in the lists a game
+   has a gold stripe, GAME and home or away, a practice a blue stripe.
    ============================================================ */
 (function () {
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -55,11 +60,13 @@
     const played = g.ourScore != null && g.oppScore != null;
     const badge = played
       ? `<span class="badge ${g.ourScore > g.oppScore ? 'badgeW' : g.ourScore < g.oppScore ? 'badgeL' : 'badgeT'}">${g.ourScore}-${g.oppScore}</span>`
-      : '<span class="badge badgeTbd">Game</span>';
+      : `<span class="badge calBadgeGame">${g.homeAway === 'Away' ? 'Away' : g.homeAway === 'Home' ? 'Home' : 'Game'}</span>`;
+    const logo = g.opponent && window.ClubLogos && window.ClubLogos.badgeHtml ? window.ClubLogos.badgeHtml(g.opponent, 18) : '';
     return `
-      <div class="listRow" data-kind="game" data-id="${escapeHtml(g.id)}">
+      <div class="listRow calRowGame" data-kind="game" data-id="${escapeHtml(g.id)}">
         <div class="listRowMain">
-          <div class="listRowTitle">${g.homeAway === 'Away' ? '@' : 'vs'} ${escapeHtml(g.opponent || 'TBD')}</div>
+          <div class="calKind">Game</div>
+          <div class="listRowTitle">${logo}${g.homeAway === 'Away' ? '@' : 'vs'} ${escapeHtml(g.opponent || 'TBD')}</div>
           <div class="listRowSub">${escapeHtml(g.gameTime || '')}${g.location ? ' &middot; ' + escapeHtml(g.location) : ''}</div>
         </div>
         ${badge}
@@ -68,28 +75,46 @@
   function practiceRowHtml(entry) {
     const p = entry.item;
     return `
-      <div class="listRow" data-kind="practice" data-id="${escapeHtml(p.id)}">
+      <div class="listRow calRowPractice" data-kind="practice" data-id="${escapeHtml(p.id)}">
         <div class="listRowMain">
+          <div class="calKind">Practice</div>
           <div class="listRowTitle">${escapeHtml(TYPE_LABEL[p.type] || 'Practice')}</div>
           <div class="listRowSub">${escapeHtml(p.time || '')}${p.location ? ' &middot; ' + escapeHtml(p.location) : ''}</div>
         </div>
-        <span class="badge badgeTbd">Practice</span>
+        <span class="badge calBadgePractice">Practice</span>
       </div>`;
   }
   // A Field Time booking: shown, not opened (its sheet is the coaches').
   function fieldRowHtml(entry) {
     const f = entry.item, game = entry.kind === 'fieldGame';
     return `
-      <div class="listRow listRowReadonly">
+      <div class="listRow listRowReadonly ${game ? 'calRowGame' : 'calRowPractice'}">
         <div class="listRowMain">
+          <div class="calKind">${game ? 'Game' : 'Practice'} &middot; Field Time</div>
           <div class="listRowTitle">${escapeHtml(f.what || (game ? 'Game' : 'Practice'))}</div>
           <div class="listRowSub">${escapeHtml(entry.time)}${f.field ? ' &middot; ' + escapeHtml(f.field) : ''}</div>
         </div>
-        <span class="badge ${f.closed ? 'badgeL' : 'badgeTbd'}">${f.closed ? 'Field closed' : game ? 'Game' : 'Practice'}</span>
+        <span class="badge ${f.closed ? 'badgeL' : game ? 'calBadgeGame' : 'calBadgePractice'}">${f.closed ? 'Field closed' : game ? 'Game' : 'Practice'}</span>
       </div>`;
   }
   function rowHtml(entry) { return entry.kind === 'game' ? gameRowHtml(entry) : entry.kind === 'practice' ? practiceRowHtml(entry) : fieldRowHtml(entry); }
   const isGameKind = k => k === 'game' || k === 'fieldGame';
+  // The short words inside a month cell: "@ Groton" for a game, "Practice"
+  // for a practice, so the grid itself says which is which.
+  function tagText(e) {
+    if (e.kind === 'game') {
+      const opp = String(e.item.opponent || 'TBD').split(/\s+/)[0];
+      return `${e.item.homeAway === 'Away' ? '@' : 'vs'} ${opp}`;
+    }
+    if (e.kind === 'fieldGame') return 'Game';
+    return 'Practice';
+  }
+  function cellTagsHtml(entries) {
+    const shown = entries.slice(0, 2).map(e =>
+      `<span class="calTag ${isGameKind(e.kind) ? 'calTagGame' : 'calTagPractice'}${e.item && e.item.closed ? ' calTagOff' : ''}">${escapeHtml(tagText(e))}</span>`);
+    if (entries.length > 2) shown.push(`<span class="calTagMore">+${entries.length - 2}</span>`);
+    return shown.join('');
+  }
 
   // Read-only MAC League games for a date, from js/league-schedule.js.
   // Deliberately not merged into byDate/rowHtml: these aren't ours to
@@ -174,12 +199,12 @@
         for (let d = 1; d <= daysInMonth; d++) {
           const iso = toIso(y, m, d);
           const entries = byDate[iso] || [];
-          const dots = entries.slice(0, 3).map(e => `<span class="calDot ${isGameKind(e.kind) ? 'calDotGame' : 'calDotPractice'}"></span>`);
-          if (dots.length < 3 && window.LeagueSchedule.getGamesForDate(iso).length) dots.push('<span class="calDot calDotLeague"></span>');
+          const league = window.LeagueSchedule.getGamesForDate(iso).length;
+          const hasGame = entries.some(e => isGameKind(e.kind));
           cells.push(`
-            <button class="calCell ${iso === today ? 'calCellToday' : ''} ${iso === selectedDate ? 'calCellSelected' : ''}" data-date="${iso}">
-              <span class="calCellNum">${d}</span>
-              ${dots.length ? `<span class="calDots">${dots.join('')}</span>` : ''}
+            <button class="calCell ${hasGame ? 'calCellGame' : entries.length ? 'calCellPractice' : ''} ${iso === today ? 'calCellToday' : ''} ${iso === selectedDate ? 'calCellSelected' : ''}" data-date="${iso}">
+              <span class="calCellNum">${d}${league ? '<span class="calDot calDotLeague" title="MAC League games"></span>' : ''}</span>
+              ${entries.length ? `<span class="calTags">${cellTagsHtml(entries)}</span>` : ''}
             </button>`);
         }
         const dayEntries = selectedDate ? (byDate[selectedDate] || []) : [];
@@ -191,6 +216,7 @@
           </div>
           <div class="calWeekdays">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(w => `<div>${w}</div>`).join('')}</div>
           <div class="calGrid">${cells.join('')}</div>
+          <div class="calLegend"><span><i class="calKey calKeyGame"></i>Game</span><span><i class="calKey calKeyPractice"></i>Practice</span><span><i class="calDot calDotLeague"></i>MAC League</span></div>
           <div class="calDayPanel" ${selectedDate ? `data-date="${selectedDate}"` : ''}>
             ${selectedDate ? `
               <div class="sectionLabel">${escapeHtml(new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }))}</div>

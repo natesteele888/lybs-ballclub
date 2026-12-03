@@ -71,7 +71,7 @@
       const mins = toMins(g.gameTime);
       out.push({
         source: 'game', id: g.id, key: R.gameKey(g.id), date: g.date, mins,
-        kindLabel: 'Game', title: `${g.homeAway === 'Away' ? '@' : 'vs'} ${g.opponent || 'TBD'}`, opponent: g.opponent || '',
+        kindLabel: 'Game', title: `${g.homeAway === 'Away' ? '@' : 'vs'} ${g.opponent || 'TBD'}`, opponent: g.opponent || '', homeAway: g.homeAway === 'Away' ? 'Away' : g.homeAway === 'Home' ? 'Home' : '',
         place: g.location || '', status: g.status || '', legacy: g.rsvps, legacyDriving: g.driving,
         arrive: g.arriveTime || '',
       });
@@ -144,16 +144,26 @@
     const off = e.status === 'cancelled' || e.status === 'postponed' || e.status === 'field closed';
     const open = openCards.has(e.key), fid = photoField(e, ctx);
     const logo = e.opponent && window.ClubLogos && window.ClubLogos.badgeHtml ? window.ClubLogos.badgeHtml(e.opponent, 18) : '';
-    const title = e.source === 'practice' || !e.title ? e.kindLabel : e.title;
+    // Games and practices read differently at a glance (Nathan, Dec 3): a
+    // gold date tile and stripe with GAME, home or away and the opponent
+    // for a game; blue with PRACTICE and what kind for a practice.
+    const game = e.kindLabel === 'Game';
+    let title = e.source === 'practice' || !e.title ? e.kindLabel : e.title;
+    if (!game && /^practice$/i.test(title)) title = 'Team practice';
+    const dt = new Date(e.date + 'T00:00:00');
+    const rel = /^(Today|Tomorrow)/.exec(e.whenText);
+    const sub = [rel ? rel[1] + (e.mins != null ? ', ' + fmtMins(e.mins) : '') : (e.mins != null ? fmtMins(e.mins) : ''), e.place].filter(Boolean).join(' · ');
     const label = `${e.title && e.title !== e.kindLabel ? e.kindLabel + ' ' + e.title : e.kindLabel}, ${e.whenText}`;
     const dest = directionsTo(e.place, ctx.facilities);
     const row = (k, v) => v ? `<div class="unRow"><span>${k}</span><b>${esc(v)}</b></div>` : '';
     return `
-        <div class="unCard${big ? ' unNext' : ''}${off ? ' unOff' : ''}${open ? ' unOpen' : ''}" data-un-card="${esc(e.key)}">
-          <button type="button" class="listRow unHead" data-un-toggle aria-expanded="${open}">
+        <div class="unCard ${game ? 'unGame' : 'unPractice'}${big ? ' unNext' : ''}${off ? ' unOff' : ''}${open ? ' unOpen' : ''}" data-un-card="${esc(e.key)}">
+          <button type="button" class="listRow unHead" data-un-toggle aria-expanded="${open}" aria-label="${esc(label)}">
+            <span class="unDate" aria-hidden="true"><span>${DAY[dt.getDay()]}</span><b>${dt.getDate()}</b></span>
             <span class="listRowMain">
+              <span class="unKind">${game ? 'Game' + (e.homeAway ? ' · ' + e.homeAway : '') : 'Practice'}</span>
               <span class="listRowTitle">${logo}${esc(title)}</span>
-              <span class="listRowSub">${esc(e.whenText)}${e.place ? ' · ' + esc(e.place) : ''}</span>
+              <span class="listRowSub">${esc(sub)}</span>
             </span>
             ${badgeFor(e, ctx, off)}
             <span class="unChev" aria-hidden="true"></span>
@@ -161,7 +171,8 @@
           ${open ? `<div class="unBody">
             ${fid ? `<div class="unBanner" data-un-banner="${esc(fid)}" role="img" aria-label="${esc(e.place || 'The field')}"></div>` : ''}
             <div class="unDetails">
-              ${row(e.source === 'practice' ? 'What' : 'Game', e.source === 'practice' ? e.kindLabel : e.title)}
+              ${row(game ? 'Game' : 'What', game ? e.title : title)}
+              ${game && e.homeAway ? row('Home/Away', e.homeAway === 'Away' ? 'Away game' : 'Home game') : ''}
               ${row('When', e.whenText)}
               ${row('Where', e.place)}
               ${row('Arrive by', e.arrive)}
