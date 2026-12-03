@@ -159,6 +159,23 @@
     return r ? putRide(teamId, eventKey, rider, Object.assign({}, r, { ok: true, at: Date.now() })) : Promise.resolve();
   }
   const dropRide = (teamId, eventKey, rider) => putRide(teamId, eventKey, rider, null);
+  // The driver takes back a ride ("Take it back", "Can't drive now"). If
+  // that was their only rider and they only ever had the 1 seat an offer
+  // gives, they aren't driving any more either (Nathan, Dec 3: taking
+  // away I can drive left the open seats showing).
+  async function takeBack(teamId, eventKey, rider, driver) {
+    const r = rideFor(teamId, eventKey, rider), by = String(driver || '').trim();
+    if (!r || !by || r.by !== by) return dropRide(teamId, eventKey, rider);
+    const others = Object.keys((rides[teamId] || {})[eventKey] || {}).filter(k => k !== whoKey(rider) && rides[teamId][eventKey][k].by === by);
+    const mine = ((drivers[teamId] || {})[eventKey] || {})[whoKey(by)];
+    if (others.length || !mine || Number(mine.seats) !== 1) return dropRide(teamId, eventKey, rider);
+    const u = {};
+    u[`teams/${teamId}/rides/${eventKey}/${whoKey(rider)}`] = null;
+    u[`teams/${teamId}/drivers/${eventKey}/${whoKey(by)}`] = null;
+    await window.dbUpdate(u);
+    setCache(rides, teamId, eventKey, whoKey(rider), null);
+    setCache(drivers, teamId, eventKey, whoKey(by), null);
+  }
   function answers(teamId, eventKey, legacy) { return merge(legacy, (cache[teamId] || {})[eventKey]); }
 
   async function set(teamId, eventKey, name, a) {
@@ -241,7 +258,11 @@
     // A family that's going sets its own seats (or stops driving).
     const used = myDrive ? myDrive.used : 0;
     const seatBtn = (s, label) => `<button type="button" class="btn btnTiny ${myDrive && !myDrive.legacy && myDrive.seats === s ? 'rsvpRideYes' : 'btnGhost'}" data-seats="${s}"${s && s < used ? ' disabled' : ''}>${label}</button>`;
-    const picker = canDrive ? `<div class="rsvpSeatPick"><div class="helpText">${myDrive && !myDrive.legacy ? 'Your open seats:' : 'Can you drive? Open seats:'}</div><div class="rsvpSeatBtns">${seatBtn(1, '1')}${seatBtn(2, '2')}${seatBtn(3, '3')}${seatBtn(4, '4+')}${myDrive && !myDrive.legacy ? seatBtn(0, 'Not driving') : ''}</div></div>` : '';
+    // The seats show only while you're driving; until then, one button.
+    const driving = myDrive && !myDrive.legacy;
+    const picker = !canDrive ? '' : driving
+      ? `<div class="rsvpSeatPick"><div class="helpText">Your open seats:</div><div class="rsvpSeatBtns">${seatBtn(1, '1')}${seatBtn(2, '2')}${seatBtn(3, '3')}${seatBtn(4, '4+')}${seatBtn(0, 'Not driving')}</div></div>`
+      : `<div class="rsvpSeatPick"><button type="button" class="btn btnTiny rsvpRideYes" data-seats="${myDrive ? myDrive.seats : 1}" data-drive-start>I can drive</button></div>`;
     const driveSec = `<div class="rsvpListSec rsvpListDrive"><div class="rsvpListHead">Driving <span>${dl.length}</span></div>${dl.length ? `<div class="rsvpListNames">${dl.map(driverRow).join('')}</div>` : '<div class="helpText">Nobody’s offered to drive yet.</div>'}${picker}</div>`;
     return `<div class="rsvpList">${sec('Need a ride', c.rideN, 'rsvpListRide', rideRow)}${driveSec}${sec('Going', going, 'rsvpListIn')}${sec('Not going', c.outN, 'rsvpListOut')}</div>`;
   }
@@ -255,7 +276,7 @@
     }));
     on('data-ride-offer', n => offerRide(teamId, eventKey, n, viewerName, legacyDriving));
     on('data-ride-ok', n => confirmRide(teamId, eventKey, n));
-    on('data-ride-drop', n => dropRide(teamId, eventKey, n));
+    on('data-ride-drop', n => takeBack(teamId, eventKey, n, viewerName));
     on('data-seats', s => setSeats(teamId, eventKey, viewerName, Number(s) || null));
   }
   function wireChips(el, teamId, viewerName, onDone, legacyFor, drivingFor) {
@@ -313,7 +334,7 @@
   window.Rsvp = {
     detailHtml, wireDetail, summary, panelHtml,
     ensureLoaded, answers, set, chipHtml, listHtml, wireList, wireChips, gameKey, practiceKey, fieldKey,
-    rideFor, offerRide, confirmRide, dropRide, setSeats, driversOf,
+    rideFor, offerRide, confirmRide, dropRide, takeBack, setSeats, driversOf,
     _test: { whoKey, merge, counts, rideState, driverState, openSeats, seatsLine, summary, gameKey, practiceKey, fieldKey },
   };
 })();

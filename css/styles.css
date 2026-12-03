@@ -35,6 +35,8 @@
   --text3: #6B7394;
   --glow: rgba(46, 82, 232, 0.45);
   --gold: #F0C84B;
+  --gold-fill: #F0C84B;  /* filled gold buttons and tags; always with --on-gold text */
+  --on-gold: #1a1300;
   /* Status-color family (eligible/win/positive, rest/loss/negative,
      championship-orange) -- dark-mode values pulled straight off a dark
      navy card, retuned for light mode below since none of them were
@@ -118,6 +120,8 @@
      own rules -- since both keep an always-dark background in either
      theme). */
   --gold: #8A6914;
+  --gold-fill: #F2C94C;
+  --on-gold: #1a1300;
   /* --lybs-silver is a brand constant, not one of the semantic tokens
      above -- but 13 call sites use it directly as the color for a small
      uppercase caption (section labels, form field labels, etc.), and its
@@ -1376,16 +1380,14 @@ a { color: var(--lybs-blue-bright); }
   display: block; min-width: 0; padding: 1px 3px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font: 600 9.5px/1.35 var(--font-body); text-align: left;
 }
-.calTagGame { background: var(--gold); color: #1a1405; }
+.calTagGame { background: var(--gold-fill); color: var(--on-gold); }
 .calTagPractice { background: color-mix(in srgb, var(--lybs-blue-bright) 22%, transparent); color: var(--text); box-shadow: inset 2px 0 0 var(--lybs-blue-bright); }
 .calTagOff { opacity: .5; text-decoration: line-through; }
 .calTagMore { font-size: 9px; color: var(--text2); text-align: left; padding-left: 3px; }
-:root[data-theme="light"] .calTagGame { background: #E6B935; color: #1a1405; }
 .calLegend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 11px; color: var(--text2); }
 .calLegend span { display: inline-flex; align-items: center; gap: 5px; }
 .calKey { display: inline-block; width: 14px; height: 8px; border-radius: 3px; }
-.calKeyGame { background: var(--gold); }
-:root[data-theme="light"] .calKeyGame { background: #E6B935; }
+.calKeyGame { background: var(--gold-fill); }
 .calKeyPractice { background: color-mix(in srgb, var(--lybs-blue-bright) 22%, transparent); box-shadow: inset 2px 0 0 var(--lybs-blue-bright); }
 .calRowGame { border-left: 4px solid var(--gold); }
 .calRowPractice { border-left: 4px solid var(--lybs-blue-bright); }
@@ -1731,7 +1733,7 @@ a { color: var(--lybs-blue-bright); }
 .rsvpListNames { font-size: 15px; line-height: 1.6; }
 /* Ride offers inside the who's-going sheet. */
 .rsvpRideBadge.rsvpRideSet { background: rgba(110, 220, 150, 0.2); color: var(--status-green); }
-.rsvpRideBadge.rsvpRideAsk { background: var(--gold); color: #1a1300; }
+.rsvpRideBadge.rsvpRideAsk { background: var(--gold-fill); color: var(--on-gold); }
 .rsvpRideRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--card-border); }
 .rsvpRideRow:last-child { border-bottom: 0; }
 .rsvpRideRow b { font-weight: 600; }
@@ -1739,7 +1741,8 @@ a { color: var(--lybs-blue-bright); }
 .rsvpRideRowSet .rsvpRideSt { color: var(--status-green); }
 .rsvpRideAct { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: none; }
 .rsvpRideAct .btn { min-height: 36px; }
-.rsvpRideYes { background: var(--gold); color: #1a1300; border-color: var(--gold); }
+.btn.rsvpRideYes, .rsvpRideYes { background: var(--gold-fill); color: var(--on-gold); border-color: color-mix(in srgb, var(--gold-fill) 70%, #000); box-shadow: none; }
+.btn.rsvpRideYes:hover { background: var(--gold-fill); color: var(--on-gold); filter: brightness(1.05); }
 .rsvpListDrive .rsvpListHead { color: var(--text); }
 .rsvpDriverRow .rsvpRideSt { color: var(--status-green); }
 .rsvpDriverFull .rsvpRideSt { color: var(--text2); font-weight: 700; }
