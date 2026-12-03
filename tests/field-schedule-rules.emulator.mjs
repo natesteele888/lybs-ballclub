@@ -106,6 +106,25 @@ await ok('coach B cannot withdraw A\'s request', assertFails(update(ref(coachB),
 await ok('coach A withdraws it', assertSucceeds(update(ref(coachA), { [`${r3}/st`]: 'cancelled' })));
 await ok('a request cannot be rewritten to another block on answer', assertFails(update(ref(coachB), { [`${r3}/want`]: D2 })));
 
+// swap requests from the phone: a reason, and locked league blocks stay out
+const r4 = `${R}/requests/${F}/r4`, L1 = '2099-04-20/1730';
+await ok('the board books a locked league practice for A', assertSucceeds(set(ref(board, slot(L1)), { team: A, kind: 'practice', locked: true, at })));
+await ok('nobody can ask for a locked league block', assertFails(set(ref(coachB, r4), { from: B, to: A, want: L1, why: 'makeup', st: 'pending', at })));
+await ok('nor offer one in trade', assertFails(set(ref(coachA, r4), { from: A, to: B, want: D1, give: L1, st: 'pending', at })));
+await ok('a request with a made-up reason is refused', assertFails(set(ref(coachA, r4), { from: A, to: B, want: D1, give: D2, why: 'because', st: 'pending', at })));
+await ok('coach A requests a swap: a game was rescheduled', assertSucceeds(set(ref(coachA, r4), { from: A, to: B, want: D1, give: D2, why: 'reschedule', note: 'Can we switch this week?', st: 'pending', at })));
+await ok('coach B says yes: blocks trade and both teams get a message', assertSucceeds(update(ref(coachB), {
+  [slot(D1)]: { team: A, kind: 'practice', req: 'r4', at },
+  [slot(D2)]: { team: B, kind: 'game', opp: 'Townsend', req: 'r4', at },
+  [night(D2, A)]: null, [night(D2, B)]: { f: F, t: '1900' },
+  [`${r4}/st`]: 'accepted', [`${r4}/answeredAt`]: 4,
+  [`${R}/inbox/${A}/n5`]: { text: 'Yes: swapped', from: B, field: F, kind: 'answer', at },
+  [`${R}/inbox/${B}/n6`]: { text: 'You said yes: swapped', from: B, field: F, kind: 'answer', read: true, at },
+  [`${R}/log/${F}/l3`]: { text: 'B swapped with A', team: B, at },
+})));
+await env.withSecurityRulesDisabled(async c => { after = (await get(ref(c.database(), `${R}/slots/${F}`))).val(); });
+if (after['2099-04-06']['1730'].team !== A || after['2099-04-08']['1900'].team !== B) throw new Error('second swap did not land');
+
 // messages and the change log
 await ok('coach A reads their own messages', assertSucceeds(get(ref(coachA, `${R}/inbox/${A}`))));
 await ok('coach B cannot read A\'s messages', assertFails(get(ref(coachB, `${R}/inbox/${A}`))));

@@ -133,6 +133,10 @@
     practicesPerWeek: 2, // CHOICE -- per team, per week (Mon-Sun), so no team takes them all; 0 = no cap
     planTeams: 5, // teams sharing the field, for the season check until the teams are added
     blackouts: [], // dates the field is closed (YYYY-MM-DD)
+    closedDays: [], // weekdays the field is closed every week (0 = Sunday), until the board clears them
+    closedNote: '', // why, shown to coaches (e.g. "Town rec uses the field")
+    cbFacility: '', // the facility's name on the LYBS website (Crossbar), for its schedule upload
+    cbSpace: '', // and this field's name inside that facility
     // Divisions sharing a field: by default every team books on the same
     // terms (first come, first served, inside the per-team weekly cap). The
     // board can give one division first pick until a date.
@@ -147,6 +151,7 @@
   const TEAM_COLORS = ['#2E52E8', '#E8599E', '#F0C84B', '#5fd989', '#b98af0', '#FF9A5A', '#6ea8c9', '#B4BBBF'];
   const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const DAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTH_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   /* ---------- Pure helpers (tested in tests/field-schedule.test.js) ---------- */
@@ -210,12 +215,79 @@
   // kinds it can hold that day, unless the date is outside the season or
   // blacked out, or the block can hold nothing that day. anyDate skips
   // those checks (used to label a block that already exists).
+  // Weather: a small forecast icon per day, and a rainout heads-up when
+  // booking. Open-Meteo through js/weather.js (free, no key); a field can
+  // carry its own lat/lon, otherwise the town's. Days past the 16-day
+  // forecast show nothing.
+  const TOWN_SPOT = { lat: 42.59, lon: -71.72 }; // Lunenburg, MA
+  function fieldWeather(field) {
+    if (typeof window.weatherDaily !== 'function') return Promise.resolve({});
+    const f = field || {};
+    return window.weatherDaily(f.lat != null ? f.lat : TOWN_SPOT.lat, f.lon != null ? f.lon : TOWN_SPOT.lon).catch(() => ({}));
+  }
+  function wetDay(w) { return !!w && ((Number(w.precip) || 0) >= 60 || [65, 67, 75, 82, 95, 96, 99].includes(Number(w.code))); }
+  function wxTitle(w) { return `${w.label}${w.hi != null ? `, ${w.hi}°/${w.lo}°F` : ''}${w.precip ? `, ${w.precip}% rain` : ''}`; }
+  function fillWeather(el, field) {
+    const spots = el.querySelectorAll('[data-wx]');
+    if (!spots.length) return;
+    fieldWeather(field).then(wx => spots.forEach(sp => {
+      const w = wx[sp.dataset.wx];
+      if (!w) return;
+      sp.textContent = w.icon; sp.title = wxTitle(w); sp.setAttribute('aria-label', wxTitle(w));
+      sp.classList.toggle('fsWxWet', wetDay(w));
+    }));
+  }
+  function rainNote(el, field, date) {
+    const spot = el && el.querySelector('[data-wx-note]');
+    if (!spot) return;
+    fieldWeather(field).then(wx => {
+      const w = wx[date];
+      if (!w) return;
+      spot.innerHTML = wetDay(w)
+        ? `<div class="fsRain">${w.icon} Heads-up: ${esc(w.label.toLowerCase())} in the forecast${w.precip ? `, ${w.precip}% chance of rain` : ''}. It could get rained out. You can still book it.</div>`
+        : `<p class="helpText">${w.icon} Forecast: ${esc(wxTitle(w))}.</p>`;
+    });
+  }
+
+  // A team's short code for tight spaces: "10U Blue" -> "10UB", "Rays" -> "RAY".
+  function shortName(state, id) {
+    const t = state.teams[id];
+    if (!t) return String(id || '?').slice(0, 4);
+    if (t.short) return t.short;
+    const w = String(t.name || id).trim().split(/\s+/);
+    return (w.length > 1 && w[0].length <= 3 ? w[0] + w.slice(1).map(x => x[0]).join('') : w.length > 1 ? w.map(x => x[0]).join('') : w[0].slice(0, 3)).toUpperCase().slice(0, 5);
+  }
+  function plural(n, word) { return `${n} ${word}${n === 1 ? '' : 's'}`; }
+  function shortTime(hhmm) { const h = Number(hhmm.slice(0, 2)), m = hhmm.slice(2); return `${h % 12 || 12}${m === '00' ? '' : ':' + m}${h < 12 ? 'a' : 'p'}`; }
+  // Is the whole field closed that night (a date, or a weekday every week)?
+  function closedWhy(s, date) {
+    if ((s.blackouts || []).includes(date)) return 'Field closed';
+    if ((s.closedDays || []).map(Number).includes(parseDate(date).getDay())) return `Field closed ${DAY_LONG[parseDate(date).getDay()]}s`;
+    return '';
+  }
+  // One day on the field, for the phone month and its day sheet: each
+  // block with what's in it, whether the league closed the night, and
+  // which teams' own rules rule the night out.
+  function dayPlan(state, d) {
+    const s = state.settings, inSeason = d >= s.seasonStart && d <= s.seasonEnd;
+    const closed = inSeason ? closedWhy(s, d) : '';
+    const blocks = closed ? blocksFor(Object.assign({}, s, { blackouts: [], closedDays: [] }), d) : blocksFor(s, d);
+    const items = blocks.map(b => {
+      const key = `${d}/${b.start}`, slot = slotAt(state.slots, key);
+      return { key, start: b.start, end: slot && slot.kind === 'practice' && slot.mins ? addMins(b.start, slot.mins) : b.end, b, slot, closed: !slot && !!closed };
+    });
+    flatSlots({ [d]: (state.slots || {})[d] || {} }).filter(x => !blocks.some(b => b.start === x.time)).forEach(x => {
+      items.push({ key: x.key, start: x.time, end: addMins(x.time, Number(x.mins) || 60), b: { start: x.time, end: x.time }, slot: slotAt(state.slots, x.key) });
+    });
+    items.sort((a, b) => a.start.localeCompare(b.start));
+    return { d, inSeason, closed, items, off: Object.keys(state.teams).filter(id => isOff(state.unavail, id, d)) };
+  }
   function blocksFor(settings, date, anyDate) {
     const s = settings || DEFAULT_SETTINGS;
     if (!anyDate) {
       if (s.seasonStart && date < s.seasonStart) return [];
       if (s.seasonEnd && date > s.seasonEnd) return [];
-      if ((s.blackouts || []).includes(date)) return [];
+      if (closedWhy(s, date)) return [];
     }
     const list = (s.blocks && s.blocks[parseDate(date).getDay()]) || [];
     return list.filter(b => b && validTime(b.start) && validTime(b.end) && b.end > b.start)
@@ -420,6 +492,8 @@
       ? `${teamName(state, req.to)} swapped ${fmtKey(req.want, state.settings, want)} for ${fmtKey(req.give, state.settings, give)} with ${teamName(state, req.from)}.`
       : `${teamName(state, req.to)} gave ${fmtKey(req.want, state.settings, want)} to ${teamName(state, req.from)}.`;
     u[path.inboxItem(req.from, ids[0])] = { text: `Yes: ${what}`, from: req.to, field: fieldId, kind: 'answer', at: now };
+    // The answering team's other coaches see it too.
+    u[path.inboxItem(req.to, ids[4] || `${ids[0]}t`)] = { text: `You said yes: ${what}`, from: req.to, field: fieldId, kind: 'answer', read: true, at: now };
     u[path.logItem(fieldId, ids[1])] = { text: what, team: req.to, at: now };
     // A visiting team that isn't part of the trade hears who it plays now.
     [[req.want, newWant], [req.give, newGive]].forEach(([key, rec], i) => {
@@ -438,6 +512,9 @@
     [0, 1, 2, 3, 4, 5, 6].forEach(i => { s.blocks[i] = Array.isArray(s.blocks[i]) ? s.blocks[i] : Object.values(s.blocks[i] || {}); });
     if (saved && saved.blocks) [0, 1, 2, 3, 4, 5, 6].forEach(i => { if (!(i in saved.blocks)) s.blocks[i] = []; });
     s.blackouts = Array.isArray(s.blackouts) ? s.blackouts : Object.values(s.blackouts || {});
+    s.closedDays = (Array.isArray(s.closedDays) ? s.closedDays : Object.values(s.closedDays || {})).map(Number).filter(n => n >= 0 && n <= 6);
+    s.closedNote = String(s.closedNote || '');
+    s.cbFacility = String(s.cbFacility || ''); s.cbSpace = String(s.cbSpace || '');
     s.firstPick = String(s.firstPick || ''); s.firstPickUntil = String(s.firstPickUntil || '');
     ['homeGames', 'practiceMin', 'practiceMax', 'minPractices', 'practicesPerWeek', 'planTeams'].forEach(k => { s[k] = Number(s[k]) || 0; });
     s.placeholder = !saved || saved.placeholder === true; // saved by the board = real settings
@@ -469,6 +546,8 @@
   function csvCell(v) { const t = String(v == null ? '' : v); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }
   function toCsv(header, rows) { return [header].concat(rows).map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n'; }
   const gcName = (state, id) => ((state.teams[id] || {}).gcName || '').trim() || teamName(state, id);
+  const cbCode = (state, id) => ((state.teams[id] || {}).cbCode || '').trim();
+  const cbPlace = (state, field) => ({ facility: state.settings.cbFacility || field.name, space: state.settings.cbSpace || field.name });
   // Every booking on the given fields, split into games and practices.
   // seasons = [{fieldId, field, state}]. Games with no field-team visitor
   // can't go through GameChanger's importer (no TBD opponents there), so
@@ -479,11 +558,12 @@
       flatSlots(state.slots).forEach(x => {
         const b = blocksFor(state.settings, x.date, true).find(k => k.start === x.time);
         if (x.kind === 'game') {
-          const g = { fieldId, date: x.date, start: x.time, duration: b ? toMins(b.end) - toMins(b.start) : 120, location: field.name, homeId: x.team, awayId: x.oppTeam || '', home: gcName(state, x.team), away: x.oppTeam ? gcName(state, x.oppTeam) : (x.opp || ''), key: x.key };
+          const g = { fieldId, date: x.date, start: x.time, duration: b ? toMins(b.end) - toMins(b.start) : 120, location: field.name, homeId: x.team, awayId: x.oppTeam || '', home: gcName(state, x.team), away: x.oppTeam ? gcName(state, x.oppTeam) : (x.opp || ''), key: x.key,
+            cb: cbPlace(state, field), homeCode: cbCode(state, x.team), awayCode: x.oppTeam ? cbCode(state, x.oppTeam) : '', homeName: teamName(state, x.team), awayName: x.oppTeam ? teamName(state, x.oppTeam) : (x.opp || '') };
           if (x.oppTeam) games.push(g); else skipped.push(g);
         } else {
           const mins = Number(x.mins) || (b ? toMins(b.end) - toMins(b.start) : 60);
-          practices.push({ fieldId, teamId: x.team, team: teamName(state, x.team), date: x.date, start: x.time, end: addMins(x.time, mins), mins, field: field.name, note: x.note || '' });
+          practices.push({ fieldId, teamId: x.team, team: teamName(state, x.team), date: x.date, start: x.time, end: addMins(x.time, mins), mins, field: field.name, note: x.note || '', cb: cbPlace(state, field), code: cbCode(state, x.team) });
         }
       });
     });
@@ -496,6 +576,28 @@
   const PRACTICE_HEADER = ['team', 'date', 'day', 'start', 'end', 'minutes', 'field', 'note'];
   function practicesCsv(list) {
     return toCsv(PRACTICE_HEADER, list.map(p => [p.team, p.date, DAY_SHORT[parseDate(p.date).getDay()], fmtTime(p.start), fmtTime(p.end), p.mins, p.field, p.note]));
+  }
+
+  /* The LYBS website runs on Crossbar. Its schedule upload (Dashboard >
+     Scheduler > Upload, an Excel sheet) takes, per Crossbar's help pages:
+     Facility, the field inside it, Date as MM/DD/YYYY, Start Time like
+     8:00 PM, End Time or Duration in Minutes, teams in Team1..Team20 by
+     each team's Upload Code, and an Opponent column that marks a slot as
+     a game. Not on those pages: the exact header text (Crossbar asks you
+     to match columns on upload), whether a .csv goes in as well as Excel,
+     and whether a row with no Opponent is read as a practice. */
+  const CB_HEADER = ['Facility', 'Field', 'Date', 'Start Time', 'End Time', 'Duration in Minutes', 'Team1', 'Team2', 'Opponent', 'Notes'];
+  const mdy = date => { const [y, m, d] = date.split('-'); return `${m}/${d}/${y}`; };
+  // One row per booking, games and practices together in date order.
+  function crossbarCsv(games, practices) {
+    const rows = [];
+    games.forEach(g => rows.push({ sort: g.date + g.start, r: [g.cb.facility, g.cb.space, mdy(g.date), fmtTime(g.start), fmtTime(addMins(g.start, g.duration)), g.duration, g.homeCode || g.homeName, g.awayCode || (g.awayId ? g.awayName : ''), g.awayName, `${g.homeName} vs ${g.awayName || 'TBD'}`] }));
+    practices.forEach(p => rows.push({ sort: p.date + p.start, r: [p.cb.facility, p.cb.space, mdy(p.date), fmtTime(p.start), fmtTime(p.end), p.mins, p.code || p.team, '', '', `${p.team} practice${p.note ? ': ' + p.note : ''}`] }));
+    return toCsv(CB_HEADER, rows.sort((a, b) => a.sort.localeCompare(b.sort)).map(x => x.r));
+  }
+  // A team's share of the season: its home and away games, its practices.
+  function forTeam(r, id) {
+    return { games: r.games.filter(g => g.homeId === id || g.awayId === id), practices: r.practices.filter(p => p.teamId === id), skipped: r.skipped.filter(g => g.homeId === id) };
   }
 
   /* ---------- Bringing in a coach's schedule (board) ----------
@@ -686,6 +788,14 @@
     opts = opts || {};
     el.innerHTML = '<div class="emptyState">Loading&hellip;</div>';
     const fields = await loadFields();
+    // A coach sees just the field their team plays on.
+    if (opts.isCoach && opts.teamId && !opts.isBoard && view.coachFor !== opts.teamId) {
+      view.coachFor = opts.teamId;
+      const live = Object.keys(fields).filter(id => fields[id].live);
+      const teamsOn = await Promise.all(live.map(id => window.dbGet(path.teams(id)).catch(() => null)));
+      const home = live.find((id, i) => teamsOn[i] && teamsOn[i][opts.teamId]);
+      if (home && home !== view.fieldId) { view.fieldId = home; view.monday = null; }
+    }
     if (!fields[view.fieldId] || (!fields[view.fieldId].live && !opts.isBoard)) {
       view.fieldId = Object.keys(fields).find(id => fields[id].live) || 'fitz-softball';
     }
@@ -716,7 +826,7 @@
     const incoming = me ? pending.filter(([, r]) => r.to === me) : [];
     const outgoing = me ? pending.filter(([, r]) => r.from === me) : [];
 
-    const fieldChips = Object.keys(fields).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99))
+    const fieldChips = me && !opts.isBoard ? '' : Object.keys(fields).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99))
       .filter(id => fields[id].live || opts.isBoard)
       .map(id => `<button class="fsChip ${id === fieldId ? 'fsChipOn' : ''}" data-field="${esc(id)}">${esc(fields[id].name)}${fields[id].live ? '' : ' <span class="fsSoon">off</span>'}</button>`).join('');
     const comingSoon = Object.values(fields).filter(f => !f.live).map(f => f.name);
@@ -753,7 +863,7 @@
     if (incoming.length || outgoing.length) {
       html += `<div class="detailCard fsReqCard"><div class="sectionLabel">Requests</div>
         ${incoming.map(([rid, r]) => `<div class="fsReq">
-          <div><b>${esc(teamName(state, r.from))}</b> ${r.give ? `wants to swap their <b>${esc(fmtKey(r.give, s, slotAt(state.slots, r.give)))}</b> for your <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>` : `asks for your <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>`}${r.note ? `<div class="helpText">“${esc(r.note)}”</div>` : ''}</div>
+          <div><b>${esc(teamName(state, r.from))}</b> ${r.give ? `wants to swap their <b>${esc(fmtKey(r.give, s, slotAt(state.slots, r.give)))}</b> for your <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>` : `asks for your <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>`}${r.why && SWAP_WHY[r.why] ? `<div class="helpText">Why: ${esc(SWAP_WHY[r.why])}</div>` : ''}${r.note ? `<div class="helpText">“${esc(r.note)}”</div>` : ''}</div>
           <div class="fsReqBtns"><button class="btn btnSmall" data-accept="${esc(rid)}">${r.give ? 'Swap' : 'Give it'}</button><button class="btn btnSmall btnGhost" data-decline="${esc(rid)}">No thanks</button></div>
         </div>`).join('')}
         ${outgoing.map(([rid, r]) => `<div class="fsReq">
@@ -772,36 +882,60 @@
     else if (view.panel === 'import' && opts.isBoard) html += importHtml(state);
     else if (view.panel === 'export' && opts.isBoard) html += '<div data-export-slot><div class="emptyState">Loading the season&hellip;</div></div>';
 
-    if (comingSoon.length && !opts.isBoard) html += `<p class="helpText fsFoot">Coming to Field Time later: ${esc(comingSoon.join(', '))}.</p>`;
+    if (comingSoon.length && !opts.isBoard && !me) html += `<p class="helpText fsFoot">Coming to Field Time later: ${esc(comingSoon.join(', '))}.</p>`;
     el.innerHTML = html;
     wire(el, opts, fields, state, inbox, me);
+    fillWeather(el, field);
   }
 
   function weekHtml(state, me, opts, cap, myCount) {
     const s = state.settings, t = today();
     const days = weekDates(view.monday);
-    const rows = days.map(d => {
-      const blocks = blocksFor(s, d);
+    // A calendar grid: days across the top, the field's time blocks down
+    // the side, each booking in its slot. Sideways scroll on a phone.
+    const cols = days.map(d => {
+      const closed = d >= s.seasonStart && d <= s.seasonEnd ? closedWhy(s, d) : '';
+      const blocks = closed ? blocksFor(Object.assign({}, s, { blackouts: [], closedDays: [] }), d) : blocksFor(s, d);
       const extra = flatSlots({ [d]: (state.slots[d] || {}) }).filter(x => !blocks.some(b => b.start === x.time)); // booked before a block time changed
-      if (!blocks.length && !extra.length) {
-        const why = (s.blackouts || []).includes(d) ? 'Field closed' : (d < s.seasonStart || d > s.seasonEnd ? 'Outside the season' : 'No field time');
-        return `<div class="fsDay fsDayEmpty"><div class="fsDayName">${esc(fmtDay(d))}</div><div class="helpText">${why}</div></div>`;
-      }
+      const cells = {};
+      blocks.forEach(b => { const slot = slotAt(state.slots, `${d}/${b.start}`); cells[b.start] = { b, slot, closed: !slot && closed }; });
+      extra.forEach(x => { cells[x.time] = { b: { start: x.time, end: x.time }, slot: x }; });
+      const why = Object.keys(cells).length ? '' : ((s.blackouts || []).includes(d) ? 'Field closed' : (d < s.seasonStart || d > s.seasonEnd ? 'Outside the season' : 'No field time'));
       const off = Object.keys(state.teams).filter(id => isOff(state.unavail, id, d));
-      const offNote = off.length ? `<div class="helpText fsOff">Can’t do tonight: ${off.map(id => esc(teamName(state, id))).join(', ')}</div>` : '';
-      const cells = blocks.map(b => ({ b, slot: slotAt(state.slots, `${d}/${b.start}`) }))
-        .concat(extra.map(x => ({ b: { start: x.time, end: x.time }, slot: x })));
-      return `<div class="fsDay ${d === t ? 'fsToday' : ''}"><div class="fsDayName">${esc(fmtDay(d))}${offNote}</div><div class="fsBlocks">${cells.map(({ b, slot }) => {
-        const key = `${d}/${b.start}`, past = d < t;
-        const label = slot && slot.kind === 'practice' && slot.mins ? fmtRange({ start: b.start, end: addMins(b.start, slot.mins) }) : (b.end === b.start ? fmtTime(b.start) : fmtRange(b));
-        const openAs = b.kinds && b.kinds.length === 1 ? (b.kinds[0] === 'game' ? 'Open · games' : 'Open · practice') : 'Open';
-        if (!slot) return `<button class="fsBlock fsOpen" data-key="${esc(key)}" ${past ? 'disabled' : ''}><span class="fsTime">${esc(label)}</span><span class="fsWho">${past ? '—' : (me && isOff(state.unavail, me, d) ? 'Open · you’re off' : openAs)}</span></button>`;
-        const team = state.teams[slot.team] || { name: slot.team, color: '#7E8284' };
-        const mine = involves(slot, me);
-        const what = gameLabel(state, slot, me);
-        return `<button class="fsBlock ${mine ? 'fsMine' : 'fsTaken'}" data-key="${esc(key)}" style="--fs-team:${esc(team.color)}"><span class="fsTime">${esc(label)}${slot.locked ? ' \u{1F512}' : ''}</span><span class="fsWho">${esc(team.name)}</span><span class="fsWhat">${esc(what)}</span></button>`;
-      }).join('')}</div></div>`;
+      return { d, cells, why, off, closed };
+    });
+    const times = Array.from(new Set([].concat(...cols.map(c => Object.keys(c.cells))))).sort();
+    // Each cell stacks a short team code and what it is, so all 7 days fit a
+    // phone; wider screens show the full names. Tap a block for everything.
+    const both = (short, full) => `<span class="fsShort">${short}</span><span class="fsFull">${full}</span>`;
+    const cellHtml = (d, c) => {
+      if (!c) return '<div class="fsCalCell fsCalNone"></div>';
+      const { b, slot } = c, key = `${d}/${b.start}`, past = d < t;
+      const label = slot && slot.kind === 'practice' && slot.mins ? fmtRange({ start: b.start, end: addMins(b.start, slot.mins) }) : (b.end === b.start ? fmtTime(b.start) : fmtRange(b));
+      if (c.closed) return `<div class="fsCalCell"><div class="fsBlock fsClosed" aria-label="${esc(`${fmtDay(d)} ${label}: ${c.closed}`)}">${both('✕', 'Closed')}</div></div>`;
+      const meOff = !slot && me && isOff(state.unavail, me, d);
+      const openAs = b.kinds && b.kinds.length === 1 ? (b.kinds[0] === 'game' ? 'Open · games' : 'Open · practice') : 'Open';
+      const othersOff = !slot && !meOff ? Object.keys(state.teams).filter(id => id !== me && isOff(state.unavail, id, d)) : [];
+      if (!slot) return `<div class="fsCalCell"><button class="fsBlock fsOpen ${meOff ? 'fsYouOff' : ''}" data-key="${esc(key)}" ${past ? 'disabled' : ''} aria-label="${esc(`${fmtDay(d)} ${label}: ${meOff ? 'you can’t do this night' : openAs}`)}">${past ? '—' : (meOff ? both('Off', 'You’re off') : both('Open', esc(openAs)))}${othersOff.length && !past ? `<span class="fsLikely" title="${esc(othersOff.map(id => teamName(state, id)).join(', '))} can’t do this night">${both('•', `${esc(othersOff.map(id => teamName(state, id)).join(', '))} off`)}</span>` : ''}<span class="fsFull fsTime">${esc(label)}</span></button></div>`;
+      const team = state.teams[slot.team] || { name: slot.team, color: '#7E8284' };
+      const mine = involves(slot, me), what = gameLabel(state, slot, me);
+      const kindShort = slot.kind === 'game' ? (me && slot.oppTeam === me ? 'Away' : 'Game') : 'Prac';
+      return `<div class="fsCalCell"><button class="fsBlock ${mine ? 'fsMine' : 'fsTaken'}" data-key="${esc(key)}" style="--fs-team:${esc(team.color)}" aria-label="${esc(`${fmtDay(d)} ${label}: ${team.name}, ${what}`)}"><span class="fsWho">${both(esc(shortName(state, slot.team)), esc(team.name))}${slot.locked ? ' \u{1F512}' : ''}</span><span class="fsWhat">${both(kindShort, esc(what))}</span><span class="fsFull fsTime">${esc(label)}</span></button></div>`;
+    };
+    const head = cols.map(c => {
+      const dt = parseDate(c.d);
+      return `<div class="fsCalHead ${c.d === t ? 'fsToday' : ''} ${c.why || c.closed ? 'fsCalDim' : ''} ${c.closed ? 'fsHeadClosed' : ''} ${c.off.length && !c.closed ? 'fsHeadOff' : ''}"><div class="fsDayName">${DAY_SHORT[dt.getDay()]}</div><div class="fsDayNum">${dt.getDate()}</div><span class="fsWx" data-wx="${c.d}"></span></div>`;
     }).join('');
+    // What's off this week, in words under the grid.
+    const offLines = [];
+    const closedDays = cols.filter(c => c.closed);
+    if (closedDays.length) offLines.push(`<div><span class="fsTag fsTagClosed">Field closed</span> ${closedDays.map(c => esc(DAY_SHORT[parseDate(c.d).getDay()])).join(', ')}${s.closedNote ? ` · ${esc(s.closedNote)}` : ''}. Set by the league; nobody can book until it’s cleared.</div>`);
+    const offBy = {};
+    cols.filter(c => !c.closed && !c.why).forEach(c => c.off.forEach(id => { (offBy[id] = offBy[id] || []).push(DAY_SHORT[parseDate(c.d).getDay()]); }));
+    Object.keys(offBy).forEach(id => offLines.push(`<div><span class="fsTag fsTagOff">Can’t do</span> ${esc(teamName(state, id))}${id === me ? ' (you)' : ''}: ${offBy[id].join(', ')}. ${id === me ? 'Your team’s rule; the field stays open for others.' : 'Their own rule, so those nights are more likely open (• on the week).'}</div>`));
+    const offKey = offLines.length ? `<div class="fsCalKey helpText">${offLines.join('')}</div>` : '';
+    const body = times.map(tm => `<div class="fsCalTime">${esc(shortTime(tm))}</div>${cols.map(c => cellHtml(c.d, c.cells[tm])).join('')}`).join('');
+    const rows = `<div class="fsCal"><div class="fsCalGrid"><div class="fsCalTime fsCalCorner"></div>${head}${body}</div></div>${offKey}${times.length ? '' : '<div class="emptyState">No field time this week.</div>'}`;
     return `
       <div class="fsWeekNav">
         <button class="calNavBtn" data-week="-1" aria-label="Previous week">‹</button>
@@ -810,17 +944,91 @@
       </div>
       ${me ? `<div class="helpText fsCap">${esc(teamName(state, me))}: ${cap ? `${myCount} of ${cap} practices this week` : `${myCount} practice${myCount === 1 ? '' : 's'} this week`}${s.homeGames ? ` · ${gameCount(state.slots, me)} of ${s.homeGames} home games booked` : ''}.</div>` : ''}
       ${!me && !opts.isBoard ? '<div class="helpText fsCap">Coaches of the teams on this field can book here. Everyone else can see who has the field.</div>' : ''}
-      <div class="fsWeek">${rows}</div>
-      ${me || opts.isBoard ? '<p class="helpText">Tap an open block to book it. For a home game, pick the visiting team; it shows on their schedule too. Tap another team’s block to ask for it or offer a swap.</p>' : ''}`;
+      <div class="fsWideOnly">${rows}
+      ${me || opts.isBoard ? '<p class="helpText">Tap an open block to book it. For a home game, pick the visiting team; it shows on their schedule too. Tap another team’s block to ask for it or offer a swap.</p>' : ''}</div>
+      <div class="fsPhoneOnly">${fieldMonthHtml(state, me, opts)}</div>`;
   }
 
+  // On a phone, the field's month: each day shows a thin bar per block,
+  // placed by time of day (earlier higher), in the team's color, faint
+  // when open. Tap a day for its sheet: book an open time, or tap
+  // another team's booking to request a swap.
+  const SWAP_WHY = { reschedule: 'A game was rescheduled', makeup: 'Makeup game', weather: 'Weather', other: 'Something else' };
+  function fieldMonthHtml(state, me, opts) {
+    const s = state.settings, t = today();
+    if (!view.fmonth) view.fmonth = addDays(view.monday, 3).slice(0, 7);
+    const [y, m] = view.fmonth.split('-').map(Number);
+    const first = `${view.fmonth}-01`, start = mondayOf(first);
+    const days = [];
+    for (let d = start; days.length < 42; d = addDays(d, 1)) { days.push(d); if (days.length % 7 === 0 && addDays(d, 1).slice(0, 7) !== view.fmonth && d >= first) break; }
+    const plans = days.map(d => dayPlan(state, d));
+    const spans = [].concat(...plans.map(p => p.items.map(i => [toMins(i.start), Math.max(toMins(i.end), toMins(i.start) + 30)])));
+    const lo = spans.length ? Math.min(...spans.map(x => x[0])) : 9 * 60, hi = spans.length ? Math.max(...spans.map(x => x[1])) : 21 * 60;
+    const range = Math.max(hi - lo, 60);
+    const cells = plans.map(p => {
+      const d = p.d, out = d.slice(0, 7) !== view.fmonth, past = d < t;
+      const meOff = me && p.off.includes(me), othersOff = p.off.filter(id => id !== me);
+      const booked = p.items.filter(i => i.slot), open = p.items.filter(i => !i.slot && !i.closed);
+      const bars = p.closed && !booked.length ? '<span class="fsFmX">✕</span>' : p.items.filter(i => !i.closed).map(i => {
+        const top = ((toMins(i.start) - lo) / range) * 100, h = Math.max(((toMins(i.end) - toMins(i.start)) / range) * 100, 8);
+        if (!i.slot) return `<span class="fsFmBar fsFmOpen" style="top:${top.toFixed(1)}%;height:${h.toFixed(1)}%"></span>`;
+        const team = state.teams[i.slot.team] || { color: '#7E8284' };
+        return `<span class="fsFmBar ${i.slot.kind === 'game' ? 'fsFmGame' : ''} ${involves(i.slot, me) ? 'fsFmMine' : ''}" style="top:${top.toFixed(1)}%;height:${h.toFixed(1)}%;--fs-team:${esc(team.color)}"></span>`;
+      }).join('');
+      const says = [p.closed ? p.closed : '', booked.length ? plural(booked.length, 'booking') : '', open.length && !past ? `${open.length} open` : '', meOff ? 'your team can’t do this night' : '', othersOff.length ? `${othersOff.map(id => teamName(state, id)).join(', ')} can’t do this night` : ''].filter(Boolean).join(', ');
+      return `<button class="fsMonDay fsFmDay ${out ? 'fsMonOut' : ''} ${d === t ? 'fsToday' : ''} ${p.closed ? 'fsFmClosed' : ''} ${meOff ? 'fsFmMeOff' : ''} ${!p.inSeason ? 'fsFmOff' : ''}" data-fday="${esc(d)}" aria-label="${esc(`${fmtDay(d)}: ${says || (p.inSeason ? 'no field time' : 'outside the season')}`)}"><span class="fsMonNum">${parseDate(d).getDate()}<span class="fsWx" data-wx="${d}"></span></span><span class="fsFmBars">${bars}</span>${othersOff.length && !p.closed && open.length && !past ? '<span class="fsFmDot" aria-hidden="true">•</span>' : ''}</button>`;
+    }).join('');
+    const closedSome = plans.some(p => p.closed && p.d.slice(0, 7) === view.fmonth);
+    return `<div class="fsWeekNav">
+        <button class="calNavBtn" data-fmonth="-1" aria-label="Previous month">‹</button>
+        <div class="fsWeekLabel">${MONTH_LONG[m - 1]} ${y}</div>
+        <button class="calNavBtn" data-fmonth="1" aria-label="Next month">›</button>
+      </div>
+      <div class="fsMon fsFm"><div class="fsMonHead">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<span>${d}</span>`).join('')}</div><div class="fsMonGrid">${cells}</div></div>
+      <div class="fsCalKey helpText"><div><span class="fsFmKeyBar"></span> booked, in the team’s color, earlier times higher · <span class="fsFmKeyBar fsFmOpen"></span> open${closedSome ? ' · <span class="fsTag fsTagClosed">✕</span> field closed by the league' : ''} · <span class="fsLikely">•</span> a team can’t do that night, so it’s more likely open</div></div>
+      ${me || opts.isBoard ? '<p class="helpText">Tap a day to see what’s booked and book an open time. Tap another team’s practice to request a swap.</p>' : '<p class="helpText">Tap a day to see who has the field.</p>'}`;
+  }
+
+  // My bookings: a month calendar of the team's practices and games (all
+  // bookings for the board); tap a day to see them under it.
   function mineHtml(state, me) {
     const t = today();
-    const list = flatSlots(state.slots).filter(x => x.date >= t && (!me || involves(x, me)));
-    if (!list.length) return `<div class="emptyState">${me ? 'No upcoming bookings yet. Tap an open block on the Week view.' : 'Nothing booked yet.'}</div>`;
-    return `<div class="detailCard">${list.map(x => `<div class="listRow" data-key="${esc(x.key)}" role="button" tabindex="0"><div class="listRowMain">
+    const list = flatSlots(state.slots).filter(x => !me || involves(x, me));
+    if (!view.month) {
+      const next = list.filter(x => x.date >= t).map(x => x.date).sort()[0];
+      view.month = (next || (t < state.settings.seasonStart ? state.settings.seasonStart : t)).slice(0, 7);
+    }
+    const [y, m] = view.month.split('-').map(Number);
+    const first = `${view.month}-01`, start = mondayOf(first);
+    const byDay = {};
+    list.forEach(x => { (byDay[x.date] = byDay[x.date] || []).push(x); });
+    if (!view.day || view.day.slice(0, 7) !== view.month) view.day = Object.keys(byDay).filter(d => d.slice(0, 7) === view.month && d >= t).sort()[0] || Object.keys(byDay).filter(d => d.slice(0, 7) === view.month).sort()[0] || '';
+    const days = [];
+    for (let d = start; days.length < 42; d = addDays(d, 1)) { days.push(d); if (days.length % 7 === 0 && addDays(d, 1).slice(0, 7) !== view.month && d >= first) break; }
+    const chip = x => {
+      const team = state.teams[x.team] || { color: '#7E8284' };
+      const k = x.kind === 'game' ? (me && x.oppTeam === me ? '@' : 'G') : 'P';
+      return `<span class="fsMonChip ${x.kind === 'game' ? 'fsMonGame' : ''}" style="--fs-team:${esc(team.color)}">${me ? k : esc(shortName(state, x.team))}</span>`;
+    };
+    const cells = days.map(d => {
+      const items = (byDay[d] || []).sort((a, b) => a.time.localeCompare(b.time));
+      const out = d.slice(0, 7) !== view.month;
+      return `<button class="fsMonDay ${out ? 'fsMonOut' : ''} ${d === t ? 'fsToday' : ''} ${d === view.day ? 'fsMonSel' : ''}" data-mday="${esc(d)}" aria-label="${esc(fmtDay(d))}: ${items.length} booking${items.length === 1 ? '' : 's'}"><span class="fsMonNum">${parseDate(d).getDate()}<span class="fsWx" data-wx="${d}"></span></span><span class="fsMonChips">${items.slice(0, 3).map(chip).join('')}${items.length > 3 ? `<span class="fsMonMore">+${items.length - 3}</span>` : ''}</span></button>`;
+    }).join('');
+    const inMonth = list.filter(x => x.date.slice(0, 7) === view.month);
+    const dayList = (byDay[view.day] || []).sort((a, b) => a.time.localeCompare(b.time));
+    const detail = view.day ? `<div class="detailCard"><div class="sectionLabel">${esc(fmtDay(view.day))}</div>${dayList.length ? dayList.map(x => `<div class="listRow" data-key="${esc(x.key)}" role="button" tabindex="0"><div class="listRowMain">
       <div class="listRowTitle">${esc(fmtKey(x.key, state.settings, x))}</div>
-      <div class="listRowSub">${me ? '' : esc(teamName(state, x.team)) + ' · '}${esc(gameLabel(state, x, me))}${x.locked ? ' · locked by the league' : ''}</div></div></div>`).join('')}</div>`;
+      <div class="listRowSub">${me ? '' : esc(teamName(state, x.team)) + ' · '}${esc(gameLabel(state, x, me))}${x.locked ? ' · locked by the league' : ''}</div></div></div>`).join('') : '<p class="helpText">Nothing booked this day.</p>'}</div>` : '';
+    return `<div class="fsWeekNav">
+        <button class="calNavBtn" data-month="-1" aria-label="Previous month">‹</button>
+        <div class="fsWeekLabel">${MONTH_LONG[m - 1]} ${y}</div>
+        <button class="calNavBtn" data-month="1" aria-label="Next month">›</button>
+      </div>
+      <div class="helpText fsCap">${plural(inMonth.filter(x => x.kind === 'practice').length, 'practice')}, ${plural(inMonth.filter(x => x.kind === 'game').length, 'game')} this month.${me ? ' P practice · G home game · @ away game.' : ''} Tap a day.</div>
+      <div class="fsMon"><div class="fsMonHead">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<span>${d}</span>`).join('')}</div><div class="fsMonGrid">${cells}</div></div>
+      ${detail}
+      ${list.length ? '' : `<div class="emptyState">${me ? 'No bookings yet. Tap an open block on the Week view.' : 'Nothing booked yet.'}</div>`}`;
   }
   function inboxHtml(inbox) {
     const list = Object.entries(inbox).filter(([, n]) => n).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 40);
@@ -851,7 +1059,7 @@
     const dates = Object.keys(u.dates || {}).sort().join('\n');
     return `<div class="detailCard fsSettings">
       <div class="sectionLabel">Nights ${esc(teamName(state, me))} can’t do</div>
-      <p class="helpText">Every coach on this field sees these on the week, so nobody books you a game then. You can’t book these nights either until you clear them.</p>
+      <p class="helpText">Your team’s own rules, like no Monday nights. They don’t close the field: every coach here sees these nights on the week as open for other teams, nobody books you a game then, and a schedule the league brings in skips them. You can’t book these nights either until you clear them.</p>
       <div class="fsOffDays">${days}</div>
       <label class="fsSetRow fsSetCol">Single dates (one per line, YYYY-MM-DD)<textarea rows="3" data-off-dates>${esc(dates)}</textarea></label>
       <label class="fsSetRow fsSetCol">Why, if you want to say (everyone on the field sees this)<input data-off-note maxlength="80" value="${esc(u.note || '')}" placeholder="e.g. coach works late"></label>
@@ -893,19 +1101,32 @@
   }
   function exportHtml(seasons) {
     const r = seasonRows(seasons);
-    const teams = Array.from(new Set(r.practices.map(p => p.teamId + '|' + p.team)));
+    const teams = [];
+    seasons.forEach(({ state }) => Object.keys(state.teams).forEach(id => { if (!teams.some(t => t.id === id)) teams.push({ id, name: teamName(state, id), cb: cbCode(state, id) }); }));
+    const buttons = (attr, has) => `<div class="detailActions fsDlRow"><button class="btn btnSmall" ${attr}="" ${has(null) ? '' : 'disabled'}>All teams</button>${teams.map(t => `<button class="btn btnSmall btnGhost" ${attr}="${esc(t.id)}" ${has(t.id) ? '' : 'disabled'}>${esc(t.name)}</button>`).join('')}</div>`;
+    const gamesFor = id => (id ? forTeam(r, id).games : r.games).length > 0;
+    const pracFor = id => (id ? forTeam(r, id).practices : r.practices).length > 0;
+    const anyFor = id => gamesFor(id) || pracFor(id) || (id ? forTeam(r, id).skipped : r.skipped).length > 0;
+    const noCode = teams.filter(t => !t.cb).map(t => t.name);
+    const noPlace = seasons.filter(x => !x.state.settings.cbFacility).map(x => x.field.name);
     return `<div class="detailCard fsSettings">
       <div class="sectionLabel">Season export</div>
-      <p>${r.games.length} game${r.games.length === 1 ? '' : 's'} and ${r.practices.length} practice${r.practices.length === 1 ? '' : 's'} on ${seasons.map(x => esc(x.field.name)).join(', ') || 'no fields'}.</p>
-      <div class="sectionLabel">Games, for GameChanger</div>
-      <p class="helpText">On web.gc.com, your Organization’s schedule: Add Games, then Import Teams’ Schedule from Spreadsheet. Org admins only; it creates head-to-head games on both teams’ schedules. Every team must already be in the Organization.</p>
-      <div class="detailActions"><button class="btn btnSmall" data-dl-games ${r.games.length ? '' : 'disabled'}>Download games (CSV)</button></div>
+      <p>${plural(r.games.length, 'game')} and ${plural(r.practices.length, 'practice')} on ${seasons.map(x => esc(x.field.name)).join(', ') || 'no fields'}, with every accepted swap and change as it stands now. One tap per file; each team’s file has its home and away games.</p>
+      <div class="sectionLabel">GameChanger: games</div>
+      <p class="helpText">On web.gc.com, your Organization’s schedule: Add Games, then Import Teams’ Schedule from Spreadsheet. Org admins only; it puts each game on both teams’ schedules. Every team must already be in the Organization.</p>
+      ${buttons('data-dl-games', gamesFor)}
       <table class="fsCols"><tr><th>Column</th><th>What goes in</th><th></th></tr>${GC_COLUMNS.map(c => `<tr><td>${esc(c.header)}</td><td>${esc(c.note)}</td><td>${c.confirmed ? '' : '<span class="fsSoon">check</span>'}</td></tr>`).join('')}</table>
-      <p class="helpText">“check” = not confirmed on GameChanger’s help pages. Compare with the header row of GameChanger’s own template before the first import.</p>
+      <p class="helpText">“check” = not confirmed on GameChanger’s help pages. Compare with GameChanger’s own Download Formatted CSV before the first import. A game is in both teams’ files, so bring each game in once: the All teams file, or one team’s file at a time.</p>
       ${r.skipped.length ? `<p class="helpText">Left out (no visiting team from these fields, and GameChanger doesn’t take TBD): ${r.skipped.map(g => esc(`${fmtDay(g.date)} ${fmtTime(g.start)} ${g.home}${g.away ? ' vs ' + g.away : ''}`)).join('; ')}.</p>` : ''}
-      <div class="sectionLabel">Practices, one list per team</div>
-      <p class="helpText">GameChanger’s importer takes games only, so practices go into each team’s schedule one at a time from these lists: date, start, end, minutes and field.</p>
-      <div class="detailActions"><button class="btn btnSmall" data-dl-prac="" ${r.practices.length ? '' : 'disabled'}>All teams (CSV)</button>${teams.map(t => { const [id, name] = t.split('|'); return `<button class="btn btnSmall btnGhost" data-dl-prac="${esc(id)}">${esc(name)}</button>`; }).join('')}</div>
+      <div class="sectionLabel">GameChanger: practices</div>
+      <p class="helpText">GameChanger’s importer takes games only, so practices go into each team’s schedule from these lists: date, start, end, minutes and field.</p>
+      ${buttons('data-dl-prac', pracFor)}
+      <div class="sectionLabel">LYBS website (Crossbar)</div>
+      <p class="helpText">In Crossbar: Dashboard, Scheduler, Upload. Games and practices in one file, matched to teams by their Upload Codes and to the field by its Facility name. Crossbar asks you to match the columns when you upload.</p>
+      ${buttons('data-dl-cb', anyFor)}
+      ${noCode.length ? `<p class="helpText"><span class="fsSoon">check</span> No Crossbar upload code yet for ${esc(noCode.join(', '))}, so their names go in instead. Add the codes in Settings > Teams.</p>` : ''}
+      ${noPlace.length ? `<p class="helpText"><span class="fsSoon">check</span> No Crossbar facility name for ${esc(noPlace.join(', '))}, so the field’s name here goes in. Set it in Settings.</p>` : ''}
+      <p class="helpText">Not confirmed on Crossbar’s help pages: the exact column names, whether it takes this .csv as is (open it in Excel and save as .xlsx if it asks for Excel), and whether a row with no Opponent is read as a practice.</p>
     </div>`;
   }
   function download(name, text) {
@@ -954,11 +1175,22 @@
       <div class="sectionLabel">Weekly blocks</div>
       <p class="helpText">Each block is one booking. “Practice or game” holds a practice, or a home game between the game dates. Changing a time doesn’t move anything already booked.</p>
       ${dayRows}
+      <div class="sectionLabel">Field closed</div>
+      <p class="helpText">Every coach on this field sees these nights grayed out and can’t book them until you clear them here.</p>
+      <div class="fsOffDays">${[1, 2, 3, 4, 5, 6, 0].map(n => `<label class="fsOffDay"><input type="checkbox" data-closed-day="${n}" ${s.closedDays.includes(n) ? 'checked' : ''}> ${DAY_SHORT[n]}</label>`).join('')}</div>
+      <label class="fsSetRow fsSetCol">Why (coaches see this)<input data-set="closedNote" maxlength="80" value="${esc(s.closedNote)}" placeholder="e.g. Town rec uses the field"></label>
       <label class="fsSetRow fsSetCol">Field closed on (one date per line, YYYY-MM-DD)<textarea rows="3" data-set="blackouts">${esc((s.blackouts || []).join('\n'))}</textarea></label>
+      <label class="fsSetRow"><input type="checkbox" data-closed-all> Use these closed nights on every field</label>
+      <div class="sectionLabel">Names on the LYBS website</div>
+      <p class="helpText">For the website export. Use the Facility and field names exactly as they are set up in Crossbar.</p>
+      <div class="fsSetGrid">
+        <label>Crossbar facility<input data-set="cbFacility" maxlength="60" value="${esc(s.cbFacility)}" placeholder="e.g. Fitzgerald Fields"></label>
+        <label>Field in that facility<input data-set="cbSpace" maxlength="60" value="${esc(s.cbSpace)}" placeholder="e.g. Softball"></label>
+      </div>
       <div class="sectionLabel">Field photo</div>
       <div data-photo-slot></div>
       <div class="sectionLabel">Teams on this field</div>
-      <p class="helpText">The team id must match the team’s id in this app, so its coaches can book.</p>
+      <p class="helpText">The team id must match the team’s id in this app, so its coaches can book. The GameChanger name and the Crossbar upload code are for the season export.</p>
       <div class="fsTeamRows">${teams.map(([id, t]) => teamRow(id, t)).join('')}</div>
       <button class="btn btnSmall btnGhost" data-add-team>+ Team</button>
       <div class="detailActions"><button class="btn" data-save-settings>Save settings</button></div>
@@ -970,7 +1202,7 @@
     return `<span class="fsSetBlock"><input type="time" value="${esc(fromHHMM(b.start))}" data-b="start"><span>to</span><input type="time" value="${esc(fromHHMM(b.end))}" data-b="end">${kindSel}<button class="btn btnTiny btnGhost" data-del-block aria-label="Remove block">×</button></span>`;
   }
   function teamRow(id, t) {
-    return `<div class="fsTeamRow"><input data-t="name" placeholder="Team name" value="${esc(t.name || '')}"><input data-t="id" placeholder="team id" value="${esc(id)}" ${id ? 'readonly' : ''}><input data-t="division" placeholder="Division" value="${esc(t.division || '')}"><input data-t="gcName" placeholder="GameChanger name" title="The team’s name in the GameChanger Organization, for the games export" value="${esc(t.gcName || '')}"><input type="color" data-t="color" value="${esc(t.color || '#2E52E8')}"><button class="btn btnTiny btnGhost" data-del-team aria-label="Remove team">×</button></div>`;
+    return `<div class="fsTeamRow"><input data-t="name" placeholder="Team name" value="${esc(t.name || '')}"><input data-t="id" placeholder="team id" value="${esc(id)}" ${id ? 'readonly' : ''}><input data-t="division" placeholder="Division" value="${esc(t.division || '')}"><input data-t="gcName" placeholder="GameChanger name" title="The team’s name in the GameChanger Organization, for the games export" value="${esc(t.gcName || '')}"><input data-t="cbCode" placeholder="Crossbar upload code" title="The team’s Upload Code in Crossbar (Scheduler > Upload), for the website export" value="${esc(t.cbCode || '')}"><input type="color" data-t="color" value="${esc(t.color || '#2E52E8')}"><button class="btn btnTiny btnGhost" data-del-team aria-label="Remove team">×</button></div>`;
   }
 
   /* ---------- Actions ---------- */
@@ -979,7 +1211,21 @@
     const fieldId = view.fieldId;
     el.querySelectorAll('[data-field]').forEach(b => b.addEventListener('click', () => { view.fieldId = b.dataset.field; view.monday = null; view.actAs = null; rerender(); }));
     el.querySelectorAll('[data-panel]').forEach(b => b.addEventListener('click', () => { view.panel = b.dataset.panel; rerender(); }));
-    el.querySelectorAll('[data-week]').forEach(b => b.addEventListener('click', () => { view.monday = addDays(view.monday, 7 * Number(b.dataset.week)); draw(el, opts, fields, state, inbox); }));
+    el.querySelectorAll('[data-week]').forEach(b => b.addEventListener('click', () => { view.monday = addDays(view.monday, 7 * Number(b.dataset.week)); view.fmonth = addDays(view.monday, 3).slice(0, 7); draw(el, opts, fields, state, inbox); }));
+    el.querySelectorAll('[data-month]').forEach(b => b.addEventListener('click', () => {
+      const [y, m] = view.month.split('-').map(Number), d = new Date(y, m - 1 + Number(b.dataset.month), 1);
+      view.month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; view.day = '';
+      draw(el, opts, fields, state, inbox);
+    }));
+    el.querySelectorAll('[data-fmonth]').forEach(b => b.addEventListener('click', () => {
+      const [y, m] = view.fmonth.split('-').map(Number), d = new Date(y, m - 1 + Number(b.dataset.fmonth), 1);
+      view.fmonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      draw(el, opts, fields, state, inbox);
+    }));
+    el.querySelectorAll('[data-fday]').forEach(b => b.addEventListener('click', () => openDay(b.dataset.fday, opts, state, me, rerender)));
+    el.querySelectorAll('[data-mday]').forEach(b => b.addEventListener('click', () => {
+      view.day = b.dataset.mday; view.month = view.day.slice(0, 7); draw(el, opts, fields, state, inbox);
+    }));
     const actAs = el.querySelector('[data-act-as]');
     if (actAs) actAs.addEventListener('change', () => { view.actAs = actAs.value || null; rerender(); });
     el.querySelectorAll('[data-key]').forEach(b => {
@@ -1062,13 +1308,13 @@
     const seasons = await loadSeason(fields);
     slot.innerHTML = exportHtml(seasons);
     const r = seasonRows(seasons);
-    const g = slot.querySelector('[data-dl-games]');
-    if (g) g.addEventListener('click', () => download('gamechanger-games.csv', gamesCsv(r.games)));
-    slot.querySelectorAll('[data-dl-prac]').forEach(b => b.addEventListener('click', () => {
-      const id = b.dataset.dlPrac, list = id ? r.practices.filter(p => p.teamId === id) : r.practices;
-      download(`practices-${id ? slug(list[0] ? list[0].team : id) : 'all-teams'}.csv`, practicesCsv(list));
-    }));
+    const nameOf = id => { const t = seasons.map(x => x.state.teams[id]).find(Boolean); return slug((t && t.name) || id); };
+    const each = (attr, fn) => slot.querySelectorAll(`[${attr}]`).forEach(b => b.addEventListener('click', () => fn(b.getAttribute(attr))));
+    each('data-dl-games', id => download(`gamechanger-games-${id ? nameOf(id) : 'all-teams'}.csv`, gamesCsv(id ? forTeam(r, id).games : r.games)));
+    each('data-dl-prac', id => download(`practices-${id ? nameOf(id) : 'all-teams'}.csv`, practicesCsv(id ? forTeam(r, id).practices : r.practices)));
+    each('data-dl-cb', id => { const x = id ? forTeam(r, id) : r; download(`crossbar-schedule-${id ? nameOf(id) : 'all-teams'}.csv`, crossbarCsv(x.games.concat(x.skipped), x.practices)); }); // Crossbar takes outside opponents
   }
+
 
   // One sheet for every block tap: book an open one, change your own,
   // ask for someone else's. The board gets the full set on any block.
@@ -1128,15 +1374,21 @@
           <div class="detailActions"><button class="btn" data-go="save">Save</button><button class="btn btnDanger" data-go="release">Give up this block</button></div></div>`;
       } else if (me) {
         if (slot.oppTeam === me) body += `<p class="helpText">You’re the visiting team. ${esc(team)}’s coach or the board can change this game.</p>`;
-        const myUpcoming = flatSlots(state.slots).filter(x => x.team === me && x.date >= today() && !x.locked);
-        body += `<div class="fsForm">
-          <label>Ask ${esc(team)} for it<select data-f="give"><option value="">Just ask (no trade)</option>${myUpcoming.map(x => `<option value="${esc(x.key)}">Swap for my ${esc(fmtKey(x.key, s, x))}</option>`).join('')}</select></label>
-          <label>Note (optional)<input data-f="note" maxlength="120" placeholder="e.g. we have a makeup game"></label>
-          <div class="detailActions"><button class="btn" data-go="ask">Send request</button></div>
-          <p class="helpText">${esc(team)}’s coaches get a message. Nothing moves unless they say yes.</p></div>`;
+        // Closest of my own blocks first, so "can we switch this week" is the top pick.
+        const near = x => Math.abs(parseDate(x.date) - parseDate(day));
+        const myUpcoming = flatSlots(state.slots).filter(x => x.team === me && x.date >= today() && !x.locked).sort((a, b) => near(a) - near(b) || a.key.localeCompare(b.key));
+        const sent = Object.values(state.requests).some(r => r && r.st === 'pending' && r.from === me && r.want === key);
+        body += sent ? '<p class="helpText">You asked for this one. Waiting on their answer; you can cancel it under Requests.</p>' : `<div class="fsForm">
+          <div class="sectionLabel">Request a swap</div>
+          <label>Why<select data-f="why">${Object.keys(SWAP_WHY).map(k => `<option value="${k}">${esc(SWAP_WHY[k])}</option>`).join('')}</select></label>
+          <label>Trade them<select data-f="give">${myUpcoming.map(x => `<option value="${esc(x.key)}">My ${esc(fmtKey(x.key, s, x))} (${x.kind === 'game' ? 'game' : 'practice'})</option>`).join('')}<option value="">Nothing, just ask for it</option></select></label>
+          <label>Message to their coach<input data-f="note" maxlength="120" placeholder="e.g. Can we switch this week? We have a makeup game."></label>
+          <div class="detailActions"><button class="btn" data-go="ask">Request a swap</button></div>
+          <p class="helpText">${esc(team)}’s coaches get a message in the app. Nothing moves unless they say yes; if they do, both teams’ schedules update.</p></div>`;
       }
     }
-    window.openInfoModal(title, body);
+    window.openInfoModal(title, `<div data-wx-note></div>${body}`);
+    rainNote(document.getElementById('infoModalBody'), (fieldsCache || {})[fieldId], day);
     const sheet = document.getElementById('infoModalBody');
     const kindRadios = sheet.querySelectorAll('input[name="fsKind"]');
     const oppRows = sheet.querySelectorAll('.fsOpp'), lenRow = sheet.querySelector('.fsLen');
@@ -1154,7 +1406,33 @@
     go('book', () => book(key, me || val('team'), kind(), { oppTeam: val('oppTeam'), opp: val('opp') }, val('note'), opts.isBoard && val('locked'), opts, mins()));
     go('save', () => saveOwn(key, slot, { kind: kind(), mins: mins(), oppTeam: val('oppTeam'), opp: val('opp'), note: val('note'), team: opts.isBoard ? val('team') : slot.team, locked: opts.isBoard ? val('locked') : !!slot.locked }, opts));
     go('release', async () => { if (!(await window.confirmModal(`Give up ${title}? Every team on this field can book it after.`))) return false; return release(key, slot, opts); });
-    go('ask', () => ask(key, slot, me, val('give'), val('note'), opts));
+    go('ask', () => ask(key, slot, me, val('give'), val('note'), opts, val('why')));
+  }
+  // A phone's day sheet: every block that day, booked or open. Tapping a
+  // row opens the same sheet a week-view block does.
+  function openDay(d, opts, state, me, done) {
+    const p = dayPlan(state, d), t = today(), dt = parseDate(d);
+    const rows = p.items.map(i => {
+      const label = fmtRange({ start: i.start, end: i.end });
+      if (i.closed) return `<div class="fsDayRow fsDayClosed"><span class="fsDayTime">${esc(label)}</span><span>Closed</span></div>`;
+      if (!i.slot) {
+        const open = i.b.kinds && i.b.kinds.length === 1 ? (i.b.kinds[0] === 'game' ? 'Open for a game' : 'Open for practice') : 'Open';
+        return `<button class="fsDayRow fsDayOpen" data-sheet-key="${esc(i.key)}" ${d < t ? 'disabled' : ''}><span class="fsDayTime">${esc(label)}</span><span>${d < t ? 'Not booked' : esc(open) + (me || opts.isBoard ? ' · tap to book' : '')}</span></button>`;
+      }
+      const team = state.teams[i.slot.team] || { name: i.slot.team, color: '#7E8284' };
+      const mine = involves(i.slot, me), canSwap = me && !mine && !i.slot.locked && d >= t && i.slot.oppTeam !== me;
+      return `<button class="fsDayRow ${mine ? 'fsMine' : 'fsTaken'}" data-sheet-key="${esc(i.key)}" style="--fs-team:${esc(team.color)}"><span class="fsDayTime">${esc(label)}</span><span>${i.slot.oppTeam && i.slot.oppTeam === me ? '' : `<b>${esc(team.name)}</b> · `}${esc(gameLabel(state, i.slot, me))}${i.slot.locked ? ' \u{1F512}' : ''}${canSwap ? '<span class="fsDaySwap">Request a swap ›</span>' : ''}</span></button>`;
+    }).join('');
+    const notes = [];
+    if (p.closed) notes.push(`<p class="helpText"><span class="fsTag fsTagClosed">${esc(p.closed)}</span>${state.settings.closedNote ? ' ' + esc(state.settings.closedNote) + '.' : ''} Set by the league; nobody can book until it’s cleared.</p>`);
+    if (me && p.off.includes(me)) notes.push(`<p class="helpText"><span class="fsTag fsTagOff">You’re off</span> ${esc(offWhy(state, me, d))} The field stays open for other teams.</p>`);
+    const others = p.off.filter(id => id !== me);
+    if (others.length) notes.push(`<p class="helpText"><span class="fsTag fsTagOff">Can’t do</span> ${esc(others.map(id => teamName(state, id)).join(', '))}: their own rule, so this night is more likely open.</p>`);
+    const title = `${DAY_LONG[dt.getDay()]}, ${MONTH_LONG[dt.getMonth()]} ${dt.getDate()}`;
+    window.openInfoModal(title, `<div data-wx-note></div>${notes.join('')}${rows ? `<div class="fsDayList">${rows}</div>` : `<p class="helpText">${p.inSeason ? 'No field time this day.' : 'Outside the season.'}</p>`}`);
+    const sheet = document.getElementById('infoModalBody');
+    rainNote(sheet, (fieldsCache || {})[view.fieldId], d);
+    sheet.querySelectorAll('[data-sheet-key]').forEach(b => b.addEventListener('click', () => openBlock(b.dataset.sheetKey, opts, state, me, done)));
   }
   function closeModal() {
     const c = document.getElementById('infoModalClose');
@@ -1228,15 +1506,17 @@
     try { await window.dbUpdate(u); } catch (e) { return false; }
     window.showToast('Block released. Everyone on the field can see it’s open.', 'info');
   }
-  async function ask(key, slot, me, give, note, opts) {
+  async function ask(key, slot, me, give, note, opts, why) {
     const fieldId = view.fieldId, state = cache[fieldId], now = nowStamp();
     const dup = Object.values(state.requests).some(r => r && r.st === 'pending' && r.from === me && r.want === key);
     if (dup) { window.showToast('You already asked for that block.'); return false; }
     const rid = newId('r');
-    const req = clean({ from: me, to: slot.team, want: key, give, note, st: 'pending', at: now, by: opts.name || '' });
+    why = SWAP_WHY[why] ? why : '';
+    const req = clean({ from: me, to: slot.team, want: key, give, why, note, st: 'pending', at: now, by: opts.name || '' });
+    const reason = why && why !== 'other' ? ` (${SWAP_WHY[why].toLowerCase()})` : '';
     const text = give
-      ? `${teamName(state, me)} wants to swap their ${fmtKey(give, state.settings)} for your ${fmtKey(key, state.settings)}.${note ? ' “' + note + '”' : ''}`
-      : `${teamName(state, me)} asks for your ${fmtKey(key, state.settings)}.${note ? ' “' + note + '”' : ''}`;
+      ? `${teamName(state, me)} wants to swap their ${fmtKey(give, state.settings)} for your ${fmtKey(key, state.settings)}${reason}.${note ? ' “' + note + '”' : ''}`
+      : `${teamName(state, me)} asks for your ${fmtKey(key, state.settings)}${reason}.${note ? ' “' + note + '”' : ''}`;
     const u = {
       [path.request(fieldId, rid)]: req,
       [path.inboxItem(slot.team, newId('n'))]: { text: text.slice(0, 240), from: me, field: fieldId, kind: 'request', at: now },
@@ -1247,7 +1527,7 @@
   async function accept(rid, opts, done) {
     const fieldId = view.fieldId, state = await loadField(fieldId), req = state.requests[rid];
     if (!req || req.st !== 'pending') { window.showToast('That request was already answered.'); done(); return; }
-    const res = acceptUpdates(state, fieldId, rid, req, opts.name || '', nowStamp(), [newId('n'), newId('l'), newId('n'), newId('n')]);
+    const res = acceptUpdates(state, fieldId, rid, req, opts.name || '', nowStamp(), [newId('n'), newId('l'), newId('n'), newId('n'), newId('n')]);
     if (res.error) {
       window.showToast(res.error);
       await window.dbUpdate({ [path.request(fieldId, rid) + '/st']: 'declined', [path.request(fieldId, rid) + '/answeredAt']: nowStamp() }).catch(() => {});
@@ -1304,6 +1584,9 @@
         lateFrom: get('lateFrom').value,
         practicesPerWeek: num('practicesPerWeek', 7), minPractices: num('minPractices', 40), planTeams: num('planTeams', 20),
         blackouts: get('blackouts').value.split(/\s+/).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)),
+        closedDays: [...el.querySelectorAll('[data-closed-day]')].filter(x => x.checked).map(x => Number(x.dataset.closedDay)),
+        closedNote: get('closedNote').value.trim().slice(0, 80),
+        cbFacility: get('cbFacility').value.trim().slice(0, 60), cbSpace: get('cbSpace').value.trim().slice(0, 60),
         firstPick: get('firstPick').value, firstPickUntil: get('firstPickUntil').value,
         blocks,
       };
@@ -1316,7 +1599,7 @@
         const id = slug(row.querySelector('[data-t="id"]').value), name = row.querySelector('[data-t="name"]').value.trim();
         if (!id && !name) return;
         if (!id || !name) { bad = 'Each team needs a name and an id.'; return; }
-        teams[id] = clean({ name: name.slice(0, 40), division: row.querySelector('[data-t="division"]').value.trim().slice(0, 40), gcName: row.querySelector('[data-t="gcName"]').value.trim().slice(0, 60), color: row.querySelector('[data-t="color"]').value });
+        teams[id] = clean({ name: name.slice(0, 40), division: row.querySelector('[data-t="division"]').value.trim().slice(0, 40), gcName: row.querySelector('[data-t="gcName"]').value.trim().slice(0, 60), cbCode: row.querySelector('[data-t="cbCode"]').value.trim().slice(0, 40), color: row.querySelector('[data-t="color"]').value });
       });
       if (bad) { window.showToast(bad); return; }
       const removed = Object.keys(state.teams).filter(id => !teams[id]);
@@ -1327,7 +1610,22 @@
       try {
         await window.dbUpdate({ [path.settings(fieldId)]: settings, [path.teams(fieldId)]: Object.keys(teams).length ? teams : null, [`${path.fields()}/${fieldId}`]: field, [path.logItem(fieldId, newId('l'))]: { text: 'The league updated this field’s settings.', team: '', at: nowStamp() } });
       } catch (err) { return; }
-      window.showToast('Settings saved.', 'info');
+      let also = '';
+      if (el.querySelector('[data-closed-all]').checked) {
+        // Copy only the closed nights to the other fields; nothing else of theirs changes.
+        const others = Object.keys(fields).filter(id => id !== fieldId);
+        const saved = await Promise.all(others.map(id => window.dbGet(path.settings(id)).catch(() => null)));
+        const u = {};
+        others.forEach((id, i) => {
+          const base = path.settings(id);
+          u[`${base}/closedDays`] = settings.closedDays.length ? settings.closedDays : null;
+          u[`${base}/closedNote`] = settings.closedNote || null;
+          u[`${base}/blackouts`] = settings.blackouts.length ? settings.blackouts : null;
+          if (!saved[i]) u[`${base}/placeholder`] = true; // still the starter numbers
+        });
+        try { await window.dbUpdate(u); also = ` Closed nights copied to ${others.length} other field${others.length === 1 ? '' : 's'}.`; } catch (err) { also = ' The other fields didn’t take the closed nights.'; }
+      }
+      window.showToast('Settings saved.' + also, 'info');
       view.panel = 'week';
       done();
     }));
@@ -1355,7 +1653,10 @@
         if (!teams || !teams[teamId]) return;
         const st = { settings: mergeSettings(settings), teams, slots: slots || {} };
         flatSlots(st.slots).filter(x => x.date >= (from || '') && involves(x, teamId)).forEach(x => {
-          out.push({ key: x.key, date: x.date, t: x.key.split('/')[1], fieldId: fid, when: fmtKey(x.key, st.settings, x), what: gameLabel(st, x, teamId), field: fields[fid].name, site: fields[fid].site || '', kind: x.kind, note: x.note || '' });
+          // closed: the league closed that night after it was booked (a
+          // blackout or a closed weekday), so families see it's off.
+          const inSeason = x.date >= st.settings.seasonStart && x.date <= st.settings.seasonEnd;
+          out.push({ key: x.key, date: x.date, t: x.key.split('/')[1], fieldId: fid, when: fmtKey(x.key, st.settings, x), what: gameLabel(st, x, teamId), field: fields[fid].name, site: fields[fid].site || '', kind: x.kind, note: x.note || '', closed: inSeason ? closedWhy(st.settings, x.date) : '' });
         });
       }));
       return out.sort((a, b) => a.key.localeCompare(b.key));
@@ -1372,6 +1673,6 @@
 
   window.FieldSchedule = {
     render, unreadCount, teamBookings, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, GC_COLUMNS,
-    _test: { gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
+    _test: { crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();

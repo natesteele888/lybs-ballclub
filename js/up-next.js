@@ -90,7 +90,7 @@
       out.push({
         source: 'field', id: f.key, fieldId: f.fieldId, key: R.fieldKey(f.fieldId, f.date, f.t), date: f.date, mins: toMins(f.t),
         kindLabel: isGame ? 'Game' : 'Practice', title: f.what, place: f.field + (f.site && f.field.indexOf(f.site) < 0 ? `, ${f.site}` : ''),
-        status: '', whenFull: f.when, note: f.note || '',
+        status: f.closed ? 'field closed' : '', whenFull: f.when, note: f.note || '',
       });
     });
     out.forEach(e => { e.whenText = `${dayText(e.date, today)}${e.mins != null ? ', ' + fmtMins(e.mins) : ''}`; });
@@ -109,7 +109,7 @@
     return fid && ctx.photos[fid] ? fid : '';
   }
   function eventRow(e, big, ctx) {
-    const off = e.status === 'cancelled' || e.status === 'postponed', fid = photoField(e, ctx);
+    const off = e.status === 'cancelled' || e.status === 'postponed' || e.status === 'field closed', fid = photoField(e, ctx);
     return `
         <div class="upNextEvent${big ? ' upNextBig' : ''}${off ? ' upNextOff' : ''}" data-un-open="${esc(e.source)}|${esc(e.id)}"${fid ? ` data-field-photo="${esc(fid)}"` : ''} role="button" tabindex="0">
           <div class="upNextTop">

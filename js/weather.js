@@ -159,6 +159,30 @@
     wrap.innerHTML = `<div class="weatherBox"><span class="weatherIcon">${data.icon}</span><span class="weatherText"><b>${tempPart}</b> ${escapeHtml(data.label)}${precipPart}<div class="lbSub" style="margin-top:2px;">Forecast for ${escapeHtml(data.place)}</div></span></div>`;
   }
 
+  // A whole 16-day daily forecast for one spot, for calendars that show a
+  // small icon per day (Field Time). One call per spot, kept for an hour.
+  // Resolves to { 'YYYY-MM-DD': {icon, label, precip, hi, lo, code} }, or {}
+  // when the forecast can't be had -- days outside it simply show nothing.
+  const dailyCache = {};
+  window.weatherDaily = function (lat, lon) {
+    if (lat == null || lon == null) return Promise.resolve({});
+    const k = `${lat},${lon}`;
+    if (dailyCache[k] && Date.now() - dailyCache[k].at < 3600e3) return dailyCache[k].p;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+      `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode` +
+      `&temperature_unit=fahrenheit&timezone=auto&forecast_days=16`;
+    const p = fetch(url).then(r => r.ok ? r.json() : null).then(fc => {
+      const out = {};
+      if (fc && fc.daily && Array.isArray(fc.daily.time)) fc.daily.time.forEach((d, i) => {
+        const code = fc.daily.weathercode[i], [icon, label] = weatherLabel(code);
+        out[d] = { icon, label, code, precip: fc.daily.precipitation_probability_max[i], hi: Math.round(fc.daily.temperature_2m_max[i]), lo: Math.round(fc.daily.temperature_2m_min[i]) };
+      });
+      return out;
+    }).catch(() => ({}));
+    dailyCache[k] = { p, at: Date.now() };
+    return p;
+  };
+
   // wrapEl: container to render into (or hide if weather isn't available).
   // address/dateStr/timeStr: event location text, 'YYYY-MM-DD', 'HH:MM'
   // (timeStr may be blank -- falls back to that day's high/low).

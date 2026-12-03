@@ -138,6 +138,8 @@ assert.strictEqual(events[0].key, 'f-fitz_2099-04-06_1730');
 assert.strictEqual(events[1].kindLabel, 'Batting practice');
 assert.strictEqual(events[2].title, '@ Made-up Town');
 assert.strictEqual(events[0].whenText, 'Today, Mon Apr 6, 5:30 PM');
+const closedEv = U.buildEvents({ field: [{ key: 'fitz/2099-04-06/1730', fieldId: 'fitz', date: '2099-04-06', t: '1730', what: 'Practice', field: 'Fitzgerald', kind: 'practice', when: 'Mon', closed: 'Field closed' }] }, '2099-04-06', win.Rsvp);
+assert.strictEqual(closedEv[0].status, 'field closed', 'a booking on a night the league closed shows as Field closed');
 deq(U.divisionRows({ divisions: { d1: { name: '10U', rows: [{ team: 'A' }] } }, scrapedAt: 5 }, 'd1'), { name: '10U', rows: [{ team: 'A' }], at: 5 });
 assert.strictEqual(U.divisionRows(null, 'd1'), null);
 

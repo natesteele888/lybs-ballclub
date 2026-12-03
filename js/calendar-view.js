@@ -85,7 +85,7 @@
           <div class="listRowTitle">${escapeHtml(f.what || (game ? 'Game' : 'Practice'))}</div>
           <div class="listRowSub">${escapeHtml(entry.time)}${f.field ? ' &middot; ' + escapeHtml(f.field) : ''}</div>
         </div>
-        <span class="badge badgeTbd">${game ? 'Game' : 'Practice'}</span>
+        <span class="badge ${f.closed ? 'badgeL' : 'badgeTbd'}">${f.closed ? 'Field closed' : game ? 'Game' : 'Practice'}</span>
       </div>`;
   }
   function rowHtml(entry) { return entry.kind === 'game' ? gameRowHtml(entry) : entry.kind === 'practice' ? practiceRowHtml(entry) : fieldRowHtml(entry); }
