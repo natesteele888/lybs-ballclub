@@ -211,7 +211,7 @@
     if (!from) { draw('<span class="fdMuted">Location is off, so here’s the field. Open in Maps for the drive.</span>'); return true; }
     const r = await road(from, field);
     if (!document.body.contains(body)) return true;
-    const sample = sampleLabel ? `<div class="fdMuted fdSampleFrom">Demo: from ${esc(sampleLabel)}, since this preview can’t use your location.</div>` : '';
+    const sample = sampleLabel ? `<div class="fdMuted fdSampleFrom">This preview can’t use your phone’s location, so the drive starts from ${esc(sampleLabel)}. In the app it starts from where you are.</div>` : '';
     if (r) draw(`<b>${esc(fmtMiles(r.mi))}</b><span>·</span><b>${esc(fmtMins(r.min))}</b><span class="fdMuted">drive</span>${sample}`, { from, line: r.line, solid: true });
     else { const e = estimate(from, field); draw(`<b>about ${esc(fmtMiles(e.mi))}</b><span>·</span><b>about ${esc(fmtMins(e.min))}</b><span class="fdMuted">drive</span><div class="fdMuted">The road route didn’t load, so this is worked out from the straight line.</div>${sample}`, { from, solid: false }); }
     return true;

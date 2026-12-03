@@ -105,7 +105,9 @@
           </span>
           ${off ? `<span class="badge badgeL">${g.status === 'cancelled' ? 'Cancelled' : 'Postponed'}</span>` : ''}
         </div>
-        ${dest && !off ? `<div class="fanGameFoot"><a class="btn btnGhost btnSmall" href="${esc(dest)}" target="_blank" rel="noopener" data-fan-dir="${esc(g.id)}">Directions</a></div>` : ''}
+        ${dest && !off ? `<div class="fanGameFoot">${window.FieldDirections
+          ? `<button type="button" class="btn btnGhost btnSmall" data-fan-dir="${esc(g.id)}">Directions</button>`
+          : `<a class="btn btnGhost btnSmall" href="${esc(dest)}" target="_blank" rel="noopener" data-fan-dir="${esc(g.id)}">Directions</a>`}</div>` : ''}
       </div>`;
   }
   function resultCard(g) {
@@ -156,7 +158,7 @@
       ${cfg.macLeagueDivisionId ? standingsHtml(st, cfg.macLeagueDivisionId) : '<div class="emptyState">This team isn’t in the MAC League standings.</div>'}
       ${fan && fan.feed ? '<div class="sectionLabel">Team Feed</div><div id="fanFeedSlot"></div>' : ''}`;
     if (window.FieldDirections) el.querySelectorAll('[data-fan-dir]').forEach(a => a.addEventListener('click', ev => {
-      ev.preventDefault();
+      ev.preventDefault(); ev.stopPropagation();
       const g = next.find(x => x.id === a.dataset.fanDir) || {};
       window.FieldDirections.open({ title: `${g.homeAway === 'Away' ? '@' : 'vs'} ${g.opponent || 'TBD'}`, whenText: `${fmtDay(g.date)}${g.gameTime ? ' · ' + g.gameTime : ''}`, place: g.location });
     }));

@@ -180,7 +180,11 @@
               ${off ? row('Status', e.status === 'field closed' ? 'The league closed this field that night' : e.status) : ''}
             </div>
             <div class="unActions">
-              ${dest ? `<a class="btn btnGhost btnSmall" href="${esc(window.directionsLink ? window.directionsLink(dest) : 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest))}" target="_blank" rel="noopener" data-un-dir>Directions</a>` : ''}
+              ${!dest ? '' : window.FieldDirections
+                // A button, not a link: tapping it opens only the Directions pop-up.
+                // The map app opens from Open in Maps inside it.
+                ? '<button type="button" class="btn btnGhost btnSmall" data-un-dir>Directions</button>'
+                : `<a class="btn btnGhost btnSmall" href="${esc(window.directionsLink ? window.directionsLink(dest) : 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest))}" target="_blank" rel="noopener" data-un-dir>Directions</a>`}
               ${ctx.coach && e.source !== 'field' ? `<button type="button" class="btn btnGhost btnSmall" data-un-page="${esc(e.source)}|${esc(e.id)}">${e.source === 'game' ? 'Game page' : 'Practice page'}</button>` : ''}
               ${ctx.coach && e.source === 'field' ? '<button type="button" class="btn btnGhost btnSmall" data-un-page="field|">Field Bookings</button>' : ''}
             </div>
@@ -205,7 +209,7 @@
     // minutes, and what the field has; Open in Maps is inside it.
     el.querySelectorAll('[data-un-dir]').forEach(a => a.addEventListener('click', ev => {
       if (!window.FieldDirections) return;
-      ev.preventDefault();
+      ev.preventDefault(); ev.stopPropagation();
       const e = find(a.closest('[data-un-card]').dataset.unCard);
       window.FieldDirections.open({ title: e.title && e.title !== e.kindLabel ? `${e.kindLabel} ${e.title}` : e.kindLabel, whenText: e.whenText, place: e.place, dest: directionsTo(e.place, ctx.facilities), fieldId: e.fieldId || '' });
     }));
