@@ -2049,19 +2049,9 @@ a { color: var(--lybs-blue-bright); }
 .fdHead { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
 .fdHead b { color: var(--text); font-size: 16px; }
 .fdHead span { color: var(--text2); font-size: 13px; }
-.fdMap { position: relative; width: 100%; overflow: hidden; border-radius: var(--radius-md); border: 1px solid var(--card-border); background: #E8ECE4; }
-.fdMapInner { position: absolute; left: 0; top: 0; width: 340px; height: 190px; transform-origin: top left; }
-.fdTiles img { position: absolute; width: 256px; height: 256px; max-width: none; user-select: none; }
-.fdMapInner svg { position: absolute; left: 0; top: 0; }
-.fdRouteCase { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
-.fdRoute { fill: none; stroke: var(--lybs-blue); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.fdRouteGuess { stroke-dasharray: 2 8; }
-.fdMe { fill: rgba(46, 82, 232, 0.22); }
-.fdMeDot { fill: var(--lybs-blue); stroke: #fff; stroke-width: 1.5; }
-.fdPin path { fill: #D93A3A; stroke: #fff; stroke-width: 1.5; }
-.fdPinDot { fill: #fff; }
-.fdCredit { position: absolute; right: 4px; bottom: 3px; font-size: 9px; color: #333; background: rgba(255, 255, 255, 0.8); padding: 0 4px; border-radius: 4px; }
-.fdMapNone { display: flex; align-items: center; justify-content: center; min-height: 110px; padding: 16px; text-align: center; background: rgba(var(--overlay-rgb), 0.05); color: var(--text2); font-size: 13px; }
+/* The view of the field in Directions: the cards' field banner, fading into the sheet. */
+.fdView { border-radius: 12px; overflow: hidden; border: 1px solid var(--card-border); }
+.fdView .fieldBanner { --card: var(--bg-elevated); height: 150px; }
 .fdSum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 12px 0 4px; color: var(--text); font-size: 18px; }
 .fdSum > div { flex-basis: 100%; font-size: 12px; }
 .fdMuted { color: var(--text2); font-size: 13px; }

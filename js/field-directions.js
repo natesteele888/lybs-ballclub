@@ -3,24 +3,28 @@
    the game with simple distance and time. with some field info below.
    bathrooms, snack shack, pills for anything they have").
 
+   Later that day: "instead of showing the path we should show a view of
+   the field". So the route map is gone.
+
    Tapping Directions on a game or practice card (js/up-next.js) or a
    fan's game (js/fan-view.js) opens this instead of jumping straight to
    the map app:
-     1. a small map: the field's pin, and once they allow location, the
-        drive from where they are, with miles and minutes;
-     2. the field's address and Open in Maps for turn-by-turn;
+     1. a view of the field: the same banner as the cards
+        (js/field-photos.js), the league's own photo or plain grass, with
+        the field's name and address;
+     2. once they allow location, miles and minutes for the drive from
+        where they are, and Open in Maps for turn-by-turn;
      3. pills for what the field has (restrooms, snack shack...) and its
         diamonds (bases at 60...).
 
-   Free sources only, no key: the road route comes from the public OSRM
-   server (router.project-osrm.org) and the map squares from OpenStreetMap
-   (tile.openstreetmap.org, credited on the map). If either can't be
-   reached, the pop-up still works: a straight line marked as such, with
-   an "about" distance and time worked out here, or just the field.
+   Free sources only, no key: the drive's miles and minutes come from the
+   public OSRM server (router.project-osrm.org). If it can't be reached,
+   an "about" distance and time are worked out here from the straight
+   line, and say so.
 
    Location is asked for only when they tap Directions, once per pop-up,
    and never stored or sent anywhere but the route request. Say no and
-   they get the field pin and address.
+   they get the field and Open in Maps.
 
    What a field has comes from the app's Facilities list
    (data/league-info.json, each Lunenburg field's `amenities` and
@@ -122,36 +126,6 @@
   }
 
   /* ---------- the pop-up ---------- */
-  function mapHtml(fr, field, from, line, solid) {
-    const at = p => { const v = px(p, fr.z); return { x: v.x - fr.x0, y: v.y - fr.y0 }; };
-    const n = 2 ** fr.z, tiles = [];
-    for (let tx = Math.floor(fr.x0 / TILE); tx * TILE < fr.x0 + W; tx++) {
-      for (let ty = Math.floor(fr.y0 / TILE); ty * TILE < fr.y0 + H; ty++) {
-        if (ty < 0 || ty >= n) continue;
-        tiles.push(`<img alt="" draggable="false" src="https://tile.openstreetmap.org/${fr.z}/${((tx % n) + n) % n}/${ty}.png" style="left:${tx * TILE - fr.x0}px;top:${ty * TILE - fr.y0}px">`);
-      }
-    }
-    const f = at(field), s = from ? at(from) : null;
-    const pts = (line || []).map(at).map(v => `${v.x.toFixed(1)},${v.y.toFixed(1)}`).join(' ');
-    return `<div class="fdMap" data-fd-map><div class="fdMapInner">
-      <div class="fdTiles">${tiles.join('')}</div>
-      <svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">
-        ${pts ? `<polyline points="${pts}" class="fdRouteCase"/><polyline points="${pts}" class="fdRoute${solid ? '' : ' fdRouteGuess'}"/>` : ''}
-        ${s ? `<circle cx="${s.x}" cy="${s.y}" r="7" class="fdMe"/><circle cx="${s.x}" cy="${s.y}" r="3" class="fdMeDot"/>` : ''}
-        <g transform="translate(${f.x},${f.y})" class="fdPin"><path d="M0 0 C-3 -7 -11 -12 -11 -20 A11 11 0 1 1 11 -20 C11 -12 3 -7 0 0Z"/><circle cy="-20" r="4.5" class="fdPinDot"/></g>
-      </svg>
-      <span class="fdCredit">© OpenStreetMap</span>
-    </div></div>`;
-  }
-  function fitMap(box) {
-    const m = box.querySelector('[data-fd-map]');
-    if (!m) return;
-    const inner = m.querySelector('.fdMapInner');
-    const k = (m.clientWidth || W) / W;
-    inner.style.transform = `scale(${k})`;
-    m.style.height = `${H * k}px`;
-    m.querySelectorAll('.fdTiles img').forEach(img => { img.onerror = () => img.remove(); });
-  }
   function here() {
     return new Promise(res => {
       if (!navigator.geolocation) return res(null);
@@ -164,11 +138,11 @@
     const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const t = ctl ? setTimeout(() => ctl.abort(), 7000) : null;
     try {
-      const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=simplified&geometries=geojson`, ctl ? { signal: ctl.signal } : {});
+      const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=false`, ctl ? { signal: ctl.signal } : {});
       const j = await r.json();
       const rt = j && j.routes && j.routes[0];
       if (!rt) return null;
-      return { mi: rt.distance / 1609.344, min: rt.duration / 60, line: rt.geometry.coordinates.map(c => ({ lat: c[1], lng: c[0] })) };
+      return { mi: rt.distance / 1609.344, min: rt.duration / 60 };
     } catch (e) { return null; } finally { if (t) clearTimeout(t); }
   }
   const facilitiesNow = () => (window.LeagueInfo && window.LeagueInfo.ensureLoaded ? window.LeagueInfo.ensureLoaded().catch(() => null) : Promise.resolve(null)).then(i => (i && i.facilities) || []);
@@ -179,7 +153,8 @@
     window.openInfoModal('Directions', '<div id="fdBody"><div class="emptyState">Loading&hellip;</div></div>');
     const body = document.getElementById('fdBody');
     if (!body) return true;
-    const [fields, facilities] = await Promise.all([window.dbGet('fieldSched/fields').catch(() => null), facilitiesNow()]);
+    const [fields, facilities, photos] = await Promise.all([window.dbGet('fieldSched/fields').catch(() => null), facilitiesNow(),
+      window.FieldPhotos ? window.FieldPhotos.all().catch(() => ({})) : {}]);
     // Where to: the card's own (a league field's exact spot), else the place matched the same way.
     if (!ev.dest) ev = Object.assign({}, ev, { dest: window.UpNext && window.UpNext._test ? window.UpNext._test.directionsTo(ev.place, facilities) : ev.place });
     const fid = ev.fieldId || fieldFor(fields, ev.place);
@@ -191,29 +166,33 @@
     const fieldName = fid && fields && fields[fid] && fields[fid].name;
     const name = fieldName || (fac && fac.name) || ev.place || 'The field';
     const sub = fac && fac.name !== name ? `${fac.name} · ${address}` : address;
-    function draw(status, route) {
+    // A view of the field, not the route (Nathan, Dec 3: "instead of showing
+    // the path we should show a view of the field"): the same field banner
+    // as the cards (js/field-photos.js), the league's photo or plain grass.
+    const photoKey = window.FieldPhotos ? window.FieldPhotos.pick(photos, fid, fac) : '';
+    const view = window.FieldPhotos ? `<div class="fdView">${window.FieldPhotos.bannerHtml(name, sub && sub !== name ? sub : '')}</div>`
+      : `<div class="fdWhere"><b>${esc(name)}</b>${sub && sub !== name ? `<span>${esc(sub)}</span>` : ''}</div>`;
+    function draw(status) {
       body.innerHTML = `
         <div class="fdHead"><b>${esc(ev.title || name)}</b>${ev.whenText ? `<span>${esc(ev.whenText)}</span>` : ''}</div>
-        ${field ? mapHtml(frame(route && route.from ? [field, route.from].concat(route.line || []) : [field]), field, route && route.from, route && (route.line || [route.from, field]), route && route.solid)
-          : '<div class="fdMap fdMapNone"><span>No map pin for this field yet. Open in Maps finds it by name.</span></div>'}
+        ${view}
         <div class="fdSum" data-fd-sum>${status}</div>
-        <div class="fdWhere"><b>${esc(name)}</b>${sub && sub !== name ? `<span>${esc(sub)}</span>` : ''}</div>
         <a class="btn fdOpen" href="${esc(mapsHref)}" target="_blank" rel="noopener" data-fd-maps>Open in Maps</a>
         <div class="sectionLabel">At the field</div>
         ${pillsHtml(haveFor(fac, rec), fac && fac.diamonds)}`;
-      fitMap(body);
+      if (photoKey) window.FieldPhotos.apply(body.querySelector('.fdView .fieldBanner'), photos[photoKey]);
     }
     if (!field) { draw('<span class="fdMuted">Tap Open in Maps for the drive.</span>'); return true; }
     draw('<span class="fdMuted">Finding where you are&hellip;</span>');
     let from = await here(), sampleLabel = '';
     if (!from && open.demoFrom) { from = { lat: open.demoFrom.lat, lng: open.demoFrom.lng }; sampleLabel = open.demoFrom.label || 'a sample start'; }
     if (!document.body.contains(body)) return true;
-    if (!from) { draw('<span class="fdMuted">Location is off, so here’s the field. Open in Maps for the drive.</span>'); return true; }
+    if (!from) { draw('<span class="fdMuted">Location is off. Open in Maps for the drive.</span>'); return true; }
     const r = await road(from, field);
     if (!document.body.contains(body)) return true;
     const sample = sampleLabel ? `<div class="fdMuted fdSampleFrom">This preview can’t use your phone’s location, so the drive starts from ${esc(sampleLabel)}. In the app it starts from where you are.</div>` : '';
-    if (r) draw(`<b>${esc(fmtMiles(r.mi))}</b><span>·</span><b>${esc(fmtMins(r.min))}</b><span class="fdMuted">drive</span>${sample}`, { from, line: r.line, solid: true });
-    else { const e = estimate(from, field); draw(`<b>about ${esc(fmtMiles(e.mi))}</b><span>·</span><b>about ${esc(fmtMins(e.min))}</b><span class="fdMuted">drive</span><div class="fdMuted">The road route didn’t load, so this is worked out from the straight line.</div>${sample}`, { from, solid: false }); }
+    if (r) draw(`<b>${esc(fmtMiles(r.mi))}</b><span>·</span><b>${esc(fmtMins(r.min))}</b><span class="fdMuted">drive</span>${sample}`);
+    else { const e = estimate(from, field); draw(`<b>about ${esc(fmtMiles(e.mi))}</b><span>·</span><b>about ${esc(fmtMins(e.min))}</b><span class="fdMuted">drive</span><div class="fdMuted">The road route didn’t load, so this is worked out from the straight line.</div>${sample}`); }
     return true;
   }
 
