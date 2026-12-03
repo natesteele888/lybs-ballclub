@@ -162,6 +162,23 @@ const closedEv = U.buildEvents({ field: [{ key: 'fitz/2099-04-06/1730', fieldId:
 assert.strictEqual(closedEv[0].status, 'field closed', 'a booking on a night the league closed shows as Field closed');
 deq(U.divisionRows({ divisions: { d1: { name: '10U', rows: [{ team: 'A' }] } }, scrapedAt: 5 }, 'd1'), { name: '10U', rows: [{ team: 'A' }], at: 5 });
 assert.strictEqual(U.divisionRows(null, 'd1'), null);
+/* ---- the simple cards: one badge and Directions ---- */
+{
+  const leg = { 'Pat Example': 'in', 'Ann Sample': 'ride', 'Bo Demo': 'out' };
+  deq(R.summary('tX', 'g-zz', 'Ann Sample', leg), { mine: 'ride', going: 2, out: 1, needRide: 1, ride: 'open' }, 'a closed card knows your answer and who still needs a ride');
+  deq(R.summary('tX', 'g-zz', 'Cy Nobody', leg), { mine: null, going: 2, out: 1, needRide: 1, ride: null }, 'no answer yet, no badge');
+  const fac = [
+    { name: 'Fitzgerald Field', home: true, lat: 42.6, lng: -71.7 },
+    { name: 'Powell Field', home: false, address: '1 Made-up Rd, Elsewhere' },
+    { name: 'McNally Park', home: true },
+  ];
+  assert.strictEqual(U.directionsTo('Fitzgerald Field', fac), '42.6,-71.7', 'a league field goes by its exact spot');
+  assert.strictEqual(U.directionsTo('Fitzgerald (softball)', fac), '42.6,-71.7', 'its first word is enough');
+  assert.strictEqual(U.directionsTo('Powell Field', fac), '1 Made-up Rd, Elsewhere', 'no spot, then its address');
+  assert.strictEqual(U.directionsTo('McNally Park', fac), 'McNally Park', 'nothing else known, the place as written');
+  assert.strictEqual(U.directionsTo('Some Away Park', fac), 'Some Away Park', 'an away field the league does not list');
+  assert.strictEqual(U.directionsTo('', fac), '', 'no place, no Directions button');
+}
 
 /* ---- phone alert words (functions/family-alerts.js) ---- */
 const FA = require(path.join(__dirname, '../functions/family-alerts.js'));

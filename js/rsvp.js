@@ -296,10 +296,24 @@
     if (box) wireList(box, teamId, eventKey, viewerName, legacy, onDone, legacyDriving);
   }
 
+  // For a closed schedule card: your own answer, and the team's numbers.
+  // ride: 'set' | 'offered' | 'open' when you asked for a ride.
+  function summary(teamId, eventKey, viewerName, legacy) {
+    const m = answers(teamId, eventKey, legacy), c = counts(m), mine = viewerName ? m[viewerName] || null : null;
+    const st = rideState(c.rideN, (rides[teamId] || {})[eventKey]);
+    const ride = mine === 'ride' ? (st.set.indexOf(viewerName) >= 0 ? 'set' : st.offered.indexOf(viewerName) >= 0 ? 'offered' : 'open') : null;
+    return { mine, going: c.inN.length, out: c.outN.length, needRide: st.open.length + st.offered.length, ride };
+  }
+  // Inside an open schedule card: the three buttons, then the list.
+  function panelHtml(teamId, eventKey, viewerName, canEdit, legacy, title, legacyDriving) {
+    return `${chipHtml(teamId, eventKey, viewerName, canEdit, legacy, title, legacyDriving)}
+      <div class="rsvpInline" data-rsvp-inline="${esc(eventKey)}">${listHtml(teamId, eventKey, legacy, viewerName, legacyDriving)}</div>`;
+  }
+
   window.Rsvp = {
-    detailHtml, wireDetail,
+    detailHtml, wireDetail, summary, panelHtml,
     ensureLoaded, answers, set, chipHtml, listHtml, wireList, wireChips, gameKey, practiceKey, fieldKey,
     rideFor, offerRide, confirmRide, dropRide, setSeats, driversOf,
-    _test: { whoKey, merge, counts, rideState, driverState, openSeats, seatsLine, gameKey, practiceKey, fieldKey },
+    _test: { whoKey, merge, counts, rideState, driverState, openSeats, seatsLine, summary, gameKey, practiceKey, fieldKey },
   };
 })();

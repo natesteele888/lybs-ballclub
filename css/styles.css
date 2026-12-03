@@ -1760,49 +1760,49 @@ a { color: var(--lybs-blue-bright); }
 /* ---- Up Next ---- */
 .upNextCoachBar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .upNextCoachBar .btn { flex: 1 1 140px; min-height: 44px; }
-.upNextEvent {
-  padding: 14px; margin-bottom: 10px; border-radius: 14px; cursor: pointer;
-  background: var(--card); border: 1px solid var(--card-border);
-  -webkit-tap-highlight-color: transparent;
+/* Up Next and the family Schedule (js/up-next.js): simple cards like the
+   Schedule list (Nathan, Dec 3: "way too busy"). A tap opens the card in
+   place: a thin photo of the field, the details, Directions, then Going /
+   Not going / Need a Ride with the ride list and seats. */
+.unCard {
+  margin-bottom: 10px; border-radius: 12px; overflow: hidden;
+  background: linear-gradient(145deg, var(--card), var(--card-gradient-end));
+  border: 1px solid var(--card-border);
 }
-.upNextEvent:focus-visible { outline: 2px solid var(--team-primary); outline-offset: 2px; }
-.upNextBig {
-  padding: 18px 16px;
-  background: linear-gradient(160deg, var(--team-primary), var(--team-secondary));
-  border-color: transparent; color: #fff;
+.unCard.unNext { border-color: color-mix(in srgb, var(--team-primary) 55%, var(--card-border)); box-shadow: inset 3px 0 0 var(--team-primary); }
+.unCard.unOpen { border-color: color-mix(in srgb, var(--team-primary) 45%, var(--card-border)); }
+.unHead.listRow {
+  width: 100%; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none;
+  font: inherit; color: inherit; text-align: left; -webkit-tap-highlight-color: transparent;
 }
-.upNextBig .upNextWhen { color: rgba(255, 255, 255, 0.85); font-size: 15px; }
-.upNextBig .upNextTitle { font-size: 24px; color: #fff; }
-.upNextBig .upNextPlace, .upNextBig .rsvpCount, .upNextBig .rsvpNames { color: rgba(255, 255, 255, 0.85); }
-.upNextBig .rsvpChip { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.35); color: #fff; }
-.upNextBig .rsvpChipIn { background: #fff; color: #11803c; border-color: #fff; }
-.upNextBig .rsvpChipOut { background: #fff; color: #b3261e; border-color: #fff; }
-.upNextBig .rsvpChipRide { background: #fff; color: #8a5a00; border-color: #fff; }
-.upNextBig .rsvpRideBadge { background: rgba(255, 255, 255, 0.92); color: #8a5a00; }
-.upNextBig .rsvpRideBadge.rsvpSeatBadge { color: #17713c; }
-.upNextOff { opacity: 0.6; }
-/* A field's photo, faded behind its games and practices (js/field-photos.js).
-   The card's own color covers the left, where the words are, and thins
-   out to the right; the RSVP buttons keep their own backgrounds. */
-.upNextEvent.hasFieldPhoto {
-  background-image: linear-gradient(100deg, var(--card) 30%, color-mix(in srgb, var(--card) 80%, transparent) 55%, color-mix(in srgb, var(--card) 45%, transparent)), var(--fieldPhoto);
+.unHead.listRow:hover, .unHead.listRow:active { border: 0; box-shadow: none; transform: none; background: rgba(var(--overlay-rgb), 0.04); }
+.unHead:focus-visible { outline: 2px solid var(--team-primary); outline-offset: -2px; }
+.unHead .listRowTitle, .unHead .listRowSub { display: block; overflow-wrap: anywhere; }
+.unHead .badge { flex: none; white-space: nowrap; }
+.unChev {
+  flex: none; width: 8px; height: 8px; margin: 0 2px 0 2px;
+  border-right: 2px solid var(--text2); border-bottom: 2px solid var(--text2);
+  transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s;
+}
+.unOpen .unChev { transform: rotate(-135deg) translate(-2px, -2px); }
+.unOff .listRowTitle, .unOff .listRowSub { opacity: 0.6; }
+.unBody { padding: 0 15px 14px; border-top: 1px solid var(--card-border); }
+.unBanner {
+  height: 64px; margin: 0 -15px; background-color: var(--card-border); background-image: var(--fieldPhoto, none);
   background-size: cover; background-position: center;
 }
-.upNextBig.hasFieldPhoto {
-  background-image: linear-gradient(100deg, var(--team-primary) 30%, color-mix(in srgb, var(--team-primary) 78%, transparent) 55%, color-mix(in srgb, var(--team-secondary) 45%, transparent)), var(--fieldPhoto);
-}
-/* Over a photo, the Going / Not going / Need a ride buttons and the
-   count sit on a frosted panel in the card's own color, so they read in
-   light and dark mode whatever the photo shows (Nathan, Dec 3: "hard to
-   read the going and not going with the field background"). */
-.hasFieldPhoto .rsvpChips {
-  align-self: flex-start; padding: 6px 8px 2px; border-radius: 16px;
-  background: color-mix(in srgb, var(--card) 78%, transparent);
-  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
-}
-.hasFieldPhoto .rsvpCount { color: var(--text); text-decoration-color: var(--text2); }
-.upNextBig.hasFieldPhoto .rsvpChips { background: color-mix(in srgb, var(--team-primary) 72%, transparent); }
-.upNextBig.hasFieldPhoto .rsvpCount { color: #fff; text-decoration-color: rgba(255, 255, 255, 0.7); }
+.unDetails { display: grid; gap: 6px; padding: 12px 0 4px; }
+.unRow { display: flex; gap: 10px; font-size: 14px; line-height: 1.35; }
+.unRow span { flex: none; width: 72px; color: var(--text2); font-size: 12px; padding-top: 1px; }
+.unRow b { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; text-transform: none; }
+.unActions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.unActions:empty { display: none; }
+.unActions .btn { min-height: 40px; text-decoration: none; display: inline-flex; align-items: center; }
+.unBody .rsvpChips { margin-top: 10px; }
+/* The list right under the buttons already shows who's going, so the
+   count line that opens it elsewhere isn't needed here. */
+.unBody .rsvpCount { display: none; }
+.unBody .rsvpInline { margin-top: 6px; }
 .fieldPhotoPreview { height: 96px; border-radius: 12px; border: 1px dashed var(--card-border); display: flex; align-items: center; padding: 12px; font-size: 13px; color: var(--text2); background: var(--card); }
 .fieldPhotoPreview.hasFieldPhoto { border-style: solid; background-image: linear-gradient(100deg, var(--card) 30%, color-mix(in srgb, var(--card) 80%, transparent) 55%, color-mix(in srgb, var(--card) 45%, transparent)), var(--fieldPhoto); background-size: cover; background-position: center; }
 .fieldPhotoPreview span { max-width: 55%; }
@@ -1836,7 +1836,6 @@ a { color: var(--lybs-blue-bright); }
   background: rgba(var(--overlay-rgb), 0.1); color: var(--text2);
 }
 .upNextKind-game { background: rgba(240, 200, 75, 0.18); color: var(--gold); }
-.upNextBig .upNextKind { background: rgba(255, 255, 255, 0.2); color: #fff; }
 .upNextStatus { color: var(--status-red); text-transform: capitalize; font-size: 14px; }
 .upNextPlace { margin-top: 4px; color: var(--text2); font-size: 14px; overflow-wrap: anywhere; }
 .upNextStand, .upNextPost { cursor: pointer; }

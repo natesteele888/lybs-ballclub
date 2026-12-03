@@ -81,7 +81,7 @@
   // Field Time > Settings, for the board.
   function settingHtml(fieldId, data) {
     return `<div class="fieldPhotoSet" data-photo-field="${esc(fieldId)}">
-      <div class="fieldPhotoPreview${data ? ' hasFieldPhoto' : ''}"${data ? ` style="--fieldPhoto:url('${esc(data)}')"` : ''}><span>${data ? 'How it shows behind a game or practice here' : 'No photo yet: cards for this field stay plain'}</span></div>
+      <div class="fieldPhotoPreview${data ? ' hasFieldPhoto' : ''}"${data ? ` style="--fieldPhoto:url('${esc(data)}')"` : ''}><span>${data ? 'How it shows when a game or practice here is opened' : 'No photo yet: games and practices here open without one'}</span></div>
       <div class="fieldPhotoBtns">
         <label class="btn btnSmall btnGhost">${data ? 'Change photo' : 'Add a photo'}<input type="file" accept="image/*" data-photo-pick hidden></label>
         ${data ? '<button class="btn btnSmall btnGhost" type="button" data-photo-clear>Remove</button>' : ''}
