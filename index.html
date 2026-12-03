@@ -35,7 +35,7 @@
      this is what actually uses them early. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="css/styles.css?v=238">
+<link rel="stylesheet" href="css/styles.css?v=239">
 <!-- Situations Trainer's own scoped "Sandlot" design system -- deliberately
      separate from styles.css, see css/situations.css's own header comment. -->
 <link rel="stylesheet" href="css/situations.css?v=195">
@@ -304,7 +304,7 @@
      cached one of those JSON files keeps serving it forever, even after the
      file changes on disk. Bump this alongside the ?v= bump whenever any
      data/*.json file changes. -->
-<script defer>window.BUILD_V = '20261203t';</script>
+<script defer>window.BUILD_V = '20261203u';</script>
 
 <!-- Theme toggle -- standalone and self-contained since both .topBarThemeBtn
      instances (public view + app shell) need it, independent of sign-in
@@ -384,19 +384,19 @@
 <script defer src="js/field-tablets.js?v=212"></script>
 <script defer src="js/team-sponsor.js?v=198"></script>
 <script defer src="js/homepage.js?v=199"></script>
-<script defer src="js/league-info.js?v=218"></script>
+<script defer src="js/league-info.js?v=219"></script>
 <script defer src="js/calendar-export.js?v=194"></script>
 <script defer src="js/pitch-count-import.js?v=209"></script>
 <script defer src="js/mac-report.js?v=210"></script>
 <script defer src="js/schedule.js?v=213"></script>
 <script defer src="js/practices.js?v=196"></script>
-<script defer src="js/field-schedule.js?v=7"></script>
-<script defer src="js/field-photos.js?v=2"></script>
+<script defer src="js/field-schedule.js?v=8"></script>
+<script defer src="js/field-photos.js?v=3"></script>
 <!-- The family side: RSVP records, Up Next, Team Feed, alerts, team-code join. -->
 <script defer src="js/rsvp.js?v=10"></script>
 <script defer src="js/team-alerts.js?v=4"></script>
 <script defer src="js/team-feed.js?v=2"></script>
-<script defer src="js/up-next.js?v=14"></script>
+<script defer src="js/up-next.js?v=15"></script>
 <script defer src="js/field-directions.js?v=2"></script>
 <script defer src="js/family-gear.js?v=1"></script>
 <script defer src="js/family-join.js?v=3"></script>
@@ -1267,7 +1267,7 @@
     else if (name === 'stats') { const el = loadingEl('tab-stats'); window.StatsImport.render(el, TEAM_ID, { canEdit: canEdit(), switchTool: id => switchTab(id) }); }
     else if (name === 'pitching') renderPitchingTab();
     else if (name === 'rules') { const el = loadingEl('tab-rules'); window.Rules.ensureLoaded(IS_BOARD).then(() => window.Rules.render(el)); }
-    else if (name === 'league') { const el = loadingEl('tab-league'); window.LeagueInfo.ensureLoaded().then(() => window.LeagueInfo.render(el)); }
+    else if (name === 'league') { const el = loadingEl('tab-league'); window.LeagueInfo.ensureLoaded().then(() => window.LeagueInfo.render(el, { isBoard: IS_BOARD })); }
     else if (name === 'coaching') renderCoachingTab();
     else if (name === 'depth') { const el = loadingEl('tab-depth'); Promise.all([window.Roster.ensureLoaded(TEAM_ID), window.Schedule.ensureLoaded(TEAM_ID)]).then(() => window.DepthChart.render(el, TEAM_ID)); }
     else if (name === 'lineups') { const el = loadingEl('tab-lineups'); Promise.all([window.Roster.ensureLoaded(TEAM_ID), window.Schedule.ensureLoaded(TEAM_ID)]).then(() => window.LineupBuilder.render(el, TEAM_ID)); }

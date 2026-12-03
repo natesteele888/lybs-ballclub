@@ -9,6 +9,7 @@
    ============================================================ */
 
 :root {
+  --fieldWash: rgba(6, 12, 20, 0.42);
   /* -- Brand, sampled from the logo files -- */
   --lybs-blue: #2E52E8;
   --lybs-blue-deep: #1A2CBD;
@@ -91,6 +92,7 @@
    light surface anyway, not broken.
    ============================================================ */
 :root[data-theme="light"] {
+  --fieldWash: rgba(255, 255, 255, 0.28);
   --bg: #F4F5F9;
   --bg-elevated: #FFFFFF;
   --card: #FFFFFF;
@@ -1854,10 +1856,27 @@ a { color: var(--lybs-blue-bright); }
 .unOpen .unChev { transform: rotate(-135deg) translate(-2px, -2px); }
 .unOff .listRowTitle, .unOff .listRowSub { opacity: 0.6; }
 .unBody { padding: 0 15px 14px; border-top: 1px solid var(--card-border); }
-.unBanner {
-  height: 64px; margin: 0 -15px; background-color: var(--card-border); background-image: var(--fieldPhoto, none);
+/* Field banner (js/field-photos.js): the field's name over its photo, or
+   over plain grass until the photo comes. The photo fades into the card
+   below it (Nathan, Dec 3: "a light gradient on light mode so it cuts into
+   the background below seemlessly"): a light fade on light mode, a dark
+   one on dark mode, both ending in the card's own color, with a wash over
+   the top so it's never too bright. */
+.fieldBanner {
+  --fieldFade: linear-gradient(to bottom, var(--fieldWash) 0%, color-mix(in srgb, var(--card) 40%, transparent) 55%, var(--card) 100%);
+  position: relative; height: 118px; display: flex; align-items: flex-end; padding: 10px 15px;
+  background-color: var(--card);
+  background-image: var(--fieldFade),
+    radial-gradient(ellipse 60% 70% at 50% 108%, #b07a4f 0 38%, transparent 39%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 34px, transparent 34px 68px),
+    linear-gradient(180deg, #4f9257, #2f6b3a);
   background-size: cover; background-position: center;
 }
+.fieldBanner.hasFieldPhoto { background-image: var(--fieldFade), var(--fieldPhoto); }
+.fieldBannerName { display: grid; gap: 1px; color: var(--text); text-shadow: 0 1px 6px var(--card), 0 0 2px var(--card); }
+.fieldBannerName b { font: 600 17px/1.2 var(--font-label); letter-spacing: .01em; }
+.fieldBannerName span { font-size: 12px; color: var(--text2); }
+.unBanner { margin: 0 -15px; }
 .unDetails { display: grid; gap: 6px; padding: 12px 0 4px; }
 .unRow { display: flex; gap: 10px; font-size: 14px; line-height: 1.35; }
 .unRow span { flex: none; width: 72px; color: var(--text2); font-size: 12px; padding-top: 1px; }
@@ -1870,9 +1889,7 @@ a { color: var(--lybs-blue-bright); }
    count line that opens it elsewhere isn't needed here. */
 .unBody .rsvpCount { display: none; }
 .unBody .rsvpInline { margin-top: 6px; }
-.fieldPhotoPreview { height: 96px; border-radius: 12px; border: 1px dashed var(--card-border); display: flex; align-items: center; padding: 12px; font-size: 13px; color: var(--text2); background: var(--card); }
-.fieldPhotoPreview.hasFieldPhoto { border-style: solid; background-image: linear-gradient(100deg, var(--card) 30%, color-mix(in srgb, var(--card) 80%, transparent) 55%, color-mix(in srgb, var(--card) 45%, transparent)), var(--fieldPhoto); background-size: cover; background-position: center; }
-.fieldPhotoPreview span { max-width: 55%; }
+.fieldPhotoPreview { border-radius: 12px; border: 1px solid var(--card-border); overflow: hidden; }
 .fieldPhotoBtns { display: flex; gap: 8px; margin: 8px 0 4px; }
 /* Family Schedule: the Practices on/off switch in the List/Month/Week row. */
 .schedPracticeSwitch { margin-left: auto; }

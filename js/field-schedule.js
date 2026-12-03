@@ -1566,7 +1566,7 @@
     });
     wireDel(el);
     const photoSlot = el.querySelector('[data-photo-slot]');
-    if (photoSlot && window.FieldPhotos) window.FieldPhotos.get(view.fieldId).then(data => { photoSlot.innerHTML = window.FieldPhotos.settingHtml(view.fieldId, data); window.FieldPhotos.wireSetting(photoSlot, view.fieldId); });
+    if (photoSlot && window.FieldPhotos) window.FieldPhotos.get(view.fieldId).then(data => { const nm = fields && fields[view.fieldId] ? fields[view.fieldId].name : ""; photoSlot.innerHTML = window.FieldPhotos.settingHtml(view.fieldId, data, nm); window.FieldPhotos.wireSetting(photoSlot, view.fieldId, null, nm); });
     // What the field has, for the Directions pop-up (js/field-directions.js).
     const amSlot = el.querySelector('[data-amenity-slot]');
     if (amSlot && window.FieldDirections) window.FieldDirections.mountSetting(amSlot, view.fieldId);

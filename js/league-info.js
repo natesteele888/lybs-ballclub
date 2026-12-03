@@ -162,7 +162,8 @@
       return season ? season.label : '';
     },
 
-    render(containerEl) {
+    render(containerEl, opts) {
+      opts = opts || {};
       if (!cache) {
         containerEl.innerHTML = '<div class="emptyState">League info isn\'t available right now.</div>';
         return;
@@ -183,6 +184,7 @@
             <div class="fieldRowLinks">
               ${f.address ? `<button type="button" class="btn btnGhost btnTiny mapTriggerBtn" data-map-label="${escapeHtml(f.name)}" data-map-address="${escapeHtml(f.address)}">Map</button>` : ''}
               ${canRoute ? `<a class="btn btnGhost btnTiny" href="${fieldDirectionsUrl(f)}" target="_blank" rel="noopener">Directions</a>` : ''}
+              ${opts.isBoard && window.FieldPhotos ? `<button type="button" class="btn btnGhost btnTiny" data-fac-photo="${escapeHtml(f.name)}">Photo</button>` : ''}
             </div>
           </div>`;
       }
@@ -485,6 +487,10 @@
         });
         containerEl.querySelectorAll('.mapTriggerBtn').forEach(el => {
           el.addEventListener('click', () => window.openMapModal(el.dataset.mapLabel, el.dataset.mapAddress));
+        });
+        // Board: a league field's photo for the game and practice cards.
+        containerEl.querySelectorAll('[data-fac-photo]').forEach(el => {
+          el.addEventListener('click', () => { const f = cache.facilities.find(x => x.name === el.dataset.facPhoto); if (f) window.FieldPhotos.openFacility(f); });
         });
         if (current.id === 'ages') wireAgeEligibility(containerEl);
       }

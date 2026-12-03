@@ -87,6 +87,15 @@ deq(R.counts(m2), { inN: ['Ann'], outN: ['Bo'], rideN: ['Ann'] }, 'need a ride c
   assert.strictEqual(FP.matchField(F, 'Sample City Park'), null, 'an away field has no photo');
   assert.strictEqual(FP.matchField(F, ''), null);
   assert.strictEqual(FP.matchField(F, 'McNallyville Park'), null, 'whole words only');
+  // Which photo a card takes: its Field Time field's, else its league field's.
+  assert.strictEqual(FP.facKey('Craven Field'), 'fac-craven-field');
+  assert.strictEqual(FP.facKey("St. Mary's Park"), 'fac-st-mary-s-park');
+  const ph = { 'fitz-softball': 'a', 'fac-fitzgerald-field': 'b', 'fac-craven-field': 'c' };
+  assert.strictEqual(FP.pick(ph, 'fitz-softball', { name: 'Fitzgerald Field' }), 'fitz-softball', 'the field\'s own photo first');
+  assert.strictEqual(FP.pick(ph, 'fitz-baseball', { name: 'Fitzgerald Field' }), 'fac-fitzgerald-field', 'then the facility\'s');
+  assert.strictEqual(FP.pick(ph, null, { name: 'Craven Field' }), 'fac-craven-field', 'away fields get one too');
+  assert.strictEqual(FP.pick(ph, null, { name: 'Powell Field' }), '', 'no photo yet: the plain banner');
+  assert.strictEqual(FP.pick(null, null, null), '');
 }
 /* ---- family gear search ---- */
 {

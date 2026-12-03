@@ -109,10 +109,17 @@
   // Need a Ride and the ride list with drivers' seats.
   // ctx: {t, name, coach, photos, fields, teamFields, facilities}
   const openCards = new Set();
+  // The field banner for a card: the field's name and town, and which
+  // photo it takes (js/field-photos.js pick), at any league field.
   function photoField(e, ctx) {
-    if (!window.FieldPhotos || !ctx.photos) return '';
+    if (!window.FieldPhotos) return null;
     const fid = e.fieldId || window.FieldPhotos.matchField(ctx.fields, e.place, ctx.teamFields);
-    return fid && ctx.photos[fid] ? fid : '';
+    const fieldName = fid && ctx.fields && ctx.fields[fid] ? ctx.fields[fid].name : '';
+    const facOf = p => window.FieldDirections && window.FieldDirections.facilityFor ? window.FieldDirections.facilityFor(ctx.facilities, p) : null;
+    const fac = facOf(e.place) || (fieldName ? facOf(fieldName) : null);
+    if (!fid && !fac) return null;
+    const name = fieldName || (fac && fac.name) || e.place;
+    return { key: window.FieldPhotos.pick(ctx.photos, fid, fac), name, sub: fac ? (fac.name !== name ? `${fac.name} · ${fac.town || ''}` : fac.town || '') : '' };
   }
   // Where Directions goes: a league field (data/league-info.json) the place
   // names, by its exact spot, else the place as written.
@@ -169,7 +176,7 @@
             <span class="unChev" aria-hidden="true"></span>
           </button>
           ${open ? `<div class="unBody">
-            ${fid ? `<div class="unBanner" data-un-banner="${esc(fid)}" role="img" aria-label="${esc(e.place || 'The field')}"></div>` : ''}
+            ${fid ? window.FieldPhotos.bannerHtml(fid.name, fid.sub.replace(/ · $/, ''), `data-un-banner="${esc(fid.key)}"`).replace('class="fieldBanner"', 'class="fieldBanner unBanner"') : ''}
             <div class="unDetails">
               ${row(game ? 'Game' : 'What', game ? e.title : title)}
               ${game && e.homeAway ? row('Home/Away', e.homeAway === 'Away' ? 'Away game' : 'Home game') : ''}
@@ -202,8 +209,7 @@
       });
     }
     el.querySelectorAll('[data-un-banner]').forEach(c => {
-      const data = ctx.photos && ctx.photos[c.dataset.unBanner];
-      if (data && /^data:image\//.test(data)) c.style.setProperty("--fieldPhoto", `url("${data}")`);
+      window.FieldPhotos.apply(c, ctx.photos && ctx.photos[c.dataset.unBanner]);
     });
     // Directions opens the pop-up (js/field-directions.js): the drive, miles and
     // minutes, and what the field has; Open in Maps is inside it.
