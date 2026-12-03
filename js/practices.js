@@ -91,6 +91,9 @@
       opts = opts || {};
       const editing = !!opts.editing;
       if (!editing) {
+        // RSVPs: older taps saved on the practice plus js/rsvp.js's own records.
+        const rs = window.Rsvp && item.id ? { teamId, key: window.Rsvp.practiceKey(item.id) } : null;
+        const shown = rs ? Object.assign({}, item, { rsvps: window.Rsvp.answers(teamId, rs.key, item.rsvps) }) : item;
         containerEl.innerHTML = `
           <div class="detailCard">
             <h3>${TYPE_LABEL[item.type] || 'Practice'}</h3>
@@ -98,7 +101,7 @@
             ${item.location ? `<div class="detailRow">${escapeHtml(item.location)}</div>` : ''}
             ${item.notes ? `<div class="detailRow">${escapeHtml(item.notes)}</div>` : ''}
             <div id="weatherSlot"></div>
-            ${item.date >= todayIso() ? rsvpHtml(item, opts.viewerName, opts.canEdit) : ''}
+            ${item.date >= todayIso() ? (rs ? window.Rsvp.detailHtml(teamId, rs.key, opts.viewerName, opts.canEdit, item.rsvps) : rsvpHtml(shown, opts.viewerName, opts.canEdit)) : ''}
             <div class="detailActions">
               ${opts.canEdit ? '<button class="btn" id="editBtn">Edit</button>' : ''}
               <button class="btn btnGhost" id="icsBtn">Add to calendar</button>
@@ -107,7 +110,8 @@
           </div>`;
         const weatherSlot = containerEl.querySelector('#weatherSlot');
         if (weatherSlot && item.location && item.date) window.loadWeatherInto(weatherSlot, item.location, item.date, item.time);
-        if (item.date >= todayIso()) wireRsvp(containerEl, item, opts.viewerName, updated => window.Practices.saveItem(teamId, updated), opts.onItemChange);
+        if (item.date >= todayIso() && rs) window.Rsvp.wireDetail(containerEl, teamId, rs.key, opts.viewerName, item.rsvps, null, opts.onItemChange);
+        else if (item.date >= todayIso()) wireRsvp(containerEl, item, opts.viewerName, updated => window.Practices.saveItem(teamId, updated), opts.onItemChange, rs);
         const editBtn = containerEl.querySelector('#editBtn');
         if (editBtn) editBtn.addEventListener('click', () => opts.onEdit && opts.onEdit());
         containerEl.querySelector('#icsBtn').addEventListener('click', () => {

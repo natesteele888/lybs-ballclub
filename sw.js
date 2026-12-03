@@ -17,7 +17,7 @@
 // zone at the field didn't just show stale data -- it broke outright: the
 // shell loaded but every tab's own module was missing, since only
 // index.html/styles.css/manifest.json were ever cached.
-const CACHE_NAME = 'lybs-ballclub-shell-20261203a';
+const CACHE_NAME = 'lybs-ballclub-shell-20261203v';
 // Only ever delete our own caches. Every natesteele888.github.io app shares
 // one origin and so one Cache Storage, so deleting "everything but ours"
 // wiped other apps' offline copies (Power Program, Toolbox...) on each update.
@@ -32,7 +32,6 @@ const SHELL_FILES = [
   './js/announcements.js',
   './js/archive.js',
   './js/auth.js',
-  './js/awards.js',
   './js/backend.js',
   './js/calendar-export.js',
   './js/calendar-family.js',
@@ -48,7 +47,11 @@ const SHELL_FILES = [
   './js/drill-pitching.js',
   './js/duty.js',
   './js/equipment.js',
+  './js/family-join.js',
+  './js/fan-view.js',
+  './js/field-directions.js',
   './js/field-schedule.js',
+  './js/field-photos.js',
   './js/game-card.js',
   './js/game-preview.js',
   './js/gamechanger.js',
@@ -70,6 +73,7 @@ const SHELL_FILES = [
   './js/practices.js',
   './js/public-view.js',
   './js/roster.js',
+  './js/rsvp.js',
   './js/rules.js',
   './js/pitch-count-import.js',
   './js/mac-report.js',
@@ -83,11 +87,15 @@ const SHELL_FILES = [
   './js/standings.js',
   './js/stats-import.js',
   './js/team-access.js',
+  './js/team-alerts.js',
   './js/team-config.js',
   './js/team-details.js',
+  './js/team-feed.js',
   './js/team-page.js',
   './js/team-registry.js',
   './js/tonight.js',
+  './js/up-next.js',
+  './js/family-gear.js',
   './js/util.js',
   './js/weather.js',
   // The app's own images and data files. Without these, the shell opened
@@ -95,6 +103,8 @@ const SHELL_FILES = [
   // History and Fall Schedule all came up empty ("isn't available right
   // now"), since every one of them fetches a file from data/ on first
   // open. Fetched with ?v=BUILD_V, which ignoreSearch below still matches.
+  './assets/images/badge-96.png',
+  './assets/images/icon-192.png',
   './assets/images/lybs-icon.png',
   './assets/images/lybs-wordmark.png',
   './data/league-info.json',
@@ -179,27 +189,39 @@ self.addEventListener('fetch', (event) => {
   })());
 });
 
-// Walk-up song request alerts (js/song-requests.js, sent by functions/index.js):
-// a coach hears about a new request, a family hears the coach's answer.
-// The payload only ever says which player and which song, and only goes to
-// phones that turned the alert on while signed in to the team.
+// Phone alerts sent by functions/index.js: walk-up song requests
+// (js/song-requests.js), and the family side's team alerts, schedule
+// changes, families waiting to join and photos waiting for a yes
+// (js/team-alerts.js, functions/family-alerts.js).
+// Branded so Android doesn't show a plain white square: the badge is the
+// Knight helmet as a white silhouette on clear (Android draws the status-bar
+// badge from its shape alone), and the big icon is the full-color crest.
+// The payload only ever says the team, the event and the time, or which
+// player and song for walk-up requests.
+// A tap opens one of this app's own tabs; the payload can only pick which
+// one, from this list, never an address of its own.
+const ALERT_TABS = ['#walkup-songs', '#upnext', '#feed', '#access', '#fields'];
+function alertTab(d) { return ALERT_TABS.includes(d && d.url) ? d.url : '#walkup-songs'; }
+
 self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : '' }; }
-  const title = String(d.title || 'Ballclub').slice(0, 80);
+  const title = String(d.title || 'LYBS Ballclub').slice(0, 80);
+  const urgent = d.urgent === true;
   event.waitUntil(self.registration.showNotification(title, {
     body: String(d.body || '').slice(0, 200),
     tag: String(d.tag || 'walkup-songs').slice(0, 60),
     icon: './assets/images/icon-192.png',
-    badge: './assets/images/icon-192.png',
-    data: { url: './#walkup-songs' },
+    badge: './assets/images/badge-96.png',
+    renotify: urgent,
+    vibrate: urgent ? [200, 100, 200] : [120],
+    data: { url: alertTab(d) },
   }));
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  // Only ever opens this app's own Roster, never an address from the payload.
-  const url = new URL('./#walkup-songs', self.registration.scope).href;
+  const url = new URL('./' + alertTab(event.notification.data), self.registration.scope).href;
   event.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const w of wins) {

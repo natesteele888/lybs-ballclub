@@ -65,6 +65,7 @@
      requests/{fieldId}/{rid}      {from, to, want, give, note, st, at, by, answeredAt}
      inbox/{teamId}/{nid}          {text, from, field, kind, at, read}
      log/{fieldId}/{id}            {text, team, at}
+     photos/{fieldId}              a JPEG data URL of the field, no people (js/field-photos.js)
    A field team's id is its Ballclub teamId, so the coach signed in to
    that team is the coach of that field team. No player or family data
    lives anywhere in here.
@@ -1186,6 +1187,10 @@
         <label>Crossbar facility<input data-set="cbFacility" maxlength="60" value="${esc(s.cbFacility)}" placeholder="e.g. Fitzgerald Fields"></label>
         <label>Field in that facility<input data-set="cbSpace" maxlength="60" value="${esc(s.cbSpace)}" placeholder="e.g. Softball"></label>
       </div>
+      <div class="sectionLabel">Field photo</div>
+      <div data-photo-slot></div>
+      <div class="sectionLabel">At the field</div>
+      <div data-amenity-slot></div>
       <div class="sectionLabel">Teams on this field</div>
       <p class="helpText">The team id must match the team’s id in this app, so its coaches can book. The GameChanger name and the Crossbar upload code are for the season export.</p>
       <div class="fsTeamRows">${teams.map(([id, t]) => teamRow(id, t)).join('')}</div>
@@ -1560,6 +1565,11 @@
       wireDel(el);
     });
     wireDel(el);
+    const photoSlot = el.querySelector('[data-photo-slot]');
+    if (photoSlot && window.FieldPhotos) window.FieldPhotos.get(view.fieldId).then(data => { const nm = fields && fields[view.fieldId] ? fields[view.fieldId].name : ""; photoSlot.innerHTML = window.FieldPhotos.settingHtml(view.fieldId, data, nm); window.FieldPhotos.wireSetting(photoSlot, view.fieldId, null, nm); });
+    // What the field has, for the Directions pop-up (js/field-directions.js).
+    const amSlot = el.querySelector('[data-amenity-slot]');
+    if (amSlot && window.FieldDirections) window.FieldDirections.mountSetting(amSlot, view.fieldId);
     el.querySelector('[data-save-settings]').addEventListener('click', e => window.withBusyButton(e.currentTarget, 'Saving…', async () => {
       const fieldId = view.fieldId, get = k => el.querySelector(`[data-set="${k}"]`);
       const blocks = {};
@@ -1648,7 +1658,10 @@
         if (!teams || !teams[teamId]) return;
         const st = { settings: mergeSettings(settings), teams, slots: slots || {} };
         flatSlots(st.slots).filter(x => x.date >= (from || '') && involves(x, teamId)).forEach(x => {
-          out.push({ key: x.key, date: x.date, when: fmtKey(x.key, st.settings, x), what: gameLabel(st, x, teamId), field: fields[fid].name, kind: x.kind });
+          // closed: the league closed that night after it was booked (a
+          // blackout or a closed weekday), so families see it's off.
+          const inSeason = x.date >= st.settings.seasonStart && x.date <= st.settings.seasonEnd;
+          out.push({ key: x.key, date: x.date, t: x.key.split('/')[1], fieldId: fid, when: fmtKey(x.key, st.settings, x), what: gameLabel(st, x, teamId), field: fields[fid].name, site: fields[fid].site || '', kind: x.kind, note: x.note || '', closed: inSeason ? closedWhy(st.settings, x.date) : '' });
         });
       }));
       return out.sort((a, b) => a.key.localeCompare(b.key));
@@ -1664,7 +1677,7 @@
   }
 
   window.FieldSchedule = {
-    render, unreadCount, teamBookings, renderTeamCard, DEFAULT_FIELDS, DEFAULT_SETTINGS, GC_COLUMNS,
+    render, unreadCount, teamBookings, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, GC_COLUMNS,
     _test: { crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();

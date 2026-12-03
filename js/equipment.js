@@ -8,7 +8,7 @@
 
    Stored at teams/{teamId}/equipment = [{id, name, holderName}].
    holderName is the viewer's own free-typed identity (Identity.name),
-   same as Carpool's driving{} map -- not a roster id, since whoever
+   same as the rides' driver records -- not a roster id, since whoever
    actually has the bag is just as often a parent as a player, and
    this app doesn't track roster-vs-viewer the way Awards does.
    Checking an item in/out is open to any signed-in team member

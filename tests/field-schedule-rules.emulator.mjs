@@ -169,6 +169,15 @@ await ok('other coaches can see A’s nights off', assertSucceeds(get(ref(coachB
 await ok('signed-out cannot see them', assertFails(get(ref(anon, `${R}/unavail/${A}`))));
 await ok('the board sets nights off for a team', assertSucceeds(set(ref(board, `${R}/unavail/${B}/dates/2099-05-10`), true)));
 
+// Field info for the Directions pop-up (js/field-directions.js)
+await ok('the board sets what a field has', assertSucceeds(set(ref(board, `${R}/amenities/${F}`), { snack: true, restrooms: true, pin: { lat: 42.55, lng: -71.69 } })));
+await ok('a parent reads it', assertSucceeds(get(ref(parentA, `${R}/amenities/${F}`))));
+await ok('signed-out cannot', assertFails(get(ref(anon, `${R}/amenities/${F}`))));
+await ok('a coach cannot change it', assertFails(set(ref(coachA, `${R}/amenities/${F}/snack`), false)));
+await ok('only known pills', assertFails(set(ref(board, `${R}/amenities/${F}/pool`), true)));
+await ok('a pill is yes or no', assertFails(set(ref(board, `${R}/amenities/${F}/snack`), 'yes')));
+await ok('a pin is two numbers in range', assertFails(set(ref(board, `${R}/amenities/${F}/pin`), { lat: 142, lng: -71 })));
+
 console.log(`\n${n} checks passed`);
 await env.cleanup();
 process.exit(0);
