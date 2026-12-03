@@ -1,6 +1,7 @@
 // Run: node tests/family.test.js
 // Loads the real family-side files (js/family-join.js, js/rsvp.js,
-// js/team-feed.js, js/team-alerts.js, js/up-next.js and
+// js/team-feed.js, js/team-alerts.js, js/up-next.js, js/field-photos.js,
+// js/family-gear.js and
 // functions/family-alerts.js) and checks their small pure pieces: team
 // codes, join requests, RSVP records, feed approvals, alert words, the
 // Up Next list, and the phone alert words for each kind of change.
@@ -14,7 +15,7 @@ const deq = (a, b, m) => assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b
 const win = { escapeHtml: s => String(s), todayIso: () => '2099-04-06', TYPE_LABEL: { batting: 'Batting practice' } };
 win.window = win;
 const ctx = vm.createContext(Object.assign(win, { console, Date, Promise, Math }));
-['rsvp', 'family-join', 'team-feed', 'team-alerts', 'up-next'].forEach(f =>
+['rsvp', 'family-join', 'team-feed', 'team-alerts', 'up-next', 'field-photos', 'family-gear'].forEach(f =>
   vm.runInContext(fs.readFileSync(path.join(__dirname, `../js/${f}.js`), 'utf8'), ctx, { filename: f }));
 
 /* ---- team codes and join requests ---- */
@@ -44,7 +45,38 @@ assert.ok(R.fieldKey('a/b.c', '2099-04-07', '17:30').match(/^[A-Za-z0-9_-]+$/), 
 assert.strictEqual(R.whoKey('Pat O.Example'), 'Pat O_Example');
 const merged = R.merge({ 'Pat Example': 'in', 'Lee Sample': 'out' }, { 'Lee Sample': { a: 'in', n: 'Lee Sample', at: 2 } });
 deq(merged, { 'Pat Example': 'in', 'Lee Sample': 'in' }, 'a new answer beats the old one saved on the game');
-deq(R.counts(merged), { inN: ['Lee Sample', 'Pat Example'], outN: [] });
+deq(R.counts(merged), { inN: ['Lee Sample', 'Pat Example'], outN: [], rideN: [] });
+const m2 = R.merge({}, { a: { a: 'ride', n: 'Ann', at: 1 }, b: { a: 'out', n: 'Bo', at: 1 }, c: { a: 'maybe', n: 'Cy', at: 1 } });
+deq(R.counts(m2), { inN: ['Ann'], outN: ['Bo'], rideN: ['Ann'] }, 'need a ride counts as going; unknown answers dropped');
+/* ---- ride offers ---- */
+{
+  const st = R.rideState(['Ann', 'Bo', 'Cy'], { Ann: { n: 'Ann', by: 'Dee', at: 1, ok: true }, Bo: { n: 'Bo', by: 'Eve', at: 1 } });
+  deq(st, { set: ['Ann'], offered: ['Bo'], open: ['Cy'] }, 'a confirmed ride is set, an offer waits on the family, the rest are open');
+  deq(R.rideState([], {}), { set: [], offered: [], open: [] });
+}
+/* ---- field photos: which field an event is at ---- */
+{
+  const FP = win.FieldPhotos._test, F = {
+    'fitz-softball': { name: 'Fitzgerald Softball', site: 'Fitzgerald' }, 'fitz-baseball': { name: 'Fitzgerald Baseball', site: 'Fitzgerald' },
+    'marshall-upper': { name: 'Marshall Upper', site: 'Marshall Park' }, mcnally: { name: 'McNally', site: 'McNally' } };
+  assert.strictEqual(FP.matchField(F, 'Fitzgerald Softball, Fitzgerald'), 'fitz-softball', 'by field name');
+  assert.strictEqual(FP.matchField(F, 'Marshall Park'), 'marshall-upper', 'by site when one field there');
+  assert.strictEqual(FP.matchField(F, 'Fitzgerald Field'), null, 'two fields at Fitzgerald: no guess');
+  assert.strictEqual(FP.matchField(F, 'Fitzgerald Field', ['fitz-softball']), 'fitz-softball', 'two fields: the one the team is on');
+  assert.strictEqual(FP.matchField(F, 'mcnally field'), 'mcnally', 'case does not matter');
+  assert.strictEqual(FP.matchField(F, 'Sample City Park'), null, 'an away field has no photo');
+  assert.strictEqual(FP.matchField(F, ''), null);
+  assert.strictEqual(FP.matchField(F, 'McNallyville Park'), null, 'whole words only');
+}
+/* ---- family gear search ---- */
+{
+  const G = win.FamilyGear._test;
+  const glove = { name: 'Glove', kid: 'Sam', note: 'Blue Rawlings, 11 inch' };
+  assert.ok(G.matches(glove, 'Pat Example', 'blue glove'));
+  assert.ok(G.matches(glove, 'Pat Example', 'pat'));
+  assert.ok(!G.matches(glove, 'Pat Example', 'red glove'));
+  assert.ok(G.matches(glove, 'Pat Example', ''));
+}
 
 /* ---- Team Feed ---- */
 const F = win.TeamFeed._test;

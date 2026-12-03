@@ -114,8 +114,44 @@ await ok('a family reads league alerts', assertSucceeds(get(ref(fam, 'leagueAler
 await ok('signed-out cannot', assertFails(get(ref(anon, 'leagueAlerts'))));
 await ok('a family says going', assertSucceeds(set(ref(fam, `teams/${A}/rsvp/g-1/Pat Example`), { a: 'in', n: 'Pat Example', at: 5 })));
 await ok('the shared player code says going', assertSucceeds(set(ref(playerGateA, `teams/${A}/rsvp/g-1/Lee Sample`), { a: 'out', n: 'Lee Sample', at: 5 })));
-await ok('an answer other than in/out is refused', assertFails(set(ref(fam, `teams/${A}/rsvp/g-1/Pat Example`), { a: 'maybe', n: 'Pat Example', at: 5 })));
+await ok('a family says going but needs a ride', assertSucceeds(set(ref(fam, `teams/${A}/rsvp/g-1/Pat Example`), { a: 'ride', n: 'Pat Example', at: 6 })));
+await ok('an answer other than in/out/ride is refused', assertFails(set(ref(fam, `teams/${A}/rsvp/g-1/Pat Example`), { a: 'maybe', n: 'Pat Example', at: 5 })));
 await ok('another team cannot answer for this team', assertFails(set(ref(coachB, `teams/${A}/rsvp/g-1/X`), { a: 'in', n: 'X', at: 5 })));
+
+// ride offers
+const ride = { n: 'Pat Example', by: 'Lee Sample', at: 7 };
+await ok('another family on the team offers a ride', assertSucceeds(set(ref(playerGateA, `teams/${A}/rides/g-1/Pat Example`), ride)));
+await ok('the family says yes to the ride', assertSucceeds(set(ref(fam, `teams/${A}/rides/g-1/Pat Example/ok`), true)));
+await ok('a rider cannot drive themselves', assertFails(set(ref(fam, `teams/${A}/rides/g-2/Pat Example`), { n: 'Pat Example', by: 'Pat Example', at: 7 })));
+await ok('ok is only true', assertFails(set(ref(fam, `teams/${A}/rides/g-1/Pat Example/ok`), 'yes')));
+await ok('another team cannot see ride requests', assertFails(get(ref(coachB, `teams/${A}/rides`))));
+await ok('another team cannot offer a ride', assertFails(set(ref(coachB, `teams/${A}/rides/g-3/Pat Example`), ride)));
+await ok('a ride is taken back', assertSucceeds(set(ref(fam, `teams/${A}/rides/g-1/Pat Example`), null)));
+
+// field photos
+const pic = 'data:image/jpeg;base64,/9j/';
+await ok('the board sets a field photo', assertSucceeds(set(ref(board, 'fieldSched/photos/fitz-softball'), pic)));
+await ok('a coach cannot', assertFails(set(ref(coachA, 'fieldSched/photos/fitz-softball'), pic)));
+await ok('only a JPEG', assertFails(set(ref(board, 'fieldSched/photos/fitz-softball'), 'https://example.com/x.jpg')));
+await ok('a family sees field photos', assertSucceeds(get(ref(fam, 'fieldSched/photos'))));
+await ok('signed-out cannot', assertFails(get(ref(anon, 'fieldSched/photos'))));
+
+// each family's own gear
+const gear = { name: 'Glove', kid: 'Sam', note: 'Blue, 11 inch', at: 8, photo: true };
+await ok('a family adds its own gear', assertSucceeds(update(ref(fam), { [`teamGear/${A}/famU/by`]: 'Pat Example', [`teamGear/${A}/famU/items/g1`]: gear })));
+await ok('and its photo', assertSucceeds(set(ref(fam, `teamGearPhotos/${A}/famU/g1`), pic)));
+await ok('a gear photo is a JPEG only', assertFails(set(ref(fam, `teamGearPhotos/${A}/famU/g2`), 'data:image/svg+xml,<svg/>')));
+await ok('a family reads its own gear', assertSucceeds(get(ref(fam, `teamGear/${A}/famU`))));
+await ok('another family on the team cannot read it', assertFails(get(ref(parentA, `teamGear/${A}/famU`))));
+await ok('or the gear photos', assertFails(get(ref(parentA, `teamGearPhotos/${A}/famU/g1`))));
+await ok('the shared player sign-in cannot read it', assertFails(get(ref(playerGateA, `teamGear/${A}`))));
+await ok('another family cannot change it', assertFails(set(ref(parentA, `teamGear/${A}/famU/items/g1`), gear)));
+await ok('the coach sees every player\'s gear', assertSucceeds(get(ref(coachA, `teamGear/${A}`))));
+await ok('and the photos', assertSucceeds(get(ref(gateA, `teamGearPhotos/${A}/famU/g1`))));
+await ok('the board sees it', assertSucceeds(get(ref(board, `teamGear/${A}`))));
+await ok('another team\'s coach cannot', assertFails(get(ref(coachB, `teamGear/${A}`))));
+await ok('the coach cannot change a family\'s gear', assertFails(set(ref(coachA, `teamGear/${A}/famU/items/g1`), gear)));
+await ok('a family not on the team cannot add gear there', assertFails(set(ref(google('stranger', 'sam@example.com'), `teamGear/${A}/stranger/items/g1`), gear)));
 
 // phone alert sign-ups
 const sub = { sub: { endpoint: 'https://push.example.com/x', keys: {} }, at: 6 };

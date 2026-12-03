@@ -111,13 +111,36 @@
               ".write": "auth != null && (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || auth.token.email == ('player-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).exists() || root.child('boardMembers').child(auth.uid).val() == true)",
               ".validate": "!newData.exists() || ($ev.length <= 80 && $who.length <= 60 && newData.hasChildren(['a', 'n', 'at']))",
               "a": {
-                ".validate": "newData.val() == 'in' || newData.val() == 'out'"
+                ".validate": "newData.val() == 'in' || newData.val() == 'out' || newData.val() == 'ride'"
               },
               "n": {
                 ".validate": "newData.isString() && newData.val().length <= 60"
               },
               "at": {
                 ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "rides": {
+          "$ev": {
+            "$who": {
+              ".write": "auth != null && (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || auth.token.email == ('player-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).exists() || root.child('boardMembers').child(auth.uid).val() == true)",
+              ".validate": "!newData.exists() || ($ev.length <= 80 && $who.length <= 60 && newData.hasChildren(['n', 'by', 'at']))",
+              "n": {
+                ".validate": "newData.isString() && newData.val().length <= 60"
+              },
+              "by": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60 && newData.val() != newData.parent().child('n').val()"
+              },
+              "at": {
+                ".validate": "newData.isNumber()"
+              },
+              "ok": {
+                ".validate": "newData.val() == true"
               },
               "$other": {
                 ".validate": false
@@ -420,6 +443,40 @@
         }
       }
     },
+    "teamGear": {
+      "$teamId": {
+        ".read": "auth != null && (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach' || root.child('boardMembers').child(auth.uid).val() == true)",
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid && root.child('access').child($teamId).child(auth.uid).exists()",
+          "by": { ".validate": "newData.isString() && newData.val().length <= 60" },
+          "items": {
+            "$id": {
+              ".validate": "$id.length <= 40 && newData.hasChildren(['name', 'at'])",
+              "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
+              "kid": { ".validate": "newData.isString() && newData.val().length <= 40" },
+              "note": { ".validate": "newData.isString() && newData.val().length <= 200" },
+              "at": { ".validate": "newData.isNumber()" },
+              "photo": { ".validate": "newData.isBoolean()" },
+              "$other": { ".validate": false }
+            }
+          },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+    "teamGearPhotos": {
+      "$teamId": {
+        ".read": "auth != null && (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach' || root.child('boardMembers').child(auth.uid).val() == true)",
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid && root.child('access').child($teamId).child(auth.uid).exists()",
+          "$id": {
+            ".validate": "$id.length <= 40 && newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 340000"
+          }
+        }
+      }
+    },
     "teamFeed": {
       "$teamId": {
         "posts": {
@@ -572,6 +629,13 @@
     },
 
     "fieldSched": {
+      "photos": {
+        ".read": "auth != null && auth.provider != 'anonymous'",
+        "$fieldId": {
+          ".write": "auth != null && root.child('boardMembers').child(auth.uid).val() == true",
+          ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 340000"
+        }
+      },
       "fields": {
         ".read": "auth != null && auth.provider != 'anonymous'",
         ".write": "auth != null && root.child('boardMembers').child(auth.uid).val() == true"

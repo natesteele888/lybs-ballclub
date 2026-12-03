@@ -17,12 +17,22 @@
    Week mode: every day gets its own card with items shown inline --
    7 days is few enough that there's no need for the tap-to-reveal
    indirection month mode uses.
+
+   For a family (index.html, Dec 3) the same grid also carries the
+   team's Field Time bookings (opts.field, from
+   FieldSchedule.teamBookings) so the calendar has everything, and
+   opts.hidePractices leaves practices out (the family Schedule's
+   Practices on/off switch).
    ============================================================ */
 (function () {
   function pad2(n) { return String(n).padStart(2, '0'); }
   function toIso(y, m, d) { return `${y}-${pad2(m + 1)}-${pad2(d)}`; }
 
-  function itemsByDate(games, practices) {
+  function hhmmText(t) {
+    const h = Number(String(t).slice(0, 2)), m = String(t).slice(2, 4);
+    return isNaN(h) ? '' : `${((h + 11) % 12) + 1}:${m} ${h < 12 ? 'AM' : 'PM'}`;
+  }
+  function itemsByDate(games, practices, field) {
     const map = {};
     games.forEach(g => {
       if (!g.date) return;
@@ -31,6 +41,10 @@
     practices.forEach(p => {
       if (!p.date) return;
       (map[p.date] = map[p.date] || []).push({ kind: 'practice', item: p, time: p.time });
+    });
+    (field || []).forEach(f => {
+      if (!f || !f.date) return;
+      (map[f.date] = map[f.date] || []).push({ kind: f.kind === 'game' ? 'fieldGame' : 'fieldPractice', item: f, time: hhmmText(f.t) });
     });
     Object.keys(map).forEach(date => map[date].sort((a, b) => (a.time || '').localeCompare(b.time || '')));
     return map;
@@ -62,7 +76,20 @@
         <span class="badge badgeTbd">Practice</span>
       </div>`;
   }
-  function rowHtml(entry) { return entry.kind === 'game' ? gameRowHtml(entry) : practiceRowHtml(entry); }
+  // A Field Time booking: shown, not opened (its sheet is the coaches').
+  function fieldRowHtml(entry) {
+    const f = entry.item, game = entry.kind === 'fieldGame';
+    return `
+      <div class="listRow listRowReadonly">
+        <div class="listRowMain">
+          <div class="listRowTitle">${escapeHtml(f.what || (game ? 'Game' : 'Practice'))}</div>
+          <div class="listRowSub">${escapeHtml(entry.time)}${f.field ? ' &middot; ' + escapeHtml(f.field) : ''}</div>
+        </div>
+        <span class="badge badgeTbd">${game ? 'Game' : 'Practice'}</span>
+      </div>`;
+  }
+  function rowHtml(entry) { return entry.kind === 'game' ? gameRowHtml(entry) : entry.kind === 'practice' ? practiceRowHtml(entry) : fieldRowHtml(entry); }
+  const isGameKind = k => k === 'game' || k === 'fieldGame';
 
   // Read-only MAC League games for a date, from js/league-schedule.js.
   // Deliberately not merged into byDate/rowHtml: these aren't ours to
@@ -131,8 +158,9 @@
     render(containerEl, teamId, opts) {
       opts = opts || {};
       const games = window.Schedule.getGames(teamId);
-      const practices = window.Practices.getItems(teamId);
-      const byDate = itemsByDate(games, practices);
+      const practices = opts.hidePractices ? [] : window.Practices.getItems(teamId);
+      const field = (opts.field || []).filter(f => !opts.hidePractices || f.kind === 'game');
+      const byDate = itemsByDate(games, practices, field);
       let anchor = opts.anchorDate ? new Date(opts.anchorDate + 'T00:00:00') : new Date();
       let selectedDate = null;
 
@@ -146,7 +174,7 @@
         for (let d = 1; d <= daysInMonth; d++) {
           const iso = toIso(y, m, d);
           const entries = byDate[iso] || [];
-          const dots = entries.slice(0, 3).map(e => `<span class="calDot ${e.kind === 'game' ? 'calDotGame' : 'calDotPractice'}"></span>`);
+          const dots = entries.slice(0, 3).map(e => `<span class="calDot ${isGameKind(e.kind) ? 'calDotGame' : 'calDotPractice'}"></span>`);
           if (dots.length < 3 && window.LeagueSchedule.getGamesForDate(iso).length) dots.push('<span class="calDot calDotLeague"></span>');
           cells.push(`
             <button class="calCell ${iso === today ? 'calCellToday' : ''} ${iso === selectedDate ? 'calCellSelected' : ''}" data-date="${iso}">

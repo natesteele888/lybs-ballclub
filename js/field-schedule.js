@@ -65,6 +65,7 @@
      requests/{fieldId}/{rid}      {from, to, want, give, note, st, at, by, answeredAt}
      inbox/{teamId}/{nid}          {text, from, field, kind, at, read}
      log/{fieldId}/{id}            {text, team, at}
+     photos/{fieldId}              a JPEG data URL of the field, no people (js/field-photos.js)
    A field team's id is its Ballclub teamId, so the coach signed in to
    that team is the coach of that field team. No player or family data
    lives anywhere in here.
@@ -954,6 +955,8 @@
       <p class="helpText">Each block is one booking. “Practice or game” holds a practice, or a home game between the game dates. Changing a time doesn’t move anything already booked.</p>
       ${dayRows}
       <label class="fsSetRow fsSetCol">Field closed on (one date per line, YYYY-MM-DD)<textarea rows="3" data-set="blackouts">${esc((s.blackouts || []).join('\n'))}</textarea></label>
+      <div class="sectionLabel">Field photo</div>
+      <div data-photo-slot></div>
       <div class="sectionLabel">Teams on this field</div>
       <p class="helpText">The team id must match the team’s id in this app, so its coaches can book.</p>
       <div class="fsTeamRows">${teams.map(([id, t]) => teamRow(id, t)).join('')}</div>
@@ -1280,6 +1283,8 @@
       wireDel(el);
     });
     wireDel(el);
+    const photoSlot = el.querySelector('[data-photo-slot]');
+    if (photoSlot && window.FieldPhotos) window.FieldPhotos.get(view.fieldId).then(data => { photoSlot.innerHTML = window.FieldPhotos.settingHtml(view.fieldId, data); window.FieldPhotos.wireSetting(photoSlot, view.fieldId); });
     el.querySelector('[data-save-settings]').addEventListener('click', e => window.withBusyButton(e.currentTarget, 'Saving…', async () => {
       const fieldId = view.fieldId, get = k => el.querySelector(`[data-set="${k}"]`);
       const blocks = {};
@@ -1366,7 +1371,7 @@
   }
 
   window.FieldSchedule = {
-    render, unreadCount, teamBookings, renderTeamCard, DEFAULT_FIELDS, DEFAULT_SETTINGS, GC_COLUMNS,
+    render, unreadCount, teamBookings, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, GC_COLUMNS,
     _test: { gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();

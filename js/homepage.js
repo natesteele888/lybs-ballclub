@@ -379,7 +379,8 @@
       if (gameBallLeader) {
         statTiles.push(statTileHtml(gameBallCounts[gameBallLeader], escapeHtml(gameBallLeader)));
       }
-      if (awardsGiven) {
+      // Awards, Sign-Up and pitching stay off a family's Home (Nathan, Dec 3).
+      if (awardsGiven && opts.canEdit) {
         statTiles.push(statTileHtml(awardsGiven, 'Awards Given'));
       }
 
@@ -419,7 +420,7 @@
           ${sectionHeaderHtml('leagueEvents', 'League Events')}
           <div id="homeLeagueEventsSlot"></div>` : ''}
 
-        ${openSignupItems.length ? `
+        ${openSignupItems.length && opts.canEdit ? `
           ${sectionHeaderHtml('volunteer', 'Needs a Volunteer')}
           <div class="helpText">${openSignupItems.length} item${openSignupItems.length === 1 ? '' : 's'} still open: ${openSignupItems.slice(0, 4).map(i => escapeHtml(i.name)).join(', ')}${openSignupItems.length > 4 ? ', &hellip;' : ''}</div>
           <button class="btn btnSmall" id="homeViewSignups" style="width:100%;margin-top:8px;">Open Sign-Up Sheets</button>` : ''}
@@ -432,7 +433,7 @@
           ? `<div class="helpText" style="color:var(--gold);margin-top:6px;">&#9888; Nobody has: ${uncheckedEquipment.map(e => escapeHtml(e.name)).join(', ')}</div>`
           : ''}
 
-        ${todayGames.length ? `
+        ${todayGames.length && opts.canEdit ? `
           ${sectionHeaderHtml('pitch', 'Who Can Pitch Today')}
           <div id="homePitchSlot"></div>` : ''}
 

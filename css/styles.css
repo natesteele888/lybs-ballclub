@@ -1621,7 +1621,7 @@ a { color: var(--lybs-blue-bright); }
    ============================================================ */
 
 /* ---- RSVP chips: Going / Can't go ---- */
-/* Going / Can't go: compact, on the right of the card's top row. */
+/* Going / Not going / Need a ride: compact, on the right of the card's top row. */
 .rsvpChips { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
 .rsvpBtns { display: flex; gap: 6px; }
 .rsvpChip {
@@ -1630,12 +1630,33 @@ a { color: var(--lybs-blue-bright); }
   color: var(--text2); font: 600 14px/1 var(--font-label); letter-spacing: 0.03em;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.rsvpBtns .rsvpChip { width: 40px; padding: 0; font-size: 17px; }
+.rsvpBtns .rsvpChip { width: 40px; padding: 0; font-size: 17px; display: inline-grid; place-items: center; }
+.rsvpBtns .rsvpChip svg { display: block; }
 .rsvpChip:active { transform: scale(0.97); }
 .rsvpChipOn { border-color: var(--team-primary); background: var(--team-primary); color: #fff; }
 .rsvpChipIn { border-color: var(--status-green); background: rgba(95, 217, 137, 0.18); color: var(--status-green); }
 .rsvpChipOut { border-color: var(--status-red); background: rgba(255, 138, 138, 0.16); color: var(--status-red); }
-.rsvpCount { font-size: 11px; color: var(--text2); white-space: nowrap; }
+.rsvpChipRide { border-color: var(--gold); background: rgba(240, 200, 75, 0.18); color: var(--gold); }
+.rsvpCount { font: 500 11px/1.3 var(--font-body); color: var(--text2); white-space: nowrap; background: none; border: 0; padding: 4px 2px; min-height: 28px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.rsvpRideBadge { display: inline-block; padding: 2px 7px; border-radius: 8px; background: rgba(240, 200, 75, 0.2); color: var(--gold); font-weight: 700; text-decoration: none; }
+.rsvpList { display: grid; gap: 14px; }
+.rsvpListHead { font: 700 13px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
+.rsvpListHead span { color: var(--text2); margin-left: 4px; }
+.rsvpListIn .rsvpListHead { color: var(--status-green); }
+.rsvpListRide .rsvpListHead { color: var(--gold); }
+.rsvpListOut .rsvpListHead { color: var(--status-red); }
+.rsvpListNames { font-size: 15px; line-height: 1.6; }
+/* Ride offers inside the who's-going sheet. */
+.rsvpRideBadge.rsvpRideSet { background: rgba(110, 220, 150, 0.2); color: var(--status-green); }
+.rsvpRideBadge.rsvpRideAsk { background: var(--gold); color: #1a1300; }
+.rsvpRideRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--card-border); }
+.rsvpRideRow:last-child { border-bottom: 0; }
+.rsvpRideRow b { font-weight: 600; }
+.rsvpRideSt { font-size: 13px; color: var(--text2); line-height: 1.35; }
+.rsvpRideRowSet .rsvpRideSt { color: var(--status-green); }
+.rsvpRideAct { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: none; }
+.rsvpRideAct .btn { min-height: 36px; }
+.rsvpRideYes { background: var(--gold); color: #1a1300; border-color: var(--gold); }
 .rsvpNames { font-size: 13px; color: var(--text2); margin-top: 8px; line-height: 1.5; }
 .upNextTop { display: flex; align-items: flex-start; gap: 10px; }
 .upNextMain { flex: 1; min-width: 0; }
@@ -1690,7 +1711,46 @@ a { color: var(--lybs-blue-bright); }
 .upNextBig .rsvpChip { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.35); color: #fff; }
 .upNextBig .rsvpChipIn { background: #fff; color: #11803c; border-color: #fff; }
 .upNextBig .rsvpChipOut { background: #fff; color: #b3261e; border-color: #fff; }
+.upNextBig .rsvpChipRide { background: #fff; color: #8a5a00; border-color: #fff; }
+.upNextBig .rsvpRideBadge { background: rgba(255, 255, 255, 0.92); color: #8a5a00; }
 .upNextOff { opacity: 0.6; }
+/* A field's photo, faded behind its games and practices (js/field-photos.js).
+   The card's own color covers the left, where the words are, and thins
+   out to the right; the RSVP buttons keep their own backgrounds. */
+.upNextEvent.hasFieldPhoto {
+  background-image: linear-gradient(100deg, var(--card) 30%, color-mix(in srgb, var(--card) 80%, transparent) 55%, color-mix(in srgb, var(--card) 45%, transparent)), var(--fieldPhoto);
+  background-size: cover; background-position: center;
+}
+.upNextBig.hasFieldPhoto {
+  background-image: linear-gradient(100deg, var(--team-primary) 30%, color-mix(in srgb, var(--team-primary) 78%, transparent) 55%, color-mix(in srgb, var(--team-secondary) 45%, transparent)), var(--fieldPhoto);
+}
+.hasFieldPhoto .rsvpCount { text-shadow: 0 1px 2px var(--card); }
+.upNextBig.hasFieldPhoto .rsvpCount { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+.fieldPhotoPreview { height: 96px; border-radius: 12px; border: 1px dashed var(--card-border); display: flex; align-items: center; padding: 12px; font-size: 13px; color: var(--text2); background: var(--card); }
+.fieldPhotoPreview.hasFieldPhoto { border-style: solid; background-image: linear-gradient(100deg, var(--card) 30%, color-mix(in srgb, var(--card) 80%, transparent) 55%, color-mix(in srgb, var(--card) 45%, transparent)), var(--fieldPhoto); background-size: cover; background-position: center; }
+.fieldPhotoPreview span { max-width: 55%; }
+.fieldPhotoBtns { display: flex; gap: 8px; margin: 8px 0 4px; }
+/* Family Schedule: the Practices on/off switch in the List/Month/Week row. */
+.schedPracticeSwitch { margin-left: auto; }
+/* Family gear (js/family-gear.js). */
+.gearList, .gearFam { display: grid; gap: 8px; }
+.gearFam { margin-bottom: 12px; }
+.gearFamName { font: 700 13px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: var(--text2); margin: 4px 0; }
+.gearItem { display: flex; align-items: center; gap: 10px; }
+.gearThumb { width: 52px; height: 52px; flex: none; border-radius: 10px; background: var(--card-border); display: grid; place-items: center; overflow: hidden; font-size: 22px; }
+.gearThumb[role=button] { cursor: pointer; }
+.gearThumb img { width: 100%; height: 100%; object-fit: cover; }
+.gearMain { flex: 1; min-width: 0; }
+.gearName { font-weight: 600; }
+.gearKid { font-size: 12px; color: var(--text2); font-weight: 500; margin-left: 4px; }
+.gearNote { font-size: 13px; color: var(--text2); overflow-wrap: anywhere; }
+.gearAct { flex: none; }
+.gearForm { display: grid; gap: 10px; }
+.gearForm label { display: grid; gap: 4px; font-size: 13px; color: var(--text2); }
+.gearForm input:not([type=file]) { font-size: 16px; min-height: 44px; }
+.gearForm .gearPick { justify-self: start; }
+.gearSearch { width: 100%; font-size: 16px; min-height: 44px; margin-bottom: 10px; box-sizing: border-box; }
+.gearBig { width: 100%; border-radius: 12px; }
 .upNextWhen { font: 600 13px/1.3 var(--font-label); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text2); }
 .upNextTitle { margin-top: 4px; font: 700 18px/1.25 var(--font-label); color: var(--text); overflow-wrap: anywhere; }
 .upNextKind {
