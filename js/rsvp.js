@@ -113,7 +113,7 @@
     const btn = (a, label, face, on) => `<button type="button" class="rsvpChip ${mine === a ? 'rsvpChipOn ' + on : ''}" data-rsvp-a="${a}" aria-pressed="${mine === a}" title="${label}"><span class="rsvpIcon" aria-hidden="true">${face}</span>${label}</button>`;
     return `
       <div class="rsvpChips" data-rsvp-ev="${esc(eventKey)}" data-rsvp-title="${esc(title || '')}">
-        ${viewerName ? `<div class="rsvpBtns">${btn('in', 'Going', '✓', 'rsvpChipIn')}${btn('out', 'Not going', '✕', 'rsvpChipOut')}${btn('ride', 'Ride', CAR, 'rsvpChipRide')}</div>` : ''}
+        ${viewerName ? `<div class="rsvpBtns">${btn('in', 'Going', '✓', 'rsvpChipIn')}${btn('out', 'Not going', '✕', 'rsvpChipOut')}${btn('ride', 'Need a Ride', CAR, 'rsvpChipRide')}</div>` : ''}
         <button type="button" class="rsvpCount" data-rsvp-list aria-label="See who is going">${c.inN.length} going · ${c.outN.length} out${rideBadges(teamId, eventKey, c, viewerName, mine, canEdit)}</button>
       </div>`;
   }
