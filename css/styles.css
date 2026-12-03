@@ -1734,13 +1734,13 @@ a { color: var(--lybs-blue-bright); }
 .rsvpChipRide { border-color: var(--gold); background: rgba(240, 200, 75, 0.18); color: var(--gold); }
 .rsvpCount { font: 500 12px/1.3 var(--font-body); color: var(--text2); background: none; border: 0; padding: 4px 2px; min-height: 28px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; text-align: left; }
 .rsvpRideBadge { display: inline-block; padding: 2px 7px; border-radius: 8px; background: rgba(240, 200, 75, 0.2); color: var(--gold); font-weight: 700; text-decoration: none; }
-.rsvpList { display: grid; gap: 14px; }
-.rsvpListHead { font: 700 13px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
+.rsvpList { display: grid; gap: 8px; }
+.rsvpListHead { font: 700 12px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
 .rsvpListHead span { color: var(--text2); margin-left: 4px; }
 .rsvpListIn .rsvpListHead { color: var(--status-green); }
 .rsvpListRide .rsvpListHead { color: var(--gold); }
 .rsvpListOut .rsvpListHead { color: var(--status-red); }
-.rsvpListNames { font-size: 15px; line-height: 1.6; }
+.rsvpListNames { font-size: 14px; line-height: 1.45; }
 /* Ride offers inside the who's-going sheet. */
 .rsvpRideBadge.rsvpRideSet { background: rgba(110, 220, 150, 0.2); color: var(--status-green); }
 .rsvpRideBadge.rsvpRideAsk { background: var(--gold-fill); color: var(--on-gold); }
@@ -1763,7 +1763,22 @@ a { color: var(--lybs-blue-bright); }
 .rsvpSeatBtns .btn[disabled] { opacity: .45; }
 .rsvpSeatBadge { background: rgba(110, 220, 150, 0.18); color: var(--status-green); }
 .rsvpDetail .rsvpChips { margin-top: 4px; }
-.rsvpInline { margin-top: 12px; padding: 12px; border: 1px solid var(--card-border); border-radius: 14px; background: var(--card); }
+.rsvpInline { margin-top: 10px; padding: 6px 12px; border: 1px solid var(--card-border); border-radius: 12px; background: var(--card); }
+/* Who's going, compact (Nathan, Dec 3): one line of counts, names on a tap. */
+.rsvpSumRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+.rsvpSum { font: 600 14px/1.3 var(--font-body); color: var(--text); background: none; border: 0; padding: 6px 0; min-height: 36px; display: inline-flex; flex-wrap: wrap; align-items: center; text-align: left; cursor: pointer; }
+.rsvpSumStatic { cursor: default; }
+.rsvpSumIn { color: var(--status-green); }
+.rsvpSumOut { color: var(--status-red); }
+.rsvpSumRide { color: var(--gold); }
+.rsvpSumDrive { color: var(--text); }
+.rsvpSumDot { color: var(--text2); white-space: pre; }
+.rsvpSumCaret { margin-left: 8px; color: var(--text2); font-size: 11px; }
+.rsvpSumNone { display: inline-block; padding: 8px 0; font-size: 13px; color: var(--text2); }
+.rsvpSeatPick.rsvpSeatPickInline { margin: 0; }
+.rsvpMore { display: grid; gap: 8px; padding: 8px 0 6px; border-top: 1px solid var(--card-border); }
+.rsvpMore[hidden] { display: none; }
+.rsvpList > .rsvpListSec { padding-bottom: 4px; }
 .rsvpNames { font-size: 13px; color: var(--text2); margin-top: 8px; line-height: 1.5; }
 .upNextTop { display: flex; align-items: flex-start; gap: 10px; }
 .upNextMain { flex: 1; min-width: 0; }

@@ -224,14 +224,19 @@
     const open = st.open.length + st.offered.length;
     return (open ? badge('', `${open} need${open === 1 ? 's' : ''} a ride`) : '') + seats + (canEdit && st.set.length ? badge('rsvpRideSet', `${st.set.length} ride${st.set.length === 1 ? '' : 's'} set`) : '');
   }
-  // Who's going / not going / needs a ride, for the sheet the count opens.
-  // Each ride row says where that ride stands and offers the one step the
-  // viewer can take: drive, take the offer back, or (for the family that
-  // asked) say yes or no to an offer.
-  function listHtml(teamId, eventKey, legacy, viewerName, legacyDriving) {
+  // Who's going / not going / needs a ride (Nathan, Dec 3: "this doesn't
+  // need to be sooooo big"). One short line of counts, empty groups left
+  // out; a tap on the line shows the names. Ride asks and drivers stay
+  // open while there are any, since those wait on someone. Each ride row
+  // says where that ride stands and offers the one step the viewer can
+  // take: drive, take the offer back, or (for the family that asked) say
+  // yes or no to an offer. expanded: show the names from the start (the
+  // sheet the count opens).
+  const shownNames = new Set();
+  function listHtml(teamId, eventKey, legacy, viewerName, legacyDriving, expanded) {
     const m = answers(teamId, eventKey, legacy), c = counts(m);
     const going = c.inN.filter(n => c.rideN.indexOf(n) < 0);
-    const sec = (label, names, cls, row, empty) => `<div class="rsvpListSec ${cls}"><div class="rsvpListHead">${label} <span>${names.length}</span></div>${names.length ? `<div class="rsvpListNames">${names.map(row || esc).join(row ? '' : '<br>')}</div>` : `<div class="helpText">${empty || 'Nobody yet.'}</div>`}</div>`;
+    const sec = (label, names, cls, row) => names.length ? `<div class="rsvpListSec ${cls}"><div class="rsvpListHead">${label} <span>${names.length}</span></div><div class="rsvpListNames">${names.map(row || esc).join(row ? '' : ', ')}</div></div>` : '';
     const me = viewerName ? String(viewerName).trim() : '';
     const dl = driversOf(teamId, eventKey, legacyDriving), myDrive = dl.find(d => d.n === me) || null;
     const canDrive = me && m[me] === 'in';
@@ -263,12 +268,32 @@
     const picker = !canDrive ? '' : driving
       ? `<div class="rsvpSeatPick"><div class="helpText">Your open seats:</div><div class="rsvpSeatBtns">${seatBtn(1, '1')}${seatBtn(2, '2')}${seatBtn(3, '3')}${seatBtn(4, '4+')}${seatBtn(0, 'Not driving')}</div></div>`
       : `<div class="rsvpSeatPick"><button type="button" class="btn btnTiny rsvpRideYes" data-seats="${myDrive ? myDrive.seats : 1}" data-drive-start>I can drive</button></div>`;
-    const driveSec = `<div class="rsvpListSec rsvpListDrive"><div class="rsvpListHead">Driving <span>${dl.length}</span></div>${dl.length ? `<div class="rsvpListNames">${dl.map(driverRow).join('')}</div>` : '<div class="helpText">Nobody’s offered to drive yet.</div>'}${picker}</div>`;
-    return `<div class="rsvpList">${sec('Need a ride', c.rideN, 'rsvpListRide', rideRow)}${driveSec}${sec('Going', going, 'rsvpListIn')}${sec('Not going', c.outN, 'rsvpListOut')}</div>`;
+    const driveSec = dl.length ? `<div class="rsvpListSec rsvpListDrive"><div class="rsvpListHead">Driving <span>${dl.length}</span></div><div class="rsvpListNames">${dl.map(driverRow).join('')}</div>${driving ? picker : ''}</div>` : '';
+    const part = (n, txt, cls) => n ? `<span class="${cls}">${n} ${txt}</span>` : '';
+    const parts = [part(c.inN.length, 'going', 'rsvpSumIn'), part(c.outN.length, 'not going', 'rsvpSumOut'),
+      part(c.rideN.length, c.rideN.length === 1 ? 'needs a ride' : 'need rides', 'rsvpSumRide'), part(dl.length, 'driving', 'rsvpSumDrive')].filter(Boolean);
+    const names = going.length + c.outN.length > 0, open = expanded || shownNames.has(teamId + '|' + eventKey);
+    const line = !parts.length ? '<span class="rsvpSumNone">No answers yet</span>'
+      : names ? `<button type="button" class="rsvpSum" data-rsvp-more aria-expanded="${open}">${parts.join('<span class="rsvpSumDot" aria-hidden="true"> · </span>')}<span class="rsvpSumCaret" aria-hidden="true">${open ? '▴' : '▾'}</span></button>`
+      : `<span class="rsvpSum rsvpSumStatic">${parts.join('<span class="rsvpSumDot" aria-hidden="true"> · </span>')}</span>`;
+    // "I can drive" sits on the line until you're driving; then your seats show under Driving.
+    const startDrive = canDrive && !driving ? picker.replace('<div class="rsvpSeatPick">', '<div class="rsvpSeatPick rsvpSeatPickInline">') : '';
+    return `<div class="rsvpList" data-rsvp-key="${esc(teamId + '|' + eventKey)}">
+      <div class="rsvpSumRow">${line}${startDrive}</div>
+      ${sec('Need a ride', c.rideN, 'rsvpListRide', rideRow)}${driveSec}
+      ${names ? `<div class="rsvpMore" data-rsvp-names${open ? '' : ' hidden'}>${sec('Going', going, 'rsvpListIn')}${sec('Not going', c.outN, 'rsvpListOut')}</div>` : ''}</div>`;
   }
   // The buttons inside that sheet. body: the sheet's element.
-  function wireList(body, teamId, eventKey, viewerName, legacy, onDone, legacyDriving) {
-    const redraw = () => { body.innerHTML = listHtml(teamId, eventKey, legacy, viewerName, legacyDriving); wireList(body, teamId, eventKey, viewerName, legacy, onDone, legacyDriving); if (onDone) onDone(); };
+  function wireList(body, teamId, eventKey, viewerName, legacy, onDone, legacyDriving, expanded) {
+    const redraw = () => { body.innerHTML = listHtml(teamId, eventKey, legacy, viewerName, legacyDriving, expanded); wireList(body, teamId, eventKey, viewerName, legacy, onDone, legacyDriving, expanded); if (onDone) onDone(); };
+    const more = body.querySelector('[data-rsvp-more]');
+    if (more) more.addEventListener('click', e => {
+      e.stopPropagation();
+      const k = teamId + '|' + eventKey, box = body.querySelector('[data-rsvp-names]'), show = box.hidden;
+      box.hidden = !show; more.setAttribute('aria-expanded', show);
+      more.querySelector('.rsvpSumCaret').textContent = show ? '▴' : '▾';
+      if (show) shownNames.add(k); else shownNames.delete(k);
+    });
     const on = (attr, fn) => body.querySelectorAll(`[${attr}]`).forEach(btn => btn.addEventListener('click', async () => {
       btn.disabled = true;
       try { await fn(btn.getAttribute(attr)); } catch (e) { btn.disabled = false; return; }
@@ -287,9 +312,9 @@
         list.addEventListener('click', e => {
           e.stopPropagation();
           const ev = box.dataset.rsvpEv, legacy = legacyFor ? legacyFor(ev) : null, ld = drivingFor ? drivingFor(ev) : null;
-          window.openInfoModal(box.dataset.rsvpTitle || 'Who\u2019s going', listHtml(teamId, ev, legacy, viewerName, ld));
+          window.openInfoModal(box.dataset.rsvpTitle || 'Who\u2019s going', listHtml(teamId, ev, legacy, viewerName, ld, true));
           const body = document.getElementById('infoModalBody');
-          if (body) wireList(body, teamId, ev, viewerName, legacy, onDone, ld);
+          if (body) wireList(body, teamId, ev, viewerName, legacy, onDone, ld, true);
         });
       }
       if (!viewerName) return;
