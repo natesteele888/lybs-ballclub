@@ -2012,3 +2012,37 @@ a { color: var(--lybs-blue-bright); }
 .fanInviteTop b { color: var(--text); font-size: 16px; }
 .fanCodeBig { font: 700 30px/1.1 var(--font-display); letter-spacing: 0.16em; color: var(--text); margin: 8px 0 2px; user-select: all; }
 .calDayCards { gap: 10px; }
+
+/* Directions pop-up (js/field-directions.js): route map, miles and minutes, field pills */
+.fdHead { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.fdHead b { color: var(--text); font-size: 16px; }
+.fdHead span { color: var(--text2); font-size: 13px; }
+.fdMap { position: relative; width: 100%; overflow: hidden; border-radius: var(--radius-md); border: 1px solid var(--card-border); background: #E8ECE4; }
+.fdMapInner { position: absolute; left: 0; top: 0; width: 340px; height: 190px; transform-origin: top left; }
+.fdTiles img { position: absolute; width: 256px; height: 256px; max-width: none; user-select: none; }
+.fdMapInner svg { position: absolute; left: 0; top: 0; }
+.fdRouteCase { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.fdRoute { fill: none; stroke: var(--lybs-blue); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.fdRouteGuess { stroke-dasharray: 2 8; }
+.fdMe { fill: rgba(46, 82, 232, 0.22); }
+.fdMeDot { fill: var(--lybs-blue); stroke: #fff; stroke-width: 1.5; }
+.fdPin path { fill: #D93A3A; stroke: #fff; stroke-width: 1.5; }
+.fdPinDot { fill: #fff; }
+.fdCredit { position: absolute; right: 4px; bottom: 3px; font-size: 9px; color: #333; background: rgba(255, 255, 255, 0.8); padding: 0 4px; border-radius: 4px; }
+.fdMapNone { display: flex; align-items: center; justify-content: center; min-height: 110px; padding: 16px; text-align: center; background: rgba(var(--overlay-rgb), 0.05); color: var(--text2); font-size: 13px; }
+.fdSum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 12px 0 4px; color: var(--text); font-size: 18px; }
+.fdSum > div { flex-basis: 100%; font-size: 12px; }
+.fdMuted { color: var(--text2); font-size: 13px; }
+.fdWhere { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 12px; }
+.fdWhere b { color: var(--text); }
+.fdWhere span { color: var(--text2); font-size: 13px; }
+.fdOpen { display: flex; justify-content: center; width: 100%; margin-bottom: 14px; }
+.fdPills { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.fdPill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius-pill); border: 1px solid var(--card-border); background: rgba(var(--overlay-rgb), 0.06); color: var(--text); font-size: 13px; font-weight: 600; }
+.fdPillPick { cursor: pointer; color: var(--text2); font-weight: 500; }
+.fdPillPick.on { background: var(--gold-fill); color: var(--on-gold); border-color: var(--gold-fill); font-weight: 600; }
+.fdDiamonds { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; color: var(--text2); font-size: 13px; }
+.fdPinSet { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; color: var(--text2); font-size: 13px; }
+.facHas { margin-top: 6px; }
+.facHas .fdPill { padding: 3px 9px; font-size: 12px; }
+.facHas .fdDiamonds { font-size: 12px; }

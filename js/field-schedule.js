@@ -1189,6 +1189,8 @@
       </div>
       <div class="sectionLabel">Field photo</div>
       <div data-photo-slot></div>
+      <div class="sectionLabel">At the field</div>
+      <div data-amenity-slot></div>
       <div class="sectionLabel">Teams on this field</div>
       <p class="helpText">The team id must match the team’s id in this app, so its coaches can book. The GameChanger name and the Crossbar upload code are for the season export.</p>
       <div class="fsTeamRows">${teams.map(([id, t]) => teamRow(id, t)).join('')}</div>
@@ -1565,6 +1567,9 @@
     wireDel(el);
     const photoSlot = el.querySelector('[data-photo-slot]');
     if (photoSlot && window.FieldPhotos) window.FieldPhotos.get(view.fieldId).then(data => { photoSlot.innerHTML = window.FieldPhotos.settingHtml(view.fieldId, data); window.FieldPhotos.wireSetting(photoSlot, view.fieldId); });
+    // What the field has, for the Directions pop-up (js/field-directions.js).
+    const amSlot = el.querySelector('[data-amenity-slot]');
+    if (amSlot && window.FieldDirections) window.FieldDirections.mountSetting(amSlot, view.fieldId);
     el.querySelector('[data-save-settings]').addEventListener('click', e => window.withBusyButton(e.currentTarget, 'Saving…', async () => {
       const fieldId = view.fieldId, get = k => el.querySelector(`[data-set="${k}"]`);
       const blocks = {};

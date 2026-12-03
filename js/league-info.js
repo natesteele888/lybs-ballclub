@@ -178,12 +178,21 @@
             <div class="listRowMain">
               <div class="listRowTitle">${escapeHtml(f.name)}</div>
               <div class="listRowSub">${escapeHtml(f.town)} &middot; ${escapeHtml(f.address)}</div>
+              ${fieldHas(f)}
             </div>
             <div class="fieldRowLinks">
               ${f.address ? `<button type="button" class="btn btnGhost btnTiny mapTriggerBtn" data-map-label="${escapeHtml(f.name)}" data-map-address="${escapeHtml(f.address)}">Map</button>` : ''}
               ${canRoute ? `<a class="btn btnGhost btnTiny" href="${fieldDirectionsUrl(f)}" target="_blank" rel="noopener">Directions</a>` : ''}
             </div>
           </div>`;
+      }
+
+      // What a home field has (restrooms, snack shack, its diamonds), from
+      // its macleague.org Facilities page. The Directions pop-up
+      // (js/field-directions.js) shows the same.
+      function fieldHas(f) {
+        if (!window.FieldDirections || (!(f.amenities || []).length && !(f.diamonds || []).length)) return '';
+        return `<div class="facHas">${window.FieldDirections.pillsHtml(window.FieldDirections.haveFor(f, null), f.diamonds)}</div>`;
       }
 
       function renderFields() {

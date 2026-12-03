@@ -756,6 +756,29 @@
     },
 
     "fieldSched": {
+      "amenities": {
+        ".read": "auth != null && auth.provider != 'anonymous'",
+        "$fieldId": {
+          ".write": "auth != null && root.child('boardMembers').child(auth.uid).val() == true",
+          ".validate": "$fieldId.length <= 60",
+          "restrooms": { ".validate": "newData.isBoolean()" },
+          "portapotty": { ".validate": "newData.isBoolean()" },
+          "snack": { ".validate": "newData.isBoolean()" },
+          "seating": { ".validate": "newData.isBoolean()" },
+          "parking": { ".validate": "newData.isBoolean()" },
+          "lights": { ".validate": "newData.isBoolean()" },
+          "bleachers": { ".validate": "newData.isBoolean()" },
+          "playground": { ".validate": "newData.isBoolean()" },
+          "water": { ".validate": "newData.isBoolean()" },
+          "pin": {
+            ".validate": "newData.hasChildren(['lat', 'lng'])",
+            "lat": { ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90" },
+            "lng": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180" },
+            "$other": { ".validate": false }
+          },
+          "$other": { ".validate": false }
+        }
+      },
       "photos": {
         ".read": "auth != null && auth.provider != 'anonymous'",
         "$fieldId": {

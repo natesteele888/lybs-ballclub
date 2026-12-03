@@ -201,6 +201,14 @@
       const data = ctx.photos && ctx.photos[c.dataset.unBanner];
       if (data && /^data:image\//.test(data)) c.style.setProperty("--fieldPhoto", `url("${data}")`);
     });
+    // Directions opens the pop-up (js/field-directions.js): the drive, miles and
+    // minutes, and what the field has; Open in Maps is inside it.
+    el.querySelectorAll('[data-un-dir]').forEach(a => a.addEventListener('click', ev => {
+      if (!window.FieldDirections) return;
+      ev.preventDefault();
+      const e = find(a.closest('[data-un-card]').dataset.unCard);
+      window.FieldDirections.open({ title: e.title && e.title !== e.kindLabel ? `${e.kindLabel} ${e.title}` : e.kindLabel, whenText: e.whenText, place: e.place, dest: directionsTo(e.place, ctx.facilities), fieldId: e.fieldId || '' });
+    }));
     el.querySelectorAll('[data-un-toggle]').forEach(b => b.addEventListener('click', () => {
       const key = b.closest('[data-un-card]').dataset.unCard;
       if (openCards.has(key)) openCards.delete(key); else openCards.add(key);

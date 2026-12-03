@@ -1,5 +1,5 @@
 {
-  "source": "macleague.org -- About Us, Our Facilities, Important Dates, League Ages pages, fetched 2026-10-03.",
+  "source": "macleague.org -- About Us, Our Facilities, Important Dates, League Ages pages, fetched 2026-10-03. Lunenburg field amenities and diamonds from each field's macleague.org Facilities page, Dec 3, 2026.",
   "facilities": [
     {
       "town": "Acton",
@@ -91,7 +91,14 @@
       "address": "690 Reservoir Rd, Lunenburg, MA 01462",
       "home": true,
       "lat": 42.554832,
-      "lng": -71.6923313
+      "lng": -71.6923313,
+      "amenities": [
+        "restrooms"
+      ],
+      "diamonds": [
+        "Baseball diamond, bases at 60",
+        "Softball diamond, bases at 60"
+      ]
     },
     {
       "town": "Lunenburg",
@@ -99,7 +106,31 @@
       "address": "260 Whalom Rd, Lunenburg, MA 01462",
       "home": true,
       "lat": 42.5726447,
-      "lng": -71.753544
+      "lng": -71.753544,
+      "amenities": [
+        "restrooms",
+        "snack",
+        "seating"
+      ],
+      "diamonds": [
+        "Baseball diamond, bases at 60"
+      ]
+    },
+    {
+      "town": "Lunenburg",
+      "name": "Marshall Park",
+      "address": "855 Massachusetts Ave, Lunenburg, MA 01462",
+      "home": true,
+      "lat": 42.5874777,
+      "lng": -71.7686126,
+      "amenities": [
+        "restrooms",
+        "snack"
+      ],
+      "diamonds": [
+        "Softball diamond, bases at 60",
+        "Babe Ruth baseball (100 Chestnut St), bases at 90"
+      ]
     },
     {
       "town": "Lunenburg",
@@ -107,7 +138,14 @@
       "address": "855 Massachusetts Ave, Lunenburg, MA 01462",
       "home": true,
       "lat": 42.5874777,
-      "lng": -71.7686126
+      "lng": -71.7686126,
+      "amenities": [
+        "restrooms",
+        "snack"
+      ],
+      "diamonds": [
+        "Baseball diamond, bases at 60 & 70"
+      ]
     },
     {
       "town": "Maynard",

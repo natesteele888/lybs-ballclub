@@ -15,7 +15,7 @@ const deq = (a, b, m) => assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b
 const win = { escapeHtml: s => String(s), todayIso: () => '2099-04-06', TYPE_LABEL: { batting: 'Batting practice' } };
 win.window = win;
 const ctx = vm.createContext(Object.assign(win, { console, Date, Promise, Math }));
-['rsvp', 'family-join', 'team-feed', 'team-alerts', 'up-next', 'field-photos', 'family-gear', 'fan-view'].forEach(f =>
+['rsvp', 'family-join', 'team-feed', 'team-alerts', 'up-next', 'field-photos', 'family-gear', 'fan-view', 'field-directions'].forEach(f =>
   vm.runInContext(fs.readFileSync(path.join(__dirname, `../js/${f}.js`), 'utf8'), ctx, { filename: f }));
 
 /* ---- team codes and join requests ---- */
@@ -275,6 +275,38 @@ assert.ok(fs.existsSync(path.join(__dirname, '../assets/images/badge-96.png')));
   const sched = fs.readFileSync(path.join(__dirname, '../js/schedule.js'), 'utf8');
   assert.ok(/recapUrl: validRecapUrl\(g\.recapUrl\)/.test(sched), 'the public schedule carries only a checked recap link');
   assert.ok(/root\.child\('fans'\)\.child\(\$teamId\)\.child\(auth\.uid\)\.child\('feed'\)\.val\(\) == true/.test(fs.readFileSync(path.join(__dirname, '../database.rules.json'), 'utf8')), 'the feed opens to a fan only with feed allowed');
+}
+
+/* ---- Directions pop-up (js/field-directions.js, Dec 3) ---- */
+{
+  const D = ctx.FieldDirections._test;
+  deq(D.parsePin('42.5548, -71.6923'), { lat: 42.5548, lng: -71.6923 }, 'a pin from the card');
+  assert.strictEqual(D.parsePin('690 Reservoir Rd'), null, 'an address is not a pin');
+  assert.strictEqual(D.parsePin('142, -71'), null, 'out of range');
+  const e = D.estimate({ lat: 42.5946, lng: -71.7246 }, { lat: 42.554832, lng: -71.6923313 });
+  assert.ok(e.mi > 3 && e.mi < 5 && e.min >= 6 && e.min <= 10, 'about 3-5 miles, under ten minutes: ' + JSON.stringify(e));
+  assert.strictEqual(D.fmtMiles(3.456), '3.5 mi'); assert.strictEqual(D.fmtMiles(0.1), 'under 0.2 mi'); assert.strictEqual(D.fmtMiles(14.6), '15 mi');
+  assert.strictEqual(D.fmtMins(7.4), '7 min'); assert.strictEqual(D.fmtMins(75), '1 hr 15 min'); assert.strictEqual(D.fmtMins(120), '2 hr');
+  const fr = D.frame([{ lat: 42.5946, lng: -71.7246 }, { lat: 42.554832, lng: -71.6923313 }]);
+  assert.ok(fr.z >= 11 && fr.z <= 14, 'a town-sized zoom for a town-sized drive: ' + fr.z);
+  // Field info comes from the app's Facilities list.
+  const info = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/league-info.json'), 'utf8'));
+  const fac = n => info.facilities.find(f => f.name === n);
+  assert.strictEqual(D.facilityFor(info.facilities, 'Marshall Upper, Marshall Park').name, 'Marshall Park', 'a practice at Marshall finds Marshall Park');
+  assert.strictEqual(D.facilityFor(info.facilities, 'Marshall Upper').name, 'Marshall Park', 'the Field Time field name finds it too');
+  assert.strictEqual(D.facilityFor(info.facilities, 'Fitzgerald Field').name, 'Fitzgerald Field');
+  assert.strictEqual(D.facilityFor(info.facilities, 'Made-up Town Park'), null);
+  deq(fac('Marshall Park').amenities, ['restrooms', 'snack'], 'Marshall: restrooms and the snack shack, from Facilities');
+  deq(fac('Fitzgerald Field').amenities, ['restrooms'], 'Fitzgerald: restrooms, no concession listed');
+  deq(fac('McNally Park').amenities, ['restrooms', 'snack', 'seating']);
+  deq(fac('Powell Field').amenities, ['restrooms', 'snack']);
+  deq(Object.keys(D.haveFor(fac('Marshall Park'), null)), ['restrooms', 'snack']);
+  deq(Object.keys(D.haveFor(fac('Marshall Park'), { snack: false, lights: true })), ['restrooms', 'lights'], 'an admin can take one off and add one');
+  const pills = D.pillsHtml(D.haveFor(fac('Marshall Park'), null), fac('Marshall Park').diamonds);
+  assert.ok(/Restrooms/.test(pills) && /Snack Shack/.test(pills) && /bases at 60/.test(pills) && !/Sample/.test(pills), 'pills and diamonds, nothing made up');
+  assert.ok(/Nothing listed/.test(D.pillsHtml({}, [])), 'nothing in Facilities says so');
+  const rules = JSON.parse(fs.readFileSync(path.join(__dirname, '../database.rules.json'), 'utf8')).rules.fieldSched.amenities;
+  deq(Object.keys(rules.$fieldId).filter(k => !/^[.$]/.test(k) && k !== 'pin').sort(), Array.from(ctx.FieldDirections.AMENITIES, a => a.k).sort(), 'every pill has a rule, and no more');
 }
 
 console.log('family tests passed');
