@@ -1775,8 +1775,21 @@ a { color: var(--lybs-blue-bright); }
 .upNextBig.hasFieldPhoto {
   background-image: linear-gradient(100deg, var(--team-primary) 30%, color-mix(in srgb, var(--team-primary) 78%, transparent) 55%, color-mix(in srgb, var(--team-secondary) 45%, transparent)), var(--fieldPhoto);
 }
-.hasFieldPhoto .rsvpCount { text-shadow: 0 1px 2px var(--card); }
-.upNextBig.hasFieldPhoto .rsvpCount { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+/* Over a photo, the Going / Not going / Need a ride buttons and the
+   count sit on a frosted panel in the card's own color, so they read in
+   light and dark mode whatever the photo shows (Nathan, Dec 3: "hard to
+   read the going and not going with the field background"). */
+.hasFieldPhoto .rsvpChips {
+  padding: 6px 6px 2px; border-radius: 16px;
+  background: color-mix(in srgb, var(--card) 90%, transparent);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22);
+}
+.hasFieldPhoto .rsvpCount { color: var(--text); text-decoration-color: var(--text2); }
+.hasFieldPhoto .rsvpChip:not(.rsvpChipIn):not(.rsvpChipOut):not(.rsvpChipRide) { background: var(--card); color: var(--text); }
+.upNextBig.hasFieldPhoto .rsvpChips { background: color-mix(in srgb, var(--team-primary) 88%, #000 12%); }
+.upNextBig.hasFieldPhoto .rsvpCount { color: #fff; text-decoration-color: rgba(255, 255, 255, 0.7); }
+.upNextBig.hasFieldPhoto .rsvpChip:not(.rsvpChipIn):not(.rsvpChipOut):not(.rsvpChipRide) { background: rgba(255, 255, 255, 0.14); color: #fff; }
 .fieldPhotoPreview { height: 96px; border-radius: 12px; border: 1px dashed var(--card-border); display: flex; align-items: center; padding: 12px; font-size: 13px; color: var(--text2); background: var(--card); }
 .fieldPhotoPreview.hasFieldPhoto { border-style: solid; background-image: linear-gradient(100deg, var(--card) 30%, color-mix(in srgb, var(--card) 80%, transparent) 55%, color-mix(in srgb, var(--card) 45%, transparent)), var(--fieldPhoto); background-size: cover; background-position: center; }
 .fieldPhotoPreview span { max-width: 55%; }
