@@ -567,6 +567,12 @@ a { color: var(--lybs-blue-bright); }
   font-family: var(--font-label); font-size: 11px; font-weight: 600; color: var(--lybs-silver);
   text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;
 }
+/* Room above a section heading or the next card when a card comes first, so
+   the card's shadow doesn't run into it (Nathan, Dec 3: "no space between
+   sections with the shadow showing"). :where() keeps these at zero
+   specificity, so any margin a screen sets itself still wins. */
+:where(.detailCard, .feedPost, .feedWaiting, .unCard, .listRow, .emptyState, .upNextCoachBar) + :where(.sectionLabel) { margin-top: 22px; }
+:where(.detailCard) + :where(.detailCard) { margin-top: 16px; }
 .helpText { font-size: 12px; color: var(--text2); line-height: 1.6; margin: 8px 0; }
 .helpText code { background: rgba(var(--overlay-rgb),0.08); padding: 1px 6px; border-radius: 4px; font-size: 11px; }
 .errorText { color: var(--status-red); font-size: 12px; min-height: 16px; }
