@@ -262,6 +262,23 @@
     if ((s.closedDays || []).map(Number).includes(parseDate(date).getDay())) return `Field closed ${DAY_LONG[parseDate(date).getDay()]}s`;
     return '';
   }
+  // One day on the field, for the phone month and its day sheet: each
+  // block with what's in it, whether the league closed the night, and
+  // which teams' own rules rule the night out.
+  function dayPlan(state, d) {
+    const s = state.settings, inSeason = d >= s.seasonStart && d <= s.seasonEnd;
+    const closed = inSeason ? closedWhy(s, d) : '';
+    const blocks = closed ? blocksFor(Object.assign({}, s, { blackouts: [], closedDays: [] }), d) : blocksFor(s, d);
+    const items = blocks.map(b => {
+      const key = `${d}/${b.start}`, slot = slotAt(state.slots, key);
+      return { key, start: b.start, end: slot && slot.kind === 'practice' && slot.mins ? addMins(b.start, slot.mins) : b.end, b, slot, closed: !slot && !!closed };
+    });
+    flatSlots({ [d]: (state.slots || {})[d] || {} }).filter(x => !blocks.some(b => b.start === x.time)).forEach(x => {
+      items.push({ key: x.key, start: x.time, end: addMins(x.time, Number(x.mins) || 60), b: { start: x.time, end: x.time }, slot: slotAt(state.slots, x.key) });
+    });
+    items.sort((a, b) => a.start.localeCompare(b.start));
+    return { d, inSeason, closed, items, off: Object.keys(state.teams).filter(id => isOff(state.unavail, id, d)) };
+  }
   function blocksFor(settings, date, anyDate) {
     const s = settings || DEFAULT_SETTINGS;
     if (!anyDate) {
@@ -472,6 +489,8 @@
       ? `${teamName(state, req.to)} swapped ${fmtKey(req.want, state.settings, want)} for ${fmtKey(req.give, state.settings, give)} with ${teamName(state, req.from)}.`
       : `${teamName(state, req.to)} gave ${fmtKey(req.want, state.settings, want)} to ${teamName(state, req.from)}.`;
     u[path.inboxItem(req.from, ids[0])] = { text: `Yes: ${what}`, from: req.to, field: fieldId, kind: 'answer', at: now };
+    // The answering team's other coaches see it too.
+    u[path.inboxItem(req.to, ids[4] || `${ids[0]}t`)] = { text: `You said yes: ${what}`, from: req.to, field: fieldId, kind: 'answer', read: true, at: now };
     u[path.logItem(fieldId, ids[1])] = { text: what, team: req.to, at: now };
     // A visiting team that isn't part of the trade hears who it plays now.
     [[req.want, newWant], [req.give, newGive]].forEach(([key, rec], i) => {
@@ -815,7 +834,7 @@
     if (incoming.length || outgoing.length) {
       html += `<div class="detailCard fsReqCard"><div class="sectionLabel">Requests</div>
         ${incoming.map(([rid, r]) => `<div class="fsReq">
-          <div><b>${esc(teamName(state, r.from))}</b> ${r.give ? `wants to swap their <b>${esc(fmtKey(r.give, s, slotAt(state.slots, r.give)))}</b> for your <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>` : `asks for your <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>`}${r.note ? `<div class="helpText">“${esc(r.note)}”</div>` : ''}</div>
+          <div><b>${esc(teamName(state, r.from))}</b> ${r.give ? `wants to swap their <b>${esc(fmtKey(r.give, s, slotAt(state.slots, r.give)))}</b> for your <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>` : `asks for your <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>`}${r.why && SWAP_WHY[r.why] ? `<div class="helpText">Why: ${esc(SWAP_WHY[r.why])}</div>` : ''}${r.note ? `<div class="helpText">“${esc(r.note)}”</div>` : ''}</div>
           <div class="fsReqBtns"><button class="btn btnSmall" data-accept="${esc(rid)}">${r.give ? 'Swap' : 'Give it'}</button><button class="btn btnSmall btnGhost" data-decline="${esc(rid)}">No thanks</button></div>
         </div>`).join('')}
         ${outgoing.map(([rid, r]) => `<div class="fsReq">
@@ -896,8 +915,49 @@
       </div>
       ${me ? `<div class="helpText fsCap">${esc(teamName(state, me))}: ${cap ? `${myCount} of ${cap} practices this week` : `${myCount} practice${myCount === 1 ? '' : 's'} this week`}${s.homeGames ? ` · ${gameCount(state.slots, me)} of ${s.homeGames} home games booked` : ''}.</div>` : ''}
       ${!me && !opts.isBoard ? '<div class="helpText fsCap">Coaches of the teams on this field can book here. Everyone else can see who has the field.</div>' : ''}
-      ${rows}
-      ${me || opts.isBoard ? '<p class="helpText">Tap an open block to book it. For a home game, pick the visiting team; it shows on their schedule too. Tap another team’s block to ask for it or offer a swap.</p>' : ''}`;
+      <div class="fsWideOnly">${rows}
+      ${me || opts.isBoard ? '<p class="helpText">Tap an open block to book it. For a home game, pick the visiting team; it shows on their schedule too. Tap another team’s block to ask for it or offer a swap.</p>' : ''}</div>
+      <div class="fsPhoneOnly">${fieldMonthHtml(state, me, opts)}</div>`;
+  }
+
+  // On a phone, the field's month: each day shows a thin bar per block,
+  // placed by time of day (earlier higher), in the team's color, faint
+  // when open. Tap a day for its sheet: book an open time, or tap
+  // another team's booking to request a swap.
+  const SWAP_WHY = { reschedule: 'A game was rescheduled', makeup: 'Makeup game', weather: 'Weather', other: 'Something else' };
+  function fieldMonthHtml(state, me, opts) {
+    const s = state.settings, t = today();
+    if (!view.fmonth) view.fmonth = addDays(view.monday, 3).slice(0, 7);
+    const [y, m] = view.fmonth.split('-').map(Number);
+    const first = `${view.fmonth}-01`, start = mondayOf(first);
+    const days = [];
+    for (let d = start; days.length < 42; d = addDays(d, 1)) { days.push(d); if (days.length % 7 === 0 && addDays(d, 1).slice(0, 7) !== view.fmonth && d >= first) break; }
+    const plans = days.map(d => dayPlan(state, d));
+    const spans = [].concat(...plans.map(p => p.items.map(i => [toMins(i.start), Math.max(toMins(i.end), toMins(i.start) + 30)])));
+    const lo = spans.length ? Math.min(...spans.map(x => x[0])) : 9 * 60, hi = spans.length ? Math.max(...spans.map(x => x[1])) : 21 * 60;
+    const range = Math.max(hi - lo, 60);
+    const cells = plans.map(p => {
+      const d = p.d, out = d.slice(0, 7) !== view.fmonth, past = d < t;
+      const meOff = me && p.off.includes(me), othersOff = p.off.filter(id => id !== me);
+      const booked = p.items.filter(i => i.slot), open = p.items.filter(i => !i.slot && !i.closed);
+      const bars = p.closed && !booked.length ? '<span class="fsFmX">✕</span>' : p.items.filter(i => !i.closed).map(i => {
+        const top = ((toMins(i.start) - lo) / range) * 100, h = Math.max(((toMins(i.end) - toMins(i.start)) / range) * 100, 8);
+        if (!i.slot) return `<span class="fsFmBar fsFmOpen" style="top:${top.toFixed(1)}%;height:${h.toFixed(1)}%"></span>`;
+        const team = state.teams[i.slot.team] || { color: '#7E8284' };
+        return `<span class="fsFmBar ${i.slot.kind === 'game' ? 'fsFmGame' : ''} ${involves(i.slot, me) ? 'fsFmMine' : ''}" style="top:${top.toFixed(1)}%;height:${h.toFixed(1)}%;--fs-team:${esc(team.color)}"></span>`;
+      }).join('');
+      const says = [p.closed ? p.closed : '', booked.length ? plural(booked.length, 'booking') : '', open.length && !past ? `${open.length} open` : '', meOff ? 'your team can’t do this night' : '', othersOff.length ? `${othersOff.map(id => teamName(state, id)).join(', ')} can’t do this night` : ''].filter(Boolean).join(', ');
+      return `<button class="fsMonDay fsFmDay ${out ? 'fsMonOut' : ''} ${d === t ? 'fsToday' : ''} ${p.closed ? 'fsFmClosed' : ''} ${meOff ? 'fsFmMeOff' : ''} ${!p.inSeason ? 'fsFmOff' : ''}" data-fday="${esc(d)}" aria-label="${esc(`${fmtDay(d)}: ${says || (p.inSeason ? 'no field time' : 'outside the season')}`)}"><span class="fsMonNum">${parseDate(d).getDate()}<span class="fsWx" data-wx="${d}"></span></span><span class="fsFmBars">${bars}</span>${othersOff.length && !p.closed && open.length && !past ? '<span class="fsFmDot" aria-hidden="true">•</span>' : ''}</button>`;
+    }).join('');
+    const closedSome = plans.some(p => p.closed && p.d.slice(0, 7) === view.fmonth);
+    return `<div class="fsWeekNav">
+        <button class="calNavBtn" data-fmonth="-1" aria-label="Previous month">‹</button>
+        <div class="fsWeekLabel">${MONTH_LONG[m - 1]} ${y}</div>
+        <button class="calNavBtn" data-fmonth="1" aria-label="Next month">›</button>
+      </div>
+      <div class="fsMon fsFm"><div class="fsMonHead">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<span>${d}</span>`).join('')}</div><div class="fsMonGrid">${cells}</div></div>
+      <div class="fsCalKey helpText"><div><span class="fsFmKeyBar"></span> booked, in the team’s color, earlier times higher · <span class="fsFmKeyBar fsFmOpen"></span> open${closedSome ? ' · <span class="fsTag fsTagClosed">✕</span> field closed by the league' : ''} · <span class="fsLikely">•</span> a team can’t do that night, so it’s more likely open</div></div>
+      ${me || opts.isBoard ? '<p class="helpText">Tap a day to see what’s booked and book an open time. Tap another team’s practice to request a swap.</p>' : '<p class="helpText">Tap a day to see who has the field.</p>'}`;
   }
 
   // My bookings: a month calendar of the team's practices and games (all
@@ -1101,12 +1161,18 @@
     const fieldId = view.fieldId;
     el.querySelectorAll('[data-field]').forEach(b => b.addEventListener('click', () => { view.fieldId = b.dataset.field; view.monday = null; view.actAs = null; rerender(); }));
     el.querySelectorAll('[data-panel]').forEach(b => b.addEventListener('click', () => { view.panel = b.dataset.panel; rerender(); }));
-    el.querySelectorAll('[data-week]').forEach(b => b.addEventListener('click', () => { view.monday = addDays(view.monday, 7 * Number(b.dataset.week)); draw(el, opts, fields, state, inbox); }));
+    el.querySelectorAll('[data-week]').forEach(b => b.addEventListener('click', () => { view.monday = addDays(view.monday, 7 * Number(b.dataset.week)); view.fmonth = addDays(view.monday, 3).slice(0, 7); draw(el, opts, fields, state, inbox); }));
     el.querySelectorAll('[data-month]').forEach(b => b.addEventListener('click', () => {
       const [y, m] = view.month.split('-').map(Number), d = new Date(y, m - 1 + Number(b.dataset.month), 1);
       view.month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; view.day = '';
       draw(el, opts, fields, state, inbox);
     }));
+    el.querySelectorAll('[data-fmonth]').forEach(b => b.addEventListener('click', () => {
+      const [y, m] = view.fmonth.split('-').map(Number), d = new Date(y, m - 1 + Number(b.dataset.fmonth), 1);
+      view.fmonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      draw(el, opts, fields, state, inbox);
+    }));
+    el.querySelectorAll('[data-fday]').forEach(b => b.addEventListener('click', () => openDay(b.dataset.fday, opts, state, me, rerender)));
     el.querySelectorAll('[data-mday]').forEach(b => b.addEventListener('click', () => {
       view.day = b.dataset.mday; view.month = view.day.slice(0, 7); draw(el, opts, fields, state, inbox);
     }));
@@ -1258,12 +1324,17 @@
           <div class="detailActions"><button class="btn" data-go="save">Save</button><button class="btn btnDanger" data-go="release">Give up this block</button></div></div>`;
       } else if (me) {
         if (slot.oppTeam === me) body += `<p class="helpText">You’re the visiting team. ${esc(team)}’s coach or the board can change this game.</p>`;
-        const myUpcoming = flatSlots(state.slots).filter(x => x.team === me && x.date >= today() && !x.locked);
-        body += `<div class="fsForm">
-          <label>Ask ${esc(team)} for it<select data-f="give"><option value="">Just ask (no trade)</option>${myUpcoming.map(x => `<option value="${esc(x.key)}">Swap for my ${esc(fmtKey(x.key, s, x))}</option>`).join('')}</select></label>
-          <label>Note (optional)<input data-f="note" maxlength="120" placeholder="e.g. we have a makeup game"></label>
-          <div class="detailActions"><button class="btn" data-go="ask">Send request</button></div>
-          <p class="helpText">${esc(team)}’s coaches get a message. Nothing moves unless they say yes.</p></div>`;
+        // Closest of my own blocks first, so "can we switch this week" is the top pick.
+        const near = x => Math.abs(parseDate(x.date) - parseDate(day));
+        const myUpcoming = flatSlots(state.slots).filter(x => x.team === me && x.date >= today() && !x.locked).sort((a, b) => near(a) - near(b) || a.key.localeCompare(b.key));
+        const sent = Object.values(state.requests).some(r => r && r.st === 'pending' && r.from === me && r.want === key);
+        body += sent ? '<p class="helpText">You asked for this one. Waiting on their answer; you can cancel it under Requests.</p>' : `<div class="fsForm">
+          <div class="sectionLabel">Request a swap</div>
+          <label>Why<select data-f="why">${Object.keys(SWAP_WHY).map(k => `<option value="${k}">${esc(SWAP_WHY[k])}</option>`).join('')}</select></label>
+          <label>Trade them<select data-f="give">${myUpcoming.map(x => `<option value="${esc(x.key)}">My ${esc(fmtKey(x.key, s, x))} (${x.kind === 'game' ? 'game' : 'practice'})</option>`).join('')}<option value="">Nothing, just ask for it</option></select></label>
+          <label>Message to their coach<input data-f="note" maxlength="120" placeholder="e.g. Can we switch this week? We have a makeup game."></label>
+          <div class="detailActions"><button class="btn" data-go="ask">Request a swap</button></div>
+          <p class="helpText">${esc(team)}’s coaches get a message in the app. Nothing moves unless they say yes; if they do, both teams’ schedules update.</p></div>`;
       }
     }
     window.openInfoModal(title, `<div data-wx-note></div>${body}`);
@@ -1285,7 +1356,33 @@
     go('book', () => book(key, me || val('team'), kind(), { oppTeam: val('oppTeam'), opp: val('opp') }, val('note'), opts.isBoard && val('locked'), opts, mins()));
     go('save', () => saveOwn(key, slot, { kind: kind(), mins: mins(), oppTeam: val('oppTeam'), opp: val('opp'), note: val('note'), team: opts.isBoard ? val('team') : slot.team, locked: opts.isBoard ? val('locked') : !!slot.locked }, opts));
     go('release', async () => { if (!(await window.confirmModal(`Give up ${title}? Every team on this field can book it after.`))) return false; return release(key, slot, opts); });
-    go('ask', () => ask(key, slot, me, val('give'), val('note'), opts));
+    go('ask', () => ask(key, slot, me, val('give'), val('note'), opts, val('why')));
+  }
+  // A phone's day sheet: every block that day, booked or open. Tapping a
+  // row opens the same sheet a week-view block does.
+  function openDay(d, opts, state, me, done) {
+    const p = dayPlan(state, d), t = today(), dt = parseDate(d);
+    const rows = p.items.map(i => {
+      const label = fmtRange({ start: i.start, end: i.end });
+      if (i.closed) return `<div class="fsDayRow fsDayClosed"><span class="fsDayTime">${esc(label)}</span><span>Closed</span></div>`;
+      if (!i.slot) {
+        const open = i.b.kinds && i.b.kinds.length === 1 ? (i.b.kinds[0] === 'game' ? 'Open for a game' : 'Open for practice') : 'Open';
+        return `<button class="fsDayRow fsDayOpen" data-sheet-key="${esc(i.key)}" ${d < t ? 'disabled' : ''}><span class="fsDayTime">${esc(label)}</span><span>${d < t ? 'Not booked' : esc(open) + (me || opts.isBoard ? ' · tap to book' : '')}</span></button>`;
+      }
+      const team = state.teams[i.slot.team] || { name: i.slot.team, color: '#7E8284' };
+      const mine = involves(i.slot, me), canSwap = me && !mine && !i.slot.locked && d >= t && i.slot.oppTeam !== me;
+      return `<button class="fsDayRow ${mine ? 'fsMine' : 'fsTaken'}" data-sheet-key="${esc(i.key)}" style="--fs-team:${esc(team.color)}"><span class="fsDayTime">${esc(label)}</span><span>${i.slot.oppTeam && i.slot.oppTeam === me ? '' : `<b>${esc(team.name)}</b> · `}${esc(gameLabel(state, i.slot, me))}${i.slot.locked ? ' \u{1F512}' : ''}${canSwap ? '<span class="fsDaySwap">Request a swap ›</span>' : ''}</span></button>`;
+    }).join('');
+    const notes = [];
+    if (p.closed) notes.push(`<p class="helpText"><span class="fsTag fsTagClosed">${esc(p.closed)}</span>${state.settings.closedNote ? ' ' + esc(state.settings.closedNote) + '.' : ''} Set by the league; nobody can book until it’s cleared.</p>`);
+    if (me && p.off.includes(me)) notes.push(`<p class="helpText"><span class="fsTag fsTagOff">You’re off</span> ${esc(offWhy(state, me, d))} The field stays open for other teams.</p>`);
+    const others = p.off.filter(id => id !== me);
+    if (others.length) notes.push(`<p class="helpText"><span class="fsTag fsTagOff">Can’t do</span> ${esc(others.map(id => teamName(state, id)).join(', '))}: their own rule, so this night is more likely open.</p>`);
+    const title = `${DAY_LONG[dt.getDay()]}, ${MONTH_LONG[dt.getMonth()]} ${dt.getDate()}`;
+    window.openInfoModal(title, `<div data-wx-note></div>${notes.join('')}${rows ? `<div class="fsDayList">${rows}</div>` : `<p class="helpText">${p.inSeason ? 'No field time this day.' : 'Outside the season.'}</p>`}`);
+    const sheet = document.getElementById('infoModalBody');
+    rainNote(sheet, (fieldsCache || {})[view.fieldId], d);
+    sheet.querySelectorAll('[data-sheet-key]').forEach(b => b.addEventListener('click', () => openBlock(b.dataset.sheetKey, opts, state, me, done)));
   }
   function closeModal() {
     const c = document.getElementById('infoModalClose');
@@ -1359,15 +1456,17 @@
     try { await window.dbUpdate(u); } catch (e) { return false; }
     window.showToast('Block released. Everyone on the field can see it’s open.', 'info');
   }
-  async function ask(key, slot, me, give, note, opts) {
+  async function ask(key, slot, me, give, note, opts, why) {
     const fieldId = view.fieldId, state = cache[fieldId], now = nowStamp();
     const dup = Object.values(state.requests).some(r => r && r.st === 'pending' && r.from === me && r.want === key);
     if (dup) { window.showToast('You already asked for that block.'); return false; }
     const rid = newId('r');
-    const req = clean({ from: me, to: slot.team, want: key, give, note, st: 'pending', at: now, by: opts.name || '' });
+    why = SWAP_WHY[why] ? why : '';
+    const req = clean({ from: me, to: slot.team, want: key, give, why, note, st: 'pending', at: now, by: opts.name || '' });
+    const reason = why && why !== 'other' ? ` (${SWAP_WHY[why].toLowerCase()})` : '';
     const text = give
-      ? `${teamName(state, me)} wants to swap their ${fmtKey(give, state.settings)} for your ${fmtKey(key, state.settings)}.${note ? ' “' + note + '”' : ''}`
-      : `${teamName(state, me)} asks for your ${fmtKey(key, state.settings)}.${note ? ' “' + note + '”' : ''}`;
+      ? `${teamName(state, me)} wants to swap their ${fmtKey(give, state.settings)} for your ${fmtKey(key, state.settings)}${reason}.${note ? ' “' + note + '”' : ''}`
+      : `${teamName(state, me)} asks for your ${fmtKey(key, state.settings)}${reason}.${note ? ' “' + note + '”' : ''}`;
     const u = {
       [path.request(fieldId, rid)]: req,
       [path.inboxItem(slot.team, newId('n'))]: { text: text.slice(0, 240), from: me, field: fieldId, kind: 'request', at: now },
@@ -1378,7 +1477,7 @@
   async function accept(rid, opts, done) {
     const fieldId = view.fieldId, state = await loadField(fieldId), req = state.requests[rid];
     if (!req || req.st !== 'pending') { window.showToast('That request was already answered.'); done(); return; }
-    const res = acceptUpdates(state, fieldId, rid, req, opts.name || '', nowStamp(), [newId('n'), newId('l'), newId('n'), newId('n')]);
+    const res = acceptUpdates(state, fieldId, rid, req, opts.name || '', nowStamp(), [newId('n'), newId('l'), newId('n'), newId('n'), newId('n')]);
     if (res.error) {
       window.showToast(res.error);
       await window.dbUpdate({ [path.request(fieldId, rid) + '/st']: 'declined', [path.request(fieldId, rid) + '/answeredAt']: nowStamp() }).catch(() => {});
