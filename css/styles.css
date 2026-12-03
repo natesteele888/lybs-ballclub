@@ -1471,7 +1471,7 @@ a { color: var(--lybs-blue-bright); }
 }
 
 /* Pop + glow reveal for a one-shot recognition emoji -- Game Ball's star
-   (js/schedule.js, js/homepage.js) and Awards' trophy (js/awards.js).
+   (js/schedule.js, js/homepage.js).
    Plays once per render (first view after being given, or anyone opening
    that detail afterward), not a perpetual pulse. */
 .popReveal {
