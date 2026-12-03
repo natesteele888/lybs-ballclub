@@ -779,28 +779,32 @@
   function weekHtml(state, me, opts, cap, myCount) {
     const s = state.settings, t = today();
     const days = weekDates(view.monday);
-    const rows = days.map(d => {
+    // A calendar grid: days across the top, the field's time blocks down
+    // the side, each booking in its slot. Sideways scroll on a phone.
+    const cols = days.map(d => {
       const blocks = blocksFor(s, d);
       const extra = flatSlots({ [d]: (state.slots[d] || {}) }).filter(x => !blocks.some(b => b.start === x.time)); // booked before a block time changed
-      if (!blocks.length && !extra.length) {
-        const why = (s.blackouts || []).includes(d) ? 'Field closed' : (d < s.seasonStart || d > s.seasonEnd ? 'Outside the season' : 'No field time');
-        return `<div class="fsDay fsDayEmpty"><div class="fsDayName">${esc(fmtDay(d))}</div><div class="helpText">${why}</div></div>`;
-      }
+      const cells = {};
+      blocks.forEach(b => { cells[b.start] = { b, slot: slotAt(state.slots, `${d}/${b.start}`) }; });
+      extra.forEach(x => { cells[x.time] = { b: { start: x.time, end: x.time }, slot: x }; });
+      const why = Object.keys(cells).length ? '' : ((s.blackouts || []).includes(d) ? 'Field closed' : (d < s.seasonStart || d > s.seasonEnd ? 'Outside the season' : 'No field time'));
       const off = Object.keys(state.teams).filter(id => isOff(state.unavail, id, d));
-      const offNote = off.length ? `<div class="helpText fsOff">Can’t do tonight: ${off.map(id => esc(teamName(state, id))).join(', ')}</div>` : '';
-      const cells = blocks.map(b => ({ b, slot: slotAt(state.slots, `${d}/${b.start}`) }))
-        .concat(extra.map(x => ({ b: { start: x.time, end: x.time }, slot: x })));
-      return `<div class="fsDay ${d === t ? 'fsToday' : ''}"><div class="fsDayName">${esc(fmtDay(d))}${offNote}</div><div class="fsBlocks">${cells.map(({ b, slot }) => {
-        const key = `${d}/${b.start}`, past = d < t;
-        const label = slot && slot.kind === 'practice' && slot.mins ? fmtRange({ start: b.start, end: addMins(b.start, slot.mins) }) : (b.end === b.start ? fmtTime(b.start) : fmtRange(b));
-        const openAs = b.kinds && b.kinds.length === 1 ? (b.kinds[0] === 'game' ? 'Open · games' : 'Open · practice') : 'Open';
-        if (!slot) return `<button class="fsBlock fsOpen" data-key="${esc(key)}" ${past ? 'disabled' : ''}><span class="fsTime">${esc(label)}</span><span class="fsWho">${past ? '—' : (me && isOff(state.unavail, me, d) ? 'Open · you’re off' : openAs)}</span></button>`;
-        const team = state.teams[slot.team] || { name: slot.team, color: '#7E8284' };
-        const mine = involves(slot, me);
-        const what = gameLabel(state, slot, me);
-        return `<button class="fsBlock ${mine ? 'fsMine' : 'fsTaken'}" data-key="${esc(key)}" style="--fs-team:${esc(team.color)}"><span class="fsTime">${esc(label)}${slot.locked ? ' \u{1F512}' : ''}</span><span class="fsWho">${esc(team.name)}</span><span class="fsWhat">${esc(what)}</span></button>`;
-      }).join('')}</div></div>`;
-    }).join('');
+      return { d, cells, why, off };
+    });
+    const times = Array.from(new Set([].concat(...cols.map(c => Object.keys(c.cells))))).sort();
+    const cellHtml = (d, c) => {
+      if (!c) return '<div class="fsCalCell fsCalNone"></div>';
+      const { b, slot } = c, key = `${d}/${b.start}`, past = d < t;
+      const label = slot && slot.kind === 'practice' && slot.mins ? fmtRange({ start: b.start, end: addMins(b.start, slot.mins) }) : (b.end === b.start ? fmtTime(b.start) : fmtRange(b));
+      const openAs = b.kinds && b.kinds.length === 1 ? (b.kinds[0] === 'game' ? 'Open · games' : 'Open · practice') : 'Open';
+      if (!slot) return `<div class="fsCalCell"><button class="fsBlock fsOpen" data-key="${esc(key)}" ${past ? 'disabled' : ''}><span class="fsWho">${past ? '—' : (me && isOff(state.unavail, me, d) ? 'Open · you’re off' : openAs)}</span><span class="fsTime">${esc(label)}</span></button></div>`;
+      const team = state.teams[slot.team] || { name: slot.team, color: '#7E8284' };
+      const mine = involves(slot, me);
+      return `<div class="fsCalCell"><button class="fsBlock ${mine ? 'fsMine' : 'fsTaken'}" data-key="${esc(key)}" style="--fs-team:${esc(team.color)}"><span class="fsWho">${esc(team.name)}${slot.locked ? ' \u{1F512}' : ''}</span><span class="fsWhat">${esc(gameLabel(state, slot, me))}</span><span class="fsTime">${esc(label)}</span></button></div>`;
+    };
+    const head = cols.map(c => `<div class="fsCalHead ${c.d === t ? 'fsToday' : ''} ${c.why ? 'fsCalDim' : ''}"><div class="fsDayName">${esc(fmtDay(c.d))}</div>${c.why ? `<div class="fsOff">${c.why}</div>` : ''}${c.off.length && !c.why ? `<div class="fsOff">Can’t do: ${c.off.map(id => esc(teamName(state, id))).join(', ')}</div>` : ''}</div>`).join('');
+    const body = times.map(tm => `<div class="fsCalTime">${esc(fmtTime(tm))}</div>${cols.map(c => cellHtml(c.d, c.cells[tm])).join('')}`).join('');
+    const rows = `<div class="fsCal"><div class="fsCalGrid"><div class="fsCalTime fsCalCorner"></div>${head}${body}</div></div>${times.length ? '' : '<div class="emptyState">No field time this week.</div>'}`;
     return `
       <div class="fsWeekNav">
         <button class="calNavBtn" data-week="-1" aria-label="Previous week">‹</button>
@@ -809,7 +813,7 @@
       </div>
       ${me ? `<div class="helpText fsCap">${esc(teamName(state, me))}: ${cap ? `${myCount} of ${cap} practices this week` : `${myCount} practice${myCount === 1 ? '' : 's'} this week`}${s.homeGames ? ` · ${gameCount(state.slots, me)} of ${s.homeGames} home games booked` : ''}.</div>` : ''}
       ${!me && !opts.isBoard ? '<div class="helpText fsCap">Coaches of the teams on this field can book here. Everyone else can see who has the field.</div>' : ''}
-      <div class="fsWeek">${rows}</div>
+      ${rows}
       ${me || opts.isBoard ? '<p class="helpText">Tap an open block to book it. For a home game, pick the visiting team; it shows on their schedule too. Tap another team’s block to ask for it or offer a swap.</p>' : ''}`;
   }
 
