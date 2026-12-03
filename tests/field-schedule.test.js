@@ -181,6 +181,18 @@ assert.strictEqual(rows.skipped.length, 1, 'a game with no field-team visitor st
 assert.strictEqual(T.gamesCsv(rows.games), 'date,time,home,away,location,duration\r\n04/06/2099,5:30 PM,LYBS 10U A,Team B,Fitzgerald Softball,90\r\n', 'GameChanger columns, GameChanger names where set');
 assert.strictEqual(T.practicesCsv(rows.practices), 'team,date,day,start,end,minutes,field,note\r\nTeam B,2099-04-11,Sat,9:00 AM,10:15 AM,75,Fitzgerald Softball,bring helmets\r\n');
 
+// the LYBS website (Crossbar) export: games and practices in one file, by upload code
+seasonState.teams.a.cbCode = 'SB10A'; seasonState.settings = Object.assign({}, seasonState.settings || settings, { cbFacility: 'Fitzgerald Fields', cbSpace: 'Softball' });
+const cbRows = T.seasonRows([{ fieldId: 'fitz-softball', field: { name: 'Fitzgerald Softball' }, state: seasonState }]);
+const cb = T.crossbarCsv(cbRows.games.concat(cbRows.skipped), cbRows.practices).split('\r\n');
+assert.strictEqual(cb[0], 'Facility,Field,Date,Start Time,End Time,Duration in Minutes,Team1,Team2,Opponent,Notes');
+assert.strictEqual(cb[1], 'Fitzgerald Fields,Softball,04/06/2099,5:30 PM,7:00 PM,90,SB10A,Team B,Team B,Team A vs Team B', 'a division game: both teams, the visitor as opponent');
+assert.ok(/,Townsend,Team C vs Townsend$/.test(cb[2]), 'an outside opponent goes in too');
+assert.strictEqual(cb[3], 'Fitzgerald Fields,Softball,04/11/2099,9:00 AM,10:15 AM,75,Team B,,,Team B practice: bring helmets', 'a practice has no opponent');
+const forB = T.forTeam(cbRows, 'b');
+assert.strictEqual(forB.games.length, 1, 'a team’s file has its away games');
+assert.strictEqual(forB.practices.length, 1);
+
 // bringing in a coach's schedule
 deq(T.parseCsv('team,date or day\r\n"Team A, the best",Tue\n'), [['team', 'date or day'], ['Team A, the best', 'Tue']]);
 assert.strictEqual(T.readTime('5:30'), '1730', 'no am/pm: an evening time');

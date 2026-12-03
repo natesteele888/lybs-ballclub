@@ -134,6 +134,8 @@
     blackouts: [], // dates the field is closed (YYYY-MM-DD)
     closedDays: [], // weekdays the field is closed every week (0 = Sunday), until the board clears them
     closedNote: '', // why, shown to coaches (e.g. "Town rec uses the field")
+    cbFacility: '', // the facility's name on the LYBS website (Crossbar), for its schedule upload
+    cbSpace: '', // and this field's name inside that facility
     // Divisions sharing a field: by default every team books on the same
     // terms (first come, first served, inside the per-team weekly cap). The
     // board can give one division first pick until a date.
@@ -511,6 +513,7 @@
     s.blackouts = Array.isArray(s.blackouts) ? s.blackouts : Object.values(s.blackouts || {});
     s.closedDays = (Array.isArray(s.closedDays) ? s.closedDays : Object.values(s.closedDays || {})).map(Number).filter(n => n >= 0 && n <= 6);
     s.closedNote = String(s.closedNote || '');
+    s.cbFacility = String(s.cbFacility || ''); s.cbSpace = String(s.cbSpace || '');
     s.firstPick = String(s.firstPick || ''); s.firstPickUntil = String(s.firstPickUntil || '');
     ['homeGames', 'practiceMin', 'practiceMax', 'minPractices', 'practicesPerWeek', 'planTeams'].forEach(k => { s[k] = Number(s[k]) || 0; });
     s.placeholder = !saved || saved.placeholder === true; // saved by the board = real settings
@@ -542,6 +545,8 @@
   function csvCell(v) { const t = String(v == null ? '' : v); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }
   function toCsv(header, rows) { return [header].concat(rows).map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n'; }
   const gcName = (state, id) => ((state.teams[id] || {}).gcName || '').trim() || teamName(state, id);
+  const cbCode = (state, id) => ((state.teams[id] || {}).cbCode || '').trim();
+  const cbPlace = (state, field) => ({ facility: state.settings.cbFacility || field.name, space: state.settings.cbSpace || field.name });
   // Every booking on the given fields, split into games and practices.
   // seasons = [{fieldId, field, state}]. Games with no field-team visitor
   // can't go through GameChanger's importer (no TBD opponents there), so
@@ -552,11 +557,12 @@
       flatSlots(state.slots).forEach(x => {
         const b = blocksFor(state.settings, x.date, true).find(k => k.start === x.time);
         if (x.kind === 'game') {
-          const g = { fieldId, date: x.date, start: x.time, duration: b ? toMins(b.end) - toMins(b.start) : 120, location: field.name, homeId: x.team, awayId: x.oppTeam || '', home: gcName(state, x.team), away: x.oppTeam ? gcName(state, x.oppTeam) : (x.opp || ''), key: x.key };
+          const g = { fieldId, date: x.date, start: x.time, duration: b ? toMins(b.end) - toMins(b.start) : 120, location: field.name, homeId: x.team, awayId: x.oppTeam || '', home: gcName(state, x.team), away: x.oppTeam ? gcName(state, x.oppTeam) : (x.opp || ''), key: x.key,
+            cb: cbPlace(state, field), homeCode: cbCode(state, x.team), awayCode: x.oppTeam ? cbCode(state, x.oppTeam) : '', homeName: teamName(state, x.team), awayName: x.oppTeam ? teamName(state, x.oppTeam) : (x.opp || '') };
           if (x.oppTeam) games.push(g); else skipped.push(g);
         } else {
           const mins = Number(x.mins) || (b ? toMins(b.end) - toMins(b.start) : 60);
-          practices.push({ fieldId, teamId: x.team, team: teamName(state, x.team), date: x.date, start: x.time, end: addMins(x.time, mins), mins, field: field.name, note: x.note || '' });
+          practices.push({ fieldId, teamId: x.team, team: teamName(state, x.team), date: x.date, start: x.time, end: addMins(x.time, mins), mins, field: field.name, note: x.note || '', cb: cbPlace(state, field), code: cbCode(state, x.team) });
         }
       });
     });
@@ -569,6 +575,28 @@
   const PRACTICE_HEADER = ['team', 'date', 'day', 'start', 'end', 'minutes', 'field', 'note'];
   function practicesCsv(list) {
     return toCsv(PRACTICE_HEADER, list.map(p => [p.team, p.date, DAY_SHORT[parseDate(p.date).getDay()], fmtTime(p.start), fmtTime(p.end), p.mins, p.field, p.note]));
+  }
+
+  /* The LYBS website runs on Crossbar. Its schedule upload (Dashboard >
+     Scheduler > Upload, an Excel sheet) takes, per Crossbar's help pages:
+     Facility, the field inside it, Date as MM/DD/YYYY, Start Time like
+     8:00 PM, End Time or Duration in Minutes, teams in Team1..Team20 by
+     each team's Upload Code, and an Opponent column that marks a slot as
+     a game. Not on those pages: the exact header text (Crossbar asks you
+     to match columns on upload), whether a .csv goes in as well as Excel,
+     and whether a row with no Opponent is read as a practice. */
+  const CB_HEADER = ['Facility', 'Field', 'Date', 'Start Time', 'End Time', 'Duration in Minutes', 'Team1', 'Team2', 'Opponent', 'Notes'];
+  const mdy = date => { const [y, m, d] = date.split('-'); return `${m}/${d}/${y}`; };
+  // One row per booking, games and practices together in date order.
+  function crossbarCsv(games, practices) {
+    const rows = [];
+    games.forEach(g => rows.push({ sort: g.date + g.start, r: [g.cb.facility, g.cb.space, mdy(g.date), fmtTime(g.start), fmtTime(addMins(g.start, g.duration)), g.duration, g.homeCode || g.homeName, g.awayCode || (g.awayId ? g.awayName : ''), g.awayName, `${g.homeName} vs ${g.awayName || 'TBD'}`] }));
+    practices.forEach(p => rows.push({ sort: p.date + p.start, r: [p.cb.facility, p.cb.space, mdy(p.date), fmtTime(p.start), fmtTime(p.end), p.mins, p.code || p.team, '', '', `${p.team} practice${p.note ? ': ' + p.note : ''}`] }));
+    return toCsv(CB_HEADER, rows.sort((a, b) => a.sort.localeCompare(b.sort)).map(x => x.r));
+  }
+  // A team's share of the season: its home and away games, its practices.
+  function forTeam(r, id) {
+    return { games: r.games.filter(g => g.homeId === id || g.awayId === id), practices: r.practices.filter(p => p.teamId === id), skipped: r.skipped.filter(g => g.homeId === id) };
   }
 
   /* ---------- Bringing in a coach's schedule (board) ----------
@@ -1072,19 +1100,32 @@
   }
   function exportHtml(seasons) {
     const r = seasonRows(seasons);
-    const teams = Array.from(new Set(r.practices.map(p => p.teamId + '|' + p.team)));
+    const teams = [];
+    seasons.forEach(({ state }) => Object.keys(state.teams).forEach(id => { if (!teams.some(t => t.id === id)) teams.push({ id, name: teamName(state, id), cb: cbCode(state, id) }); }));
+    const buttons = (attr, has) => `<div class="detailActions fsDlRow"><button class="btn btnSmall" ${attr}="" ${has(null) ? '' : 'disabled'}>All teams</button>${teams.map(t => `<button class="btn btnSmall btnGhost" ${attr}="${esc(t.id)}" ${has(t.id) ? '' : 'disabled'}>${esc(t.name)}</button>`).join('')}</div>`;
+    const gamesFor = id => (id ? forTeam(r, id).games : r.games).length > 0;
+    const pracFor = id => (id ? forTeam(r, id).practices : r.practices).length > 0;
+    const anyFor = id => gamesFor(id) || pracFor(id) || (id ? forTeam(r, id).skipped : r.skipped).length > 0;
+    const noCode = teams.filter(t => !t.cb).map(t => t.name);
+    const noPlace = seasons.filter(x => !x.state.settings.cbFacility).map(x => x.field.name);
     return `<div class="detailCard fsSettings">
       <div class="sectionLabel">Season export</div>
-      <p>${r.games.length} game${r.games.length === 1 ? '' : 's'} and ${r.practices.length} practice${r.practices.length === 1 ? '' : 's'} on ${seasons.map(x => esc(x.field.name)).join(', ') || 'no fields'}.</p>
-      <div class="sectionLabel">Games, for GameChanger</div>
-      <p class="helpText">On web.gc.com, your Organization’s schedule: Add Games, then Import Teams’ Schedule from Spreadsheet. Org admins only; it creates head-to-head games on both teams’ schedules. Every team must already be in the Organization.</p>
-      <div class="detailActions"><button class="btn btnSmall" data-dl-games ${r.games.length ? '' : 'disabled'}>Download games (CSV)</button></div>
+      <p>${plural(r.games.length, 'game')} and ${plural(r.practices.length, 'practice')} on ${seasons.map(x => esc(x.field.name)).join(', ') || 'no fields'}, with every accepted swap and change as it stands now. One tap per file; each team’s file has its home and away games.</p>
+      <div class="sectionLabel">GameChanger: games</div>
+      <p class="helpText">On web.gc.com, your Organization’s schedule: Add Games, then Import Teams’ Schedule from Spreadsheet. Org admins only; it puts each game on both teams’ schedules. Every team must already be in the Organization.</p>
+      ${buttons('data-dl-games', gamesFor)}
       <table class="fsCols"><tr><th>Column</th><th>What goes in</th><th></th></tr>${GC_COLUMNS.map(c => `<tr><td>${esc(c.header)}</td><td>${esc(c.note)}</td><td>${c.confirmed ? '' : '<span class="fsSoon">check</span>'}</td></tr>`).join('')}</table>
-      <p class="helpText">“check” = not confirmed on GameChanger’s help pages. Compare with the header row of GameChanger’s own template before the first import.</p>
+      <p class="helpText">“check” = not confirmed on GameChanger’s help pages. Compare with GameChanger’s own Download Formatted CSV before the first import. A game is in both teams’ files, so bring each game in once: the All teams file, or one team’s file at a time.</p>
       ${r.skipped.length ? `<p class="helpText">Left out (no visiting team from these fields, and GameChanger doesn’t take TBD): ${r.skipped.map(g => esc(`${fmtDay(g.date)} ${fmtTime(g.start)} ${g.home}${g.away ? ' vs ' + g.away : ''}`)).join('; ')}.</p>` : ''}
-      <div class="sectionLabel">Practices, one list per team</div>
-      <p class="helpText">GameChanger’s importer takes games only, so practices go into each team’s schedule one at a time from these lists: date, start, end, minutes and field.</p>
-      <div class="detailActions"><button class="btn btnSmall" data-dl-prac="" ${r.practices.length ? '' : 'disabled'}>All teams (CSV)</button>${teams.map(t => { const [id, name] = t.split('|'); return `<button class="btn btnSmall btnGhost" data-dl-prac="${esc(id)}">${esc(name)}</button>`; }).join('')}</div>
+      <div class="sectionLabel">GameChanger: practices</div>
+      <p class="helpText">GameChanger’s importer takes games only, so practices go into each team’s schedule from these lists: date, start, end, minutes and field.</p>
+      ${buttons('data-dl-prac', pracFor)}
+      <div class="sectionLabel">LYBS website (Crossbar)</div>
+      <p class="helpText">In Crossbar: Dashboard, Scheduler, Upload. Games and practices in one file, matched to teams by their Upload Codes and to the field by its Facility name. Crossbar asks you to match the columns when you upload.</p>
+      ${buttons('data-dl-cb', anyFor)}
+      ${noCode.length ? `<p class="helpText"><span class="fsSoon">check</span> No Crossbar upload code yet for ${esc(noCode.join(', '))}, so their names go in instead. Add the codes in Settings > Teams.</p>` : ''}
+      ${noPlace.length ? `<p class="helpText"><span class="fsSoon">check</span> No Crossbar facility name for ${esc(noPlace.join(', '))}, so the field’s name here goes in. Set it in Settings.</p>` : ''}
+      <p class="helpText">Not confirmed on Crossbar’s help pages: the exact column names, whether it takes this .csv as is (open it in Excel and save as .xlsx if it asks for Excel), and whether a row with no Opponent is read as a practice.</p>
     </div>`;
   }
   function download(name, text) {
@@ -1139,8 +1180,14 @@
       <label class="fsSetRow fsSetCol">Why (coaches see this)<input data-set="closedNote" maxlength="80" value="${esc(s.closedNote)}" placeholder="e.g. Town rec uses the field"></label>
       <label class="fsSetRow fsSetCol">Field closed on (one date per line, YYYY-MM-DD)<textarea rows="3" data-set="blackouts">${esc((s.blackouts || []).join('\n'))}</textarea></label>
       <label class="fsSetRow"><input type="checkbox" data-closed-all> Use these closed nights on every field</label>
+      <div class="sectionLabel">Names on the LYBS website</div>
+      <p class="helpText">For the website export. Use the Facility and field names exactly as they are set up in Crossbar.</p>
+      <div class="fsSetGrid">
+        <label>Crossbar facility<input data-set="cbFacility" maxlength="60" value="${esc(s.cbFacility)}" placeholder="e.g. Fitzgerald Fields"></label>
+        <label>Field in that facility<input data-set="cbSpace" maxlength="60" value="${esc(s.cbSpace)}" placeholder="e.g. Softball"></label>
+      </div>
       <div class="sectionLabel">Teams on this field</div>
-      <p class="helpText">The team id must match the team’s id in this app, so its coaches can book.</p>
+      <p class="helpText">The team id must match the team’s id in this app, so its coaches can book. The GameChanger name and the Crossbar upload code are for the season export.</p>
       <div class="fsTeamRows">${teams.map(([id, t]) => teamRow(id, t)).join('')}</div>
       <button class="btn btnSmall btnGhost" data-add-team>+ Team</button>
       <div class="detailActions"><button class="btn" data-save-settings>Save settings</button></div>
@@ -1152,7 +1199,7 @@
     return `<span class="fsSetBlock"><input type="time" value="${esc(fromHHMM(b.start))}" data-b="start"><span>to</span><input type="time" value="${esc(fromHHMM(b.end))}" data-b="end">${kindSel}<button class="btn btnTiny btnGhost" data-del-block aria-label="Remove block">×</button></span>`;
   }
   function teamRow(id, t) {
-    return `<div class="fsTeamRow"><input data-t="name" placeholder="Team name" value="${esc(t.name || '')}"><input data-t="id" placeholder="team id" value="${esc(id)}" ${id ? 'readonly' : ''}><input data-t="division" placeholder="Division" value="${esc(t.division || '')}"><input data-t="gcName" placeholder="GameChanger name" title="The team’s name in the GameChanger Organization, for the games export" value="${esc(t.gcName || '')}"><input type="color" data-t="color" value="${esc(t.color || '#2E52E8')}"><button class="btn btnTiny btnGhost" data-del-team aria-label="Remove team">×</button></div>`;
+    return `<div class="fsTeamRow"><input data-t="name" placeholder="Team name" value="${esc(t.name || '')}"><input data-t="id" placeholder="team id" value="${esc(id)}" ${id ? 'readonly' : ''}><input data-t="division" placeholder="Division" value="${esc(t.division || '')}"><input data-t="gcName" placeholder="GameChanger name" title="The team’s name in the GameChanger Organization, for the games export" value="${esc(t.gcName || '')}"><input data-t="cbCode" placeholder="Crossbar upload code" title="The team’s Upload Code in Crossbar (Scheduler > Upload), for the website export" value="${esc(t.cbCode || '')}"><input type="color" data-t="color" value="${esc(t.color || '#2E52E8')}"><button class="btn btnTiny btnGhost" data-del-team aria-label="Remove team">×</button></div>`;
   }
 
   /* ---------- Actions ---------- */
@@ -1258,13 +1305,13 @@
     const seasons = await loadSeason(fields);
     slot.innerHTML = exportHtml(seasons);
     const r = seasonRows(seasons);
-    const g = slot.querySelector('[data-dl-games]');
-    if (g) g.addEventListener('click', () => download('gamechanger-games.csv', gamesCsv(r.games)));
-    slot.querySelectorAll('[data-dl-prac]').forEach(b => b.addEventListener('click', () => {
-      const id = b.dataset.dlPrac, list = id ? r.practices.filter(p => p.teamId === id) : r.practices;
-      download(`practices-${id ? slug(list[0] ? list[0].team : id) : 'all-teams'}.csv`, practicesCsv(list));
-    }));
+    const nameOf = id => { const t = seasons.map(x => x.state.teams[id]).find(Boolean); return slug((t && t.name) || id); };
+    const each = (attr, fn) => slot.querySelectorAll(`[${attr}]`).forEach(b => b.addEventListener('click', () => fn(b.getAttribute(attr))));
+    each('data-dl-games', id => download(`gamechanger-games-${id ? nameOf(id) : 'all-teams'}.csv`, gamesCsv(id ? forTeam(r, id).games : r.games)));
+    each('data-dl-prac', id => download(`practices-${id ? nameOf(id) : 'all-teams'}.csv`, practicesCsv(id ? forTeam(r, id).practices : r.practices)));
+    each('data-dl-cb', id => { const x = id ? forTeam(r, id) : r; download(`crossbar-schedule-${id ? nameOf(id) : 'all-teams'}.csv`, crossbarCsv(x.games.concat(x.skipped), x.practices)); }); // Crossbar takes outside opponents
   }
+
 
   // One sheet for every block tap: book an open one, change your own,
   // ask for someone else's. The board gets the full set on any block.
@@ -1534,6 +1581,7 @@
         blackouts: get('blackouts').value.split(/\s+/).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)),
         closedDays: [...el.querySelectorAll('[data-closed-day]')].filter(x => x.checked).map(x => Number(x.dataset.closedDay)),
         closedNote: get('closedNote').value.trim().slice(0, 80),
+        cbFacility: get('cbFacility').value.trim().slice(0, 60), cbSpace: get('cbSpace').value.trim().slice(0, 60),
         firstPick: get('firstPick').value, firstPickUntil: get('firstPickUntil').value,
         blocks,
       };
@@ -1546,7 +1594,7 @@
         const id = slug(row.querySelector('[data-t="id"]').value), name = row.querySelector('[data-t="name"]').value.trim();
         if (!id && !name) return;
         if (!id || !name) { bad = 'Each team needs a name and an id.'; return; }
-        teams[id] = clean({ name: name.slice(0, 40), division: row.querySelector('[data-t="division"]').value.trim().slice(0, 40), gcName: row.querySelector('[data-t="gcName"]').value.trim().slice(0, 60), color: row.querySelector('[data-t="color"]').value });
+        teams[id] = clean({ name: name.slice(0, 40), division: row.querySelector('[data-t="division"]').value.trim().slice(0, 40), gcName: row.querySelector('[data-t="gcName"]').value.trim().slice(0, 60), cbCode: row.querySelector('[data-t="cbCode"]').value.trim().slice(0, 40), color: row.querySelector('[data-t="color"]').value });
       });
       if (bad) { window.showToast(bad); return; }
       const removed = Object.keys(state.teams).filter(id => !teams[id]);
@@ -1617,6 +1665,6 @@
 
   window.FieldSchedule = {
     render, unreadCount, teamBookings, renderTeamCard, DEFAULT_FIELDS, DEFAULT_SETTINGS, GC_COLUMNS,
-    _test: { shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
+    _test: { crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();
