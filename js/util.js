@@ -203,10 +203,18 @@
   // saveFn(item) persists it (window.Schedule.saveGame/Practices.saveItem,
   // already bound to teamId by the caller); onDone re-renders the detail
   // view so the new highlight/headcount show immediately.
-  window.wireRsvp = function wireRsvp(containerEl, item, viewerName, saveFn, onDone) {
+  // rs ({teamId, key}, optional): write the tap as its own record through
+  // js/rsvp.js instead of saving the whole item -- see that file's header.
+  window.wireRsvp = function wireRsvp(containerEl, item, viewerName, saveFn, onDone, rs) {
     if (!viewerName) return;
     containerEl.querySelectorAll('[data-rsvp]').forEach(btn => {
       btn.addEventListener('click', async () => {
+        if (rs && window.Rsvp) {
+          btn.disabled = true;
+          try { await window.Rsvp.set(rs.teamId, rs.key, viewerName, btn.dataset.rsvp); } finally { btn.disabled = false; }
+          if (onDone) onDone();
+          return;
+        }
         item.rsvps = item.rsvps || {};
         item.rsvps[viewerName] = btn.dataset.rsvp;
         await saveFn(item);

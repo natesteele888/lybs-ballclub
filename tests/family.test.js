@@ -1,0 +1,155 @@
+// Run: node tests/family.test.js
+// Loads the real family-side files (js/family-join.js, js/rsvp.js,
+// js/team-feed.js, js/team-alerts.js, js/up-next.js and
+// functions/family-alerts.js) and checks their small pure pieces: team
+// codes, join requests, RSVP records, feed approvals, alert words, the
+// Up Next list, and the phone alert words for each kind of change.
+// Made-up teams and families only.
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const deq = (a, b, m) => assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b, m);
+
+const win = { escapeHtml: s => String(s), todayIso: () => '2099-04-06', TYPE_LABEL: { batting: 'Batting practice' } };
+win.window = win;
+const ctx = vm.createContext(Object.assign(win, { console, Date, Promise, Math }));
+['rsvp', 'family-join', 'team-feed', 'team-alerts', 'up-next'].forEach(f =>
+  vm.runInContext(fs.readFileSync(path.join(__dirname, `../js/${f}.js`), 'utf8'), ctx, { filename: f }));
+
+/* ---- team codes and join requests ---- */
+const J = win.FamilyJoin._test;
+let n = 0;
+const code = J.makeCode(() => (n++ % 10) / 10);
+assert.strictEqual(code.length, 6);
+assert.ok(J.validCode(code), 'a made code is valid');
+assert.ok(!/[01ILO]/.test(J.ALPHABET), 'no look-alike letters or digits');
+assert.ok(!J.validCode('ABC12'), 'too short');
+assert.ok(!J.validCode('abcdef'), 'lower case is not a code (the form upper-cases first)');
+assert.ok(/^[A-Z0-9]{6}$/.test(code), 'matches what the database rules accept');
+
+const req = J.requestRecord({ name: ' Pat Example ', email: 'pat@example.com' }, 'K7PQ3M', ' Sam ', '', 1000);
+deq(req, { name: 'Pat Example', email: 'pat@example.com', code: 'K7PQ3M', st: 'pending', at: 1000, player: 'Sam' }, 'trimmed, no empty note');
+assert.strictEqual(J.requestRecord({}, 'K7PQ3M', '', '', 1).name, 'A family', 'a name is always there');
+assert.strictEqual(J.requestRecord({ name: 'x'.repeat(90) }, 'K7PQ3M', 'y'.repeat(90), 'z'.repeat(300), 1).note.length, 160, 'note capped to the rule limit');
+deq(J.approveUpdates('sb10-blue', 'u1'), { 'access/sb10-blue/u1': 'parent', 'joinRequests/sb10-blue/u1': null }, 'let in = grant + request gone, one update');
+deq(J.pendingList({ u2: { st: 'pending', at: 5 }, u1: { st: 'pending', at: 2 }, u3: { st: 'declined', at: 1 } }).map(r => r.uid), ['u1', 'u2'], 'waiting list oldest first, no declined');
+
+/* ---- RSVP ---- */
+const R = win.Rsvp._test;
+assert.strictEqual(R.gameKey('abc'), 'g-abc');
+assert.strictEqual(R.practiceKey('p1'), 'p-p1');
+assert.strictEqual(R.fieldKey('fitz', '2099-04-07', '1730'), 'f-fitz_2099-04-07_1730');
+assert.ok(R.fieldKey('a/b.c', '2099-04-07', '17:30').match(/^[A-Za-z0-9_-]+$/), 'no characters the database refuses in a key');
+assert.strictEqual(R.whoKey('Pat O.Example'), 'Pat O_Example');
+const merged = R.merge({ 'Pat Example': 'in', 'Lee Sample': 'out' }, { 'Lee Sample': { a: 'in', n: 'Lee Sample', at: 2 } });
+deq(merged, { 'Pat Example': 'in', 'Lee Sample': 'in' }, 'a new answer beats the old one saved on the game');
+deq(R.counts(merged), { inN: ['Lee Sample', 'Pat Example'], outN: [] });
+
+/* ---- Team Feed ---- */
+const F = win.TeamFeed._test;
+assert.strictEqual(F.cleanText('  hi  \n there '), 'hi\n there');
+assert.strictEqual(F.cleanText('x'.repeat(900)).length, 500);
+const q = F.queueRecord({ uid: 'u1', by: 'Pat Example', text: 'Great game!', photo: { data: 'data:image/jpeg;base64,AA', w: 10, h: 8 }, now: 50 });
+deq(q, { uid: 'u1', by: 'Pat Example', kind: 'photo', text: 'Great game!', st: 'pending', at: 50, type: 'image/jpeg', data: 'data:image/jpeg;base64,AA', w: 10, h: 8 });
+const ok = F.approveUpdates('sb10-blue', 'p1', q, 'Coach Lee', 99);
+deq(Object.keys(ok).sort(), ['teamFeed/sb10-blue/mine/u1/p1', 'teamFeed/sb10-blue/photos/p1', 'teamFeed/sb10-blue/posts/p1', 'teamFeed/sb10-blue/queue/p1'], 'approve moves post + photo, clears the waiting copy');
+assert.strictEqual(ok['teamFeed/sb10-blue/queue/p1'], null);
+assert.strictEqual(ok['teamFeed/sb10-blue/posts/p1'].photo, true);
+assert.strictEqual(ok['teamFeed/sb10-blue/posts/p1'].data, undefined, 'the post list never carries the photo itself');
+const shout = F.coachPostUpdates('sb10-blue', 'p2', { text: 'Practice moved inside', by: 'Coach Lee', uid: 'c1', now: 7 });
+deq(Object.keys(shout), ['teamFeed/sb10-blue/posts/p2'], 'a coach shout-out needs no photo record');
+deq(F.newestFirst({ a: { at: 1, ok: 5 }, b: { at: 3, ok: 9 }, c: { at: 2 } }).map(p => p.id), ['b', 'a', 'c']);
+assert.strictEqual(F.ago(0, 30 * 1000), 'just now');
+assert.strictEqual(F.ago(0, 5 * 60000), '5 min ago');
+assert.strictEqual(F.ago(0, 3 * 3600000), '3 hr ago');
+
+/* ---- team alerts ---- */
+const A = win.TeamAlerts._test;
+const ar = A.alertRecord({ kind: 'nope', title: '', text: ' hi ', by: 'Coach Lee', now: 10 });
+deq(ar, { kind: 'note', title: 'Team news', text: 'hi', at: 10, by: 'Coach Lee' }, 'unknown kind becomes team news');
+const ev = { title: 'Practice', whenText: 'Tue Apr 7, 5:30 PM', kindLabel: 'Practice' };
+deq(A.preset('cancel', ev), { title: 'Practice cancelled', text: 'Practice Tue Apr 7, 5:30 PM is cancelled.' });
+assert.ok(!/\d:\d\d/.test(A.preset('weather', null).text), 'the weather preset invents no time');
+deq(A.recent([{ at: 100 }, { at: 1 }, null, { at: 50 }], 100 + 3600000).map(a => a.at), [100, 50, 1], 'newest first');
+assert.strictEqual(A.recent([{ at: 1 }], 1 + 49 * 3600000).length, 0, 'gone after two days');
+
+/* ---- Up Next ---- */
+const U = win.UpNext._test;
+assert.strictEqual(U.toMins('5:30 PM'), 17 * 60 + 30);
+assert.strictEqual(U.toMins('17:30'), 17 * 60 + 30);
+assert.strictEqual(U.toMins('1730'), 17 * 60 + 30);
+assert.strictEqual(U.toMins('12:15 am'), 15);
+assert.strictEqual(U.toMins('6pm'), 18 * 60);
+assert.strictEqual(U.toMins('TBD'), null);
+assert.strictEqual(U.fmtMins(17 * 60 + 30), '5:30 PM');
+assert.strictEqual(U.dayText('2099-04-06', '2099-04-06'), 'Today, Mon Apr 6');
+assert.strictEqual(U.dayText('2099-04-07', '2099-04-06'), 'Tomorrow, Tue Apr 7');
+assert.strictEqual(U.dayText('2099-04-10', '2099-04-06'), 'Fri Apr 10');
+const events = U.buildEvents({
+  games: [
+    { id: 'g1', date: '2099-04-08', gameTime: '5:30 PM', opponent: 'Made-up Town', homeAway: 'Away' },
+    { id: 'g0', date: '2099-04-01', gameTime: '5:30 PM', opponent: 'Old' },
+    { id: 'g2', date: '2099-04-09', ourScore: 3, oppScore: 1 },
+  ],
+  practices: [{ id: 'p1', date: '2099-04-07', time: '18:00', type: 'batting' }],
+  field: [{ key: 'fitz/2099-04-06/1730', fieldId: 'fitz', date: '2099-04-06', t: '1730', what: 'Practice', field: 'Fitzgerald', kind: 'practice', when: 'Mon' }],
+}, '2099-04-06', win.Rsvp);
+deq(events.map(e => e.id), ['fitz/2099-04-06/1730', 'p1', 'g1'], 'soonest first; past and played games left out; Field Time included');
+assert.strictEqual(events[0].key, 'f-fitz_2099-04-06_1730');
+assert.strictEqual(events[1].kindLabel, 'Batting practice');
+assert.strictEqual(events[2].title, '@ Made-up Town');
+assert.strictEqual(events[0].whenText, 'Today, Mon Apr 6, 5:30 PM');
+deq(U.divisionRows({ divisions: { d1: { name: '10U', rows: [{ team: 'A' }] } }, scrapedAt: 5 }, 'd1'), { name: '10U', rows: [{ team: 'A' }], at: 5 });
+assert.strictEqual(U.divisionRows(null, 'd1'), null);
+
+/* ---- phone alert words (functions/family-alerts.js) ---- */
+const FA = require(path.join(__dirname, '../functions/family-alerts.js'));
+assert.strictEqual(FA.timeText('17:30'), '5:30 PM');
+assert.strictEqual(FA.timeText('5:30 PM'), '5:30 PM');
+assert.strictEqual(FA.whenText('2099-04-07', '1800'), 'Tue Apr 7, 6:00 PM');
+const ta = FA.teamAlert({ kind: 'cancel', title: 'Practice cancelled', text: 'Field is flooded.', at: 1 }, '10U Blue', 'a1');
+deq(ta, { title: '10U Blue: Practice cancelled', body: 'Field is flooded.', tag: 'team-alert-a1', url: '#upnext', urgent: true });
+assert.strictEqual(FA.leagueAlert({ kind: 'note', title: 'Picture day' }, 'l1').urgent, false);
+assert.strictEqual(FA.teamAlert(null, 'x'), null);
+
+const games = [
+  { id: 'g1', date: '2099-04-08', gameTime: '5:30 PM', opponent: 'Made-up Town', homeAway: 'Home' },
+  { id: 'g2', date: '2099-06-01', gameTime: '5:30 PM', opponent: 'Far Off' },
+  { id: 'g3', date: '2099-04-09', gameTime: '6:00 PM', opponent: 'Sample City', location: 'Field A' },
+];
+deq(FA.gameChanges(games, games, '2099-04-06', 'T'), [], 'no change, no buzz');
+const moved = JSON.parse(JSON.stringify(games));
+moved[0].gameTime = '6:30 PM';
+moved[1].status = 'cancelled';      // two months out: no buzz
+moved[2].location = 'Field B';
+const gc = FA.gameChanges(games, moved, '2099-04-06', '10U Blue');
+deq(gc.map(x => x.title), ['10U Blue: game moved', '10U Blue: game field changed']);
+assert.ok(gc[0].body.includes('Wed Apr 8, 6:30 PM') && gc[0].body.includes('was Wed Apr 8, 5:30 PM'));
+const called = JSON.parse(JSON.stringify(games));
+called[0].status = 'postponed';
+deq(FA.gameChanges(games, called, '2099-04-06', 'T').map(x => x.title), ['T: game postponed']);
+deq(FA.gameChanges(games, games.slice(1), '2099-04-06', 'T').map(x => x.title), ['T: game cancelled'], 'a soon game removed');
+assert.strictEqual(FA.gameChanges({ a: games[0] }, { a: games[0] }, '2099-04-06', 'T').length, 0, 'object-shaped lists work too');
+const pr = [{ id: 'p1', date: '2099-04-07', time: '18:00' }];
+deq(FA.practiceChanges(pr, [], '2099-04-06', 'T').map(x => x.body), ['Practice on Tue Apr 7, 6:00 PM is off.']);
+deq(FA.practiceChanges(pr, [{ id: 'p1', date: '2099-04-08', time: '18:00' }], '2099-04-06', 'T').map(x => x.title), ['T: practice moved']);
+assert.strictEqual(FA.practiceChanges(pr, [], '2099-05-30', 'T').length, 0, 'a past practice removed is not news');
+const fd = FA.fieldDropped('2099-04-07/1730', { team: 'sb10-blue', kind: 'practice' }, '10U Blue', 'Fitzgerald', '2099-04-06');
+assert.strictEqual(fd.title, '10U Blue: practice off');
+assert.ok(fd.body.startsWith('Practice on Tue Apr 7, 5:30 PM at Fitzgerald'));
+assert.strictEqual(FA.fieldDropped('2099-04-20/1730', { team: 'x' }, 'T', 'F', '2099-04-06'), null, 'more than a week out');
+assert.strictEqual(FA.joinRequestAlert({ st: 'pending', name: 'Pat Example', player: 'Sam' }, '10U Blue').url, '#access');
+assert.ok(!FA.joinRequestAlert({ st: 'pending', name: 'Pat Example', player: 'Sam' }, '10U Blue').body.includes('Sam'), 'the coach alert never names the player');
+assert.strictEqual(FA.feedQueuedAlert({ st: 'pending', kind: 'photo', by: 'Pat', text: 'secret' }, 'T').body.includes('secret'), false, 'the post itself stays in the app');
+
+// Every alert url is one sw.js lets a tap open.
+const sw = fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8');
+const tabs = JSON.parse(sw.match(/const ALERT_TABS = (\[[^\]]+\])/)[1].replace(/'/g, '"'));
+[ta, gc[0], fd, FA.joinRequestAlert({ st: 'pending' }, 'T'), FA.feedQueuedAlert({ st: 'pending' }, 'T')].forEach(p => assert.ok(tabs.includes(p.url), p.url));
+const fieldAlerts = fs.readFileSync(path.join(__dirname, '../functions/field-alerts.js'), 'utf8');
+(fieldAlerts.match(/url: '([^']+)'/g) || []).forEach(u => assert.ok(tabs.includes(u.slice(6, -1)), u));
+assert.ok(/badge: '\.\/assets\/images\/badge-96\.png'/.test(sw), 'branded status-bar badge');
+assert.ok(fs.existsSync(path.join(__dirname, '../assets/images/badge-96.png')));
+
+console.log('family tests passed');

@@ -435,6 +435,9 @@
       const editing = !!opts.editing;
       if (!editing) {
         const played = game.ourScore != null && game.oppScore != null;
+        // RSVPs: older taps saved on the game plus js/rsvp.js's own records.
+        const rs = window.Rsvp && game.id ? { teamId, key: window.Rsvp.gameKey(game.id) } : null;
+        const shown = rs ? Object.assign({}, game, { rsvps: window.Rsvp.answers(teamId, rs.key, game.rsvps) }) : game;
         containerEl.innerHTML = `
           <div class="detailCard">
             <h3><span class="standingsTeamLink" data-team-nav="${escapeHtml(game.opponent || '')}" tabindex="0" role="button" title="See ${escapeHtml(game.opponent || 'this team')}'s team page">${window.ClubLogos.badgeHtml(game.opponent, 26)}${game.homeAway === 'Away' ? '@' : 'vs'} ${escapeHtml(game.opponent || 'TBD')}</span>
@@ -452,8 +455,8 @@
             ${(game.ourScore != null && game.oppScore != null) ? `<div class="detailRow"><b>Final: ${game.ourScore}-${game.oppScore}</b></div>` : ''}
             ${game.notes ? `<div class="detailRow">${escapeHtml(game.notes)}</div>` : ''}
             <div id="weatherSlot"></div>
-            ${!played && game.status !== 'cancelled' ? rsvpHtml(game, opts.viewerName, opts.canEdit) : ''}
-            ${!played && game.status !== 'cancelled' && game.homeAway === 'Away' ? carpoolHtml(game, opts.viewerName) : ''}
+            ${!played && game.status !== 'cancelled' ? rsvpHtml(shown, opts.viewerName, opts.canEdit) : ''}
+            ${!played && game.status !== 'cancelled' && game.homeAway === 'Away' ? carpoolHtml(shown, opts.viewerName) : ''}
             ${played ? gameBallHtml(game, opts) : ''}
             <div class="sectionLabel" style="margin-top:16px;">Pitching</div>
             <div id="pitchingSlot"></div>
@@ -468,8 +471,8 @@
         renderPitchingSlot(teamId, game, containerEl.querySelector('#pitchingSlot'), opts);
         const contactSlot = containerEl.querySelector('#theirContactSlot');
         if (contactSlot) renderTheirContactSlot(game.opponent, contactSlot);
-        if (!played) wireRsvp(containerEl, game, opts.viewerName, updated => window.Schedule.saveGame(teamId, updated), opts.onItemChange);
-        if (!played && game.homeAway === 'Away') wireCarpool(containerEl, game, opts.viewerName, updated => window.Schedule.saveGame(teamId, updated), opts.onItemChange);
+        if (!played) wireRsvp(containerEl, game, opts.viewerName, updated => window.Schedule.saveGame(teamId, updated), opts.onItemChange, rs);
+        if (!played && game.homeAway === 'Away') wireCarpool(containerEl, shown, opts.viewerName, updated => window.Schedule.saveGame(teamId, updated), opts.onItemChange);
         if (played) wireGameBall(containerEl, teamId, game, opts);
         const editBtn = containerEl.querySelector('#editBtn');
         if (editBtn) editBtn.addEventListener('click', () => opts.onEdit && opts.onEdit());

@@ -21,14 +21,14 @@ function requestAlert(req, teams, field) {
   const body = req.give
     ? `${name(teams, req.from)} wants to swap their ${when(req.give)} for your ${when(req.want)} at ${fieldName(field)}.`
     : `${name(teams, req.from)} asks for your ${when(req.want)} at ${fieldName(field)}.`;
-  return { to: req.to, payload: { title: 'Field time request', body: body + ' Tap to answer.', tag: 'field-req' } };
+  return { to: req.to, payload: { title: 'Field time request', body: body + ' Tap to answer.', tag: 'field-req', url: '#fields' } };
 }
 function answerAlert(before, req, teams, field) {
   if (!before || before.st !== 'pending' || !req || (req.st !== 'accepted' && req.st !== 'declined')) return null;
   const body = req.st === 'accepted'
     ? `${name(teams, req.to)} said yes: ${when(req.want)} at ${fieldName(field)} is yours.`
     : `${name(teams, req.to)} is keeping ${when(req.want)} at ${fieldName(field)}.`;
-  return { to: req.from, payload: { title: req.st === 'accepted' ? 'Field time: yes' : 'Field time: no', body, tag: 'field-ans' } };
+  return { to: req.from, payload: { title: req.st === 'accepted' ? 'Field time: yes' : 'Field time: no', body, tag: 'field-ans', url: '#fields' } };
 }
 // A block someone gave up: tell every other team on the field, but only
 // for a date that hasn't passed.
@@ -38,6 +38,6 @@ function openedAlert(key, was, teams, field, today) {
   if (date < today) return null;
   const to = Object.keys(teams || {}).filter(id => id !== was.team);
   if (!to.length) return null;
-  return { to, payload: { title: 'Field time opened up', body: `${when(key)} at ${fieldName(field)} is open. First to book it gets it.`, tag: 'field-open' } };
+  return { to, payload: { title: 'Field time opened up', body: `${when(key)} at ${fieldName(field)} is open. First to book it gets it.`, tag: 'field-open', url: '#fields' } };
 }
 module.exports = { when, requestAlert, answerAlert, openedAlert };

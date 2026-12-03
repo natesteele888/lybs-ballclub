@@ -7,6 +7,9 @@
    specifically for inviting a *particular* person by email, which
    the shared code has no way to express.
 
+   Top of the panel: the team code families use to ask to join, and
+   the families waiting for a yes (js/family-join.js).
+
    Coach-only, same as Depth Chart/Lineups -- gated at the nav
    level (COACH_ONLY_TABS in index.html), no canEdit split needed
    here the way Awards/Equipment have one for their read-only mode.
@@ -110,9 +113,10 @@
         containerEl.innerHTML = `
           <div class="drillHero">
             <div class="drillHeroTitle">Team Access</div>
-            <div class="drillHeroSub">Invite a specific parent by email.</div>
+            <div class="drillHeroSub">Let families in with the team code, or invite one by email.</div>
           </div>
-          <div class="sectionLabel">Has access</div>
+          <div id="taJoinSlot"></div>
+          <div class="sectionLabel" style="margin-top:16px;">Has access</div>
           <div class="listBody">${granted.length ? granted.map(personRowHtml).join('') : '<div class="emptyState">Nobody has been individually invited yet.</div>'}</div>
           <div class="sectionLabel" style="margin-top:16px;">Pending invites</div>
           <div class="listBody">${pending.length ? pending.map(pendingRowHtml).join('') : '<div class="emptyState">No pending invites.</div>'}</div>
@@ -127,6 +131,15 @@
             </div>
             <div class="helpText" id="taInviteError" style="color:var(--status-red);"></div>
           ` : `<button class="btn" id="taInviteBtn" style="width:100%;margin-top:14px;">+ Invite a parent</button>`}`;
+
+        // Team code + families waiting to join (js/family-join.js).
+        const joinSlot = containerEl.querySelector('#taJoinSlot');
+        if (joinSlot && window.FamilyJoin) {
+          window.FamilyJoin.renderCoachPanel(joinSlot, teamId, {
+            name: opts.inviterName,
+            onChange: async () => { granted = await loadAccessList(teamId); refresh(); },
+          });
+        }
 
         const inviteBtn = containerEl.querySelector('#taInviteBtn');
         if (inviteBtn) inviteBtn.addEventListener('click', () => { inviting = true; refresh(); });

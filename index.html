@@ -35,7 +35,7 @@
      this is what actually uses them early. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="css/styles.css?v=219">
+<link rel="stylesheet" href="css/styles.css?v=220">
 <!-- Situations Trainer's own scoped "Sandlot" design system -- deliberately
      separate from styles.css, see css/situations.css's own header comment. -->
 <link rel="stylesheet" href="css/situations.css?v=195">
@@ -57,6 +57,7 @@
     <!-- Additive, not a replacement -- the code above keeps working for
          anyone who has it. This is for a coach or a specifically-invited
          parent with a real per-person grant (js/access-control.js). -->
+    <p class="sub familyJoinHint">New family? Sign in with Google, then type the team code from your coach.</p>
     <button class="btn btnGoogle" id="googleSignInBtn">
       <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true">
         <path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-2.7-.4-4H24v7.3h12.1c-.2 1.8-1.6 4.6-4.5 6.5l6.9 5.4c4.1-3.8 6.6-9.4 6.6-15.2z"/>
@@ -67,6 +68,8 @@
       Sign in with Google
     </button>
     <div id="googleSignInError"></div>
+    <!-- Family join (js/family-join.js): after a Google sign-in with no team yet. -->
+    <div id="familyJoinSlot"></div>
     <a id="publicViewLink" class="loginPublicLink" href="#">View public info (standings, schedule, league info) &mdash; no sign-in needed</a>
     <button type="button" class="reportLink" onclick="window.nateHealth&&nateHealth.report()">Something wrong? Send a report</button>
   </div>
@@ -171,6 +174,8 @@
   <div class="tabBar" id="tabBar"></div>
 
   <div class="tabPanel active" id="tab-home"></div>
+  <div class="tabPanel" id="tab-upnext"></div>
+  <div class="tabPanel" id="tab-feed"></div>
   <div class="tabPanel" id="tab-schedule"></div>
   <div class="tabPanel" id="tab-practices"></div>
   <div class="tabPanel" id="tab-fields"></div>
@@ -298,7 +303,7 @@
      cached one of those JSON files keeps serving it forever, even after the
      file changes on disk. Bump this alongside the ?v= bump whenever any
      data/*.json file changes. -->
-<script defer>window.BUILD_V = '20261203a';</script>
+<script defer>window.BUILD_V = '20261203b';</script>
 
 <!-- Theme toggle -- standalone and self-contained since both .topBarThemeBtn
      instances (public view + app shell) need it, independent of sign-in
@@ -358,7 +363,7 @@
      silently change behavior underneath this app -- bump deliberately. -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/11.2.0/firebase-app-compat.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/11.2.0/firebase-auth-compat.min.js"></script>
-<script defer src="js/util.js?v=197"></script>
+<script defer src="js/util.js?v=198"></script>
 <script defer src="js/nav-history.js?v=194"></script>
 <script defer src="js/backend.js?v=210"></script>
 <script defer src="js/team-registry.js?v=195"></script>
@@ -382,9 +387,15 @@
 <script defer src="js/calendar-export.js?v=194"></script>
 <script defer src="js/pitch-count-import.js?v=209"></script>
 <script defer src="js/mac-report.js?v=210"></script>
-<script defer src="js/schedule.js?v=210"></script>
-<script defer src="js/practices.js?v=194"></script>
-<script defer src="js/field-schedule.js?v=3"></script>
+<script defer src="js/schedule.js?v=211"></script>
+<script defer src="js/practices.js?v=195"></script>
+<script defer src="js/field-schedule.js?v=4"></script>
+<!-- The family side: RSVP records, Up Next, Team Feed, alerts, team-code join. -->
+<script defer src="js/rsvp.js?v=1"></script>
+<script defer src="js/team-alerts.js?v=1"></script>
+<script defer src="js/team-feed.js?v=1"></script>
+<script defer src="js/up-next.js?v=2"></script>
+<script defer src="js/family-join.js?v=2"></script>
 <script defer src="js/calendar-view.js?v=194"></script>
 <script defer src="js/roster.js?v=212"></script>
 <script defer src="js/song-requests.js?v=211"></script>
@@ -398,7 +409,7 @@
 <script defer src="js/awards.js?v=194"></script>
 <script defer src="js/equipment.js?v=194"></script>
 <script defer src="js/signals.js?v=194"></script>
-<script defer src="js/team-access.js?v=194"></script>
+<script defer src="js/team-access.js?v=195"></script>
 <script defer src="js/coach-notes.js?v=194"></script>
 <script defer src="js/player-benchmarks.js?v=194"></script>
 <script defer src="js/practice-plan.js?v=195"></script>
@@ -413,7 +424,7 @@
 <script defer src="js/standings.js?v=217"></script>
 <!-- The watch link (natesteele888/apps watchlink.js, same github.io site): sends the family calendar to the Steele Family watch app. -->
 <script defer src="https://natesteele888.github.io/apps/watchlink.js"></script>
-<script defer src="js/calendar-family.js?v=195"></script>
+<script defer src="js/calendar-family.js?v=196"></script>
 <script defer src="js/archive.js?v=207"></script>
 <script defer src="js/league-schedule.js?v=194"></script>
 <script defer src="js/team-details.js?v=194"></script>
@@ -492,7 +503,8 @@
   // ---- Tab switching (mega-menu: a category bar + a sub-tab row scoped to
   // whichever category is active) ----
   const NAV_CATEGORIES = [
-    { id: 'home', label: 'Home', tabs: ['home'] },
+    // Up Next and Team Feed: the family side (js/up-next.js, js/team-feed.js).
+    { id: 'home', label: 'Home', tabs: ['home', 'upnext', 'feed'] },
     { id: 'schedule', label: 'Schedule', tabs: ['schedule', 'practices', 'fields', 'gamechanger'] },
     { id: 'roster', label: 'Roster', tabs: ['roster', 'depth', 'pitching', 'lineups', 'duty', 'signup', 'awards', 'equipment', 'signals', 'access'] },
     { id: 'standings', label: 'Standings', tabs: ['standings', 'seeding', 'stats', 'archive', 'fallSchedule'] },
@@ -514,7 +526,7 @@
     { id: 'board', label: 'Board', tabs: ['leagueEvents', 'dataAdmin'] },
   ];
   const TAB_LABELS = {
-    home: 'Home',
+    home: 'Home', upnext: 'Up Next', feed: 'Team Feed',
     schedule: 'Schedule', practices: 'Practices', fields: 'Field Time', calendar: 'My Calendar', gamechanger: 'GameChanger',
     roster: 'Roster', standings: 'Standings', seeding: 'Seeding', stats: 'Stats', archive: 'History', fallSchedule: 'Fall Schedule', depth: 'Depth Chart', lineups: 'Lineups', duty: 'Snack Duty', signup: 'Sign-Up', awards: 'Awards', equipment: 'Equipment', signals: 'Signal Library', access: 'Team Access',
     league: 'League', rules: 'Rules', pitching: 'Pitching', coaching: 'Coaching', situations: 'Situations', leagueEvents: 'League Events', catalog: 'Practice Catalog', dataAdmin: 'Data Admin',
@@ -599,7 +611,8 @@
     return cat ? cat.id : activeCategory; // belongs to no category -- keep whatever was active
   }
   function visibleTabsFor(cat) {
-    return cat.tabs.filter(t => (!COACH_ONLY_TABS.has(t) || canEdit()) && (!BOARD_ONLY_TABS.has(t) || IS_BOARD) && (!NON_COACH_TABS.has(t) || !canEdit()));
+    // Team Access is also the board's place to let families in.
+    return cat.tabs.filter(t => (!COACH_ONLY_TABS.has(t) || canEdit() || (t === 'access' && IS_BOARD)) && (!BOARD_ONLY_TABS.has(t) || IS_BOARD) && (!NON_COACH_TABS.has(t) || !canEdit()));
   }
   // A category with zero visible tabs for this role (Coaching, for a
   // non-coach) shouldn't show a pill at all -- not just skip its sub-row.
@@ -961,7 +974,7 @@
   async function renderScheduleTab() {
     const el = document.getElementById('tab-schedule');
     if (!el.innerHTML) el.innerHTML = '<div class="emptyState">Loading&hellip;</div>';
-    await Promise.all([window.Schedule.ensureLoaded(TEAM_ID), window.Practices.ensureLoaded(TEAM_ID), window.Roster.ensureLoaded(TEAM_ID), window.LeagueSchedule.ensureLoaded()]);
+    await Promise.all([window.Schedule.ensureLoaded(TEAM_ID), window.Practices.ensureLoaded(TEAM_ID), window.Roster.ensureLoaded(TEAM_ID), window.LeagueSchedule.ensureLoaded(), window.Rsvp ? window.Rsvp.ensureLoaded(TEAM_ID, true) : null]);
     if (scheduleView.mode === 'list') {
       if (scheduleListMode === 'list') {
         el.innerHTML = '<div id="scheduleViewToggle"></div><div id="scheduleListSlot"></div><div id="fieldTimeSlot"></div>';
@@ -1183,6 +1196,23 @@
 
   function renderTab(name) {
     if (name === 'home') window.Homepage.render(document.getElementById('tab-home'), TEAM_ID, { onWatchLive: () => switchTab('gamechanger'), onViewSignups: () => switchTab('signup'), onViewStandings: () => switchTab('standings'), canEdit: canEdit(), authorName: SESSION.name });
+    else if (name === 'upnext') {
+      window.UpNext.render(document.getElementById('tab-upnext'), {
+        teamId: TEAM_ID, isCoach: canEdit(), isBoard: IS_BOARD, name: SESSION.name,
+        personal: window.__activeAuthMode === 'google',
+        onOpenGame: id => { scheduleView = { mode: 'detail', kind: 'game', id }; switchTab('schedule'); },
+        onOpenPractice: id => { scheduleView = { mode: 'detail', kind: 'practice', id }; switchTab('schedule'); },
+        onOpenField: () => switchTab('fields'),
+        onOpenFeed: () => switchTab('feed'),
+        onOpenStandings: () => switchTab('standings'),
+        onOpenAccess: () => switchTab('access'),
+        onOpenCalendar: () => switchTab('calendar'),
+      });
+    }
+    else if (name === 'feed') {
+      const g = window.__activeAuthMode === 'google' && window.googleAuth && window.googleAuth.currentUser();
+      window.TeamFeed.render(document.getElementById('tab-feed'), { teamId: TEAM_ID, isCoach: canEdit(), isBoard: IS_BOARD, name: SESSION.name, uid: g ? g.uid : null, personal: !!g });
+    }
     else if (name === 'schedule') renderScheduleTab();
     else if (name === 'practices') renderPracticesTab();
     // Field Time (js/field-schedule.js): the shared booking sheet for a field
@@ -1262,10 +1292,15 @@
     // A phone linked to a Wear OS watch keeps the watch's Schedule current on every open (js/calendar-family.js).
     if (window.FamilyCalendar) window.FamilyCalendar.syncWatch(TEAM_ID, MY_TEAMS.length ? MY_TEAMS.map(g => g.teamId) : null).catch(() => {});
     // The coach's "Share the request link" and the request alerts open #walkup-songs: straight to the Roster's walk-up song buttons.
-    switchTab(location.hash === '#walkup-songs' ? 'roster' : 'home');
+    // A family lands on Up Next (their team's schedule, alerts and feed);
+    // a coach on Home. An alert's tap opens its own tab (sw.js).
+    switchTab(hashTab() || (canEdit() ? 'home' : 'upnext'));
   }
 
-  window.addEventListener('hashchange', () => { if (location.hash === '#walkup-songs' && TEAM_ID) switchTab('roster'); });
+  // Links into the app: phone alerts (sw.js) and the coach's walk-up link.
+  const HASH_TABS = { '#walkup-songs': 'roster', '#upnext': 'upnext', '#feed': 'feed', '#access': 'access', '#fields': 'fields' };
+  function hashTab() { return HASH_TABS[location.hash] || null; }
+  window.addEventListener('hashchange', () => { const tab = hashTab(); if (tab && TEAM_ID) switchTab(tab); });
 
   window.onIdentityReady = async function (teamId, role, identity, isBoard, allTeams) {
     if (window.__identityResolved) return false; // the other auth path already won this race -- see window.__identityResolved's own comment
@@ -1297,7 +1332,7 @@
      paths. -->
 <!-- board-invite.js: a coach link from the Dashboard, handled by access-control.js after a Google sign-in. -->
 <script defer src="js/board-invite.js?v=212"></script>
-<script defer src="js/access-control.js?v=213"></script>
+<script defer src="js/access-control.js?v=214"></script>
 <!-- public-view.js wires up #publicViewLink/#publicViewBack -- needs
      TEAM_REGISTRY, LeagueInfo, Standings, and LeagueEvents to already
      exist, no ordering constraint relative to auth.js/access-control.js

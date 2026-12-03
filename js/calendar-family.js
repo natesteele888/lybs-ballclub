@@ -20,6 +20,9 @@
    include an unrelated team/account that happened to log into this
    same device at some point.
 
+   Field Time bookings (home, away and practice on the shared fields)
+   are included too, so one download covers everything.
+
    This is explicitly NOT synced from GameChanger -- GameChanger
    has no feed to sync from (see gamechanger.js's header comment).
    Our own schedule/practices data, entered by each team's coach,
@@ -63,7 +66,20 @@
         d: p.date, t: hhmm(p.time), k: 'p', tm: config.shortName || '', l: p.location || '', x: TYPE_LABEL[p.type] || 'Practice',
       })),
     ];
-    return { teamId, teamName: config.name, events: [...gameEvents, ...practiceEvents], watch };
+    // Field Time bookings (js/field-schedule.js): home games, away games and
+    // practices on the shared fields, which may not be on the Schedule or
+    // Practices tabs at all. Same no-player-data shape.
+    const field = window.FieldSchedule && window.FieldSchedule.teamBookings ? await window.FieldSchedule.teamBookings(teamId, '') : [];
+    const fieldEvents = field.map(f => ({
+      uid: `ft-${f.fieldId}-${f.date}-${f.t}`,
+      title: `${config.shortName} ${f.what}`,
+      date: f.date, time: `${f.t.slice(0, 2)}:${f.t.slice(2)}`, location: f.field, description: f.when,
+    }));
+    watch.push(...field.map(f => ({
+      d: f.date, t: `${f.t.slice(0, 2)}:${f.t.slice(2)}`, k: f.kind === 'game' ? 'g' : 'p', tm: config.shortName || '', l: f.field || '',
+      ...(f.kind === 'game' ? { o: f.what.replace(/^(Game vs |Away at )/, ''), h: /^Away at /.test(f.what) ? 0 : 1 } : { x: 'Practice' }),
+    })));
+    return { teamId, teamName: config.name, events: [...gameEvents, ...practiceEvents, ...fieldEvents], watch };
   }
 
   /* ---------- On a watch ----------

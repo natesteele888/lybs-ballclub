@@ -1350,7 +1350,7 @@
         if (!teams || !teams[teamId]) return;
         const st = { settings: mergeSettings(settings), teams, slots: slots || {} };
         flatSlots(st.slots).filter(x => x.date >= (from || '') && involves(x, teamId)).forEach(x => {
-          out.push({ key: x.key, date: x.date, when: fmtKey(x.key, st.settings, x), what: gameLabel(st, x, teamId), field: fields[fid].name, kind: x.kind });
+          out.push({ key: x.key, date: x.date, t: x.key.split('/')[1], fieldId: fid, when: fmtKey(x.key, st.settings, x), what: gameLabel(st, x, teamId), field: fields[fid].name, site: fields[fid].site || '', kind: x.kind, note: x.note || '' });
         });
       }));
       return out.sort((a, b) => a.key.localeCompare(b.key));

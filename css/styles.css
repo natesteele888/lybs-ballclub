@@ -1611,3 +1611,147 @@ a { color: var(--lybs-blue-bright); }
 .fsCheckHead { font-weight: 700; margin-bottom: 2px; }
 .fsCheckTight { border-color: var(--gold); background: rgba(240, 200, 75, 0.08); }
 .fsCheckBad { border-color: var(--status-red); }
+
+/* ============================================================
+   Family side: Up Next, Team Feed, team code join, RSVP chips,
+   team alerts (js/up-next.js, js/team-feed.js, js/family-join.js,
+   js/rsvp.js, js/team-alerts.js). Built phone-first: every tap target
+   at least 44px tall, nothing wider than the screen. Colors come from
+   the theme tokens above, so the light theme works with no extra rules.
+   ============================================================ */
+
+/* ---- RSVP chips: Going / Can't go ---- */
+.rsvpChips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.rsvpChip {
+  min-height: 44px; padding: 0 18px; border-radius: 22px;
+  border: 1px solid var(--card-border); background: rgba(var(--overlay-rgb), 0.05);
+  color: var(--text); font: 600 14px/1 var(--font-label); letter-spacing: 0.03em;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.rsvpChip:active { transform: scale(0.97); }
+.rsvpChipOn { border-color: var(--team-primary); background: var(--team-primary); color: #fff; }
+.rsvpChipIn { border-color: var(--status-green); background: rgba(95, 217, 137, 0.18); color: var(--status-green); }
+.rsvpChipOut { border-color: var(--status-red); background: rgba(255, 138, 138, 0.16); color: var(--status-red); }
+.rsvpCount { font-size: 13px; color: var(--text2); margin-left: auto; }
+.rsvpNames { font-size: 13px; color: var(--text2); margin-top: 8px; line-height: 1.5; }
+
+/* ---- alert banners (top of Up Next) ---- */
+.alertBanner {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 14px; margin-bottom: 10px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--card-border); border-left: 5px solid var(--team-primary);
+}
+.alertBanner-cancel { border-left-color: var(--status-red); }
+.alertBanner-weather { border-left-color: var(--gold); }
+.alertBanner-change { border-left-color: var(--status-orange); }
+.alertBannerIcon { font-size: 22px; line-height: 1; padding-top: 2px; }
+.alertBannerBody { min-width: 0; flex: 1; }
+.alertBannerTitle { font: 700 16px/1.25 var(--font-label); color: var(--text); }
+.alertBannerScope {
+  display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 10px;
+  background: rgba(var(--overlay-rgb), 0.08); color: var(--text2); font-size: 11px; vertical-align: middle;
+}
+.alertBannerText { margin-top: 4px; color: var(--text); font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.alertBannerMeta { margin-top: 4px; color: var(--text3); font-size: 12px; }
+
+.alertsToggle {
+  display: flex; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 12px 14px; margin: 4px 0 12px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--card-border);
+}
+.alertsToggle .btn { flex: none; min-height: 44px; }
+
+.alertCompose { display: flex; flex-direction: column; gap: 10px; }
+.alertCompose label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text2); }
+.alertCompose input, .alertCompose select, .alertCompose textarea { font-size: 16px; min-height: 44px; }
+.alertKinds { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---- Up Next ---- */
+.upNextCoachBar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.upNextCoachBar .btn { flex: 1 1 140px; min-height: 44px; }
+.upNextEvent {
+  padding: 14px; margin-bottom: 10px; border-radius: 14px; cursor: pointer;
+  background: var(--card); border: 1px solid var(--card-border);
+  -webkit-tap-highlight-color: transparent;
+}
+.upNextEvent:focus-visible { outline: 2px solid var(--team-primary); outline-offset: 2px; }
+.upNextBig {
+  padding: 18px 16px;
+  background: linear-gradient(160deg, var(--team-primary), var(--team-secondary));
+  border-color: transparent; color: #fff;
+}
+.upNextBig .upNextWhen { color: rgba(255, 255, 255, 0.85); font-size: 15px; }
+.upNextBig .upNextTitle { font-size: 24px; color: #fff; }
+.upNextBig .upNextPlace, .upNextBig .rsvpCount, .upNextBig .rsvpNames { color: rgba(255, 255, 255, 0.85); }
+.upNextBig .rsvpChip { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.35); color: #fff; }
+.upNextBig .rsvpChipIn { background: #fff; color: #11803c; border-color: #fff; }
+.upNextBig .rsvpChipOut { background: #fff; color: #b3261e; border-color: #fff; }
+.upNextOff { opacity: 0.6; }
+.upNextWhen { font: 600 13px/1.3 var(--font-label); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text2); }
+.upNextTitle { margin-top: 4px; font: 700 18px/1.25 var(--font-label); color: var(--text); overflow-wrap: anywhere; }
+.upNextKind {
+  display: inline-block; padding: 2px 8px; margin-right: 4px; border-radius: 8px;
+  font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; vertical-align: 2px;
+  background: rgba(var(--overlay-rgb), 0.1); color: var(--text2);
+}
+.upNextKind-game { background: rgba(240, 200, 75, 0.18); color: var(--gold); }
+.upNextBig .upNextKind { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.upNextStatus { color: var(--status-red); text-transform: capitalize; font-size: 14px; }
+.upNextPlace { margin-top: 4px; color: var(--text2); font-size: 14px; overflow-wrap: anywhere; }
+.upNextStand, .upNextPost { cursor: pointer; }
+.upNextStandRow { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--card-border); font-size: 15px; }
+.upNextStandRow:last-of-type { border-bottom: 0; }
+
+/* ---- Team Feed ---- */
+.feedCompose textarea { width: 100%; min-height: 72px; font-size: 16px; box-sizing: border-box; }
+.feedPick { position: relative; overflow: hidden; }
+.feedPreview { position: relative; margin-top: 10px; }
+.feedPreview img { display: block; width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; }
+.feedPreview .feedRemove { position: absolute; top: 8px; right: 8px; }
+.feedPost, .feedWaiting {
+  margin-bottom: 12px; border-radius: 14px; overflow: hidden;
+  background: var(--card); border: 1px solid var(--card-border);
+}
+.feedPhoto { background: rgba(var(--sunken-rgb), 0.5); min-height: 120px; }
+.feedPhoto img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; }
+.feedPhotoWait { padding: 48px 12px; text-align: center; color: var(--text3); font-size: 13px; }
+.feedText { margin: 0; padding: 12px 14px 0; font-size: 16px; line-height: 1.45; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.feedMeta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; padding: 10px 14px 12px; font-size: 13px; color: var(--text2); }
+.feedRemove {
+  min-height: 36px; padding: 0 12px; border-radius: 18px; cursor: pointer;
+  border: 1px solid var(--card-border); background: rgba(var(--sunken-rgb), 0.6); color: var(--text);
+  font-size: 13px;
+}
+.feedWaiting { display: flex; gap: 12px; padding: 12px; }
+.feedWaitImg { width: 96px; height: 96px; flex: none; object-fit: cover; border-radius: 10px; }
+.feedWaitBody { flex: 1; min-width: 0; }
+.feedWaitBody .feedText, .feedWaitBody .feedMeta { padding-left: 0; padding-right: 0; }
+.feedWaitBody .feedText { padding-top: 0; }
+.feedDeclined { opacity: 0.75; border-style: dashed; }
+.feedWhy { margin: 0 0 8px; font-size: 14px; color: var(--text2); }
+
+/* ---- team code join (sign-in screen) and the coach's code card ---- */
+.familyJoinHint { margin-top: 14px; }
+.familyJoinCard {
+  margin: 16px auto 0; max-width: 420px; padding: 18px 16px; text-align: left;
+  border-radius: 16px; background: var(--card); border: 1px solid var(--card-border);
+}
+.familyJoinCard input { width: 100%; box-sizing: border-box; min-height: 48px; font-size: 16px; margin-top: 8px; }
+.familyJoinCard .btn { width: 100%; min-height: 48px; margin-top: 10px; }
+.familyJoinTitle { font: 700 20px/1.2 var(--font-label); color: var(--text); }
+.familyJoinNote { margin: 8px 0 0; color: var(--text2); font-size: 15px; line-height: 1.45; }
+.familyJoinCode { text-transform: uppercase; letter-spacing: 0.3em; text-align: center; font: 700 22px/1 var(--font-label) !important; }
+.familyJoinError { min-height: 18px; margin-top: 8px; color: var(--status-red); font-size: 14px; }
+.familyJoinRow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.familyJoinRow .btn { flex: 1 1 120px; min-height: 44px; }
+.familyCodeCard { text-align: center; }
+.familyCodeBig { font: 700 40px/1.1 var(--font-display); letter-spacing: 0.18em; color: var(--text); margin: 4px 0 6px; user-select: all; }
+.familyReqRow { flex-wrap: wrap; gap: 8px; }
+.familyReqPlayer { font-weight: 400; color: var(--text2); font-size: 13px; }
+.familyReqBtns { display: flex; gap: 8px; width: 100%; }
+.familyReqBtns .btn { flex: 1; min-height: 44px; }
+@media (min-width: 600px) {
+  .familyReqBtns { width: auto; }
+  .familyReqBtns .btn { flex: none; }
+}
+.upNextStandRow.standingsUsRow { padding-left: 8px; border-radius: 6px; }

@@ -18,9 +18,9 @@
 
    Wired from index.html: as soon as window.googleAuth reports an
    initial user (a resumed session) or a fresh sign-in, this runs.
-   A signed-in person with no grant anywhere sees a plain "ask for
-   an invite" message instead of entering the app -- there is no
-   self-serve request-access flow.
+   A signed-in person with no grant anywhere gets the family join
+   form (js/family-join.js): type the team code, wait for the coach
+   or the board to let them in. Nothing opens until they do.
 
    A Google account can hold more than one real team grant (a parent
    with kids on two teams) -- the app itself still only ever shows ONE
@@ -338,6 +338,12 @@
     }
 
     forgetLastEntry(); // a live check found nothing to enter with
+    // A family with no team yet: type the team code and wait for the
+    // coach's yes (js/family-join.js), the GameChanger way.
+    if (!grants.board && window.FamilyJoin) {
+      showMessage('');
+      if (await window.FamilyJoin.showOnLogin(user, token).catch(() => false)) return;
+    }
     showMessage(grants.board
       ? `Signed in as ${user.email} with board access, but no team exists yet to view.`
       : `Signed in as ${user.email}, but no team has invited you yet -- ask your coach or board for an invite.`);
