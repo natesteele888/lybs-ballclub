@@ -147,7 +147,11 @@
         sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64urlToBytes(key) });
       }
       const k = await subKey(sub.endpoint);
-      await window.dbPut(`pushSubs/${teamId}/${who === 'coach' ? 'coach' : 'family'}/${k}`, { sub: sub.toJSON(), at: Date.now() });
+      // uid: so this phone doesn't get the alert for its own team-feed post.
+      const me = window.googleAuth && window.googleAuth.currentUser && window.googleAuth.currentUser();
+      const rec = { sub: sub.toJSON(), at: Date.now() };
+      if (me && me.uid) rec.uid = me.uid;
+      await window.dbPut(`pushSubs/${teamId}/${who === 'coach' ? 'coach' : 'family'}/${k}`, rec);
       markOn(teamId, true);
       return true;
     } catch (e) {

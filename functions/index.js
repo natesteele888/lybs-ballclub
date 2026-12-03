@@ -206,13 +206,15 @@ async function rosterPlayer(teamId, pid) {
 // Sends one alert to every subscription under ref; drops the ones the push service says are gone.
 // seen (optional): endpoints already sent this alert, so a phone signed up
 // under two lists gets it once.
-async function sendAll(ref, payload, seen) {
+// skipUid: a phone signed up by this account gets nothing (the one who posted).
+async function sendAll(ref, payload, seen, skipUid) {
   const subs = (await ref.get()).val() || {};
   webpush.setVapidDetails('https://natesteele888.github.io/lybs-ballclub/', WEBPUSH_PUBLIC_KEY.value().trim(), WEBPUSH_PRIVATE_KEY.value().trim());
   const body = JSON.stringify(payload);
   await Promise.all(Object.keys(subs).map(async key => {
     const rec = subs[key];
     if (!rec || !rec.sub || !rec.sub.endpoint) return;
+    if (skipUid && rec.uid === skipUid) return;
     if (seen) { if (seen.has(rec.sub.endpoint)) return; seen.add(rec.sub.endpoint); }
     try {
       await webpush.sendNotification(rec.sub, body, { TTL: 24 * 3600, urgency: payload.urgent ? 'high' : 'normal' });
@@ -294,12 +296,12 @@ async function teamName(teamId) {
 }
 // Sends payload to the team's phones, each phone once even if it turned
 // alerts on as both a coach and a family.
-async function sendTeam(teamId, payloads, who) {
+async function sendTeam(teamId, payloads, who, skipUid) {
   const list = (Array.isArray(payloads) ? payloads : [payloads]).filter(Boolean);
   if (!list.length) return;
   for (const payload of list) {
     const seen = new Set();
-    for (const w of who || ['family', 'coach']) await sendAll(admin.database().ref(`pushSubs/${teamId}/${w}`), payload, seen);
+    for (const w of who || ['family', 'coach']) await sendAll(admin.database().ref(`pushSubs/${teamId}/${w}`), payload, seen, skipUid);
   }
 }
 exports.onTeamAlert = onValueCreated(Object.assign({ ref: '/teams/{teamId}/alerts/{aid}' }, DB_TRIGGER), async event => {
@@ -340,6 +342,13 @@ exports.onJoinRequest = onValueWritten(Object.assign({ ref: '/joinRequests/{team
   if (!after || (before && before.st === 'pending')) return; // only a new ask
   const { teamId } = event.params;
   await sendTeam(teamId, FamilyAlerts.joinRequestAlert(after, await teamName(teamId)), ['coach']);
+});
+// A post goes up on the team feed: a coach's own, or a family's the coach
+// okayed (it moves from queue/ to posts/ only then). Families and coaches
+// with alerts on hear about it, except whoever posted it.
+exports.onFeedPosted = onValueCreated(Object.assign({ ref: '/teamFeed/{teamId}/posts/{pid}' }, DB_TRIGGER), async event => {
+  const { teamId } = event.params, post = event.data.val();
+  await sendTeam(teamId, FamilyAlerts.feedPostedAlert(post, await teamName(teamId)), ['family', 'coach'], post && post.uid);
 });
 exports.onFeedQueued = onValueCreated(Object.assign({ ref: '/teamFeed/{teamId}/queue/{pid}' }, DB_TRIGGER), async event => {
   const { teamId } = event.params;

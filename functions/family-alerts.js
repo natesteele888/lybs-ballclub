@@ -160,8 +160,23 @@ function feedQueuedAlert(q, teamName) {
   return { title: q.kind === 'photo' ? 'New photo waiting' : 'New post waiting', body: cut(`${cut(q.by, 60) || 'A family'} posted to the ${teamName} feed. Tap to look before the team sees it.`, 200), tag: 'feed-queue', url: '#feed', urgent: false };
 }
 
+/* For everyone on the team with alerts on: a post is up on the team feed
+   (a coach's own post, or a family's once the coach okays it). Like the
+   coach alert, it says who posted and what kind, never the words or the
+   photo, so nothing about a player lands on a lock screen. The one who
+   posted is skipped (functions/index.js, onFeedPosted). */
+function feedPostedAlert(post, teamName) {
+  if (!post || !post.ok) return null;
+  const photo = post.kind === 'photo' || post.photo === true;
+  return {
+    title: cut(`${teamName}: new ${photo ? 'photo' : 'post'} on the team feed`, 80),
+    body: cut(`${cut(post.by, 60) || 'Someone on the team'} ${photo ? 'shared a photo' : 'posted'}. Tap to see it.`, 200),
+    tag: 'feed-post', url: '#feed', urgent: false,
+  };
+}
+
 module.exports = {
   dayText, timeText, whenText, soon,
   teamAlert, leagueAlert, audienceTeams, gameChanges, practiceChanges, fieldDropped,
-  joinRequestAlert, feedQueuedAlert,
+  joinRequestAlert, feedQueuedAlert, feedPostedAlert,
 };

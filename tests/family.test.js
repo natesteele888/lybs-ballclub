@@ -227,11 +227,21 @@ assert.strictEqual(FA.fieldDropped('2099-04-20/1730', { team: 'x' }, 'T', 'F', '
 assert.strictEqual(FA.joinRequestAlert({ st: 'pending', name: 'Pat Example', player: 'Sam' }, '10U Blue').url, '#access');
 assert.ok(!FA.joinRequestAlert({ st: 'pending', name: 'Pat Example', player: 'Sam' }, '10U Blue').body.includes('Sam'), 'the coach alert never names the player');
 assert.strictEqual(FA.feedQueuedAlert({ st: 'pending', kind: 'photo', by: 'Pat', text: 'secret' }, 'T').body.includes('secret'), false, 'the post itself stays in the app');
+const fp = FA.feedPostedAlert({ kind: 'photo', by: 'Jordan Sample', text: 'secret words', ok: 1, uid: 'u1', photo: true }, '10U Blue');
+assert.strictEqual(fp.title, '10U Blue: new photo on the team feed');
+assert.strictEqual(fp.body, 'Jordan Sample shared a photo. Tap to see it.');
+assert.ok(!fp.body.includes('secret') && !fp.title.includes('secret'), 'the words stay in the app');
+assert.strictEqual(FA.feedPostedAlert({ kind: 'shout', by: 'Pat', ok: 1 }, 'T').title, 'T: new post on the team feed');
+assert.strictEqual(FA.feedPostedAlert({ kind: 'shout', by: 'Pat' }, 'T'), null, 'nothing until the coach okays it');
+{ const idx = fs.readFileSync(path.join(__dirname, '../functions/index.js'), 'utf8');
+  assert.ok(/ref: '\/teamFeed\/\{teamId\}\/posts\/\{pid\}'/.test(idx), 'fires on posts/, not the waiting queue');
+  assert.ok(/feedPostedAlert\(post, await teamName\(teamId\)\), \['family', 'coach'\], post && post\.uid\)/.test(idx), 'skips the one who posted');
+  assert.ok(/if \(skipUid && rec\.uid === skipUid\) return;/.test(idx)); }
 
 // Every alert url is one sw.js lets a tap open.
 const sw = fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8');
 const tabs = JSON.parse(sw.match(/const ALERT_TABS = (\[[^\]]+\])/)[1].replace(/'/g, '"'));
-[ta, gc[0], fd, FA.joinRequestAlert({ st: 'pending' }, 'T'), FA.feedQueuedAlert({ st: 'pending' }, 'T')].forEach(p => assert.ok(tabs.includes(p.url), p.url));
+[ta, gc[0], fd, FA.joinRequestAlert({ st: 'pending' }, 'T'), FA.feedQueuedAlert({ st: 'pending' }, 'T'), fp].forEach(p => assert.ok(tabs.includes(p.url), p.url));
 const fieldAlerts = fs.readFileSync(path.join(__dirname, '../functions/field-alerts.js'), 'utf8');
 (fieldAlerts.match(/url: '([^']+)'/g) || []).forEach(u => assert.ok(tabs.includes(u.slice(6, -1)), u));
 assert.ok(/badge: '\.\/assets\/images\/badge-96\.png'/.test(sw), 'branded status-bar badge');
