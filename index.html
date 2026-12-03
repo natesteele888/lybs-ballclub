@@ -35,7 +35,7 @@
      this is what actually uses them early. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="css/styles.css?v=237">
+<link rel="stylesheet" href="css/styles.css?v=238">
 <!-- Situations Trainer's own scoped "Sandlot" design system -- deliberately
      separate from styles.css, see css/situations.css's own header comment. -->
 <link rel="stylesheet" href="css/situations.css?v=195">
@@ -194,7 +194,6 @@
   <div class="tabPanel" id="tab-lineups"></div>
   <div class="tabPanel" id="tab-duty"></div>
   <div class="tabPanel" id="tab-signup"></div>
-  <div class="tabPanel" id="tab-awards"></div>
   <div class="tabPanel" id="tab-equipment"></div>
   <div class="tabPanel" id="tab-signals"></div>
   <div class="tabPanel" id="tab-situations"></div>
@@ -305,7 +304,7 @@
      cached one of those JSON files keeps serving it forever, even after the
      file changes on disk. Bump this alongside the ?v= bump whenever any
      data/*.json file changes. -->
-<script defer>window.BUILD_V = '20261203s';</script>
+<script defer>window.BUILD_V = '20261203t';</script>
 
 <!-- Theme toggle -- standalone and self-contained since both .topBarThemeBtn
      instances (public view + app shell) need it, independent of sign-in
@@ -412,7 +411,6 @@
 <script defer src="js/lineup-builder.js?v=194"></script>
 <script defer src="js/duty.js?v=194"></script>
 <script defer src="js/signup.js?v=194"></script>
-<script defer src="js/awards.js?v=194"></script>
 <script defer src="js/equipment.js?v=194"></script>
 <script defer src="js/signals.js?v=194"></script>
 <script defer src="js/team-access.js?v=196"></script>
@@ -512,7 +510,7 @@
     // Up Next and Team Feed: the family side (js/up-next.js, js/team-feed.js).
     { id: 'home', label: 'Home', tabs: ['home', 'upnext', 'feed'] },
     { id: 'schedule', label: 'Schedule', tabs: ['schedule', 'practices', 'fields', 'gamechanger'] },
-    { id: 'roster', label: 'Roster', tabs: ['roster', 'depth', 'pitching', 'lineups', 'duty', 'signup', 'awards', 'equipment', 'signals', 'access'] },
+    { id: 'roster', label: 'Roster', tabs: ['roster', 'depth', 'pitching', 'lineups', 'duty', 'signup', 'equipment', 'signals', 'access'] },
     { id: 'standings', label: 'Standings', tabs: ['standings', 'seeding', 'stats', 'archive', 'fallSchedule'] },
     { id: 'league', label: 'League', tabs: ['league'] },
     { id: 'coaching', label: 'Coaching', tabs: ['coaching'] },
@@ -534,7 +532,7 @@
   const TAB_LABELS = {
     home: 'Home', upnext: 'Up Next', feed: 'Team Feed',
     schedule: 'Schedule', practices: 'Practices', fields: 'Field Time', calendar: 'My Calendar', gamechanger: 'GameChanger',
-    roster: 'Roster', standings: 'Standings', seeding: 'Seeding', stats: 'Stats', archive: 'History', fallSchedule: 'Fall Schedule', depth: 'Depth Chart', lineups: 'Lineups', duty: 'Snack Duty', signup: 'Sign-Up', awards: 'Awards', equipment: 'Equipment', signals: 'Signal Library', access: 'Team Access',
+    roster: 'Roster', standings: 'Standings', seeding: 'Seeding', stats: 'Stats', archive: 'History', fallSchedule: 'Fall Schedule', depth: 'Depth Chart', lineups: 'Lineups', duty: 'Snack Duty', signup: 'Sign-Up', equipment: 'Equipment', signals: 'Signal Library', access: 'Team Access',
     league: 'League', rules: 'Rules', pitching: 'Pitching', coaching: 'Coaching', situations: 'Situations', leagueEvents: 'League Events', catalog: 'Practice Catalog', dataAdmin: 'Data Admin',
   };
   // Depth Chart and Lineups are roster-*editing* tools (no read-only mode
@@ -553,12 +551,12 @@
   // (games, practices and Field Time bookings in one list, a Practices
   // on/off switch, and the calendar), so no separate Practices tab or the
   // coaches' field booking sheet; and no Pitching, Snack Duty, Sign-Up
-  // or Awards. Families keep Roster, and Equipment becomes their own
+  // (Awards is gone for everyone, Nathan, Dec 3). Families keep Roster, and Equipment becomes their own
   // player's gear list (js/family-gear.js). Also off for now: Stats,
   // History, Fall Schedule, League, Situations (not ready yet; the code
   // stays) and Resources (My Calendar is on Schedule; Rules is a link on
   // Up Next). Coaches and the board see all of it as before.
-  const FAMILY_OFF_TABS = new Set(['practices', 'fields', 'pitching', 'duty', 'signup', 'awards', 'stats', 'archive', 'fallSchedule', 'league', 'situations', 'calendar', 'rules']);
+  const FAMILY_OFF_TABS = new Set(['practices', 'fields', 'pitching', 'duty', 'signup', 'stats', 'archive', 'fallSchedule', 'league', 'situations', 'calendar', 'rules']);
   const navCatBar = document.getElementById('navCatBar');
   const tabBarEl = document.getElementById('tabBar');
 
@@ -1275,7 +1273,6 @@
     else if (name === 'lineups') { const el = loadingEl('tab-lineups'); Promise.all([window.Roster.ensureLoaded(TEAM_ID), window.Schedule.ensureLoaded(TEAM_ID)]).then(() => window.LineupBuilder.render(el, TEAM_ID)); }
     else if (name === 'duty') { const el = loadingEl('tab-duty'); Promise.all([window.Roster.ensureLoaded(TEAM_ID), window.Schedule.ensureLoaded(TEAM_ID), window.Duty.ensureLoaded(TEAM_ID)]).then(() => window.Duty.render(el, TEAM_ID, window.Roster.getPlayers(TEAM_ID), window.Schedule.getGames(TEAM_ID), { canEdit: canEdit() })); }
     else if (name === 'signup') { const el = loadingEl('tab-signup'); window.SignUp.ensureLoaded(TEAM_ID).then(() => window.SignUp.render(el, TEAM_ID, { canEdit: canEdit(), viewerName: SESSION.name })); }
-    else if (name === 'awards') { const el = loadingEl('tab-awards'); Promise.all([window.Roster.ensureLoaded(TEAM_ID), window.Awards.ensureLoaded(TEAM_ID)]).then(() => window.Awards.render(el, TEAM_ID, { canEdit: canEdit(), roster: window.Roster.getPlayers(TEAM_ID) })); }
     else if (name === 'equipment') {
       // Each family's own player's gear (coaches see every player's), then the team gear bag.
       const el = loadingEl('tab-equipment');
