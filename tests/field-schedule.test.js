@@ -215,4 +215,20 @@ assert.strictEqual(A.answerAlert(swap, Object.assign({}, swap, { st: 'cancelled'
 deq(A.openedAlert('2099-04-06/1730', { team: 'a' }, teams, field, '2099-04-01').to, ['b'], 'everyone but the team that gave it up');
 assert.strictEqual(A.openedAlert('2099-04-06/1730', { team: 'a' }, teams, field, '2099-04-07'), null, 'nothing for a date that passed');
 
+// calendar grid, closed nights, weather
+assert.strictEqual(T.shortName(div, 'a'), 'TA', 'Team A -> TA');
+assert.strictEqual(T.shortName({ teams: { x: { name: '10U Blue' } } }, 'x'), '10UB');
+assert.strictEqual(T.shortName({ teams: { x: { name: '8U White', short: 'WHT' } } }, 'x'), 'WHT', 'a set short name wins');
+assert.strictEqual(T.shortTime('1730'), '5:30p');
+assert.strictEqual(T.shortTime('0900'), '9a');
+assert.strictEqual(T.shortTime('1200'), '12p');
+const closed = T.mergeSettings(Object.assign({}, settings, { closedDays: { 0: 1 }, closedNote: 'Town rec' }));
+deq(closed.closedDays, [1], 'closed weekdays survive the database round trip');
+assert.strictEqual(T.closedWhy(closed, '2099-04-06'), 'Field closed Mondays');
+deq(T.blocksFor(closed, '2099-04-06'), [], 'nobody can book a closed night');
+assert.ok(!T.canBook(Object.assign({}, div, { settings: closed, slots: {} }), 'a', '2099-04-06/1730', 'practice', '2099-01-01').ok, 'canBook refuses it too');
+assert.ok(T.blocksFor(closed, '2099-04-11').length, 'other nights stay open');
+assert.strictEqual(T.closedWhy(Object.assign({}, settings, { blackouts: ['2099-04-11'] }), '2099-04-11'), 'Field closed');
+assert.ok(T.wetDay({ precip: 70, code: 3 }) && T.wetDay({ precip: 10, code: 95 }) && !T.wetDay({ precip: 30, code: 61 }), 'a rainout heads-up from 60% rain or a storm');
+
 console.log('field-schedule: all checks passed');

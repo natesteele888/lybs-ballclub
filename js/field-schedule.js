@@ -132,6 +132,8 @@
     practicesPerWeek: 2, // CHOICE -- per team, per week (Mon-Sun), so no team takes them all; 0 = no cap
     planTeams: 5, // teams sharing the field, for the season check until the teams are added
     blackouts: [], // dates the field is closed (YYYY-MM-DD)
+    closedDays: [], // weekdays the field is closed every week (0 = Sunday), until the board clears them
+    closedNote: '', // why, shown to coaches (e.g. "Town rec uses the field")
     // Divisions sharing a field: by default every team books on the same
     // terms (first come, first served, inside the per-team weekly cap). The
     // board can give one division first pick until a date.
@@ -146,6 +148,7 @@
   const TEAM_COLORS = ['#2E52E8', '#E8599E', '#F0C84B', '#5fd989', '#b98af0', '#FF9A5A', '#6ea8c9', '#B4BBBF'];
   const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const DAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTH_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   /* ---------- Pure helpers (tested in tests/field-schedule.test.js) ---------- */
@@ -209,12 +212,62 @@
   // kinds it can hold that day, unless the date is outside the season or
   // blacked out, or the block can hold nothing that day. anyDate skips
   // those checks (used to label a block that already exists).
+  // Weather: a small forecast icon per day, and a rainout heads-up when
+  // booking. Open-Meteo through js/weather.js (free, no key); a field can
+  // carry its own lat/lon, otherwise the town's. Days past the 16-day
+  // forecast show nothing.
+  const TOWN_SPOT = { lat: 42.59, lon: -71.72 }; // Lunenburg, MA
+  function fieldWeather(field) {
+    if (typeof window.weatherDaily !== 'function') return Promise.resolve({});
+    const f = field || {};
+    return window.weatherDaily(f.lat != null ? f.lat : TOWN_SPOT.lat, f.lon != null ? f.lon : TOWN_SPOT.lon).catch(() => ({}));
+  }
+  function wetDay(w) { return !!w && ((Number(w.precip) || 0) >= 60 || [65, 67, 75, 82, 95, 96, 99].includes(Number(w.code))); }
+  function wxTitle(w) { return `${w.label}${w.hi != null ? `, ${w.hi}°/${w.lo}°F` : ''}${w.precip ? `, ${w.precip}% rain` : ''}`; }
+  function fillWeather(el, field) {
+    const spots = el.querySelectorAll('[data-wx]');
+    if (!spots.length) return;
+    fieldWeather(field).then(wx => spots.forEach(sp => {
+      const w = wx[sp.dataset.wx];
+      if (!w) return;
+      sp.textContent = w.icon; sp.title = wxTitle(w); sp.setAttribute('aria-label', wxTitle(w));
+      sp.classList.toggle('fsWxWet', wetDay(w));
+    }));
+  }
+  function rainNote(el, field, date) {
+    const spot = el && el.querySelector('[data-wx-note]');
+    if (!spot) return;
+    fieldWeather(field).then(wx => {
+      const w = wx[date];
+      if (!w) return;
+      spot.innerHTML = wetDay(w)
+        ? `<div class="fsRain">${w.icon} Heads-up: ${esc(w.label.toLowerCase())} in the forecast${w.precip ? `, ${w.precip}% chance of rain` : ''}. It could get rained out. You can still book it.</div>`
+        : `<p class="helpText">${w.icon} Forecast: ${esc(wxTitle(w))}.</p>`;
+    });
+  }
+
+  // A team's short code for tight spaces: "10U Blue" -> "10UB", "Rays" -> "RAY".
+  function shortName(state, id) {
+    const t = state.teams[id];
+    if (!t) return String(id || '?').slice(0, 4);
+    if (t.short) return t.short;
+    const w = String(t.name || id).trim().split(/\s+/);
+    return (w.length > 1 && w[0].length <= 3 ? w[0] + w.slice(1).map(x => x[0]).join('') : w.length > 1 ? w.map(x => x[0]).join('') : w[0].slice(0, 3)).toUpperCase().slice(0, 5);
+  }
+  function plural(n, word) { return `${n} ${word}${n === 1 ? '' : 's'}`; }
+  function shortTime(hhmm) { const h = Number(hhmm.slice(0, 2)), m = hhmm.slice(2); return `${h % 12 || 12}${m === '00' ? '' : ':' + m}${h < 12 ? 'a' : 'p'}`; }
+  // Is the whole field closed that night (a date, or a weekday every week)?
+  function closedWhy(s, date) {
+    if ((s.blackouts || []).includes(date)) return 'Field closed';
+    if ((s.closedDays || []).map(Number).includes(parseDate(date).getDay())) return `Field closed ${DAY_LONG[parseDate(date).getDay()]}s`;
+    return '';
+  }
   function blocksFor(settings, date, anyDate) {
     const s = settings || DEFAULT_SETTINGS;
     if (!anyDate) {
       if (s.seasonStart && date < s.seasonStart) return [];
       if (s.seasonEnd && date > s.seasonEnd) return [];
-      if ((s.blackouts || []).includes(date)) return [];
+      if (closedWhy(s, date)) return [];
     }
     const list = (s.blocks && s.blocks[parseDate(date).getDay()]) || [];
     return list.filter(b => b && validTime(b.start) && validTime(b.end) && b.end > b.start)
@@ -437,6 +490,8 @@
     [0, 1, 2, 3, 4, 5, 6].forEach(i => { s.blocks[i] = Array.isArray(s.blocks[i]) ? s.blocks[i] : Object.values(s.blocks[i] || {}); });
     if (saved && saved.blocks) [0, 1, 2, 3, 4, 5, 6].forEach(i => { if (!(i in saved.blocks)) s.blocks[i] = []; });
     s.blackouts = Array.isArray(s.blackouts) ? s.blackouts : Object.values(s.blackouts || {});
+    s.closedDays = (Array.isArray(s.closedDays) ? s.closedDays : Object.values(s.closedDays || {})).map(Number).filter(n => n >= 0 && n <= 6);
+    s.closedNote = String(s.closedNote || '');
     s.firstPick = String(s.firstPick || ''); s.firstPickUntil = String(s.firstPickUntil || '');
     ['homeGames', 'practiceMin', 'practiceMax', 'minPractices', 'practicesPerWeek', 'planTeams'].forEach(k => { s[k] = Number(s[k]) || 0; });
     s.placeholder = !saved || saved.placeholder === true; // saved by the board = real settings
@@ -685,6 +740,14 @@
     opts = opts || {};
     el.innerHTML = '<div class="emptyState">Loading&hellip;</div>';
     const fields = await loadFields();
+    // A coach sees just the field their team plays on.
+    if (opts.isCoach && opts.teamId && !opts.isBoard && view.coachFor !== opts.teamId) {
+      view.coachFor = opts.teamId;
+      const live = Object.keys(fields).filter(id => fields[id].live);
+      const teamsOn = await Promise.all(live.map(id => window.dbGet(path.teams(id)).catch(() => null)));
+      const home = live.find((id, i) => teamsOn[i] && teamsOn[i][opts.teamId]);
+      if (home && home !== view.fieldId) { view.fieldId = home; view.monday = null; }
+    }
     if (!fields[view.fieldId] || (!fields[view.fieldId].live && !opts.isBoard)) {
       view.fieldId = Object.keys(fields).find(id => fields[id].live) || 'fitz-softball';
     }
@@ -715,7 +778,7 @@
     const incoming = me ? pending.filter(([, r]) => r.to === me) : [];
     const outgoing = me ? pending.filter(([, r]) => r.from === me) : [];
 
-    const fieldChips = Object.keys(fields).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99))
+    const fieldChips = me && !opts.isBoard ? '' : Object.keys(fields).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99))
       .filter(id => fields[id].live || opts.isBoard)
       .map(id => `<button class="fsChip ${id === fieldId ? 'fsChipOn' : ''}" data-field="${esc(id)}">${esc(fields[id].name)}${fields[id].live ? '' : ' <span class="fsSoon">off</span>'}</button>`).join('');
     const comingSoon = Object.values(fields).filter(f => !f.live).map(f => f.name);
@@ -771,9 +834,10 @@
     else if (view.panel === 'import' && opts.isBoard) html += importHtml(state);
     else if (view.panel === 'export' && opts.isBoard) html += '<div data-export-slot><div class="emptyState">Loading the season&hellip;</div></div>';
 
-    if (comingSoon.length && !opts.isBoard) html += `<p class="helpText fsFoot">Coming to Field Time later: ${esc(comingSoon.join(', '))}.</p>`;
+    if (comingSoon.length && !opts.isBoard && !me) html += `<p class="helpText fsFoot">Coming to Field Time later: ${esc(comingSoon.join(', '))}.</p>`;
     el.innerHTML = html;
     wire(el, opts, fields, state, inbox, me);
+    fillWeather(el, field);
   }
 
   function weekHtml(state, me, opts, cap, myCount) {
@@ -782,29 +846,48 @@
     // A calendar grid: days across the top, the field's time blocks down
     // the side, each booking in its slot. Sideways scroll on a phone.
     const cols = days.map(d => {
-      const blocks = blocksFor(s, d);
+      const closed = d >= s.seasonStart && d <= s.seasonEnd ? closedWhy(s, d) : '';
+      const blocks = closed ? blocksFor(Object.assign({}, s, { blackouts: [], closedDays: [] }), d) : blocksFor(s, d);
       const extra = flatSlots({ [d]: (state.slots[d] || {}) }).filter(x => !blocks.some(b => b.start === x.time)); // booked before a block time changed
       const cells = {};
-      blocks.forEach(b => { cells[b.start] = { b, slot: slotAt(state.slots, `${d}/${b.start}`) }; });
+      blocks.forEach(b => { const slot = slotAt(state.slots, `${d}/${b.start}`); cells[b.start] = { b, slot, closed: !slot && closed }; });
       extra.forEach(x => { cells[x.time] = { b: { start: x.time, end: x.time }, slot: x }; });
       const why = Object.keys(cells).length ? '' : ((s.blackouts || []).includes(d) ? 'Field closed' : (d < s.seasonStart || d > s.seasonEnd ? 'Outside the season' : 'No field time'));
       const off = Object.keys(state.teams).filter(id => isOff(state.unavail, id, d));
-      return { d, cells, why, off };
+      return { d, cells, why, off, closed };
     });
     const times = Array.from(new Set([].concat(...cols.map(c => Object.keys(c.cells))))).sort();
+    // Each cell stacks a short team code and what it is, so all 7 days fit a
+    // phone; wider screens show the full names. Tap a block for everything.
+    const both = (short, full) => `<span class="fsShort">${short}</span><span class="fsFull">${full}</span>`;
     const cellHtml = (d, c) => {
       if (!c) return '<div class="fsCalCell fsCalNone"></div>';
       const { b, slot } = c, key = `${d}/${b.start}`, past = d < t;
       const label = slot && slot.kind === 'practice' && slot.mins ? fmtRange({ start: b.start, end: addMins(b.start, slot.mins) }) : (b.end === b.start ? fmtTime(b.start) : fmtRange(b));
+      if (c.closed) return `<div class="fsCalCell"><div class="fsBlock fsClosed" aria-label="${esc(`${fmtDay(d)} ${label}: ${c.closed}`)}">${both('✕', 'Closed')}</div></div>`;
+      const meOff = !slot && me && isOff(state.unavail, me, d);
       const openAs = b.kinds && b.kinds.length === 1 ? (b.kinds[0] === 'game' ? 'Open · games' : 'Open · practice') : 'Open';
-      if (!slot) return `<div class="fsCalCell"><button class="fsBlock fsOpen" data-key="${esc(key)}" ${past ? 'disabled' : ''}><span class="fsWho">${past ? '—' : (me && isOff(state.unavail, me, d) ? 'Open · you’re off' : openAs)}</span><span class="fsTime">${esc(label)}</span></button></div>`;
+      const othersOff = !slot && !meOff ? Object.keys(state.teams).filter(id => id !== me && isOff(state.unavail, id, d)) : [];
+      if (!slot) return `<div class="fsCalCell"><button class="fsBlock fsOpen ${meOff ? 'fsYouOff' : ''}" data-key="${esc(key)}" ${past ? 'disabled' : ''} aria-label="${esc(`${fmtDay(d)} ${label}: ${meOff ? 'you can’t do this night' : openAs}`)}">${past ? '—' : (meOff ? both('Off', 'You’re off') : both('Open', esc(openAs)))}${othersOff.length && !past ? `<span class="fsLikely" title="${esc(othersOff.map(id => teamName(state, id)).join(', '))} can’t do this night">${both('•', `${esc(othersOff.map(id => teamName(state, id)).join(', '))} off`)}</span>` : ''}<span class="fsFull fsTime">${esc(label)}</span></button></div>`;
       const team = state.teams[slot.team] || { name: slot.team, color: '#7E8284' };
-      const mine = involves(slot, me);
-      return `<div class="fsCalCell"><button class="fsBlock ${mine ? 'fsMine' : 'fsTaken'}" data-key="${esc(key)}" style="--fs-team:${esc(team.color)}"><span class="fsWho">${esc(team.name)}${slot.locked ? ' \u{1F512}' : ''}</span><span class="fsWhat">${esc(gameLabel(state, slot, me))}</span><span class="fsTime">${esc(label)}</span></button></div>`;
+      const mine = involves(slot, me), what = gameLabel(state, slot, me);
+      const kindShort = slot.kind === 'game' ? (me && slot.oppTeam === me ? 'Away' : 'Game') : 'Prac';
+      return `<div class="fsCalCell"><button class="fsBlock ${mine ? 'fsMine' : 'fsTaken'}" data-key="${esc(key)}" style="--fs-team:${esc(team.color)}" aria-label="${esc(`${fmtDay(d)} ${label}: ${team.name}, ${what}`)}"><span class="fsWho">${both(esc(shortName(state, slot.team)), esc(team.name))}${slot.locked ? ' \u{1F512}' : ''}</span><span class="fsWhat">${both(kindShort, esc(what))}</span><span class="fsFull fsTime">${esc(label)}</span></button></div>`;
     };
-    const head = cols.map(c => `<div class="fsCalHead ${c.d === t ? 'fsToday' : ''} ${c.why ? 'fsCalDim' : ''}"><div class="fsDayName">${esc(fmtDay(c.d))}</div>${c.why ? `<div class="fsOff">${c.why}</div>` : ''}${c.off.length && !c.why ? `<div class="fsOff">Can’t do: ${c.off.map(id => esc(teamName(state, id))).join(', ')}</div>` : ''}</div>`).join('');
-    const body = times.map(tm => `<div class="fsCalTime">${esc(fmtTime(tm))}</div>${cols.map(c => cellHtml(c.d, c.cells[tm])).join('')}`).join('');
-    const rows = `<div class="fsCal"><div class="fsCalGrid"><div class="fsCalTime fsCalCorner"></div>${head}${body}</div></div>${times.length ? '' : '<div class="emptyState">No field time this week.</div>'}`;
+    const head = cols.map(c => {
+      const dt = parseDate(c.d);
+      return `<div class="fsCalHead ${c.d === t ? 'fsToday' : ''} ${c.why || c.closed ? 'fsCalDim' : ''} ${c.closed ? 'fsHeadClosed' : ''} ${c.off.length && !c.closed ? 'fsHeadOff' : ''}"><div class="fsDayName">${DAY_SHORT[dt.getDay()]}</div><div class="fsDayNum">${dt.getDate()}</div><span class="fsWx" data-wx="${c.d}"></span></div>`;
+    }).join('');
+    // What's off this week, in words under the grid.
+    const offLines = [];
+    const closedDays = cols.filter(c => c.closed);
+    if (closedDays.length) offLines.push(`<div><span class="fsTag fsTagClosed">Field closed</span> ${closedDays.map(c => esc(DAY_SHORT[parseDate(c.d).getDay()])).join(', ')}${s.closedNote ? ` · ${esc(s.closedNote)}` : ''}. Set by the league; nobody can book until it’s cleared.</div>`);
+    const offBy = {};
+    cols.filter(c => !c.closed && !c.why).forEach(c => c.off.forEach(id => { (offBy[id] = offBy[id] || []).push(DAY_SHORT[parseDate(c.d).getDay()]); }));
+    Object.keys(offBy).forEach(id => offLines.push(`<div><span class="fsTag fsTagOff">Can’t do</span> ${esc(teamName(state, id))}${id === me ? ' (you)' : ''}: ${offBy[id].join(', ')}. ${id === me ? 'Your team’s rule; the field stays open for others.' : 'Their own rule, so those nights are more likely open (• on the week).'}</div>`));
+    const offKey = offLines.length ? `<div class="fsCalKey helpText">${offLines.join('')}</div>` : '';
+    const body = times.map(tm => `<div class="fsCalTime">${esc(shortTime(tm))}</div>${cols.map(c => cellHtml(c.d, c.cells[tm])).join('')}`).join('');
+    const rows = `<div class="fsCal"><div class="fsCalGrid"><div class="fsCalTime fsCalCorner"></div>${head}${body}</div></div>${offKey}${times.length ? '' : '<div class="emptyState">No field time this week.</div>'}`;
     return `
       <div class="fsWeekNav">
         <button class="calNavBtn" data-week="-1" aria-label="Previous week">‹</button>
@@ -817,13 +900,46 @@
       ${me || opts.isBoard ? '<p class="helpText">Tap an open block to book it. For a home game, pick the visiting team; it shows on their schedule too. Tap another team’s block to ask for it or offer a swap.</p>' : ''}`;
   }
 
+  // My bookings: a month calendar of the team's practices and games (all
+  // bookings for the board); tap a day to see them under it.
   function mineHtml(state, me) {
     const t = today();
-    const list = flatSlots(state.slots).filter(x => x.date >= t && (!me || involves(x, me)));
-    if (!list.length) return `<div class="emptyState">${me ? 'No upcoming bookings yet. Tap an open block on the Week view.' : 'Nothing booked yet.'}</div>`;
-    return `<div class="detailCard">${list.map(x => `<div class="listRow" data-key="${esc(x.key)}" role="button" tabindex="0"><div class="listRowMain">
+    const list = flatSlots(state.slots).filter(x => !me || involves(x, me));
+    if (!view.month) {
+      const next = list.filter(x => x.date >= t).map(x => x.date).sort()[0];
+      view.month = (next || (t < state.settings.seasonStart ? state.settings.seasonStart : t)).slice(0, 7);
+    }
+    const [y, m] = view.month.split('-').map(Number);
+    const first = `${view.month}-01`, start = mondayOf(first);
+    const byDay = {};
+    list.forEach(x => { (byDay[x.date] = byDay[x.date] || []).push(x); });
+    if (!view.day || view.day.slice(0, 7) !== view.month) view.day = Object.keys(byDay).filter(d => d.slice(0, 7) === view.month && d >= t).sort()[0] || Object.keys(byDay).filter(d => d.slice(0, 7) === view.month).sort()[0] || '';
+    const days = [];
+    for (let d = start; days.length < 42; d = addDays(d, 1)) { days.push(d); if (days.length % 7 === 0 && addDays(d, 1).slice(0, 7) !== view.month && d >= first) break; }
+    const chip = x => {
+      const team = state.teams[x.team] || { color: '#7E8284' };
+      const k = x.kind === 'game' ? (me && x.oppTeam === me ? '@' : 'G') : 'P';
+      return `<span class="fsMonChip ${x.kind === 'game' ? 'fsMonGame' : ''}" style="--fs-team:${esc(team.color)}">${me ? k : esc(shortName(state, x.team))}</span>`;
+    };
+    const cells = days.map(d => {
+      const items = (byDay[d] || []).sort((a, b) => a.time.localeCompare(b.time));
+      const out = d.slice(0, 7) !== view.month;
+      return `<button class="fsMonDay ${out ? 'fsMonOut' : ''} ${d === t ? 'fsToday' : ''} ${d === view.day ? 'fsMonSel' : ''}" data-mday="${esc(d)}" aria-label="${esc(fmtDay(d))}: ${items.length} booking${items.length === 1 ? '' : 's'}"><span class="fsMonNum">${parseDate(d).getDate()}<span class="fsWx" data-wx="${d}"></span></span><span class="fsMonChips">${items.slice(0, 3).map(chip).join('')}${items.length > 3 ? `<span class="fsMonMore">+${items.length - 3}</span>` : ''}</span></button>`;
+    }).join('');
+    const inMonth = list.filter(x => x.date.slice(0, 7) === view.month);
+    const dayList = (byDay[view.day] || []).sort((a, b) => a.time.localeCompare(b.time));
+    const detail = view.day ? `<div class="detailCard"><div class="sectionLabel">${esc(fmtDay(view.day))}</div>${dayList.length ? dayList.map(x => `<div class="listRow" data-key="${esc(x.key)}" role="button" tabindex="0"><div class="listRowMain">
       <div class="listRowTitle">${esc(fmtKey(x.key, state.settings, x))}</div>
-      <div class="listRowSub">${me ? '' : esc(teamName(state, x.team)) + ' · '}${esc(gameLabel(state, x, me))}${x.locked ? ' · locked by the league' : ''}</div></div></div>`).join('')}</div>`;
+      <div class="listRowSub">${me ? '' : esc(teamName(state, x.team)) + ' · '}${esc(gameLabel(state, x, me))}${x.locked ? ' · locked by the league' : ''}</div></div></div>`).join('') : '<p class="helpText">Nothing booked this day.</p>'}</div>` : '';
+    return `<div class="fsWeekNav">
+        <button class="calNavBtn" data-month="-1" aria-label="Previous month">‹</button>
+        <div class="fsWeekLabel">${MONTH_LONG[m - 1]} ${y}</div>
+        <button class="calNavBtn" data-month="1" aria-label="Next month">›</button>
+      </div>
+      <div class="helpText fsCap">${plural(inMonth.filter(x => x.kind === 'practice').length, 'practice')}, ${plural(inMonth.filter(x => x.kind === 'game').length, 'game')} this month.${me ? ' P practice · G home game · @ away game.' : ''} Tap a day.</div>
+      <div class="fsMon"><div class="fsMonHead">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<span>${d}</span>`).join('')}</div><div class="fsMonGrid">${cells}</div></div>
+      ${detail}
+      ${list.length ? '' : `<div class="emptyState">${me ? 'No bookings yet. Tap an open block on the Week view.' : 'Nothing booked yet.'}</div>`}`;
   }
   function inboxHtml(inbox) {
     const list = Object.entries(inbox).filter(([, n]) => n).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 40);
@@ -854,7 +970,7 @@
     const dates = Object.keys(u.dates || {}).sort().join('\n');
     return `<div class="detailCard fsSettings">
       <div class="sectionLabel">Nights ${esc(teamName(state, me))} can’t do</div>
-      <p class="helpText">Every coach on this field sees these on the week, so nobody books you a game then. You can’t book these nights either until you clear them.</p>
+      <p class="helpText">Your team’s own rules, like no Monday nights. They don’t close the field: every coach here sees these nights on the week as open for other teams, nobody books you a game then, and a schedule the league brings in skips them. You can’t book these nights either until you clear them.</p>
       <div class="fsOffDays">${days}</div>
       <label class="fsSetRow fsSetCol">Single dates (one per line, YYYY-MM-DD)<textarea rows="3" data-off-dates>${esc(dates)}</textarea></label>
       <label class="fsSetRow fsSetCol">Why, if you want to say (everyone on the field sees this)<input data-off-note maxlength="80" value="${esc(u.note || '')}" placeholder="e.g. coach works late"></label>
@@ -957,7 +1073,12 @@
       <div class="sectionLabel">Weekly blocks</div>
       <p class="helpText">Each block is one booking. “Practice or game” holds a practice, or a home game between the game dates. Changing a time doesn’t move anything already booked.</p>
       ${dayRows}
+      <div class="sectionLabel">Field closed</div>
+      <p class="helpText">Every coach on this field sees these nights grayed out and can’t book them until you clear them here.</p>
+      <div class="fsOffDays">${[1, 2, 3, 4, 5, 6, 0].map(n => `<label class="fsOffDay"><input type="checkbox" data-closed-day="${n}" ${s.closedDays.includes(n) ? 'checked' : ''}> ${DAY_SHORT[n]}</label>`).join('')}</div>
+      <label class="fsSetRow fsSetCol">Why (coaches see this)<input data-set="closedNote" maxlength="80" value="${esc(s.closedNote)}" placeholder="e.g. Town rec uses the field"></label>
       <label class="fsSetRow fsSetCol">Field closed on (one date per line, YYYY-MM-DD)<textarea rows="3" data-set="blackouts">${esc((s.blackouts || []).join('\n'))}</textarea></label>
+      <label class="fsSetRow"><input type="checkbox" data-closed-all> Use these closed nights on every field</label>
       <div class="sectionLabel">Teams on this field</div>
       <p class="helpText">The team id must match the team’s id in this app, so its coaches can book.</p>
       <div class="fsTeamRows">${teams.map(([id, t]) => teamRow(id, t)).join('')}</div>
@@ -981,6 +1102,14 @@
     el.querySelectorAll('[data-field]').forEach(b => b.addEventListener('click', () => { view.fieldId = b.dataset.field; view.monday = null; view.actAs = null; rerender(); }));
     el.querySelectorAll('[data-panel]').forEach(b => b.addEventListener('click', () => { view.panel = b.dataset.panel; rerender(); }));
     el.querySelectorAll('[data-week]').forEach(b => b.addEventListener('click', () => { view.monday = addDays(view.monday, 7 * Number(b.dataset.week)); draw(el, opts, fields, state, inbox); }));
+    el.querySelectorAll('[data-month]').forEach(b => b.addEventListener('click', () => {
+      const [y, m] = view.month.split('-').map(Number), d = new Date(y, m - 1 + Number(b.dataset.month), 1);
+      view.month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; view.day = '';
+      draw(el, opts, fields, state, inbox);
+    }));
+    el.querySelectorAll('[data-mday]').forEach(b => b.addEventListener('click', () => {
+      view.day = b.dataset.mday; view.month = view.day.slice(0, 7); draw(el, opts, fields, state, inbox);
+    }));
     const actAs = el.querySelector('[data-act-as]');
     if (actAs) actAs.addEventListener('change', () => { view.actAs = actAs.value || null; rerender(); });
     el.querySelectorAll('[data-key]').forEach(b => {
@@ -1137,7 +1266,8 @@
           <p class="helpText">${esc(team)}’s coaches get a message. Nothing moves unless they say yes.</p></div>`;
       }
     }
-    window.openInfoModal(title, body);
+    window.openInfoModal(title, `<div data-wx-note></div>${body}`);
+    rainNote(document.getElementById('infoModalBody'), (fieldsCache || {})[fieldId], day);
     const sheet = document.getElementById('infoModalBody');
     const kindRadios = sheet.querySelectorAll('input[name="fsKind"]');
     const oppRows = sheet.querySelectorAll('.fsOpp'), lenRow = sheet.querySelector('.fsLen');
@@ -1303,6 +1433,8 @@
         lateFrom: get('lateFrom').value,
         practicesPerWeek: num('practicesPerWeek', 7), minPractices: num('minPractices', 40), planTeams: num('planTeams', 20),
         blackouts: get('blackouts').value.split(/\s+/).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)),
+        closedDays: [...el.querySelectorAll('[data-closed-day]')].filter(x => x.checked).map(x => Number(x.dataset.closedDay)),
+        closedNote: get('closedNote').value.trim().slice(0, 80),
         firstPick: get('firstPick').value, firstPickUntil: get('firstPickUntil').value,
         blocks,
       };
@@ -1326,7 +1458,22 @@
       try {
         await window.dbUpdate({ [path.settings(fieldId)]: settings, [path.teams(fieldId)]: Object.keys(teams).length ? teams : null, [`${path.fields()}/${fieldId}`]: field, [path.logItem(fieldId, newId('l'))]: { text: 'The league updated this field’s settings.', team: '', at: nowStamp() } });
       } catch (err) { return; }
-      window.showToast('Settings saved.', 'info');
+      let also = '';
+      if (el.querySelector('[data-closed-all]').checked) {
+        // Copy only the closed nights to the other fields; nothing else of theirs changes.
+        const others = Object.keys(fields).filter(id => id !== fieldId);
+        const saved = await Promise.all(others.map(id => window.dbGet(path.settings(id)).catch(() => null)));
+        const u = {};
+        others.forEach((id, i) => {
+          const base = path.settings(id);
+          u[`${base}/closedDays`] = settings.closedDays.length ? settings.closedDays : null;
+          u[`${base}/closedNote`] = settings.closedNote || null;
+          u[`${base}/blackouts`] = settings.blackouts.length ? settings.blackouts : null;
+          if (!saved[i]) u[`${base}/placeholder`] = true; // still the starter numbers
+        });
+        try { await window.dbUpdate(u); also = ` Closed nights copied to ${others.length} other field${others.length === 1 ? '' : 's'}.`; } catch (err) { also = ' The other fields didn’t take the closed nights.'; }
+      }
+      window.showToast('Settings saved.' + also, 'info');
       view.panel = 'week';
       done();
     }));
@@ -1371,6 +1518,6 @@
 
   window.FieldSchedule = {
     render, unreadCount, teamBookings, renderTeamCard, DEFAULT_FIELDS, DEFAULT_SETTINGS, GC_COLUMNS,
-    _test: { gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
+    _test: { shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();

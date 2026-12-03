@@ -1553,20 +1553,63 @@ a { color: var(--lybs-blue-bright); }
 .fsWeekNav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
 .fsWeekLabel { font-family: var(--font-label); text-transform: uppercase; letter-spacing: .05em; font-size: 15px; }
 .fsCap { margin: 4px 0 10px; }
+.fsDayNum { font-size: 15px; font-weight: 700; line-height: 1.1; }
 /* Week view: a calendar grid, days across, the field's time blocks down the side.
-   Scrolls sideways on a phone with the time column and day row kept in view. */
-.fsCal { overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; margin: 6px 0 10px; border: 1px solid var(--card-border); border-radius: var(--radius-md); background: var(--card); }
-.fsCalGrid { display: grid; grid-template-columns: 58px repeat(7, minmax(112px, 1fr)); min-width: max-content; }
-.fsCalHead, .fsCalTime, .fsCalCell { border-bottom: 1px solid var(--card-border); border-left: 1px solid var(--card-border); }
-.fsCalHead { position: sticky; top: 0; z-index: 1; padding: 6px 6px 5px; background: var(--card); scroll-snap-align: start; }
-.fsCalHead .fsDayName { padding-top: 0; }
+   All 7 days fit a phone: cells stack a short team code and what it is
+   (full names from 700px up). Tap a block for the details. */
+.fsCal { margin: 6px 0 8px; border: 1px solid var(--card-border); border-radius: var(--radius-md); background: var(--card); overflow: hidden; }
+.fsCalGrid { display: grid; grid-template-columns: 34px repeat(7, minmax(0, 1fr)); }
+.fsCalHead, .fsCalTime, .fsCalCell { border-bottom: 1px solid var(--card-border); border-left: 1px solid var(--card-border); min-width: 0; }
+.fsCalHead { padding: 5px 2px 4px; text-align: center; background: var(--card); }
+.fsCalHead .fsDayName { padding-top: 0; font-size: 11px; }
 .fsCalHead.fsToday { box-shadow: inset 0 -3px 0 var(--lybs-blue); }
-.fsCalDim { opacity: .6; }
-.fsCalTime { position: sticky; left: 0; z-index: 2; border-left: 0; padding: 8px 6px; font-size: 11px; color: var(--text2); background: var(--card); text-align: right; white-space: nowrap; }
-.fsCalCorner { z-index: 3; }
-.fsCalCell { padding: 4px; min-height: 64px; }
-.fsCalCell .fsBlock { width: 100%; height: 100%; min-height: 60px; padding: 6px 8px; }
+.fsHeadClosed { background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(255, 138, 138, 0.16) 5px 10px); }
+.fsHeadOff .fsDayNum::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 2px; vertical-align: top; border-radius: 50%; background: var(--gold); }
+.fsCalDim { opacity: .65; }
+.fsCalTime { border-left: 0; padding: 6px 2px; font-size: 10px; color: var(--text2); text-align: right; white-space: nowrap; }
+.fsCalCell { padding: 2px; min-height: 52px; }
+.fsCalCell .fsBlock { width: 100%; height: 100%; min-height: 48px; padding: 4px 3px; gap: 1px; overflow: hidden; align-items: stretch; text-align: center; }
+.fsCalCell .fsWho { font-size: 11px; line-height: 1.15; overflow-wrap: anywhere; }
+.fsCalCell .fsWhat { font-size: 10px; }
+.fsCalCell .fsTaken, .fsCalCell .fsMine { border-left-width: 1px; border-top: 4px solid var(--fs-team, var(--lybs-steel)); }
+.fsCalCell .fsOpen { font-size: 11px; justify-content: center; }
+.fsFull { display: none; }
+.fsClosed { display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--status-red); border-radius: var(--radius-sm); border: 1px solid rgba(255, 138, 138, 0.35); background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(255, 138, 138, 0.14) 5px 10px); }
+.fsYouOff { border-color: var(--gold); }
+.fsYouOff .fsWho, .fsOpen.fsYouOff { color: var(--gold); }
+.fsLikely { color: var(--gold); font-size: 11px; line-height: 1; }
 .fsCalNone { background: repeating-linear-gradient(135deg, transparent 0 6px, rgba(var(--overlay-rgb), 0.04) 6px 12px); }
+.fsCalKey { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
+.fsTag { display: inline-block; padding: 1px 6px; border-radius: 8px; font-size: 11px; font-weight: 600; }
+.fsTagClosed { color: var(--status-red); background: rgba(255, 138, 138, 0.14); }
+.fsTagOff { color: var(--gold); background: rgba(240, 200, 75, 0.14); }
+@media (min-width: 700px) {
+  .fsCalGrid { grid-template-columns: 52px repeat(7, minmax(0, 1fr)); }
+  .fsShort { display: none; }
+  .fsFull { display: inline; }
+  .fsCalCell .fsBlock { text-align: left; padding: 6px 8px; }
+  .fsCalCell .fsTime { display: block; font-size: 11px; }
+  .fsCalTime { font-size: 11px; padding: 8px 6px; }
+}
+/* Weather: a small forecast icon per day; a gentle rainout heads-up when booking. */
+.fsWx { display: block; min-height: 16px; font-size: 13px; line-height: 16px; }
+.fsWxWet { filter: drop-shadow(0 0 3px rgba(76, 106, 235, 0.8)); }
+.fsMonNum .fsWx { display: inline; margin-left: 2px; font-size: 11px; }
+.fsRain { margin: 0 0 10px; padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--gold); background: rgba(240, 200, 75, 0.1); font-size: 13px; }
+/* My bookings: a month calendar. */
+.fsMon { margin: 6px 0 10px; border: 1px solid var(--card-border); border-radius: var(--radius-md); background: var(--card); overflow: hidden; }
+.fsMonHead, .fsMonGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.fsMonHead span { padding: 5px 0; text-align: center; font-family: var(--font-label); text-transform: uppercase; font-size: 11px; color: var(--text2); border-bottom: 1px solid var(--card-border); }
+.fsMonDay { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; min-height: 56px; padding: 4px 1px; border: 0; border-left: 1px solid var(--card-border); border-bottom: 1px solid var(--card-border); background: none; color: var(--text); font: inherit; cursor: pointer; }
+.fsMonDay:nth-child(7n + 1) { border-left: 0; }
+.fsMonOut { opacity: .4; }
+.fsMonDay.fsToday .fsMonNum { color: var(--lybs-blue-bright); }
+.fsMonSel { background: rgba(46, 82, 232, 0.16); }
+.fsMonNum { font-size: 13px; font-weight: 700; }
+.fsMonChips { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.fsMonChip { min-width: 16px; padding: 0 3px; border-radius: 6px; font-size: 10px; font-weight: 700; line-height: 16px; color: #fff; background: var(--fs-team, var(--lybs-steel)); }
+.fsMonGame { outline: 1px solid var(--text); }
+.fsMonMore { font-size: 10px; color: var(--text2); }
 .fsToday { border-color: var(--lybs-blue); }
 .fsDayName { font-family: var(--font-label); text-transform: uppercase; font-size: 13px; letter-spacing: .04em; padding-top: 6px; }
 .fsBlocks { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; }
