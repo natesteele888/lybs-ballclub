@@ -1536,6 +1536,14 @@ a { color: var(--lybs-blue-bright); }
 .fsChip { font-family: var(--font-label); text-transform: uppercase; letter-spacing: .04em; font-size: 13px; min-height: 40px; padding: 8px 14px; border-radius: var(--radius-pill); border: 1px solid var(--card-border); background: rgba(var(--overlay-rgb), 0.04); color: var(--text); cursor: pointer; }
 .fsChipOn { background: var(--lybs-blue); border-color: var(--lybs-blue); color: #fff; }
 .fsSoon { font-size: 10px; opacity: .7; margin-left: 4px; }
+.fsOff { font-size: 11px; font-weight: 400; margin-top: 2px; }
+.fsOffDays { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.fsOffDay { display: inline-flex; align-items: center; gap: 4px; }
+.fsPlan { margin-top: 12px; }
+.fsPlanRow { font-size: 13px; padding: 3px 0; }
+.fsPlanBad { color: var(--status-red); }
+.fsCols { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+.fsCols th, .fsCols td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--card-border); vertical-align: top; }
 .fsToolbar .btn[aria-pressed="true"] { border-color: var(--lybs-blue); color: var(--text); background: rgba(46, 82, 232, 0.18); }
 .fsCount { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: var(--radius-pill); background: var(--status-red); color: #1a0606; font-size: 11px; line-height: 18px; text-align: center; }
 .fsActAs { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); }

@@ -127,6 +127,82 @@ assert.strictEqual(Object.keys(give.updates).filter(k => k.includes('/slots/')).
 const m = T.mergeSettings({ blocks: { 1: { 0: { start: '1730', end: '1900' } } } });
 deq(m.blocks[1], [{ start: '1730', end: '1900' }]);
 
+// division coordination: opponents, away games, one game a night
+const div = {
+  settings, slots: {}, requests: {}, log: {}, unavail: {},
+  teams: { a: { name: 'Team A', division: '10U Softball' }, b: { name: 'Team B', division: '10U Softball' }, c: { name: 'Team C', division: '10U Softball' }, k: { name: 'Kids 8U', division: '8U Softball' } },
+};
+deq(T.opponentsFor(div, 'a'), ['b', 'c'], 'a home team plays teams in its own division');
+deq(T.opponentsFor(div, 'k'), [], 'nobody else in 8U here');
+assert.strictEqual(T.canBook(div, 'a', '2099-04-06/1730', 'game', '2099-04-01', 0, 'b').ok, true, 'A hosts B');
+assert.match(T.canBook(div, 'a', '2099-04-06/1730', 'game', '2099-04-01', 0, 'a').why, /can’t play itself/);
+assert.match(T.canBook(div, 'a', '2099-04-06/1730', 'game', '2099-04-01', 0, 'zz').why, /isn’t on this field/);
+div.slots = { '2099-04-06': { 1730: { team: 'a', kind: 'game', oppTeam: 'b' } } };
+assert.match(T.canBook(div, 'c', '2099-04-06/1900', 'game', '2099-04-01', 0, 'b').why, /Team B already has a game that night/, 'B is already playing that night');
+assert.match(T.canBook(div, 'b', '2099-04-06/1900', 'game', '2099-04-01', 0, 'c').why, /Team B already has a game/, 'B can’t host a second game that night either');
+assert.match(T.canBook(Object.assign({}, div, { slots: { '2099-05-18': { 1730: { team: 'a', kind: 'game', oppTeam: 'b' } } } }), 'b', '2099-05-18/1900', 'practice', '2099-04-01', 60).why, /has a game that night/, 'no practice on a game night');
+assert.strictEqual(T.gameCount(div.slots, 'b'), 0, 'an away game is not one of B’s home games');
+assert.strictEqual(T.gameLabel(div, div.slots['2099-04-06'][1730], 'b'), 'Away at Team A', 'the visitor sees it as away');
+assert.strictEqual(T.gameLabel(div, div.slots['2099-04-06'][1730], 'a'), 'Game vs Team B');
+const nu = T.nightUpdates('fitz-softball', [['2099-04-06/1730', null, { team: 'a', kind: 'game', oppTeam: 'b' }]]);
+deq(nu, { 'fieldSched/nights/2099-04-06/a': { f: 'fitz-softball', t: '1730' }, 'fieldSched/nights/2099-04-06/b': { f: 'fitz-softball', t: '1730' } }, 'a game points both teams at itself');
+deq(T.nightUpdates('fitz-softball', [['2099-04-06/1730', { team: 'a', kind: 'game', oppTeam: 'b' }, { team: 'a', kind: 'game', oppTeam: 'c' }]]),
+  { 'fieldSched/nights/2099-04-06/a': { f: 'fitz-softball', t: '1730' }, 'fieldSched/nights/2099-04-06/b': null, 'fieldSched/nights/2099-04-06/c': { f: 'fitz-softball', t: '1730' } }, 'changing the visitor frees B');
+// B asks for A's home game against B: they trade home and away
+const flip = T.acceptUpdates(div, 'fitz-softball', 'r9', { from: 'b', to: 'a', want: '2099-04-06/1730', st: 'pending' }, '', 5, ['n', 'l']);
+assert.strictEqual(flip.updates['fieldSched/slots/fitz-softball/2099-04-06/1730'].team, 'b');
+assert.strictEqual(flip.updates['fieldSched/slots/fitz-softball/2099-04-06/1730'].oppTeam, 'a', 'A becomes the visitor');
+// C takes A's game against B: B is told, nights move from A to C
+const third = T.acceptUpdates(div, 'fitz-softball', 'r8', { from: 'c', to: 'a', want: '2099-04-06/1730', st: 'pending' }, '', 5, ['n', 'l', 'v1', 'v2']);
+assert.strictEqual(third.updates['fieldSched/nights/2099-04-06/a'], null);
+deq(third.updates['fieldSched/nights/2099-04-06/c'], { f: 'fitz-softball', t: '1730' });
+assert.match(third.updates['fieldSched/inbox/b/v1'].text, /now at Team C/);
+
+// nights a coach can't do
+div.unavail = { c: { days: { 1: true }, note: 'coach works late' }, a: { dates: { '2099-04-20': true } } };
+assert.strictEqual(T.isOff(div.unavail, 'c', '2099-04-13'), true, 'C is off Mondays');
+assert.strictEqual(T.isOff(div.unavail, 'c', '2099-04-14'), false);
+assert.match(T.canBook(div, 'c', '2099-04-13/1730', 'practice', '2099-04-01').why, /Team C can’t do Mondays \(“coach works late”\)/);
+assert.match(T.canBook(div, 'b', '2099-04-13/1730', 'game', '2099-04-01', 0, 'c').why, /Team C can’t do Mondays/, 'nobody books C a game on a Monday');
+assert.match(T.canBook(div, 'a', '2099-04-20/1730', 'practice', '2099-04-01').why, /Team A can’t do Mon Apr 20/);
+
+// first pick between divisions
+const fp = Object.assign({}, div, { unavail: {}, slots: {}, settings: Object.assign({}, settings, { firstPick: '8U Softball', firstPickUntil: '2099-03-15' }) });
+assert.match(T.canBook(fp, 'a', '2099-04-06/1730', 'practice', '2099-03-01').why, /8U Softball picks first/, '10U waits during 8U’s first pick');
+assert.strictEqual(T.canBook(fp, 'k', '2099-04-06/1730', 'practice', '2099-03-01').ok, true, '8U books during its first pick');
+assert.strictEqual(T.canBook(fp, 'a', '2099-04-06/1730', 'practice', '2099-03-15').ok, true, 'everyone books once it opens');
+
+// season export
+const seasonState = Object.assign({}, div, { teams: Object.assign({}, div.teams, { a: { name: 'Team A', division: '10U Softball', gcName: 'LYBS 10U A' } }),
+  slots: { '2099-04-06': { 1730: { team: 'a', kind: 'game', oppTeam: 'b' }, 1900: { team: 'c', kind: 'game', opp: 'Townsend' } }, '2099-04-11': { '0900': { team: 'b', kind: 'practice', mins: 75, note: 'bring helmets' } } } });
+const rows = T.seasonRows([{ fieldId: 'fitz-softball', field: { name: 'Fitzgerald Softball' }, state: seasonState }]);
+assert.strictEqual(rows.games.length, 1);
+assert.strictEqual(rows.skipped.length, 1, 'a game with no field-team visitor stays out of the GameChanger file');
+assert.strictEqual(T.gamesCsv(rows.games), 'date,time,home,away,location,duration\r\n04/06/2099,5:30 PM,LYBS 10U A,Team B,Fitzgerald Softball,90\r\n', 'GameChanger columns, GameChanger names where set');
+assert.strictEqual(T.practicesCsv(rows.practices), 'team,date,day,start,end,minutes,field,note\r\nTeam B,2099-04-11,Sat,9:00 AM,10:15 AM,75,Fitzgerald Softball,bring helmets\r\n');
+
+// bringing in a coach's schedule
+deq(T.parseCsv('team,date or day\r\n"Team A, the best",Tue\n'), [['team', 'date or day'], ['Team A, the best', 'Tue']]);
+assert.strictEqual(T.readTime('5:30'), '1730', 'no am/pm: an evening time');
+assert.strictEqual(T.readTime('9', true), '0900', 'a weekend 9 is morning');
+assert.strictEqual(T.readTime('9 pm'), '2100');
+assert.strictEqual(T.readTime('17:30'), '1730');
+const tpl = T.rowsFromTemplate(div, T.parseCsv(T.templateCsv(div)));
+deq(tpl.map(r => [r.kind, r.day, r.date, r.start, r.visitor].map(x => x == null ? null : x)), [['practice', 2, null, '1730', null], ['practice', null, '2027-04-10', '0900', null], ['game', null, '2027-05-04', '1730', 'b'], ['off', 3, null, null, null]], 'the fill-in sheet’s examples read back');
+assert.match(T.rowsFromTemplate(div, [['team'], ['Nobody', 'Tue', '5:30', 'practice']])[0].problem, /No team called “Nobody”/);
+const words = T.rowsFromText(div, 'a', 'Tues and Thurs 5:30, not Wednesdays');
+deq(words.map(r => [r.kind, r.day, r.start || '']), [['off', 3, ''], ['practice', 2, '1730'], ['practice', 4, '1730']], 'Tues and Thurs at 5:30, Wednesdays off');
+deq(T.rowsFromText(div, 'a', 'Saturdays at 9 for 75 minutes. We can’t do Mondays').map(r => [r.kind, r.day, r.start || '', r.mins || 0]), [['practice', 6, '0900', 75], ['off', 1, '', 0]]);
+assert.match(T.rowsFromText(div, 'a', 'Fridays work')[0].problem, /No time given for Fridays/);
+const plan = T.planImport(Object.assign({}, div, { settings: Object.assign({}, settings, { gameStart: '2099-04-27' }), slots: {}, unavail: {} }), T.rowsFromText(div, 'a', 'Mondays 5:30, no Wednesdays'), '2099-04-06');
+assert.ok(plan.some(p => p.off && p.ok), 'the night off is in the plan');
+assert.ok(plan.filter(p => !p.off && p.ok).every(p => p.key.endsWith('/1730')), 'every Monday at 5:30');
+assert.ok(plan.filter(p => !p.off && p.ok).length >= 2, 'a booking each Monday it can');
+assert.ok(plan.some(p => !p.ok && /Kept for home games/.test(p.why)), 'a weekly practice leaves game nights for home games');
+assert.match(T.planImport(Object.assign({}, div, { slots: {}, unavail: {} }), T.rowsFromText(div, 'a', 'Mondays at 6'), '2099-04-06').find(p => !p.off).why, /starts at 5:30 PM, not 6:00 PM/);
+deq(T.rowsFromText(div, 'a', 'Mondays no good').map(r => [r.kind, r.day]), [['off', 1]], 'a no after the days is a night off');
+assert.ok(!T.rowsFromText(div, 'a', 'weeknights at 5:30 except fri').some(r => r.kind === 'practice' && r.day === 5), 'except Friday leaves Friday out');
+
 // alert wording
 const A = require(path.join(__dirname, '../functions/field-alerts.js'));
 const field = { name: 'Fitzgerald Softball' };
