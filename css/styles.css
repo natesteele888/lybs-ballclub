@@ -1621,19 +1621,24 @@ a { color: var(--lybs-blue-bright); }
    ============================================================ */
 
 /* ---- RSVP chips: Going / Can't go ---- */
-.rsvpChips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+/* Going / Can't go: compact, on the right of the card's top row. */
+.rsvpChips { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.rsvpBtns { display: flex; gap: 6px; }
 .rsvpChip {
-  min-height: 44px; padding: 0 18px; border-radius: 22px;
+  min-height: 40px; min-width: 40px; padding: 0 10px; border-radius: 20px;
   border: 1px solid var(--card-border); background: rgba(var(--overlay-rgb), 0.05);
-  color: var(--text); font: 600 14px/1 var(--font-label); letter-spacing: 0.03em;
+  color: var(--text2); font: 600 14px/1 var(--font-label); letter-spacing: 0.03em;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
+.rsvpBtns .rsvpChip { width: 40px; padding: 0; font-size: 17px; }
 .rsvpChip:active { transform: scale(0.97); }
 .rsvpChipOn { border-color: var(--team-primary); background: var(--team-primary); color: #fff; }
 .rsvpChipIn { border-color: var(--status-green); background: rgba(95, 217, 137, 0.18); color: var(--status-green); }
 .rsvpChipOut { border-color: var(--status-red); background: rgba(255, 138, 138, 0.16); color: var(--status-red); }
-.rsvpCount { font-size: 13px; color: var(--text2); margin-left: auto; }
+.rsvpCount { font-size: 11px; color: var(--text2); white-space: nowrap; }
 .rsvpNames { font-size: 13px; color: var(--text2); margin-top: 8px; line-height: 1.5; }
+.upNextTop { display: flex; align-items: flex-start; gap: 10px; }
+.upNextMain { flex: 1; min-width: 0; }
 
 /* ---- alert banners (top of Up Next) ---- */
 .alertBanner {

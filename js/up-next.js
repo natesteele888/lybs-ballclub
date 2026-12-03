@@ -118,10 +118,15 @@
       const off = e.status === 'cancelled' || e.status === 'postponed';
       return `
         <div class="upNextEvent${big ? ' upNextBig' : ''}${off ? ' upNextOff' : ''}" data-un-open="${esc(e.source)}|${esc(e.id)}" role="button" tabindex="0">
-          <div class="upNextWhen">${esc(e.whenText)}</div>
-          <div class="upNextTitle"><span class="upNextKind upNextKind-${e.kindLabel === 'Game' ? 'game' : 'practice'}">${esc(e.kindLabel)}</span>${e.title && e.title !== e.kindLabel ? ' ' + esc(e.title) : ''}${off ? ` <span class="upNextStatus">${esc(e.status)}</span>` : ''}</div>
-          ${e.place ? `<div class="upNextPlace">${esc(e.place)}${e.arrive ? ` · arrive ${esc(e.arrive)}` : ''}</div>` : ''}
-          ${!off && window.Rsvp ? window.Rsvp.chipHtml(t, e.key, opts.name, coach, e.legacy) : ''}
+          <div class="upNextTop">
+            <div class="upNextMain">
+              <div class="upNextWhen">${esc(e.whenText)}</div>
+              <div class="upNextTitle"><span class="upNextKind upNextKind-${e.kindLabel === 'Game' ? 'game' : 'practice'}">${esc(e.kindLabel)}</span>${e.title && e.title !== e.kindLabel ? ' ' + esc(e.title) : ''}${off ? ` <span class="upNextStatus">${esc(e.status)}</span>` : ''}</div>
+              ${e.place ? `<div class="upNextPlace">${esc(e.place)}${e.arrive ? ` · arrive ${esc(e.arrive)}` : ''}</div>` : ''}
+            </div>
+            ${!off && window.Rsvp ? window.Rsvp.chipHtml(t, e.key, opts.name, coach, e.legacy) : ''}
+          </div>
+          ${!off && window.Rsvp ? window.Rsvp.namesHtml(t, e.key, coach, e.legacy) : ''}
         </div>`;
     }
     function standingsHtml() {

@@ -54,17 +54,25 @@
     cache[teamId][eventKey] = Object.assign({}, cache[teamId][eventKey], { [k]: rec });
   }
 
-  // Compact yes/no for a list row (Up Next). Returns HTML.
+  // Compact yes/no for the right side of an Up Next card's top row:
+  // two small round buttons (check = going, x = can't go) over the count.
+  // Returns HTML; namesHtml() is the coach's who's-in line, under the card.
   function chipHtml(teamId, eventKey, viewerName, canEdit, legacy) {
     const m = answers(teamId, eventKey, legacy), c = counts(m), mine = viewerName ? m[viewerName] : null;
     return `
       <div class="rsvpChips" data-rsvp-ev="${esc(eventKey)}">
         ${viewerName ? `
-          <button type="button" class="rsvpChip ${mine === 'in' ? 'rsvpChipOn rsvpChipIn' : ''}" data-rsvp-a="in" aria-pressed="${mine === 'in'}">Going</button>
-          <button type="button" class="rsvpChip ${mine === 'out' ? 'rsvpChipOn rsvpChipOut' : ''}" data-rsvp-a="out" aria-pressed="${mine === 'out'}">Can't go</button>` : ''}
+          <div class="rsvpBtns">
+            <button type="button" class="rsvpChip ${mine === 'in' ? 'rsvpChipOn rsvpChipIn' : ''}" data-rsvp-a="in" aria-pressed="${mine === 'in'}" aria-label="Going" title="Going">✓</button>
+            <button type="button" class="rsvpChip ${mine === 'out' ? 'rsvpChipOn rsvpChipOut' : ''}" data-rsvp-a="out" aria-pressed="${mine === 'out'}" aria-label="Can't go" title="Can't go">✕</button>
+          </div>` : ''}
         <span class="rsvpCount" ${canEdit && (c.inN.length || c.outN.length) ? `title="In: ${esc(c.inN.join(', '))}. Out: ${esc(c.outN.join(', '))}."` : ''}>${c.inN.length} going · ${c.outN.length} out</span>
-      </div>
-      ${canEdit && (c.inN.length || c.outN.length) ? `<div class="rsvpNames">${c.inN.length ? `<b>In:</b> ${c.inN.map(esc).join(', ')}` : ''}${c.inN.length && c.outN.length ? '<br>' : ''}${c.outN.length ? `<b>Out:</b> ${c.outN.map(esc).join(', ')}` : ''}</div>` : ''}`;
+      </div>`;
+  }
+  function namesHtml(teamId, eventKey, canEdit, legacy) {
+    const c = counts(answers(teamId, eventKey, legacy));
+    if (!canEdit || !(c.inN.length || c.outN.length)) return '';
+    return `<div class="rsvpNames">${c.inN.length ? `<b>In:</b> ${c.inN.map(esc).join(', ')}` : ''}${c.inN.length && c.outN.length ? '<br>' : ''}${c.outN.length ? `<b>Out:</b> ${c.outN.map(esc).join(', ')}` : ''}</div>`;
   }
   function wireChips(el, teamId, viewerName, onDone) {
     if (!viewerName) return;
@@ -81,7 +89,7 @@
   }
 
   window.Rsvp = {
-    ensureLoaded, answers, set, chipHtml, wireChips, gameKey, practiceKey, fieldKey,
+    ensureLoaded, answers, set, chipHtml, namesHtml, wireChips, gameKey, practiceKey, fieldKey,
     _test: { whoKey, merge, counts, gameKey, practiceKey, fieldKey },
   };
 })();
