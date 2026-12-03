@@ -1673,22 +1673,25 @@ a { color: var(--lybs-blue-bright); }
 
 /* ---- RSVP chips: Going / Can't go ---- */
 /* Going / Not going / Need a ride: compact, on the right of the card's top row. */
-.rsvpChips { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
-.rsvpBtns { display: flex; gap: 6px; }
+/* Going / Not going / Ride: a row across the bottom of the card, each
+   button with its icon and word, the count under them (Nathan, Dec 3). */
+.rsvpChips { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 10px; }
+.rsvpBtns { display: flex; flex-wrap: wrap; gap: 6px; }
 .rsvpChip {
-  min-height: 40px; min-width: 40px; padding: 0 10px; border-radius: 20px;
+  min-height: 40px; min-width: 40px; padding: 0 12px; border-radius: 20px;
   border: 1px solid var(--card-border); background: rgba(var(--overlay-rgb), 0.05);
   color: var(--text2); font: 600 14px/1 var(--font-label); letter-spacing: 0.03em;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.rsvpBtns .rsvpChip { width: 40px; padding: 0; font-size: 17px; display: inline-grid; place-items: center; }
-.rsvpBtns .rsvpChip svg { display: block; }
+.rsvpBtns .rsvpChip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.rsvpIcon { font-size: 15px; line-height: 1; display: inline-flex; }
+.rsvpIcon svg { display: block; }
 .rsvpChip:active { transform: scale(0.97); }
 .rsvpChipOn { border-color: var(--team-primary); background: var(--team-primary); color: #fff; }
 .rsvpChipIn { border-color: var(--status-green); background: rgba(95, 217, 137, 0.18); color: var(--status-green); }
 .rsvpChipOut { border-color: var(--status-red); background: rgba(255, 138, 138, 0.16); color: var(--status-red); }
 .rsvpChipRide { border-color: var(--gold); background: rgba(240, 200, 75, 0.18); color: var(--gold); }
-.rsvpCount { font: 500 11px/1.3 var(--font-body); color: var(--text2); white-space: nowrap; background: none; border: 0; padding: 4px 2px; min-height: 28px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.rsvpCount { font: 500 12px/1.3 var(--font-body); color: var(--text2); background: none; border: 0; padding: 4px 2px; min-height: 28px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; text-align: left; }
 .rsvpRideBadge { display: inline-block; padding: 2px 7px; border-radius: 8px; background: rgba(240, 200, 75, 0.2); color: var(--gold); font-weight: 700; text-decoration: none; }
 .rsvpList { display: grid; gap: 14px; }
 .rsvpListHead { font: 700 13px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
@@ -1780,16 +1783,13 @@ a { color: var(--lybs-blue-bright); }
    light and dark mode whatever the photo shows (Nathan, Dec 3: "hard to
    read the going and not going with the field background"). */
 .hasFieldPhoto .rsvpChips {
-  padding: 6px 6px 2px; border-radius: 16px;
-  background: color-mix(in srgb, var(--card) 90%, transparent);
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22);
+  align-self: flex-start; padding: 6px 8px 2px; border-radius: 16px;
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
 }
 .hasFieldPhoto .rsvpCount { color: var(--text); text-decoration-color: var(--text2); }
-.hasFieldPhoto .rsvpChip:not(.rsvpChipIn):not(.rsvpChipOut):not(.rsvpChipRide) { background: var(--card); color: var(--text); }
-.upNextBig.hasFieldPhoto .rsvpChips { background: color-mix(in srgb, var(--team-primary) 88%, #000 12%); }
+.upNextBig.hasFieldPhoto .rsvpChips { background: color-mix(in srgb, var(--team-primary) 72%, transparent); }
 .upNextBig.hasFieldPhoto .rsvpCount { color: #fff; text-decoration-color: rgba(255, 255, 255, 0.7); }
-.upNextBig.hasFieldPhoto .rsvpChip:not(.rsvpChipIn):not(.rsvpChipOut):not(.rsvpChipRide) { background: rgba(255, 255, 255, 0.14); color: #fff; }
 .fieldPhotoPreview { height: 96px; border-radius: 12px; border: 1px dashed var(--card-border); display: flex; align-items: center; padding: 12px; font-size: 13px; color: var(--text2); background: var(--card); }
 .fieldPhotoPreview.hasFieldPhoto { border-style: solid; background-image: linear-gradient(100deg, var(--card) 30%, color-mix(in srgb, var(--card) 80%, transparent) 55%, color-mix(in srgb, var(--card) 45%, transparent)), var(--fieldPhoto); background-size: cover; background-position: center; }
 .fieldPhotoPreview span { max-width: 55%; }

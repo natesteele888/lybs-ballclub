@@ -118,8 +118,8 @@
               <div class="upNextTitle"><span class="upNextKind upNextKind-${e.kindLabel === 'Game' ? 'game' : 'practice'}">${esc(e.kindLabel)}</span>${e.title && e.title !== e.kindLabel ? ' ' + esc(e.title) : ''}${off ? ` <span class="upNextStatus">${esc(e.status)}</span>` : ''}</div>
               ${e.place ? `<div class="upNextPlace">${esc(e.place)}${e.arrive ? ` · arrive ${esc(e.arrive)}` : ''}</div>` : ''}
             </div>
-            ${!off && window.Rsvp ? window.Rsvp.chipHtml(ctx.t, e.key, ctx.name, ctx.coach, e.legacy, `${e.title && e.title !== e.kindLabel ? e.kindLabel + ' ' + e.title : e.kindLabel}, ${e.whenText}`) : ''}
           </div>
+          ${!off && window.Rsvp ? window.Rsvp.chipHtml(ctx.t, e.key, ctx.name, ctx.coach, e.legacy, `${e.title && e.title !== e.kindLabel ? e.kindLabel + ' ' + e.title : e.kindLabel}, ${e.whenText}`) : ''}
         </div>`;
   }
   function wireEvents(el, ctx, events, redraw, opts) {

@@ -110,10 +110,10 @@
   const CAR = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11a2 2 0 0 1 2 2v4a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-4a2 2 0 0 1 2-2zm2.1 0h9.8l-1.1-3.4a.8.8 0 0 0-.8-.6H9a.8.8 0 0 0-.8.6zM7 15.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>';
   function chipHtml(teamId, eventKey, viewerName, canEdit, legacy, title) {
     const m = answers(teamId, eventKey, legacy), c = counts(m), mine = viewerName ? m[viewerName] : null;
-    const btn = (a, label, face, on) => `<button type="button" class="rsvpChip ${mine === a ? 'rsvpChipOn ' + on : ''}" data-rsvp-a="${a}" aria-pressed="${mine === a}" aria-label="${label}" title="${label}">${face}</button>`;
+    const btn = (a, label, face, on) => `<button type="button" class="rsvpChip ${mine === a ? 'rsvpChipOn ' + on : ''}" data-rsvp-a="${a}" aria-pressed="${mine === a}" title="${label}"><span class="rsvpIcon" aria-hidden="true">${face}</span>${label}</button>`;
     return `
       <div class="rsvpChips" data-rsvp-ev="${esc(eventKey)}" data-rsvp-title="${esc(title || '')}">
-        ${viewerName ? `<div class="rsvpBtns">${btn('in', 'Going', '✓', 'rsvpChipIn')}${btn('out', 'Not going', '✕', 'rsvpChipOut')}${btn('ride', 'Need a ride', CAR, 'rsvpChipRide')}</div>` : ''}
+        ${viewerName ? `<div class="rsvpBtns">${btn('in', 'Going', '✓', 'rsvpChipIn')}${btn('out', 'Not going', '✕', 'rsvpChipOut')}${btn('ride', 'Ride', CAR, 'rsvpChipRide')}</div>` : ''}
         <button type="button" class="rsvpCount" data-rsvp-list aria-label="See who is going">${c.inN.length} going · ${c.outN.length} out${rideBadges(teamId, eventKey, c, viewerName, mine, canEdit)}</button>
       </div>`;
   }
