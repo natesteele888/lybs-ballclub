@@ -6,7 +6,7 @@
    coach could see wouldn't be much of one.
 
    Stored at teams/{teamId}/awards = [{id, category, playerId,
-   playerName}], coach-write-only (unlike RSVP/Carpool/Sign-Up, a
+   playerName}], coach-write-only (unlike RSVP/rides/Sign-Up, a
    player doesn't get to assign their own award). playerId/playerName
    are absent until the coach picks a winner -- an added-but-unassigned
    category shows "Not yet announced" to everyone rather than being

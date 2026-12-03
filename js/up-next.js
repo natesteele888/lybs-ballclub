@@ -72,7 +72,7 @@
       out.push({
         source: 'game', id: g.id, key: R.gameKey(g.id), date: g.date, mins,
         kindLabel: 'Game', title: `${g.homeAway === 'Away' ? '@' : 'vs'} ${g.opponent || 'TBD'}`,
-        place: g.location || '', status: g.status || '', legacy: g.rsvps,
+        place: g.location || '', status: g.status || '', legacy: g.rsvps, legacyDriving: g.driving,
         arrive: g.arriveTime || '',
       });
     });
@@ -119,11 +119,11 @@
               ${e.place ? `<div class="upNextPlace">${esc(e.place)}${e.arrive ? ` · arrive ${esc(e.arrive)}` : ''}</div>` : ''}
             </div>
           </div>
-          ${!off && window.Rsvp ? window.Rsvp.chipHtml(ctx.t, e.key, ctx.name, ctx.coach, e.legacy, `${e.title && e.title !== e.kindLabel ? e.kindLabel + ' ' + e.title : e.kindLabel}, ${e.whenText}`) : ''}
+          ${!off && window.Rsvp ? window.Rsvp.chipHtml(ctx.t, e.key, ctx.name, ctx.coach, e.legacy, `${e.title && e.title !== e.kindLabel ? e.kindLabel + ' ' + e.title : e.kindLabel}, ${e.whenText}`, e.legacyDriving) : ''}
         </div>`;
   }
   function wireEvents(el, ctx, events, redraw, opts) {
-    if (window.Rsvp) window.Rsvp.wireChips(el, ctx.t, ctx.name, redraw, key => (events.find(x => x.key === key) || {}).legacy);
+    if (window.Rsvp) window.Rsvp.wireChips(el, ctx.t, ctx.name, redraw, key => (events.find(x => x.key === key) || {}).legacy, key => (events.find(x => x.key === key) || {}).legacyDriving);
     el.querySelectorAll('[data-field-photo]').forEach(c => window.FieldPhotos.apply(c, ctx.photos[c.dataset.fieldPhoto]));
     el.querySelectorAll('[data-un-open]').forEach(b => {
       const fn = () => {

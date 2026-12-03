@@ -54,6 +54,26 @@ deq(R.counts(m2), { inN: ['Ann'], outN: ['Bo'], rideN: ['Ann'] }, 'need a ride c
   deq(st, { set: ['Ann'], offered: ['Bo'], open: ['Cy'] }, 'a confirmed ride is set, an offer waits on the family, the rest are open');
   deq(R.rideState([], {}), { set: [], offered: [], open: [] });
 }
+/* ---- drivers and seats ---- */
+{
+  const rides = { Ann: { n: 'Ann', by: 'Dee', at: 1, ok: true }, Bo: { n: 'Bo', by: 'Dee', at: 1 }, Cy: { n: 'Cy', by: 'Eve', at: 1 } };
+  const dl = R.driverState({ Old: 3, Eve: 1 }, { Dee: { n: 'Dee', seats: 2, at: 1 }, Fay: { n: 'Fay', seats: 4, at: 1 }, Eve: { n: 'Eve', seats: 3, at: 1 } }, rides);
+  deq(dl.map(d => [d.n, d.seats, d.used, d.open, d.full, d.legacy]), [
+    ['Dee', 2, 2, 0, true, false],
+    ['Eve', 3, 1, 2, false, false],
+    ['Fay', 4, 0, null, false, false],
+    ['Old', 3, 0, 3, false, true],
+  ], 'offered and confirmed rides both take a seat; full at none left; 4+ never fills; a new record beats old Carpool seats');
+  assert.strictEqual(R.openSeats(dl), null, '4+ means seats are open without a count');
+  const two = dl.filter(d => d.n !== 'Fay');
+  assert.strictEqual(R.openSeats(two), 5);
+  assert.strictEqual(R.seatsLine(two), '3 driving, 5 seats open');
+  assert.strictEqual(R.seatsLine(dl), '4 driving, seats open');
+  assert.strictEqual(R.seatsLine(dl.filter(d => d.n === 'Dee')), '1 driving, full');
+  assert.strictEqual(R.seatsLine([]), '');
+  deq(R.driverState({ Zed: 0 }, { x: { n: 'X', seats: 0, at: 1 } }, {}), [], 'zero seats is not driving');
+  assert.strictEqual(R.driverState({}, { x: { n: 'X', seats: 9, at: 1 } }, {})[0].seats, 4, 'more than 4 reads as 4+');
+}
 /* ---- field photos: which field an event is at ---- */
 {
   const FP = win.FieldPhotos._test, F = {

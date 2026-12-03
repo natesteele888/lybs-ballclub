@@ -127,6 +127,14 @@ await ok('ok is only true', assertFails(set(ref(fam, `teams/${A}/rides/g-1/Pat E
 await ok('another team cannot see ride requests', assertFails(get(ref(coachB, `teams/${A}/rides`))));
 await ok('another team cannot offer a ride', assertFails(set(ref(coachB, `teams/${A}/rides/g-3/Pat Example`), ride)));
 await ok('a ride is taken back', assertSucceeds(set(ref(fam, `teams/${A}/rides/g-1/Pat Example`), null)));
+const drv = (seats) => ({ n: 'Sam Driver', seats, at: 8 });
+for (const n of [1, 2, 3, 4]) await ok(`a family offers ${n} seat(s)`, assertSucceeds(set(ref(playerGateA, `teams/${A}/drivers/g-1/Sam Driver`), drv(n))));
+for (const n of [0, 5, 2.5, '2']) await ok(`seats of ${JSON.stringify(n)} refused`, assertFails(set(ref(playerGateA, `teams/${A}/drivers/g-1/Sam Driver`), drv(n))));
+await ok('a driver record needs a name', assertFails(set(ref(playerGateA, `teams/${A}/drivers/g-1/Sam Driver`), { n: '', seats: 2, at: 8 })));
+await ok('a driver record takes nothing extra', assertFails(set(ref(playerGateA, `teams/${A}/drivers/g-1/Sam Driver`), Object.assign(drv(2), { phone: 'x' }))));
+await ok('another team cannot see drivers', assertFails(get(ref(coachB, `teams/${A}/drivers`))));
+await ok('another team cannot add a driver', assertFails(set(ref(coachB, `teams/${A}/drivers/g-1/Sam Driver`), drv(2))));
+await ok('a driver stops driving', assertSucceeds(set(ref(playerGateA, `teams/${A}/drivers/g-1/Sam Driver`), null)));
 
 // field photos
 const pic = 'data:image/jpeg;base64,/9j/';

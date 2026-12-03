@@ -24,8 +24,19 @@
    can take it back. Asking for a ride is answering 'ride' above;
    answering anything else drops the ride record.
 
+   Seats (Nathan, Dec 3: "Add seat counts"): a family that's going can
+   say it can drive and how many open seats it has, 1, 2, 3 or 4+:
+     teams/{teamId}/drivers/{eventKey}/{whoKey} = {n: driver, seats: 1-4, at}
+   (4 means 4 or more.) Each ride offered or set with that driver uses
+   one of its seats; a driver with none left shows Full and can't offer
+   more. Offering to drive someone who asked makes you a driver with 1
+   seat if you weren't one yet. Saying you're not going, or that you
+   need a ride, drops your seats and any rides you offered. This takes
+   the place of the old Carpool on away games (item.driving = {name:
+   seats}); seats saved that way still show, read-only.
+
    Anyone signed in to the team can answer and offer (database.rules.json,
-   teams/$teamId/rsvp and rides), and only they can read either, so ride
+   teams/$teamId/rsvp, rides and drivers), and only they can read them, so ride
    requests stay inside the team. On a card everyone sees the count;
    tapping it lists who's going, not going and needs a ride, with the
    ride offers. Who confirms is checked here, not by the database: a
@@ -34,6 +45,7 @@
 (function () {
   const cache = {}; // teamId -> {eventKey: {whoKey: rec}}
   const rides = {}; // teamId -> {eventKey: {whoKey: {n, by, at, ok}}}
+  const drivers = {}; // teamId -> {eventKey: {whoKey: {n, seats, at}}}
   const esc = s => window.escapeHtml(s == null ? '' : String(s));
 
   function whoKey(name) { return String(name || '').trim().slice(0, 60).replace(/[.#$\[\]\/]/g, '_') || '_'; }
@@ -57,13 +69,57 @@
 
   async function ensureLoaded(teamId, force) {
     if (!force && cache[teamId]) return cache[teamId];
-    const [r, d] = await Promise.all([
+    const [r, d, v] = await Promise.all([
       window.dbGet(`teams/${teamId}/rsvp`).catch(() => null),
       window.dbGet(`teams/${teamId}/rides`).catch(() => null),
+      window.dbGet(`teams/${teamId}/drivers`).catch(() => null),
     ]);
     cache[teamId] = r || {};
     rides[teamId] = d || {};
+    drivers[teamId] = v || {};
     return cache[teamId];
+  }
+  const cleanSeats = n => Math.max(1, Math.min(4, Math.round(Number(n) || 0)));
+  // Everyone driving to an event, with seats: older Carpool seats saved on
+  // the game (legacy, read-only) plus driver records; a record wins.
+  // recs: {whoKey: {n, seats}}; rideRecs: that event's rides.
+  // -> [{n, seats, used, open, full, legacy}], open is null for 4+.
+  function driverState(legacyDriving, recs, rideRecs) {
+    const byName = {};
+    Object.keys(legacyDriving || {}).forEach(n => { const s = Number(legacyDriving[n]); if (s > 0) byName[n] = { n, seats: cleanSeats(s), legacy: true }; });
+    Object.keys(recs || {}).forEach(k => { const r = recs[k]; if (r && r.n && Number(r.seats) > 0) byName[r.n] = { n: r.n, seats: cleanSeats(r.seats), legacy: false }; });
+    const rr = Object.values(rideRecs || {});
+    return Object.keys(byName).sort((a, b) => a.localeCompare(b)).map(n => {
+      const d = byName[n], used = rr.filter(x => x && x.by === n).length;
+      const open = d.seats >= 4 ? null : Math.max(0, d.seats - used);
+      return Object.assign(d, { used, open, full: open === 0 });
+    });
+  }
+  // Seats still open across every driver; null when someone has 4+.
+  function openSeats(list) {
+    if (list.some(d => d.open === null)) return null;
+    return list.reduce((s, d) => s + d.open, 0);
+  }
+  function driversOf(teamId, eventKey, legacyDriving) {
+    return driverState(legacyDriving, (drivers[teamId] || {})[eventKey], (rides[teamId] || {})[eventKey]);
+  }
+  function setCache(store, teamId, eventKey, k, rec) {
+    store[teamId] = store[teamId] || {};
+    const ev = Object.assign({}, store[teamId][eventKey]);
+    if (rec) ev[k] = rec; else delete ev[k];
+    store[teamId][eventKey] = ev;
+  }
+  // Say how many seats you have (1-4), or null to stop driving, which
+  // also takes back every ride you offered or set.
+  async function setSeats(teamId, eventKey, name, seats) {
+    const k = whoKey(name), u = {};
+    const rec = seats ? { n: String(name).trim().slice(0, 60), seats: cleanSeats(seats), at: Date.now() } : null;
+    u[`teams/${teamId}/drivers/${eventKey}/${k}`] = rec;
+    const mineRides = seats ? [] : Object.keys((rides[teamId] || {})[eventKey] || {}).filter(rk => rides[teamId][eventKey][rk].by === String(name).trim());
+    mineRides.forEach(rk => { u[`teams/${teamId}/rides/${eventKey}/${rk}`] = null; });
+    await window.dbUpdate(u);
+    setCache(drivers, teamId, eventKey, k, rec);
+    mineRides.forEach(rk => setCache(rides, teamId, eventKey, rk, null));
   }
   // The ride record for someone who asked for one, or null.
   function rideFor(teamId, eventKey, name) { return ((rides[teamId] || {})[eventKey] || {})[whoKey(name)] || null; }
@@ -85,7 +141,19 @@
     if (rec) ev[k] = rec; else delete ev[k];
     rides[teamId][eventKey] = ev;
   }
-  const offerRide = (teamId, eventKey, rider, driver) => putRide(teamId, eventKey, rider, { n: String(rider).trim().slice(0, 60), by: String(driver).trim().slice(0, 60), at: Date.now() });
+  // Offer a seat to someone who asked. Uses one of the driver's seats;
+  // a family that wasn't driving yet becomes a driver with 1 seat.
+  async function offerRide(teamId, eventKey, rider, driver, legacyDriving) {
+    const by = String(driver).trim().slice(0, 60), me = driversOf(teamId, eventKey, legacyDriving).find(d => d.n === by);
+    if (me && me.full) throw new Error('full');
+    const u = {}, k = whoKey(rider), rec = { n: String(rider).trim().slice(0, 60), by, at: Date.now() };
+    u[`teams/${teamId}/rides/${eventKey}/${k}`] = rec;
+    let drec = null;
+    if (!me || me.legacy) { drec = { n: by, seats: me ? me.seats : 1, at: Date.now() }; u[`teams/${teamId}/drivers/${eventKey}/${whoKey(by)}`] = drec; }
+    await window.dbUpdate(u);
+    setCache(rides, teamId, eventKey, k, rec);
+    if (drec) setCache(drivers, teamId, eventKey, whoKey(by), drec);
+  }
   function confirmRide(teamId, eventKey, rider) {
     const r = rideFor(teamId, eventKey, rider);
     return r ? putRide(teamId, eventKey, rider, Object.assign({}, r, { ok: true, at: Date.now() })) : Promise.resolve();
@@ -99,6 +167,8 @@
     cache[teamId] = cache[teamId] || {};
     cache[teamId][eventKey] = Object.assign({}, cache[teamId][eventKey], { [k]: rec });
     if (a !== 'ride' && rideFor(teamId, eventKey, name)) await dropRide(teamId, eventKey, name).catch(() => {});
+    // Not going, or needing a ride yourself: you can't drive anyone.
+    if (a !== 'in' && ((drivers[teamId] || {})[eventKey] || {})[k]) await setSeats(teamId, eventKey, name, null).catch(() => {});
   }
 
   // Compact Going / Not going / Need a ride for the right side of an Up
@@ -108,72 +178,97 @@
   // count: how many still need a ride (so another family can offer), the
   // viewer's own ride if they asked, and, for the coach, rides set.
   const CAR = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11a2 2 0 0 1 2 2v4a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-4a2 2 0 0 1 2-2zm2.1 0h9.8l-1.1-3.4a.8.8 0 0 0-.8-.6H9a.8.8 0 0 0-.8.6zM7 15.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>';
-  function chipHtml(teamId, eventKey, viewerName, canEdit, legacy, title) {
+  function chipHtml(teamId, eventKey, viewerName, canEdit, legacy, title, legacyDriving) {
     const m = answers(teamId, eventKey, legacy), c = counts(m), mine = viewerName ? m[viewerName] : null;
+    const dl = driversOf(teamId, eventKey, legacyDriving);
     const btn = (a, label, face, on) => `<button type="button" class="rsvpChip ${mine === a ? 'rsvpChipOn ' + on : ''}" data-rsvp-a="${a}" aria-pressed="${mine === a}" title="${label}"><span class="rsvpIcon" aria-hidden="true">${face}</span>${label}</button>`;
     return `
       <div class="rsvpChips" data-rsvp-ev="${esc(eventKey)}" data-rsvp-title="${esc(title || '')}">
         ${viewerName ? `<div class="rsvpBtns">${btn('in', 'Going', '✓', 'rsvpChipIn')}${btn('out', 'Not going', '✕', 'rsvpChipOut')}${btn('ride', 'Need a Ride', CAR, 'rsvpChipRide')}</div>` : ''}
-        <button type="button" class="rsvpCount" data-rsvp-list aria-label="See who is going">${c.inN.length} going · ${c.outN.length} out${rideBadges(teamId, eventKey, c, viewerName, mine, canEdit)}</button>
+        <button type="button" class="rsvpCount" data-rsvp-list aria-label="See who is going">${c.inN.length} going · ${c.outN.length} out${rideBadges(teamId, eventKey, c, viewerName, mine, canEdit, dl)}</button>
       </div>`;
   }
-  function rideBadges(teamId, eventKey, c, viewerName, mine, canEdit) {
-    if (!c.rideN.length) return '';
-    const st = rideState(c.rideN, (rides[teamId] || {})[eventKey]);
+  const seatWord = n => `${n} seat${n === 1 ? '' : 's'}`;
+  // Seats open across the drivers, for the card: "2 driving, 3 seats open".
+  function seatsLine(dl) {
+    if (!dl.length) return '';
+    const o = openSeats(dl);
+    return `${dl.length} driving, ${o === null ? 'seats open' : o ? seatWord(o) + ' open' : 'full'}`;
+  }
+  function rideBadges(teamId, eventKey, c, viewerName, mine, canEdit, dl) {
     const badge = (cls, txt) => ` <span class="rsvpRideBadge ${cls}">${esc(txt)}</span>`;
+    const seats = seatsLine(dl || []) ? badge('rsvpSeatBadge', seatsLine(dl)) : '';
+    if (!c.rideN.length) return seats;
+    const st = rideState(c.rideN, (rides[teamId] || {})[eventKey]);
     if (mine === 'ride') {
       const r = rideFor(teamId, eventKey, viewerName);
-      return r && r.ok ? badge('rsvpRideSet', 'Ride set') : r && r.by ? badge('rsvpRideAsk', 'Ride offered: tap') : badge('', 'Asked for a ride');
+      return (r && r.ok ? badge('rsvpRideSet', 'Ride set') : r && r.by ? badge('rsvpRideAsk', 'Ride offered: tap') : badge('', 'Asked for a ride')) + seats;
     }
     const open = st.open.length + st.offered.length;
-    return (open ? badge('', `${open} need${open === 1 ? 's' : ''} a ride`) : '') + (canEdit && st.set.length ? badge('rsvpRideSet', `${st.set.length} ride${st.set.length === 1 ? '' : 's'} set`) : '');
+    return (open ? badge('', `${open} need${open === 1 ? 's' : ''} a ride`) : '') + seats + (canEdit && st.set.length ? badge('rsvpRideSet', `${st.set.length} ride${st.set.length === 1 ? '' : 's'} set`) : '');
   }
   // Who's going / not going / needs a ride, for the sheet the count opens.
   // Each ride row says where that ride stands and offers the one step the
   // viewer can take: drive, take the offer back, or (for the family that
   // asked) say yes or no to an offer.
-  function listHtml(teamId, eventKey, legacy, viewerName) {
-    const c = counts(answers(teamId, eventKey, legacy));
+  function listHtml(teamId, eventKey, legacy, viewerName, legacyDriving) {
+    const m = answers(teamId, eventKey, legacy), c = counts(m);
     const going = c.inN.filter(n => c.rideN.indexOf(n) < 0);
-    const sec = (label, names, cls, row) => `<div class="rsvpListSec ${cls}"><div class="rsvpListHead">${label} <span>${names.length}</span></div>${names.length ? `<div class="rsvpListNames">${names.map(row || esc).join(row ? '' : '<br>')}</div>` : '<div class="helpText">Nobody yet.</div>'}</div>`;
+    const sec = (label, names, cls, row, empty) => `<div class="rsvpListSec ${cls}"><div class="rsvpListHead">${label} <span>${names.length}</span></div>${names.length ? `<div class="rsvpListNames">${names.map(row || esc).join(row ? '' : '<br>')}</div>` : `<div class="helpText">${empty || 'Nobody yet.'}</div>`}</div>`;
     const me = viewerName ? String(viewerName).trim() : '';
+    const dl = driversOf(teamId, eventKey, legacyDriving), myDrive = dl.find(d => d.n === me) || null;
+    const canDrive = me && m[me] === 'in';
     const rideRow = n => {
       const r = rideFor(teamId, eventKey, n), mine = me && n === me, driving = r && me && r.by === me;
-      const b = (attr, label, cls) => `<button type="button" class="btn btnTiny ${cls || 'btnGhost'}" ${attr}="${esc(n)}">${label}</button>`;
+      const b = (attr, label, cls, off) => `<button type="button" class="btn btnTiny ${cls || 'btnGhost'}" ${attr}="${esc(n)}"${off ? ' disabled' : ''}>${label}</button>`;
       let st, act = '';
       if (r && r.ok) { st = `Ride set with ${esc(r.by)}`; if (mine || driving) act = b('data-ride-drop', mine ? 'Cancel ride' : 'Can’t drive now'); }
       else if (r && r.by) {
         st = mine ? `${esc(r.by)} can drive` : `${esc(r.by)} offered, waiting on the family`;
         if (mine) act = b('data-ride-ok', 'Yes, thanks', 'rsvpRideYes') + b('data-ride-drop', 'No thanks');
         else if (driving) act = b('data-ride-drop', 'Take it back');
-      } else { st = 'Still needs a ride'; if (me && !mine) act = b('data-ride-offer', 'I can drive', 'rsvpRideYes'); }
+      } else {
+        st = 'Still needs a ride';
+        if (canDrive && !mine) act = myDrive && myDrive.full ? b('data-ride-offer', 'You’re full', '', true) : b('data-ride-offer', 'I can drive', 'rsvpRideYes');
+      }
       return `<div class="rsvpRideRow${r && r.ok ? ' rsvpRideRowSet' : ''}"><div><b>${esc(n)}</b><div class="rsvpRideSt">${st}</div></div>${act ? `<div class="rsvpRideAct">${act}</div>` : ''}</div>`;
     };
-    return `<div class="rsvpList">${sec('Need a ride', c.rideN, 'rsvpListRide', rideRow)}${sec('Going', going, 'rsvpListIn')}${sec('Not going', c.outN, 'rsvpListOut')}</div>`;
+    const driverRow = d => {
+      const riders = Object.values((rides[teamId] || {})[eventKey] || {}).filter(x => x && x.by === d.n).map(x => esc(x.n) + (x.ok ? '' : ' (asked)'));
+      const left = d.open === null ? `${d.used ? d.used + ' riding, ' : ''}4+ seats` : d.full ? 'Full' : `${seatWord(d.open)} open of ${d.seats}`;
+      return `<div class="rsvpRideRow rsvpDriverRow${d.full ? ' rsvpDriverFull' : ''}"><div><b>${esc(d.n)}</b><div class="rsvpRideSt">${left}${riders.length ? ` · driving ${riders.join(', ')}` : ''}</div></div></div>`;
+    };
+    // A family that's going sets its own seats (or stops driving).
+    const used = myDrive ? myDrive.used : 0;
+    const seatBtn = (s, label) => `<button type="button" class="btn btnTiny ${myDrive && !myDrive.legacy && myDrive.seats === s ? 'rsvpRideYes' : 'btnGhost'}" data-seats="${s}"${s && s < used ? ' disabled' : ''}>${label}</button>`;
+    const picker = canDrive ? `<div class="rsvpSeatPick"><div class="helpText">${myDrive && !myDrive.legacy ? 'Your open seats:' : 'Can you drive? Open seats:'}</div><div class="rsvpSeatBtns">${seatBtn(1, '1')}${seatBtn(2, '2')}${seatBtn(3, '3')}${seatBtn(4, '4+')}${myDrive && !myDrive.legacy ? seatBtn(0, 'Not driving') : ''}</div></div>` : '';
+    const driveSec = `<div class="rsvpListSec rsvpListDrive"><div class="rsvpListHead">Driving <span>${dl.length}</span></div>${dl.length ? `<div class="rsvpListNames">${dl.map(driverRow).join('')}</div>` : '<div class="helpText">Nobody’s offered to drive yet.</div>'}${picker}</div>`;
+    return `<div class="rsvpList">${sec('Need a ride', c.rideN, 'rsvpListRide', rideRow)}${driveSec}${sec('Going', going, 'rsvpListIn')}${sec('Not going', c.outN, 'rsvpListOut')}</div>`;
   }
   // The buttons inside that sheet. body: the sheet's element.
-  function wireList(body, teamId, eventKey, viewerName, legacy, onDone) {
-    const redraw = () => { body.innerHTML = listHtml(teamId, eventKey, legacy, viewerName); wireList(body, teamId, eventKey, viewerName, legacy, onDone); if (onDone) onDone(); };
+  function wireList(body, teamId, eventKey, viewerName, legacy, onDone, legacyDriving) {
+    const redraw = () => { body.innerHTML = listHtml(teamId, eventKey, legacy, viewerName, legacyDriving); wireList(body, teamId, eventKey, viewerName, legacy, onDone, legacyDriving); if (onDone) onDone(); };
     const on = (attr, fn) => body.querySelectorAll(`[${attr}]`).forEach(btn => btn.addEventListener('click', async () => {
       btn.disabled = true;
       try { await fn(btn.getAttribute(attr)); } catch (e) { btn.disabled = false; return; }
       redraw();
     }));
-    on('data-ride-offer', n => offerRide(teamId, eventKey, n, viewerName));
+    on('data-ride-offer', n => offerRide(teamId, eventKey, n, viewerName, legacyDriving));
     on('data-ride-ok', n => confirmRide(teamId, eventKey, n));
     on('data-ride-drop', n => dropRide(teamId, eventKey, n));
+    on('data-seats', s => setSeats(teamId, eventKey, viewerName, Number(s) || null));
   }
-  function wireChips(el, teamId, viewerName, onDone, legacyFor) {
+  function wireChips(el, teamId, viewerName, onDone, legacyFor, drivingFor) {
     el.querySelectorAll('[data-rsvp-ev]').forEach(box => {
       const list = box.querySelector('[data-rsvp-list]');
       if (list) {
         list.addEventListener('keydown', e => e.stopPropagation());
         list.addEventListener('click', e => {
           e.stopPropagation();
-          const ev = box.dataset.rsvpEv, legacy = legacyFor ? legacyFor(ev) : null;
-          window.openInfoModal(box.dataset.rsvpTitle || 'Who\u2019s going', listHtml(teamId, ev, legacy, viewerName));
+          const ev = box.dataset.rsvpEv, legacy = legacyFor ? legacyFor(ev) : null, ld = drivingFor ? drivingFor(ev) : null;
+          window.openInfoModal(box.dataset.rsvpTitle || 'Who\u2019s going', listHtml(teamId, ev, legacy, viewerName, ld));
           const body = document.getElementById('infoModalBody');
-          if (body) wireList(body, teamId, ev, viewerName, legacy, onDone);
+          if (body) wireList(body, teamId, ev, viewerName, legacy, onDone, ld);
         });
       }
       if (!viewerName) return;
@@ -188,9 +283,23 @@
     });
   }
 
+  // A game's or practice's own page: the three buttons, then the whole
+  // list (rides, drivers and seats, going, not going) right there.
+  function detailHtml(teamId, eventKey, viewerName, canEdit, legacy, legacyDriving) {
+    return `<div class="sectionLabel" style="margin-top:16px;">Going and rides</div>
+      <div class="rsvpDetail">${chipHtml(teamId, eventKey, viewerName, canEdit, legacy, '', legacyDriving)}
+      <div class="rsvpInline" data-rsvp-inline>${listHtml(teamId, eventKey, legacy, viewerName, legacyDriving)}</div></div>`;
+  }
+  function wireDetail(el, teamId, eventKey, viewerName, legacy, legacyDriving, onDone) {
+    wireChips(el, teamId, viewerName, onDone, () => legacy, () => legacyDriving);
+    const box = el.querySelector('[data-rsvp-inline]');
+    if (box) wireList(box, teamId, eventKey, viewerName, legacy, onDone, legacyDriving);
+  }
+
   window.Rsvp = {
-    ensureLoaded, answers, set, chipHtml, listHtml, wireChips, gameKey, practiceKey, fieldKey,
-    rideFor, offerRide, confirmRide, dropRide,
-    _test: { whoKey, merge, counts, rideState, gameKey, practiceKey, fieldKey },
+    detailHtml, wireDetail,
+    ensureLoaded, answers, set, chipHtml, listHtml, wireList, wireChips, gameKey, practiceKey, fieldKey,
+    rideFor, offerRide, confirmRide, dropRide, setSeats, driversOf,
+    _test: { whoKey, merge, counts, rideState, driverState, openSeats, seatsLine, gameKey, practiceKey, fieldKey },
   };
 })();
