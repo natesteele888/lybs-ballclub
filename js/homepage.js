@@ -405,7 +405,7 @@
           ${sectionHeaderHtml('leagueEvents', 'League Events')}
           <div id="homeLeagueEventsSlot"></div>` : ''}
 
-        ${openSignupItems.length && opts.canEdit ? `
+        ${openSignupItems.length && opts.canEdit && opts.onViewSignups ? `
           ${sectionHeaderHtml('volunteer', 'Needs a Volunteer')}
           <div class="helpText">${openSignupItems.length} item${openSignupItems.length === 1 ? '' : 's'} still open: ${openSignupItems.slice(0, 4).map(i => escapeHtml(i.name)).join(', ')}${openSignupItems.length > 4 ? ', &hellip;' : ''}</div>
           <button class="btn btnSmall" id="homeViewSignups" style="width:100%;margin-top:8px;">Open Sign-Up Sheets</button>` : ''}

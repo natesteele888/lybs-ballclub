@@ -3,7 +3,8 @@
 // and checks the LYBS Dashboard's league calendar reaches the Coach app:
 // the Dashboard's "everyone" dates show beside this app's own League Events
 // (one copy of a date both have), never a board-only date, read-only here,
-// and they open Important Dates. A failed fetch leaves only this app's own
+// and the Home list. Important Dates shows the LYBS site's dates (data/lybs-dates.json)
+// instead (Dec 5). A failed fetch leaves only this app's own
 // events. Made-up dates only.
 const assert = require('assert');
 const fs = require('fs');
@@ -44,6 +45,13 @@ function page({ own = [], fetchOk = true, urls = [] } = {}) {
     if (String(url).includes('firestore.googleapis.com')) {
       if (!fetchOk) throw new Error('no signal');
       return { ok: true, json: async () => DOC };
+    }
+    if (String(url).includes('lybs-dates.json')) {
+      return { ok: true, json: async () => ({ source: 'From lunenburgybs.com', items: [
+        { date: '2000-01-01', title: 'Long-gone date' },
+        { date: '2099-03-19', title: 'Registration closes' },
+        { sortDate: '2099-04-01', when: 'Around April 1', title: 'Practices start' },
+      ], comingSoon: ['Parade'] }) };
     }
     return { ok: true, json: async () => ({ seasons: [{ label: 'MAC Spring', status: 'current', items: ['Opening day: April 26th'] }], facilities: [], facilityRules: [], source: 's', governance: { officials: [] } }) };
   };
@@ -90,7 +98,7 @@ function page({ own = [], fetchOk = true, urls = [] } = {}) {
     assert.ok(!el.innerHTML.includes('Sponsor'));
   });
 
-  await t('Important Dates opens with the Lunenburg dates, then the MAC League\'s', async () => {
+  await t('Important Dates shows the dates on the LYBS site, not the MAC League\'s or the Dashboard\'s', async () => {
     const w = page();
     w.scrollActiveTabIntoView = () => {};
     await w.LeagueInfo.ensureLoaded();
@@ -105,11 +113,11 @@ function page({ own = [], fetchOk = true, urls = [] } = {}) {
     w.LeagueInfo.render(el);
     handlers.dates();
     const html = el.innerHTML;
-    const lybs = html.indexOf('Lunenburg (LYBS) dates'), mac = html.indexOf('MAC Spring');
-    assert.ok(lybs > -1 && mac > lybs, 'the Lunenburg card comes first');
-    assert.ok(html.includes('Practice draft night') && html.includes('The pavilion'));
-    assert.ok(html.includes('January, date to be set'));
-    assert.ok(!html.includes('Sponsor') && !html.includes('Old clinic'), 'no board-only or past dates');
+    assert.ok(html.includes('Lunenburg (LYBS) dates') && html.includes('Registration closes'), 'the site\'s dates show');
+    assert.ok(html.includes('Around April 1') && html.includes('Parade'), 'rough and coming-soon dates show');
+    assert.ok(!html.includes('Long-gone date'), 'past dates drop off');
+    assert.ok(!html.includes('MAC Spring') && !html.includes('Practice draft night'), 'no MAC or Dashboard dates');
+    assert.ok(html.includes('From lunenburgybs.com'), 'says where the dates came from');
   });
 
   await t('the parser keeps only everyone\'s dates and copes with an empty document', async () => {

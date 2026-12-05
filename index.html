@@ -304,7 +304,7 @@
      cached one of those JSON files keeps serving it forever, even after the
      file changes on disk. Bump this alongside the ?v= bump whenever any
      data/*.json file changes. -->
-<script defer>window.BUILD_V = '20261203v';</script>
+<script defer>window.BUILD_V = '20261205a';</script>
 
 <!-- Theme toggle -- standalone and self-contained since both .topBarThemeBtn
      instances (public view + app shell) need it, independent of sign-in
@@ -383,8 +383,8 @@
 <script defer src="js/data-admin.js?v=194"></script>
 <script defer src="js/field-tablets.js?v=212"></script>
 <script defer src="js/team-sponsor.js?v=198"></script>
-<script defer src="js/homepage.js?v=199"></script>
-<script defer src="js/league-info.js?v=219"></script>
+<script defer src="js/homepage.js?v=200"></script>
+<script defer src="js/league-info.js?v=220"></script>
 <script defer src="js/calendar-export.js?v=194"></script>
 <script defer src="js/pitch-count-import.js?v=209"></script>
 <script defer src="js/mac-report.js?v=210"></script>
@@ -556,6 +556,12 @@
   // History, Fall Schedule, League, Situations (not ready yet; the code
   // stays) and Resources (My Calendar is on Schedule; Rules is a link on
   // Up Next). Coaches and the board see all of it as before.
+  // Off everyone's nav for now (Nathan, Dec 5): Snack Duty and Sign-Up
+  // ("I don't think we're going to really use that"), and Seeding,
+  // History and Fall Schedule (Seeding matters near the playoffs; the
+  // other two aren't needed). Only hidden: the code, tabs and data stay,
+  // so taking a name out of this list brings it back.
+  const HIDDEN_TABS = new Set(['duty', 'signup', 'seeding', 'archive', 'fallSchedule']);
   const FAMILY_OFF_TABS = new Set(['practices', 'fields', 'pitching', 'duty', 'signup', 'stats', 'archive', 'fallSchedule', 'league', 'situations', 'calendar', 'rules']);
   const navCatBar = document.getElementById('navCatBar');
   const tabBarEl = document.getElementById('tabBar');
@@ -626,7 +632,7 @@
   }
   function visibleTabsFor(cat) {
     // Team Access is also the board's place to let families in.
-    return cat.tabs.filter(t => (!COACH_ONLY_TABS.has(t) || canEdit() || (t === 'access' && IS_BOARD)) && (!BOARD_ONLY_TABS.has(t) || IS_BOARD) && (!NON_COACH_TABS.has(t) || !canEdit()) && (!FAMILY_OFF_TABS.has(t) || canEdit() || IS_BOARD));
+    return cat.tabs.filter(t => !HIDDEN_TABS.has(t) && (!COACH_ONLY_TABS.has(t) || canEdit() || (t === 'access' && IS_BOARD)) && (!BOARD_ONLY_TABS.has(t) || IS_BOARD) && (!NON_COACH_TABS.has(t) || !canEdit()) && (!FAMILY_OFF_TABS.has(t) || canEdit() || IS_BOARD));
   }
   // A category with zero visible tabs for this role (Coaching, for a
   // non-coach) shouldn't show a pill at all -- not just skip its sub-row.
@@ -1234,7 +1240,7 @@
   }
 
   function renderTab(name) {
-    if (name === 'home') window.Homepage.render(document.getElementById('tab-home'), TEAM_ID, { onWatchLive: () => switchTab('gamechanger'), onViewSignups: () => switchTab('signup'), onViewStandings: () => switchTab('standings'), canEdit: canEdit(), authorName: SESSION.name });
+    if (name === 'home') window.Homepage.render(document.getElementById('tab-home'), TEAM_ID, { onWatchLive: () => switchTab('gamechanger'), onViewSignups: HIDDEN_TABS.has('signup') ? null : () => switchTab('signup'), onViewStandings: () => switchTab('standings'), canEdit: canEdit(), authorName: SESSION.name });
     else if (name === 'upnext') {
       window.UpNext.render(document.getElementById('tab-upnext'), {
         teamId: TEAM_ID, isCoach: canEdit(), isBoard: IS_BOARD, name: SESSION.name,
