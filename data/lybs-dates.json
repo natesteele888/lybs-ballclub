@@ -1,5 +1,5 @@
 {
-  "source": "Dates from lunenburgybs.com (yearly calendar, winter clinics, spring baseball and spring softball pages), read Dec 5, 2026.",
+  "source": "Dates from lunenburgybs.com (yearly calendar, winter clinics, spring baseball and spring softball pages), read Dec 5, 2026. Baseball start confirmed by the league as Monday, Apr 26.",
   "items": [
     { "date": "2026-11-30", "title": "Registration opens" },
     { "date": "2026-12-08", "title": "Board meeting", "time": "7:00–9:15 PM", "where": "Lunenburg Public Library" },
@@ -13,7 +13,7 @@
     { "date": "2027-03-21", "title": "Baseball evaluations", "note": "Details coming soon." },
     { "sortDate": "2027-04-01", "when": "Around April 1", "title": "Practices start" },
     { "sortDate": "2027-04-15", "end": "2027-06-15", "when": "Mid-April to mid-June", "title": "Softball games" },
-    { "date": "2027-04-27", "title": "Baseball games begin" },
+    { "date": "2027-04-26", "title": "Baseball games begin" },
     { "date": "2027-06-19", "title": "Minors & Majors playoffs end" },
     { "date": "2027-06-21", "title": "Rookies playoffs end" }
   ],
