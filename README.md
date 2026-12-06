@@ -99,6 +99,15 @@ A tablet at the field can run walk-up music for any Lunenburg team that doesn't 
 - **Walk-up songs:** the tablet plays each player's approved song request (`teams/{teamId}/walkupSongs/{playerId}`, written when a coach approves one, see `js/song-requests.js`), from its own song library by title, at the approved start time.
 - **Rules go live by themselves:** `.github/workflows/database-rules.yml` pushes `database.rules.json` to the database when it changes on main, after the test passes, and keeps the rules that were live before as a downloadable artifact. If the live rules match no version of the file in this repo's history (someone edited them in the Firebase console), it stops and changes nothing; copy the edit into the file, or run it by hand with **overwrite** ticked.
 
+## The simple view (Dec 6)
+
+Coaches were getting too many tabs, so the app opens on the schedule and keeps the rest one tap away (`SIMPLE_NAV` in `index.html`; set it to `false` for the old category bar).
+
+- **Coaches and the board:** open on the **Master Schedule** (Field Time: every team's games and practices on the field). Up top: **Schedule** (Master Schedule, Games, Practices) and **Team** (Up Next, Roster, Team Feed). Everything else they could already open is under **More**, grouped as before.
+- **Families:** **Up Next**, **Schedule**, **Team Feed**, and **More** (Roster, Equipment, Standings). Fans keep their one page.
+- **Nights a coach can't do, up front:** the first time a coach opens the Master Schedule it asks which nights never work and any dates they know, or **Any night works** (`fieldSched/unavail/{teamId}`, with `confirmed` so it isn't asked again). Every coach on the field sees them, and nobody books that team a game then.
+- **Swaps go through the coordinator:** a coach asks another team for a block or offers a swap; that coach says **Yes** or **No thanks**. A yes moves nothing: it waits under **Swaps waiting for your OK** for the coordinator (any board member for now) to **OK it** or **Turn down**. Only the board can make the move (`database.rules.json`, `fieldSched/requests` and `fieldSched/slots`), so a block never changes hands on the coaches' word alone. Both coaches get a message at each step.
+
 ## The family side
 
 Families get the team in the Coaches app instead of hunting across GameChanger, the MAC League site and a group text.

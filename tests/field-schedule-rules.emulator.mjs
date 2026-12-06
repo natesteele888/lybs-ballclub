@@ -82,7 +82,19 @@ await ok('a request must name the team that really holds the block', assertFails
 await ok('coach B asks A to swap D1 for D2', assertSucceeds(set(ref(coachB, r1), { from: B, to: A, want: D1, give: D2, st: 'pending', at })));
 await ok('coach B cannot accept their own request', assertFails(update(ref(coachB), { [`${r1}/st`]: 'accepted' })));
 await ok('coach B cannot take the block before a yes, even naming the request', assertFails(set(ref(coachB, slot(D1)), { team: B, kind: 'practice', req: 'r1', at })));
-await ok('coach A accepts: both blocks move in one update', assertSucceeds(update(ref(coachA), {
+const moveR1 = {
+  [slot(D1)]: { team: B, kind: 'practice', req: 'r1', at },
+  [slot(D2)]: { team: A, kind: 'game', opp: 'Townsend', req: 'r1', at },
+  [night(D2, B)]: null, [night(D2, A)]: { f: F, t: '1900' },
+  [`${r1}/st`]: 'accepted', [`${r1}/answeredAt`]: 2,
+};
+await ok('coach A cannot move the blocks on their own yes (the coordinator does)', assertFails(update(ref(coachA), moveR1)));
+await ok('coach A cannot mark it accepted', assertFails(update(ref(coachA), { [`${r1}/st`]: 'accepted' })));
+await ok('coach A says yes: it goes to the coordinator', assertSucceeds(update(ref(coachA), { [`${r1}/st`]: 'agreed', [`${r1}/answeredAt`]: 2,
+  [`${R}/inbox/${B}/n0`]: { text: 'A said yes; waiting on the coordinator', from: A, field: F, kind: 'answer', at } })));
+await ok('after both yeses, coach B still cannot take the block', assertFails(set(ref(coachB, slot(D1)), { team: B, kind: 'practice', req: 'r1', at })));
+await ok('coach A cannot take back a yes by setting it pending', assertFails(update(ref(coachA), { [`${r1}/st`]: 'pending' })));
+await ok('the coordinator OKs it: both blocks move in one update', assertSucceeds(update(ref(board), {
   [slot(D1)]: { team: B, kind: 'practice', req: 'r1', at },
   [slot(D2)]: { team: A, kind: 'game', opp: 'Townsend', req: 'r1', at },
   [night(D2, B)]: null, [night(D2, A)]: { f: F, t: '1900' },
@@ -113,7 +125,8 @@ await ok('nobody can ask for a locked league block', assertFails(set(ref(coachB,
 await ok('nor offer one in trade', assertFails(set(ref(coachA, r4), { from: A, to: B, want: D1, give: L1, st: 'pending', at })));
 await ok('a request with a made-up reason is refused', assertFails(set(ref(coachA, r4), { from: A, to: B, want: D1, give: D2, why: 'because', st: 'pending', at })));
 await ok('coach A requests a swap: a game was rescheduled', assertSucceeds(set(ref(coachA, r4), { from: A, to: B, want: D1, give: D2, why: 'reschedule', note: 'Can we switch this week?', st: 'pending', at })));
-await ok('coach B says yes: blocks trade and both teams get a message', assertSucceeds(update(ref(coachB), {
+await ok('coach B says yes: it waits on the coordinator', assertSucceeds(update(ref(coachB), { [`${r4}/st`]: 'agreed', [`${r4}/answeredAt`]: 4 })));
+await ok('the coordinator OKs it: blocks trade and both teams get a message', assertSucceeds(update(ref(board), {
   [slot(D1)]: { team: A, kind: 'practice', req: 'r4', at },
   [slot(D2)]: { team: B, kind: 'game', opp: 'Townsend', req: 'r4', at },
   [night(D2, A)]: null, [night(D2, B)]: { f: F, t: '1900' },
@@ -124,6 +137,17 @@ await ok('coach B says yes: blocks trade and both teams get a message', assertSu
 })));
 await env.withSecurityRulesDisabled(async c => { after = (await get(ref(c.database(), `${R}/slots/${F}`))).val(); });
 if (after['2099-04-06']['1730'].team !== A || after['2099-04-08']['1900'].team !== B) throw new Error('second swap did not land');
+
+// the asking coach can cancel while it waits on the coordinator; the coordinator can turn it down
+const r5 = `${R}/requests/${F}/r5`, r6 = `${R}/requests/${F}/r6`;
+await ok('coach B asks for D1 again', assertSucceeds(set(ref(coachB, r5), { from: B, to: A, want: D1, st: 'pending', at })));
+await ok('coach A says yes to the coordinator', assertSucceeds(update(ref(coachA), { [`${r5}/st`]: 'agreed' })));
+await ok('coach A cannot cancel B\'s request', assertFails(update(ref(coachA), { [`${r5}/st`]: 'cancelled' })));
+await ok('coach B cancels it before the coordinator answers', assertSucceeds(update(ref(coachB), { [`${r5}/st`]: 'cancelled' })));
+await ok('coach B asks once more', assertSucceeds(set(ref(coachB, r6), { from: B, to: A, want: D1, st: 'pending', at })));
+await ok('coach A says yes', assertSucceeds(update(ref(coachA), { [`${r6}/st`]: 'agreed' })));
+await ok('coach A cannot OK it themselves', assertFails(update(ref(coachA), { [`${r6}/st`]: 'declined' })));
+await ok('the coordinator turns it down', assertSucceeds(update(ref(board), { [`${r6}/st`]: 'declined', [`${r6}/answeredAt`]: 6 })));
 
 // messages and the change log
 await ok('coach A reads their own messages', assertSucceeds(get(ref(coachA, `${R}/inbox/${A}`))));
@@ -162,6 +186,8 @@ await ok('a visitor on a practice is refused', assertFails(set(ref(coachA, slot(
 
 // nights a coach can't do
 await ok('coach A marks Tuesdays off', assertSucceeds(set(ref(coachA, `${R}/unavail/${A}`), { days: { 2: true }, note: 'works late' })));
+await ok('coach A answers the up-front question: any night works', assertSucceeds(set(ref(coachA, `${R}/unavail/${A}/confirmed`), true)));
+await ok('confirmed must be true or false', assertFails(set(ref(coachA, `${R}/unavail/${A}/confirmed`), 'yes')));
 await ok('coach B cannot mark A off', assertFails(set(ref(coachB, `${R}/unavail/${A}`), { days: { 3: true } })));
 await ok('a parent cannot mark nights off', assertFails(set(ref(parentA, `${R}/unavail/${A}`), { days: { 4: true } })));
 await ok('a bad weekday is refused', assertFails(set(ref(coachA, `${R}/unavail/${A}/days/9`), true)));

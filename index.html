@@ -35,7 +35,7 @@
      this is what actually uses them early. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="css/styles.css?v=240">
+<link rel="stylesheet" href="css/styles.css?v=241">
 <!-- Situations Trainer's own scoped "Sandlot" design system -- deliberately
      separate from styles.css, see css/situations.css's own header comment. -->
 <link rel="stylesheet" href="css/situations.css?v=195">
@@ -177,6 +177,7 @@
 
   <div class="tabPanel active" id="tab-home"></div>
   <div class="tabPanel" id="tab-upnext"></div>
+  <div class="tabPanel" id="tab-more"></div>
   <div class="tabPanel" id="tab-feed"></div>
   <div class="tabPanel" id="tab-schedule"></div>
   <div class="tabPanel" id="tab-practices"></div>
@@ -304,7 +305,7 @@
      cached one of those JSON files keeps serving it forever, even after the
      file changes on disk. Bump this alongside the ?v= bump whenever any
      data/*.json file changes. -->
-<script defer>window.BUILD_V = '20261205a';</script>
+<script defer>window.BUILD_V = '20261206a';</script>
 
 <!-- Theme toggle -- standalone and self-contained since both .topBarThemeBtn
      instances (public view + app shell) need it, independent of sign-in
@@ -390,7 +391,7 @@
 <script defer src="js/mac-report.js?v=210"></script>
 <script defer src="js/schedule.js?v=213"></script>
 <script defer src="js/practices.js?v=196"></script>
-<script defer src="js/field-schedule.js?v=8"></script>
+<script defer src="js/field-schedule.js?v=9"></script>
 <script defer src="js/field-photos.js?v=3"></script>
 <!-- The family side: RSVP records, Up Next, Team Feed, alerts, team-code join. -->
 <script defer src="js/rsvp.js?v=10"></script>
@@ -529,8 +530,36 @@
     { id: 'resources', label: 'Resources', tabs: ['rules', 'calendar'] },
     { id: 'board', label: 'Board', tabs: ['leagueEvents', 'dataAdmin'] },
   ];
+  // The simple nav (Nathan, Dec 6: coaches shouldn't open the app to "so
+  // many different tabs" that they feel overwhelmed; the schedule is the
+  // thing, on "a master schedule where people can see it"). Up front:
+  // a coach or the board gets Schedule (the field's master schedule,
+  // their games and practices) and Team (Up Next, Roster, Team Feed);
+  // a family gets Up Next, Schedule and Team Feed. Everything else the
+  // role could already see sits under More, one tap away, so nothing is
+  // gone and features can move up front over time. SIMPLE_NAV = false
+  // puts the old category bar back exactly as it was.
+  const SIMPLE_NAV = true;
+  const SIMPLE_COACH = [
+    { id: 'schedule', label: 'Schedule', tabs: ['fields', 'schedule', 'practices'] },
+    { id: 'team', label: 'Team', tabs: ['upnext', 'roster', 'feed'] },
+  ];
+  const SIMPLE_FAMILY = [
+    { id: 'upnext', label: 'Up Next', tabs: ['upnext'] },
+    { id: 'schedule', label: 'Schedule', tabs: ['schedule'] },
+    { id: 'feed', label: 'Team Feed', tabs: ['feed'] },
+  ];
+  const SIMPLE_LABELS = { fields: 'Master Schedule', schedule: 'Games' };
+  function navCats() {
+    if (!SIMPLE_NAV) return NAV_CATEGORIES;
+    const front = (canEdit() || IS_BOARD) ? SIMPLE_COACH : SIMPLE_FAMILY;
+    const frontTabs = new Set(front.reduce((a, c) => a.concat(c.tabs), []));
+    const rest = NAV_CATEGORIES.reduce((a, c) => a.concat(c.tabs), []).filter(t => !frontTabs.has(t));
+    return front.concat([{ id: 'more', label: 'More', tabs: ['more'].concat(rest) }]);
+  }
+  function tabLabel(t) { return (SIMPLE_NAV && (canEdit() || IS_BOARD) && SIMPLE_LABELS[t]) || TAB_LABELS[t]; }
   const TAB_LABELS = {
-    home: 'Home', upnext: 'Up Next', feed: 'Team Feed',
+    more: 'More', home: 'Home', upnext: 'Up Next', feed: 'Team Feed',
     schedule: 'Schedule', practices: 'Practices', fields: 'Field Time', calendar: 'My Calendar', gamechanger: 'GameChanger',
     roster: 'Roster', standings: 'Standings', seeding: 'Seeding', stats: 'Stats', archive: 'History', fallSchedule: 'Fall Schedule', depth: 'Depth Chart', lineups: 'Lineups', duty: 'Snack Duty', signup: 'Sign-Up', equipment: 'Equipment', signals: 'Signal Library', access: 'Team Access',
     league: 'League', rules: 'Rules', pitching: 'Pitching', coaching: 'Coaching', situations: 'Situations', leagueEvents: 'League Events', catalog: 'Practice Catalog', dataAdmin: 'Data Admin',
@@ -627,7 +656,7 @@
   const NOT_REAL_NAV_TABS = new Set(['team', 'gamePreview']);
 
   function categoryFor(tabName) {
-    const cat = NAV_CATEGORIES.find(c => c.tabs.includes(tabName));
+    const cat = navCats().find(c => c.tabs.includes(tabName));
     return cat ? cat.id : activeCategory; // belongs to no category -- keep whatever was active
   }
   function visibleTabsFor(cat) {
@@ -637,7 +666,7 @@
   // A category with zero visible tabs for this role (Coaching, for a
   // non-coach) shouldn't show a pill at all -- not just skip its sub-row.
   function visibleCategories() {
-    return NAV_CATEGORIES.filter(c => visibleTabsFor(c).length > 0);
+    return navCats().filter(c => visibleTabsFor(c).length > 0);
   }
   function renderNav(activeTabName) {
     activeCategory = categoryFor(activeTabName);
@@ -649,7 +678,7 @@
     scrollActiveTabIntoView(navCatBar, '.navCatBtn.active');
     navCatBar.querySelectorAll('[data-cat]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const cat = NAV_CATEGORIES.find(c => c.id === btn.dataset.cat);
+        const cat = navCats().find(c => c.id === btn.dataset.cat);
         switchTab(visibleTabsFor(cat)[0]);
       });
     });
@@ -658,6 +687,15 @@
     // A single-tab category (Roster, League) has nothing to pick between --
     // the sub-row would just repeat the category pill right above it, so
     // skip it rather than show a redundant one-button row.
+    // More: its own page is the list, so no sub-row there; on a tab
+    // opened from it, one button back to the list beside the tab's name.
+    if (activeCat.id === 'more') {
+      if (activeTabName === 'more' || !visTabs.includes(activeTabName)) { tabBarEl.style.display = 'none'; tabBarEl.innerHTML = ''; return; }
+      tabBarEl.style.display = '';
+      tabBarEl.innerHTML = `<button class="tabBtn" data-tab="more">&lsaquo; More</button><button class="tabBtn active" data-tab="${activeTabName}">${tabLabel(activeTabName)}</button>`;
+      tabBarEl.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      return;
+    }
     if (visTabs.length <= 1) {
       tabBarEl.style.display = 'none';
       tabBarEl.innerHTML = '';
@@ -665,7 +703,7 @@
     }
     tabBarEl.style.display = '';
     tabBarEl.innerHTML = visTabs.map(t =>
-      `<button class="tabBtn ${t === activeTabName ? 'active' : ''}" data-tab="${t}">${TAB_LABELS[t]}</button>`
+      `<button class="tabBtn ${t === activeTabName ? 'active' : ''}" data-tab="${t}">${tabLabel(t)}</button>`
     ).join('');
     scrollActiveTabIntoView(tabBarEl);
     tabBarEl.querySelectorAll('[data-tab]').forEach(btn => {
@@ -1239,7 +1277,21 @@
     return el;
   }
 
+  // More: everything this role can open that isn't up front, grouped the
+  // way the old category bar had it.
+  function renderMore() {
+    const el = document.getElementById('tab-more');
+    const moreCat = navCats().find(c => c.id === 'more');
+    const open = new Set(moreCat ? visibleTabsFor(moreCat) : []);
+    const groups = NAV_CATEGORIES.map(c => ({ label: c.label, tabs: c.tabs.filter(t => open.has(t) && t !== 'more') })).filter(g => g.tabs.length);
+    el.innerHTML = `<div class="moreHead"><h2>More</h2><p class="helpText">Everything else in the app. The things you use every day are up top.</p></div>` +
+      (groups.length ? groups.map(g => `<div class="moreGroup"><div class="sectionLabel">${escapeHtml(g.label)}</div><div class="moreGrid">${g.tabs.map(t => `<button type="button" class="moreItem" data-more-tab="${t}">${escapeHtml(tabLabel(t))}<span aria-hidden="true">&rsaquo;</span></button>`).join('')}</div></div>`).join('')
+        : '<div class="emptyState">Nothing else here yet.</div>');
+    el.querySelectorAll('[data-more-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.moreTab)));
+  }
+
   function renderTab(name) {
+    if (name === 'more') { renderMore(); return; }
     if (name === 'home') window.Homepage.render(document.getElementById('tab-home'), TEAM_ID, { onWatchLive: () => switchTab('gamechanger'), onViewSignups: HIDDEN_TABS.has('signup') ? null : () => switchTab('signup'), onViewStandings: () => switchTab('standings'), canEdit: canEdit(), authorName: SESSION.name });
     else if (name === 'upnext') {
       window.UpNext.render(document.getElementById('tab-upnext'), {
@@ -1350,7 +1402,8 @@
     // The coach's "Share the request link" and the request alerts open #walkup-songs: straight to the Roster's walk-up song buttons.
     // A family lands on Up Next (their team's schedule, alerts and feed);
     // a coach on Home. An alert's tap opens its own tab (sw.js).
-    switchTab(hashTab() || (canEdit() ? 'home' : 'upnext'));
+    // Simple nav: a coach or the board opens on the master schedule.
+    switchTab(hashTab() || (SIMPLE_NAV ? ((canEdit() || IS_BOARD) ? 'fields' : 'upnext') : (canEdit() ? 'home' : 'upnext')));
   }
 
   // Links into the app: phone alerts (sw.js) and the coach's walk-up link.

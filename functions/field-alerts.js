@@ -23,10 +23,15 @@ function requestAlert(req, teams, field) {
     : `${name(teams, req.from)} asks for your ${when(req.want)} at ${fieldName(field)}.`;
   return { to: req.to, payload: { title: 'Field time request', body: body + ' Tap to answer.', tag: 'field-req', url: '#fields' } };
 }
+// A yes now goes pending -> agreed (the other coach) -> accepted (the
+// coordinator's OK); the asking coach hears at each step.
 function answerAlert(before, req, teams, field) {
-  if (!before || before.st !== 'pending' || !req || (req.st !== 'accepted' && req.st !== 'declined')) return null;
+  if (before && before.st === 'pending' && req && req.st === 'agreed') {
+    return { to: req.from, payload: { title: 'Field time: they said yes', body: `${name(teams, req.to)} said yes to ${when(req.want)} at ${fieldName(field)}. It moves once the coordinator OKs it.`, tag: 'field-ans', url: '#fields' } };
+  }
+  if (!before || (before.st !== 'pending' && before.st !== 'agreed') || !req || (req.st !== 'accepted' && req.st !== 'declined')) return null;
   const body = req.st === 'accepted'
-    ? `${name(teams, req.to)} said yes: ${when(req.want)} at ${fieldName(field)} is yours.`
+    ? `${before.st === 'agreed' ? 'The coordinator OK’d it' : name(teams, req.to) + ' said yes'}: ${when(req.want)} at ${fieldName(field)} is yours.`
     : `${name(teams, req.to)} is keeping ${when(req.want)} at ${fieldName(field)}.`;
   return { to: req.from, payload: { title: req.st === 'accepted' ? 'Field time: yes' : 'Field time: no', body, tag: 'field-ans', url: '#fields' } };
 }

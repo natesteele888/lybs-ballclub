@@ -471,6 +471,13 @@ a { color: var(--lybs-blue-bright); }
   transition: color .15s;
 }
 .tabBtn:hover { color: var(--text2); }
+/* More (the simple nav's list of everything not up front) */
+.moreHead h2 { margin: 4px 0 2px; font-size: 20px; }
+.moreGroup { margin-top: 16px; }
+.moreGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 6px; }
+.moreItem { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--card-border); background: var(--card); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+.moreItem span { color: var(--text2); font-size: 20px; line-height: 1; }
+.moreItem:hover { border-color: var(--gold); }
 .tabBtn:active { color: var(--text); background: rgba(var(--overlay-rgb),0.05); }
 .tabBtn.active { color: #fff; border-bottom-color: var(--lybs-blue-bright); text-shadow: 0 0 18px rgba(76,106,235,0.6); }
 :root[data-theme="light"] .tabBtn.active { color: var(--lybs-blue-deep); text-shadow: none; }
