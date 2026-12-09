@@ -153,11 +153,12 @@ textarea.ssInput { resize: vertical; }
 .ssTrade:first-of-type { border-top: 0; padding-top: 4px; }
 .ssTradeFrom { margin: 0 0 8px; }
 .ssTradeRows { display: grid; gap: 6px; margin-bottom: 8px; }
-.ssTradeRow { display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 12px; background: var(--taken); border: 1px solid var(--line); line-height: 1.3; }
+.ssTradeRow { display: grid; grid-template-columns: minmax(74px, max-content) 1fr; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 12px; background: var(--taken); border: 1px solid var(--line); line-height: 1.3; }
 .ssTradeLbl { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
 .ssTradeGive .ssTradeLbl { color: var(--muted); }
 .ssTradeGet { background: var(--open); border-color: var(--open-line); }
 .ssTradeGet .ssTradeLbl { color: var(--open-line); }
+.ssTradeFoot { margin: 0 0 10px; }
 .ssTradeNote { margin: 0 0 10px; color: var(--muted); font-style: italic; }
 .ssMsg { border-top: 1px solid var(--line); padding: 10px 2px; }
 .ssMsgNew { font-weight: 600; }

@@ -38,6 +38,10 @@
   const FS = window.FieldSchedule, A = FS.api, T = FS._test;
   const esc = s => window.escapeHtml(s == null ? '' : String(s));
   const CFG = () => window.SCHEDULE_CONFIG || {};
+  // Nathan, Dec 9: start with just the coaches. GameChanger is the families'
+  // app, so team codes, rosters, family sign-ins and the team feed stay off
+  // until SCHEDULE_CONFIG.families is set to true.
+  const familiesOn = () => !!CFG().families;
   const DAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -70,7 +74,7 @@
   // board only), so the app starts out as just the scheduling app.
   let features = {};
   const FEATURES = 'fieldSched/features';
-  const feedOn = () => !!features.teamFeed;
+  const feedOn = () => familiesOn() && !!features.teamFeed;
 
   // On a phone the Schedule opens on one day at a time (a strip of the
   // week's days on top), with a Week button for the whole grid. The
@@ -118,6 +122,7 @@
   let waitTimer = null;
   function screen(html) { clearTimeout(waitTimer); app.innerHTML = `<main class="ssSignIn"><img src="assets/images/lybs-icon.png" alt="" class="ssCrest" width="72" height="72">${html}</main>`; }
   function signInScreen(msg) {
+    if (!familiesOn()) return coachSignIn(msg);
     screen(`
         <h1>Team Schedule</h1>
         <p class="ssLead">Practices, games and team updates for LYBS teams.</p>
@@ -147,11 +152,41 @@
     code.addEventListener('keydown', e => { if (e.key === 'Enter') tryCode(code.value); });
     app.querySelector('[data-go-google]').addEventListener('click', tryGoogle);
   }
+  // Coaches only: each team's coach signs in with their own email (a link or
+  // Google), or the team's coach code; the board with Google.
+  function coachSignIn(msg) {
+    keepCode('');
+    screen(`
+        <h1>Practice Schedule</h1>
+        <p class="ssLead">Book practice times on the LYBS fields. For coaches and the league board.</p>
+        <button class="ssBtn ssBtnBig" data-go-account>Sign in with your email</button>
+        <button class="ssBtn ssBtnGhost ssWide" data-go-google>Continue with Google</button>
+        <p class="ssErr" role="alert">${esc(msg || '')}</p>
+        <details class="ssMore"><summary>Have a coach code instead?</summary>
+          <label class="ssLabel" for="ssCode">Your team’s coach code</label>
+          <input id="ssCode" class="ssInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Coach code">
+          <button class="ssBtn ssWide" data-go-code>Open my team’s schedule</button>
+        </details>
+        <div class="ssOther"><h2>Not an app person?</h2><p>Coaches can send practice times another way. They land in the same schedule.</p>${otherWaysHtml(CFG())}</div>`);
+    const code = app.querySelector('#ssCode');
+    app.querySelector('[data-go-account]').addEventListener('click', () => accountScreen(''));
+    app.querySelector('[data-go-code]').addEventListener('click', () => tryCode(code.value));
+    code.addEventListener('keydown', e => { if (e.key === 'Enter') tryCode(code.value); });
+    app.querySelector('[data-go-google]').addEventListener('click', tryGoogle);
+  }
+  function coachesOnlyScreen(user) {
+    screen(`
+        <h1>This is for coaches</h1>
+        <p class="ssLead">${user && (user.email || user.name) ? `You’re signed in as <b>${esc(user.email || user.name)}</b>, which isn’t set up as a coach yet.` : 'This account isn’t set up as a coach yet.'}</p>
+        <p class="ssMuted">Team schedules for players and families are in GameChanger. Coaches: ask the league to add you to your team.</p>
+        <button class="ssBtn ssBtnGhost ssWide" data-signout>Sign out</button>`);
+    app.querySelector('[data-signout]').addEventListener('click', signOut);
+  }
   // Step 2: sign in, by an emailed link or Google.
   function accountScreen(c, msg) {
     screen(`
         <h1>${c ? 'Sign in to join' : 'Sign in'}</h1>
-        ${c ? `<p class="ssLead">Team code <b class="ssCodeShow">${esc(c)}</b></p>` : '<p class="ssLead">Use the email you joined your team with.</p>'}
+        ${c ? `<p class="ssLead">Team code <b class="ssCodeShow">${esc(c)}</b></p>` : `<p class="ssLead">${familiesOn() ? 'Use the email you joined your team with.' : 'Use the email the league has for you as a coach.'}</p>`}
         <label class="ssLabel" for="ssEmail">Your email</label>
         <input id="ssEmail" class="ssInput" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
         <button class="ssBtn ssBtnBig" data-email-link>Email me a sign-in link</button>
@@ -254,7 +289,8 @@
     const token = await window.googleAuth.getIdToken();
     const teams = await allTeams(token), ids = Object.keys(teams);
     const [isBoard, ...roles] = await Promise.all([window.dbGet(window.boardMemberPath(user.uid), token).catch(() => null)].concat(ids.map(id => window.dbGet(window.accessPath(id, user.uid), token).catch(() => null))));
-    const coachOf = ids.filter((id, i) => roles[i] === 'coach'), famOf = ids.filter((id, i) => roles[i] === 'parent');
+    const coachOf = ids.filter((id, i) => roles[i] === 'coach'), famOf = familiesOn() ? ids.filter((id, i) => roles[i] === 'parent') : [];
+    if (!familiesOn()) { keepCode(''); if (!isBoard && !coachOf.length) return coachesOnlyScreen(user); }
     const code = pendingCode();
     let joinTeam = '';
     if (code) {
@@ -389,11 +425,11 @@
     const m = me(), mt = myTeam();
     const got = await Promise.all([
       m ? A.loadInbox(m) : {},
-      m ? window.dbGet(`joinRequests/${m}`).catch(() => null) : null,
-      m ? window.dbGet(`joinCodesByTeam/${m}`).catch(() => null) : null,
+      m && familiesOn() ? window.dbGet(`joinRequests/${m}`).catch(() => null) : null,
+      m && familiesOn() ? window.dbGet(`joinCodesByTeam/${m}`).catch(() => null) : null,
       mt && feedOn() ? window.dbGet(`teamFeed/${mt}/posts`).catch(() => null) : null,
       who.isBoard ? A.loadInbox(A.LEAGUE_INBOX) : {},
-      mt ? window.dbGet(window.teamPath ? window.teamPath(mt, 'roster') : `teams/${mt}/roster`).catch(() => null) : null,
+      mt && familiesOn() ? window.dbGet(window.teamPath ? window.teamPath(mt, 'roster') : `teams/${mt}/roster`).catch(() => null) : null,
     ]);
     roster = (Array.isArray(got[5]) ? got[5] : Object.values(got[5] || {})).filter(x => x && x.name);
     leagueBox = got[4] || {};
@@ -684,8 +720,8 @@
     const firsts = roster.map(r => String(r.name).trim().split(/\s+/)[0]).filter(Boolean);
     const people = roster.length ? `<button class="ssPeople" data-roster><span class="ssFaces">${roster.slice(0, 4).map(r => `<i>${esc(r.number || String(r.name).trim()[0] || '?')}</i>`).join('')}</span>
         <span class="ssPeopleText"><b>${esc(firsts.slice(0, 2).join(', '))}${firsts.length > 2 ? ` and ${firsts.length - 2} other${firsts.length - 2 === 1 ? '' : 's'}` : ''}</b><span>View the roster</span></span><span class="ssChev" aria-hidden="true">›</span></button>`
-      : (m ? `<button class="ssPeople" data-roster><span class="ssFaces"><i>+</i></span><span class="ssPeopleText"><b>Invite your team</b><span>Share the team code</span></span><span class="ssChev" aria-hidden="true">›</span></button>` : '');
-    const chips = m ? `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Book a time</button><button class="ssChipBtn" data-roster>Invite</button>${feedOn() ? '<button class="ssChipBtn" data-chatgo="team">Post an update</button>' : ''}<button class="ssChipBtn" data-chatgo="coaches">Message coaches</button>`
+      : (m && familiesOn() ? `<button class="ssPeople" data-roster><span class="ssFaces"><i>+</i></span><span class="ssPeopleText"><b>Invite your team</b><span>Share the team code</span></span><span class="ssChev" aria-hidden="true">›</span></button>` : '');
+    const chips = m ? `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Book a time</button>${familiesOn() ? '<button class="ssChipBtn" data-roster>Invite</button>' : ''}${feedOn() ? '<button class="ssChipBtn" data-chatgo="team">Post an update</button>' : ''}<button class="ssChipBtn" data-chatgo="coaches">Message coaches</button>`
       : mt ? `<button class="ssChipBtn ssChipBtnOn" data-ics>Add to my calendar</button>${feedOn() ? '<button class="ssChipBtn" data-chatgo="team">Team updates</button>' : ''}<button class="ssChipBtn" data-tab="week">Field</button>`
       : `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Field</button><button class="ssChipBtn" data-chatgo="coaches">Notes and swaps</button>`;
     const post = mt && feedOn() ? Object.keys(posts || {}).map(id => posts[id]).filter(p => p && p.ok && (p.text || p.photo)).sort((a, b) => (b.ok || b.at || 0) - (a.ok || a.at || 0))[0] : null;
@@ -703,7 +739,7 @@
         <div class="ssCrestRing"><img src="assets/images/lybs-icon.png" alt="LYBS"></div>
         <h1 class="ssTeamName">${esc(title)}</h1>
         <p class="ssTeamSub">${esc(sub)}${sub ? ' · ' : ''}<span class="ssLiveDot" title="Changes show up here as they happen">Live</span></p>
-        <div class="ssHeroBtns"><button class="ssPill" data-tab="events">Schedule</button>${mt ? '<button class="ssPill ssPillOn" data-roster>View roster</button>' : '<button class="ssPill ssPillOn" data-tab="week">Field</button>'}</div>
+        <div class="ssHeroBtns"><button class="ssPill" data-tab="events">Schedule</button>${mt && familiesOn() ? '<button class="ssPill ssPillOn" data-roster>View roster</button>' : '<button class="ssPill ssPillOn" data-tab="week">Field</button>'}</div>
         ${people}
       </section>
       <div class="ssChipRow">${chips}</div>
@@ -757,7 +793,7 @@
     const team = coach ? (st.teams[m] || {}) : {};
     const pages = [
       coach && { id: 'name', title: team.nick ? 'Team name' : 'Name your team', sub: team.nick || 'Not named yet', hot: !team.nick, html: () => teamNameHtml(m) },
-      coach && { id: 'code', title: 'Team code', sub: teamCode || 'None yet', html: () => `<section class="ssCard">
+      coach && familiesOn() && { id: 'code', title: 'Team code', sub: teamCode || 'None yet', html: () => `<section class="ssCard">
         <h2>Team code</h2>
         ${teamCode ? `<div class="ssBigCode">${esc(teamCode)}</div>
           <p class="ssMuted">Players and families type this on this page, sign in with their email and say who they are. You let them in on the Team page.</p>
@@ -775,7 +811,7 @@
       coach && { id: 'ways', title: 'Other ways in', sub: 'Email or a spreadsheet', html: () => `<section class="ssCard ssOther"><h2>Other ways to send in times</h2>${otherWaysHtml(CFG())}</section>` },
       { id: 'look', title: 'Light or dark', sub: { light: 'Light', dark: 'Dark', auto: 'Match my phone' }[themePick()], html: () => `<section class="ssCard"><h2>Light or dark</h2><p class="ssMuted">Pick how this page looks on this phone.</p>
         <div class="ssLookBtns">${[['light', 'Light', SUN], ['dark', 'Dark', MOON], ['auto', 'Match my phone', MORE_ICONS.look ? `<svg class="ssThemeIcon" viewBox="0 0 24 24" aria-hidden="true">${MORE_ICONS.look}</svg>` : '']].map(([v, l, ic]) => `<button class="ssLookBtn ${themePick() === v ? 'ssLookOn' : ''}" data-theme-set="${v}" aria-pressed="${themePick() === v}">${ic}<span>${l}</span></button>`).join('')}</div></section>` },
-      who.isBoard && { id: 'feed', title: 'Team feed', sub: feedOn() ? 'On' : 'Off', html: () => `<section class="ssCard"><h2>Team feed</h2>
+      who.isBoard && familiesOn() && { id: 'feed', title: 'Team feed', sub: feedOn() ? 'On' : 'Off', html: () => `<section class="ssCard"><h2>Team feed</h2>
         <p class="ssMuted">Posts with photos, likes and comments for each team. Coaches OK what families post. While it’s off, this is just the scheduling app.</p>
         <div class="ssSwitchRow"><span>Team feed for every team</span><button class="ssSwitch ${feedOn() ? 'ssSwitchOn' : ''}" role="switch" aria-checked="${feedOn()}" aria-label="Team feed" data-feedswitch></button></div>
         <p class="ssMuted ssSmall">${feedOn() ? 'On. Every team sees its feed in Chat.' : 'Off. Nobody sees a feed, and nothing already posted is deleted.'}</p></section>` },
@@ -1048,6 +1084,11 @@
   function msgsHtml(m, toAnswer, toOk) {
     const s = st.settings;
     const when = key => { const sl = T.slotAt(st.slots, key); return key ? T.fmtKey(key, s, sl) : ''; };
+    // Every trade reads the same way: one row for each side, not a sentence.
+    const trade = (top, rows, note, foot, btns) => `<div class="ssTrade">
+          <p class="ssTradeFrom">${top}</p>
+          <div class="ssTradeRows">${rows.filter(Boolean).map(([lbl, key, get]) => `<div class="ssTradeRow ${get ? 'ssTradeGet' : 'ssTradeGive'}"><span class="ssTradeLbl">${esc(lbl)}</span><span>${two(key)}</span></div>`).join('')}</div>
+          ${note ? `<p class="ssTradeNote">“${esc(note)}”</p>` : ''}${foot ? `<p class="ssMuted ssSmall ssTradeFoot">${foot}</p>` : ''}${btns ? `<div class="ssReqBtns">${btns}</div>` : ''}</div>`;
     const two = key => { const w = when(key), i = w.indexOf(', '); return i > 0 ? `<b>${esc(w.slice(0, i))}</b><br>${esc(w.slice(i + 2))}` : `<b>${esc(w)}</b>`; };
     const reqs = Object.entries(st.requests || {});
     const asked = m ? reqs.filter(([, r]) => r && (r.st === 'pending' || r.st === 'agreed') && r.from === m) : [];
@@ -1058,8 +1099,9 @@
     const toBoard = who.isBoard ? Object.entries(leagueBox).filter(([, n]) => n).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 30) : [];
     return `
       ${toOk.length ? `<section class="ssCard ssCardHot"><h2>Waiting for your OK</h2><p class="ssMuted">Both coaches said yes. Nothing moves until you OK it.</p>
-        ${toOk.map(([rid, r]) => `<div class="ssReq"><div>${r.give ? `Swap ${esc(tname(r.from))}’s <b>${esc(when(r.give))}</b> for ${esc(tname(r.to))}’s <b>${esc(when(r.want))}</b>` : `Give ${esc(tname(r.to))}’s <b>${esc(when(r.want))}</b> to ${esc(tname(r.from))}`}${r.note ? `<div class="ssMuted">“${esc(r.note)}”</div>` : ''}</div>
-          <div class="ssReqBtns"><button class="ssBtn" data-approve="${esc(rid)}">OK it</button><button class="ssBtn ssBtnGhost" data-turndown="${esc(rid)}">Turn down</button></div></div>`).join('')}</section>` : ''}
+        ${toOk.map(([rid, r]) => trade(`<b>${esc(tname(r.from))}</b> and <b>${esc(tname(r.to))}</b> agreed to ${r.give ? 'trade' : 'hand over a time'}`,
+          [r.give && [`${tname(r.from)} gives`, r.give, false], [`${tname(r.to)} gives`, r.want, !r.give]], r.note, '',
+          `<button class="ssBtn" data-approve="${esc(rid)}">OK it</button><button class="ssBtn ssBtnGhost" data-turndown="${esc(rid)}">Turn down</button>`)).join('')}</section>` : ''}
       ${toAnswer.length ? `<section class="ssCard ssCardHot"><h2>${toAnswer.length > 1 ? 'Trades for you' : (toAnswer[0][1].give ? 'Trade offer' : 'Time request')}</h2>
         ${toAnswer.map(([rid, r]) => `<div class="ssTrade">
           <p class="ssTradeFrom"><b>${esc(tname(r.from))}</b> ${r.give ? 'wants to trade' : 'asks for your time'}</p>
@@ -1071,8 +1113,12 @@
           <div class="ssReqBtns"><button class="ssBtn" data-accept="${esc(rid)}">${r.give ? 'Trade' : 'Give it'}</button><button class="ssBtn ssBtnGhost" data-decline="${esc(rid)}">No thanks</button></div></div>`).join('')}
         <p class="ssMuted ssSmall">The league coordinator OKs it, then the times move.</p></section>` : ''}
       ${asked.length || waitingOk.length ? `<section class="ssCard"><h2>Waiting</h2>
-        ${asked.map(([rid, r]) => `<div class="ssReq"><div>${r.st === 'agreed' ? `${esc(tname(r.to))} said yes to <b>${esc(when(r.want))}</b>. Waiting on the coordinator.` : `You asked ${esc(tname(r.to))} for <b>${esc(when(r.want))}</b>.`}</div><div class="ssReqBtns"><button class="ssBtn ssBtnGhost" data-withdraw="${esc(rid)}">Cancel</button></div></div>`).join('')}
-        ${waitingOk.map(([, r]) => `<div class="ssReq"><div>You said yes to ${esc(tname(r.from))} for <b>${esc(when(r.want))}</b>. Waiting on the coordinator.</div></div>`).join('')}</section>` : ''}
+        ${asked.map(([rid, r]) => trade(`${r.give ? 'Your trade with' : 'You asked'} <b>${esc(tname(r.to))}</b>`,
+          [r.give && ['You give', r.give, false], ['You get', r.want, true]], r.note,
+          r.st === 'agreed' ? `${esc(tname(r.to))} said yes. The coordinator OKs it next.` : `Waiting on ${esc(tname(r.to))}.`,
+          `<button class="ssBtn ssBtnGhost" data-withdraw="${esc(rid)}">Cancel</button>`)).join('')}
+        ${waitingOk.map(([, r]) => trade(`${r.give ? 'Your trade with' : 'Giving a time to'} <b>${esc(tname(r.from))}</b>`,
+          [['You give', r.want, false], r.give && ['You get', r.give, true]], r.note, 'You said yes. The coordinator OKs it next.', '')).join('')}</section>` : ''}
       <section class="ssCard">
         <h2>Send a note</h2>
         <label class="ssLabel" for="ssTo">To</label>
@@ -1521,7 +1567,7 @@
   async function boot() {
     app = document.getElementById('app');
     // The test copy sets who itself (window.__ssTestWho).
-    if (window.__ssTestWho) { const w = window.__ssTestWho(); if (w) { who = w; return start(); } }
+    if (window.__ssTestWho) { const w = window.__ssTestWho(); if (w) { who = w; if (!familiesOn() && !w.isCoach && !w.isBoard) return coachesOnlyScreen({ name: w.name }); return start(); } }
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
     if (saved && saved.kind === 'coach' && saved.teamId && window.hasGateSession && window.hasGateSession()) {
