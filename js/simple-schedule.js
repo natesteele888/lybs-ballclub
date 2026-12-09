@@ -539,6 +539,19 @@
   /* ---------- My team ----------
      A coach: who's waiting to join, the team code to hand out, what's
      booked, nights off. A player or family: the team's calendar. */
+  // The league makes the team (its sport and age, like "10U Softball");
+  // the coach picks the team's own name, like "Pixies".
+  function teamNameHtml(m) {
+    const t = st.teams[m] || {}, div = t.division || '';
+    return `<section class="ssCard ${t.nick ? '' : 'ssCardHot'}">
+      <h2>${t.nick ? 'Team name' : 'Name your team'}</h2>
+      ${div ? `<p class="ssMuted ssSmall">Division: <b>${esc(div)}</b> (set by the league)</p>` : ''}
+      <label class="ssLabel" for="ssNick">Your team’s name</label>
+      <input id="ssNick" class="ssInput" maxlength="24" autocomplete="off" placeholder="Pixies" value="${esc(t.nick || '')}">
+      <p class="ssMuted ssSmall">Everyone sees it as “${esc(div ? div + ' ' : '')}<span data-nickshow>${esc(t.nick || 'Pixies')}</span>”. Letters, numbers and spaces.</p>
+      <button class="ssBtn ssWide" data-savenick>Save the name</button>
+    </section>`;
+  }
   function mineHtml(m, coach) {
     const t = today();
     const list = T.flatSlots(st.slots).filter(x => x.date >= t && T.involves(x, m)).sort((a, b) => a.key.localeCompare(b.key));
@@ -549,6 +562,7 @@
         ${joins.map(r => `<div class="ssReq"><div><b>${esc(r.name)}</b> · ${esc(relWord(r.rel))}${r.player ? ` <span class="ssMuted">(${esc(r.player)})</span>` : ''}<div class="ssMuted">${esc(r.email)}</div></div>
           <div class="ssReqBtns"><button class="ssBtn" data-letin="${esc(r.uid)}">Let in</button><button class="ssBtn ssBtnGhost" data-notnow="${esc(r.uid)}">Not now</button></div></div>`).join('')}
         <p class="ssMuted">Only let in people you know are on the team.</p></section>` : ''}
+      ${coach ? teamNameHtml(m) : ''}
       ${alertsHtml(m, coach)}
       <section class="ssCard">
         <h2>Coming up for ${esc(tname(m))}</h2>
@@ -797,6 +811,15 @@
     on('[data-approve]', b => busy(b, async () => { await A.approve(view.fieldId, b.dataset.approve, opts()); await reload(); }));
     on('[data-turndown]', b => busy(b, async () => { await A.turnDown(view.fieldId, b.dataset.turndown, opts()); await reload(); }));
     on('[data-offday]', b => { b.classList.toggle('ssDayOff'); b.setAttribute('aria-pressed', b.classList.contains('ssDayOff')); });
+    const nickIn = app.querySelector('#ssNick');
+    if (nickIn) nickIn.addEventListener('input', () => { const sh = app.querySelector('[data-nickshow]'); if (sh) sh.textContent = nickIn.value.trim() || 'Pixies'; });
+    on('[data-savenick]', b => busy(b, async () => {
+      const m = me(); if (!m) return;
+      const why = await A.renameTeam(view.fieldId, m, nickIn ? nickIn.value : '', opts());
+      if (why) { window.showToast(why); return; }
+      await reload();
+      window.showToast(`Saved. Your team is ${tname(m)}.`, 'info');
+    }));
     on('[data-saveoff]', b => busy(b, async () => {
       const m = me(), days = {};
       app.querySelectorAll('.ssDayOff[data-offday]').forEach(x => { days[x.dataset.offday] = true; });

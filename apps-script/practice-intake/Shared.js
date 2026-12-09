@@ -86,7 +86,12 @@ window.window = window;
                                     practiceDoneLate, lateFrom, practicesPerWeek, minPractices,
                                     planTeams, blackouts[], placeholder,
                                     blocks{0..6:[{start, end, kind: any|practice|game}]}}
-     teams/{fieldId}/{teamId}      {name, division, color}
+     teams/{fieldId}/{teamId}      {name, division, color, nick}
+                                   name and division are the league's (a team
+                                   slot, e.g. "10U Softball team 1"); nick is
+                                   the name the team's coach picks ("Pixies"),
+                                   shown as "10U Softball Pixies". Only that
+                                   team's coach (or the board) can set nick.
      slots/{fieldId}/{date}/{HHMM} {team, kind, oppTeam, opp, mins, note, locked, req, at, by}
                                    (mins: a practice's length; it starts at the block's start.
                                     team is the home team; oppTeam is the visiting field team,
@@ -294,6 +299,26 @@ window.window = window;
   }
 
   // A team's short code for tight spaces: "10U Blue" -> "10UB", "Rays" -> "RAY".
+  // A coach-picked team name: letters, numbers, spaces and ' & . -, up to
+  // 24 characters (the database rules check the same thing).
+  const NICK_RE = /^[A-Za-z0-9][A-Za-z0-9 '&.-]{0,23}$/;
+  const cleanNick = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+  // The league's team slots with the coach's name on top: name becomes
+  // "10U Softball Pixies" (the slot's own name stays in slotName), and the
+  // short label for the grid comes from the coach's name.
+  function withNicks(teams) {
+    Object.keys(teams || {}).forEach(id => {
+      const t = teams[id];
+      if (!t || typeof t !== 'object') return;
+      const nick = cleanNick(t.nick);
+      if (!nick || !NICK_RE.test(nick)) return;
+      if (t.slotName == null) t.slotName = t.name || '';
+      t.name = `${t.division ? t.division + ' ' : ''}${nick}`;
+      const w = nick.split(' ').filter(Boolean);
+      t.short = (w.length > 1 ? w.map(x => x[0]).join('').slice(0, 4) : w[0].slice(0, 5)).toUpperCase();
+    });
+    return teams;
+  }
   function shortName(state, id) {
     const t = state.teams[id];
     if (!t) return String(id || '?').slice(0, 4);
@@ -850,7 +875,7 @@ window.window = window;
       window.dbGet(path.settings(fieldId)), window.dbGet(path.teams(fieldId)), window.dbGet(path.slots(fieldId)),
       window.dbGet(path.requests(fieldId)), window.dbGet(path.log(fieldId)), window.dbGet(path.unavailAll()).catch(() => null),
     ]);
-    const state = { settings: mergeSettings(settings), teams: teams || {}, slots: slots || {}, requests: requests || {}, log: log || {}, unavail: unavail || {} };
+    const state = { settings: mergeSettings(settings), teams: withNicks(teams || {}), slots: slots || {}, requests: requests || {}, log: log || {}, unavail: unavail || {} };
     cache[fieldId] = state;
     return state;
   }
@@ -1310,7 +1335,7 @@ window.window = window;
     return `<span class="fsSetBlock"><input type="time" value="${esc(fromHHMM(b.start))}" data-b="start"><span>to</span><input type="time" value="${esc(fromHHMM(b.end))}" data-b="end">${kindSel}<button class="btn btnTiny btnGhost" data-del-block aria-label="Remove block">×</button></span>`;
   }
   function teamRow(id, t) {
-    return `<div class="fsTeamRow"><input data-t="name" placeholder="Team name" value="${esc(t.name || '')}"><input data-t="id" placeholder="team id" value="${esc(id)}" ${id ? 'readonly' : ''}><input data-t="division" placeholder="Division" value="${esc(t.division || '')}"><input data-t="gcName" placeholder="GameChanger name" title="The team’s name in the GameChanger Organization, for the games export" value="${esc(t.gcName || '')}"><input data-t="cbCode" placeholder="Crossbar upload code" title="The team’s Upload Code in Crossbar (Scheduler > Upload), for the website export" value="${esc(t.cbCode || '')}"><input type="color" data-t="color" value="${esc(t.color || '#2E52E8')}"><button class="btn btnTiny btnGhost" data-del-team aria-label="Remove team">×</button></div>`;
+    return `<div class="fsTeamRow"><input data-t="name" placeholder="Team name" value="${esc(t.slotName != null ? t.slotName : (t.name || ''))}" ${t.nick ? `title="The coach named this team ${esc(t.nick)}"` : ''}><input data-t="id" placeholder="team id" value="${esc(id)}" ${id ? 'readonly' : ''}><input data-t="division" placeholder="Division" value="${esc(t.division || '')}"><input data-t="gcName" placeholder="GameChanger name" title="The team’s name in the GameChanger Organization, for the games export" value="${esc(t.gcName || '')}"><input data-t="cbCode" placeholder="Crossbar upload code" title="The team’s Upload Code in Crossbar (Scheduler > Upload), for the website export" value="${esc(t.cbCode || '')}"><input type="color" data-t="color" value="${esc(t.color || '#2E52E8')}"><button class="btn btnTiny btnGhost" data-del-team aria-label="Remove team">×</button></div>`;
   }
 
   /* ---------- Actions ---------- */
@@ -1743,7 +1768,8 @@ window.window = window;
         const id = slug(row.querySelector('[data-t="id"]').value), name = row.querySelector('[data-t="name"]').value.trim();
         if (!id && !name) return;
         if (!id || !name) { bad = 'Each team needs a name and an id.'; return; }
-        teams[id] = clean({ name: name.slice(0, 40), division: row.querySelector('[data-t="division"]').value.trim().slice(0, 40), gcName: row.querySelector('[data-t="gcName"]').value.trim().slice(0, 60), cbCode: row.querySelector('[data-t="cbCode"]').value.trim().slice(0, 40), color: row.querySelector('[data-t="color"]').value });
+        const had = ((cache[fieldId] || {}).teams || {})[id] || {};
+        teams[id] = clean({ name: name.slice(0, 40), nick: had.nick && NICK_RE.test(cleanNick(had.nick)) ? cleanNick(had.nick) : '', division: row.querySelector('[data-t="division"]').value.trim().slice(0, 40), gcName: row.querySelector('[data-t="gcName"]').value.trim().slice(0, 60), cbCode: row.querySelector('[data-t="cbCode"]').value.trim().slice(0, 40), color: row.querySelector('[data-t="color"]').value });
       });
       if (bad) { window.showToast(bad); return; }
       const removed = Object.keys(state.teams).filter(id => !teams[id]);
@@ -1795,7 +1821,7 @@ window.window = window;
       await Promise.all(Object.keys(fields).filter(id => fields[id].live).map(async fid => {
         const [settings, teams, slots] = await Promise.all([window.dbGet(path.settings(fid)), window.dbGet(path.teams(fid)), window.dbGet(path.slots(fid))]);
         if (!teams || !teams[teamId]) return;
-        const st = { settings: mergeSettings(settings), teams, slots: slots || {} };
+        const st = { settings: mergeSettings(settings), teams: withNicks(teams), slots: slots || {} };
         flatSlots(st.slots).filter(x => x.date >= (from || '') && involves(x, teamId)).forEach(x => {
           // closed: the league closed that night after it was booked (a
           // blackout or a closed weekday), so families see it's off.
@@ -1850,6 +1876,21 @@ window.window = window;
   // coach of a team on the field write a new message to any team's inbox.
   // to === LEAGUE_INBOX sends it to the league coordinator (the board),
   // whose Messages read that inbox; only the board can read it.
+  // The team's coach names their team. '' takes the name off (back to the
+  // league's slot name). Returns '' when saved, or why not.
+  async function renameTeam(fieldId, teamId, nick, opts) {
+    const v = cleanNick(nick);
+    if (v && !NICK_RE.test(v)) return 'Use letters, numbers and spaces, up to 24 characters.';
+    const state = await loadField(fieldId);
+    const t = state.teams[teamId];
+    if (!t) return 'That team isn’t on this field.';
+    const before = t.name;
+    try { await window.dbPut(`${path.teams(fieldId)}/${teamId}/nick`, v || null); } catch (e) { return 'That didn’t save. Try again.'; }
+    const after = v ? `${t.division ? t.division + ' ' : ''}${v}` : (t.slotName || t.name);
+    if (after !== before) await window.dbUpdate({ [path.logItem(fieldId, newId('l'))]: { text: `${before} is now ${after}.`, team: teamId, at: nowStamp() } }).catch(() => {});
+    await loadField(fieldId);
+    return '';
+  }
   async function sendNote(fieldId, from, to, text, opts) {
     const state = await loadField(fieldId), now = nowStamp();
     const who = from ? teamName(state, from) : 'The league';
@@ -1862,7 +1903,7 @@ window.window = window;
     return true;
   }
   const api = {
-    loadFields, loadField, loadInbox, savePlan, sendNote, LEAGUE_INBOX,
+    loadFields, loadField, loadInbox, savePlan, sendNote, LEAGUE_INBOX, renameTeam, NICK_RE,
     book: (f, key, team, mins, note, opts) => onField(f, () => book(key, team, 'practice', {}, note, null, opts, mins)),
     release: (f, key, opts) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? release(key, slot, opts) : false; }),
     ask: (f, key, me, give, note, opts, why) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? ask(key, slot, me, give, note, opts, why) : false; }),
@@ -1878,7 +1919,7 @@ window.window = window;
   window.FieldSchedule = {
     api,
     render, unreadCount, teamBookings, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, GC_COLUMNS,
-    _test: { practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
+    _test: { withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();
 
@@ -1934,6 +1975,10 @@ window.window = window;
     const ids = Object.keys(state.teams || {});
     const exact = ids.find(id => id === String(word).trim() || norm(teamName(state, id)) === w);
     if (exact) return exact;
+    // The league's own slot name ("10U Softball team 1") or the coach's
+    // name alone ("Pixies") still find a team the coach has named.
+    const alias = ids.filter(id => { const t = state.teams[id] || {}; return (t.slotName && norm(t.slotName) === w) || (t.nick && norm(t.nick) === w); });
+    if (alias.length === 1) return alias[0];
     const words = w.split(' ').sort().join(' ');
     const hits = ids.filter(id => norm(teamName(state, id)).split(' ').sort().join(' ') === words);
     return hits.length === 1 ? hits[0] : '';

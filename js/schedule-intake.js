@@ -50,6 +50,10 @@
     const ids = Object.keys(state.teams || {});
     const exact = ids.find(id => id === String(word).trim() || norm(teamName(state, id)) === w);
     if (exact) return exact;
+    // The league's own slot name ("10U Softball team 1") or the coach's
+    // name alone ("Pixies") still find a team the coach has named.
+    const alias = ids.filter(id => { const t = state.teams[id] || {}; return (t.slotName && norm(t.slotName) === w) || (t.nick && norm(t.nick) === w); });
+    if (alias.length === 1) return alias[0];
     const words = w.split(' ').sort().join(' ');
     const hits = ids.filter(id => norm(teamName(state, id)).split(' ').sort().join(' ') === words);
     return hits.length === 1 ? hits[0] : '';

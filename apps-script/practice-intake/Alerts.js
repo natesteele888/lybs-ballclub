@@ -57,6 +57,7 @@ async function sendAlerts_() {
   const names = {}, logs = [];
   for (const f of Object.keys(fields)) {
     const teams = (await window.dbGet(`fieldSched/teams/${f}`)) || {};
+    window.FieldSchedule._test.withNicks(teams); // the coach's team name, if they picked one
     Object.keys(teams).forEach(id => { names[id] = (teams[id] && teams[id].name) || names[id] || id; });
     const log = (await window.dbGet(`fieldSched/log/${f}`)) || {};
     Object.keys(log).forEach(id => logs.push(log[id]));

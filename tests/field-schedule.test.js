@@ -243,4 +243,16 @@ assert.ok(T.blocksFor(closed, '2099-04-11').length, 'other nights stay open');
 assert.strictEqual(T.closedWhy(Object.assign({}, settings, { blackouts: ['2099-04-11'] }), '2099-04-11'), 'Field closed');
 assert.ok(T.wetDay({ precip: 70, code: 3 }) && T.wetDay({ precip: 10, code: 95 }) && !T.wetDay({ precip: 30, code: 61 }), 'a rainout heads-up from 60% rain or a storm');
 
+// Team names: the league's slot keeps its division; the coach's name goes on top.
+{
+  const tm = T.withNicks({ a: { name: '10U Softball team 1', division: '10U Softball', nick: 'Pixies' }, b: { name: '10U Softball team 2', division: '10U Softball', nick: 'Black Angels' }, c: { name: '8U Blue', division: '8U Softball' }, d: { name: 'X', division: '8U', nick: '<script>' } });
+  assert.strictEqual(tm.a.name, '10U Softball Pixies');
+  assert.strictEqual(tm.a.slotName, '10U Softball team 1');
+  assert.strictEqual(tm.a.short, 'PIXIE');
+  assert.strictEqual(tm.b.short, 'BA');
+  assert.strictEqual(tm.c.name, '8U Blue', 'an unnamed team keeps the league name');
+  assert.strictEqual(tm.d.name, 'X', 'a bad name is ignored');
+  assert.ok(FS.api.NICK_RE.test('Black Angels') && !FS.api.NICK_RE.test('') && !FS.api.NICK_RE.test('a'.repeat(25)) && !FS.api.NICK_RE.test('<b>'));
+}
+
 console.log('field-schedule: all checks passed');
