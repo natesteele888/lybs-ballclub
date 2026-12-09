@@ -21,14 +21,18 @@
    minutes: schedule changes and coach updates to families, plus swap
    requests and join requests to coaches.
 
-   Runs in the league's own Google account (info@), in a Google Sheet
-   that account owns, every ten minutes. Setup steps are in README.md.
+   Runs in the league's own Google account (info@) every ten minutes, as a
+   script of its own that nobody else can open or edit. It is NOT inside
+   the Sheet: anyone who can edit a Sheet can change the script inside it,
+   and this script runs with info@'s mail and the league database. It
+   opens the Sheet by its id (SHEET_ID). Setup steps are in README.md.
 
    Coaches tab: Team | Coach name | Email | Email me messages (Yes/No).
    Coaches' names and addresses live only in that Sheet, never in this
    repository.
 
    Script properties (Project Settings > Script properties):
+     SHEET_ID          the coaches' Sheet (the long id in its address)
      FIREBASE_DB_URL   the league database address
      PRACTICE_ADDRESS  the address coaches email (an alias of info@ is fine)
      SCHEDULE_LINK     the Team Schedule page, on the league's own link
@@ -48,7 +52,7 @@ const SIGNATURE = 'LYBS Field Schedule';
 
 function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k) || ''; }
 function sheet_(name, headers) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(prop_('SHEET_ID'));
   let sh = ss.getSheetByName(name);
   if (!sh) sh = ss.insertSheet(name);
   if (headers && sh.getLastRow() === 0) {

@@ -84,7 +84,7 @@ function Sheet(name) {
   Object.assign(sh, { getLastRow: () => { let n = sh.rows.length; while (n && !(sh.rows[n - 1] || []).some(x => x !== '' && x != null)) n--; return n; }, getRange: (r, c, nr = 1, nc = 1) => Range(sh, r, c, nr, nc), setFrozenRows() {} });
   return sh;
 }
-const SpreadsheetApp = { getActiveSpreadsheet: () => ({ getSheetByName: n => tabs[n] || null, insertSheet: n => (tabs[n] = Sheet(n)) }) };
+const SpreadsheetApp = { openById: id => { assert.strictEqual(id, 'sheet-123', 'opens the Sheet by its id'); return ({ getSheetByName: n => tabs[n] || null, insertSheet: n => (tabs[n] = Sheet(n)) }); } };
 
 /* ---------- Gmail ---------- */
 const sent = [], labels = {};
@@ -104,7 +104,7 @@ const GmailApp = {
 
 /* ---------- Run it ---------- */
 const triggers = [];
-const props = { FIREBASE_DB_URL: 'https://test-db.firebaseio.com', PRACTICE_ADDRESS: 'practice@example.org', SCHEDULE_LINK: 'https://schedule.example.org' };
+const props = { SHEET_ID: 'sheet-123', FIREBASE_DB_URL: 'https://test-db.firebaseio.com', PRACTICE_ADDRESS: 'practice@example.org', SCHEDULE_LINK: 'https://schedule.example.org' };
 const ctx = vm.createContext({
   console, Date, Promise, JSON, Math, Object, Array, String, Number, Set, Map, RegExp, Error, encodeURIComponent, decodeURIComponent,
   UrlFetchApp, SpreadsheetApp, GmailApp,

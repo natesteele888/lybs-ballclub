@@ -425,7 +425,7 @@
             ".validate": "newData.isString() && newData.val().length <= 4096"
           },
           "who": {
-            ".validate": "newData.val() == 'coach' || newData.val() == 'family'"
+            ".validate": "newData.val() == 'family' || (newData.val() == 'coach' && (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach' || root.child('boardMembers').child(auth.uid).val() == true))"
           },
           "at": {
             ".validate": "newData.isNumber()"

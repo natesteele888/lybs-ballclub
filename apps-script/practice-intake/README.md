@@ -52,23 +52,32 @@ them into this repository, which is public.
 1. Signed in as the league account (info@), make a new Google Sheet, for
    example "LYBS Practice Schedule". Share it only with the coaches who
    will use it (edit access), so only they can add rows.
-2. In the Sheet: Extensions > Apps Script. Add `Code.js`, `Shared.js`
-   and `Alerts.js` from this folder (as `Code.gs`, `Shared.gs` and
-   `Alerts.gs`), and replace
-   `appsscript.json` (Project Settings > Show "appsscript.json").
+2. Still as info@, make a separate script at script.google.com (New
+   project), named for example "LYBS schedule helper". **Don't** use
+   Extensions > Apps Script inside the Sheet: anyone who can edit a Sheet
+   can change the script inside it, and this script runs with info@'s
+   mail and the league database. Never share this script with anyone.
+   Add `Code.js`, `Shared.js` and `Alerts.js` from this folder (as
+   `Code.gs`, `Shared.gs` and `Alerts.gs`), and replace `appsscript.json`
+   (Project Settings > Show "appsscript.json").
 3. Project Settings > Script properties:
+   - `SHEET_ID`: the Sheet's id, the long string between `/d/` and
+     `/edit` in its address.
    - `FIREBASE_DB_URL`: the league database address (the same value as
      `FIREBASE_DB_URL` in `index.html`).
    - `PRACTICE_ADDRESS`: the address coaches email. A separate alias of
      info@ (for example a "practice@" address) is best. If it's info@
      itself, the script only reads mail with "practice" in the subject.
-   - `SCHEDULE_LINK`: the Practice Schedule page, on a league link (not a
+   - `SCHEDULE_LINK`: the Team Schedule page, on a league link (not a
      personal one).
-4. In the Firebase console for the league project, give info@ access
-   (Project settings > Users and permissions, role Editor), so the script
-   can write to the database. It writes as the league, so it checks every
-   request with the page's own rules before saving.
-5. Run `setUp` once from the editor and allow the permissions it asks
+4. In the Firebase console for the league project, give info@ only the
+   access it needs (Project settings > Users and permissions > Add
+   member, with the roles "Firebase Realtime Database Admin" and
+   "Firebase Cloud Messaging Admin", not Owner or Editor). The script
+   writes as the league, so it checks every request with the page's own
+   rules before saving. info@ should have 2-Step Verification on, since
+   this script can do whatever info@ can.
+5. Run `setUp` once from the script's editor and allow the permissions it asks
    for. That makes the tabs, the two Gmail labels, the ten-minute
    timer and the five-minute alerts timer. Then run `run` once by hand and read the execution log.
 6. Fill in the Coaches tab.
