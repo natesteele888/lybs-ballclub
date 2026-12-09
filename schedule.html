@@ -7,6 +7,7 @@
 <title>LYBS Team Schedule</title>
 <link rel="icon" href="assets/images/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/images/icon-192.png">
+<link rel="manifest" href="schedule.webmanifest">
 <!-- Practice Schedule: the simple, scheduling-only page for coaches (board
      ask, Dec 8 2026). Same schedule and rules as the Coaches app's Field
      Time tab; see js/simple-schedule.js. -->
@@ -17,17 +18,22 @@
   window.FIREBASE_AUTH_DOMAIN = 'lybs-ballclub.firebaseapp.com';
   // The other ways in. Filled in when the league's sheet and email are set up
   // (apps-script/practice-intake/README.md); blank shows plain wording.
-  window.SCHEDULE_CONFIG = { email: '', sheetUrl: '' };
+  // push: phone alerts (js/schedule-alerts.js). From the Firebase console:
+  // vapidKey = Project settings > Cloud Messaging > Web Push certificates;
+  // senderId and appId = the web app's config. Blank means "coming soon".
+  window.SCHEDULE_CONFIG = { email: '', sheetUrl: '', push: { vapidKey: '', senderId: '', appId: '' } };
 </script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/11.2.0/firebase-app-compat.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/11.2.0/firebase-auth-compat.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/11.2.0/firebase-messaging-compat.min.js"></script>
 <script defer src="js/util.js?v=199"></script>
 <script defer src="js/backend.js?v=210"></script>
 <script defer src="js/team-registry.js?v=195"></script>
 <script defer src="js/cloud-auth.js?v=209"></script>
 <script defer src="js/google-auth.js?v=211"></script>
 <script defer src="js/field-schedule.js?v=10"></script>
-<script defer src="js/simple-schedule.js?v=2"></script>
+<script defer src="js/schedule-alerts.js?v=1"></script>
+<script defer src="js/simple-schedule.js?v=3"></script>
 </head>
 <body>
 <div id="app"><div class="ssLoading">Loading…</div></div>

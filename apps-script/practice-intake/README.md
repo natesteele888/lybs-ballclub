@@ -24,6 +24,14 @@ Nothing here is running yet. It goes live only on Nathan's yes.
   the Coaches tab gets an email when another coach or the league sends
   their team a note.
 
+- **Phone alerts:** anyone on a team who turns on "Phone alerts" under
+  My team on the Team Schedule page gets a phone alert when their team's
+  schedule changes or the coach posts an update. Coaches also get one for
+  a swap request or note from another coach and when someone asks to
+  join. `Alerts.js` looks every five minutes and puts several changes
+  into one alert. On an iPhone, alerts only work after the page is added
+  to the Home Screen (Share > Add to Home Screen).
+
 Email from an address that isn't on the Coaches tab gets no reply. The
 script labels it "Practice schedule/For the coordinator" for a person to
 read.
@@ -44,8 +52,9 @@ them into this repository, which is public.
 1. Signed in as the league account (info@), make a new Google Sheet, for
    example "LYBS Practice Schedule". Share it only with the coaches who
    will use it (edit access), so only they can add rows.
-2. In the Sheet: Extensions > Apps Script. Add `Code.js` and `Shared.js`
-   from this folder (as `Code.gs` and `Shared.gs`), and replace
+2. In the Sheet: Extensions > Apps Script. Add `Code.js`, `Shared.js`
+   and `Alerts.js` from this folder (as `Code.gs`, `Shared.gs` and
+   `Alerts.gs`), and replace
    `appsscript.json` (Project Settings > Show "appsscript.json").
 3. Project Settings > Script properties:
    - `FIREBASE_DB_URL`: the league database address (the same value as
@@ -60,14 +69,20 @@ them into this repository, which is public.
    can write to the database. It writes as the league, so it checks every
    request with the page's own rules before saving.
 5. Run `setUp` once from the editor and allow the permissions it asks
-   for. That makes the tabs, the two Gmail labels and the ten-minute
-   timer. Then run `run` once by hand and read the execution log.
+   for. That makes the tabs, the two Gmail labels, the ten-minute
+   timer and the five-minute alerts timer. Then run `run` once by hand and read the execution log.
 6. Fill in the Coaches tab.
 7. On `schedule.html`, set `SCHEDULE_CONFIG.email` to the practice address
    and `SCHEDULE_CONFIG.sheetUrl` to the Sheet's link, so the sign-in
    screen tells coaches about these ways in.
+8. Phone alerts: in the Firebase console, Project settings > Cloud
+   Messaging > Web Push certificates, generate a key pair. Put that key,
+   the project's sender id and the web app's app id in
+   `SCHEDULE_CONFIG.push` on `schedule.html`. Until they're filled in, the
+   page says alerts are coming soon. The database rules in
+   `database.rules.json` (the `schedPush` block) must be deployed too.
 
-To pause it, run `stopIt`.
+To pause it, alerts included, run `stopIt`.
 
 ## Changing it
 

@@ -416,6 +416,26 @@
         ".validate": "$code.matches(/^[A-Z0-9]{6}$/) && newData.isString() && newData.val().length <= 40"
       }
     },
+    "schedPush": {
+      "$teamId": {
+        "$key": {
+          ".write": "auth != null && auth.provider != 'anonymous' && $key.beginsWith(auth.uid + '_') && (!newData.exists() || auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).exists() || root.child('boardMembers').child(auth.uid).val() == true)",
+          ".validate": "newData.hasChildren(['t', 'who', 'at'])",
+          "t": {
+            ".validate": "newData.isString() && newData.val().length <= 4096"
+          },
+          "who": {
+            ".validate": "newData.val() == 'coach' || newData.val() == 'family'"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "joinCodesByTeam": {
       "$teamId": {
         ".read": "auth != null && (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach' || root.child('boardMembers').child(auth.uid).val() == true)",

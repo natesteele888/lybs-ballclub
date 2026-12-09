@@ -7,8 +7,8 @@
    whole team: players and families see the same schedule. So:
      Schedule  -- the field's week on one row, Monday to Sunday. A coach
                   taps Open to book. Below it, field use over the weeks.
-     My team   -- the team's calendar. A coach also lets people join,
-                  hands out the team code and marks nights off.
+     My team   -- the team's calendar and phone alerts. A coach also lets
+                  people join, hands out the team code and marks nights off.
      Updates   -- the coach's posts to the team and its schedule changes.
      Messages  -- coaches only: swaps and notes to other coaches.
    A change anyone makes shows up on everyone's open page (see Live).
@@ -308,8 +308,9 @@
         <button class="ssBtn ssBtnGhost ssWide" data-signout>Sign out</button>`);
     app.querySelector('[data-signout]').addEventListener('click', signOut);
   }
-  function signOut() {
+  async function signOut() {
     liveStop();
+    if (window.ScheduleAlerts) await window.ScheduleAlerts.forget();
     try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
     if (who && who.kind !== 'coach' && window.googleAuth) window.googleAuth.signOut();
     else if (!who && window.googleAuth) { try { window.googleAuth.signOut(); } catch (e) {} }
@@ -518,6 +519,7 @@
         ${joins.map(r => `<div class="ssReq"><div><b>${esc(r.name)}</b> · ${esc(relWord(r.rel))}${r.player ? ` <span class="ssMuted">(${esc(r.player)})</span>` : ''}<div class="ssMuted">${esc(r.email)}</div></div>
           <div class="ssReqBtns"><button class="ssBtn" data-letin="${esc(r.uid)}">Let in</button><button class="ssBtn ssBtnGhost" data-notnow="${esc(r.uid)}">Not now</button></div></div>`).join('')}
         <p class="ssMuted">Only let in people you know are on the team.</p></section>` : ''}
+      ${alertsHtml(m, coach)}
       <section class="ssCard">
         <h2>Coming up for ${esc(tname(m))}</h2>
         ${list.length ? list.slice(0, 40).map(x => {
@@ -543,6 +545,22 @@
         <h2>Other ways to send in times</h2>
         ${otherWaysHtml(CFG())}
       </section>` : ''}`;
+  }
+
+  // Phone alerts (js/schedule-alerts.js).
+  function alertsHtml(m, coach) {
+    const SA = window.ScheduleAlerts; if (!SA) return '';
+    const s = SA.state(m);
+    const what = coach ? 'another coach asks for a swap or sends a note, someone asks to join, or your team’s schedule changes' : 'the coach posts an update or the team’s schedule changes';
+    const body = {
+      on: `<p class="ssMuted">This phone gets a buzz when ${esc(what)}.</p><button class="ssBtn ssBtnGhost ssWide" data-alerts-off>Turn off alerts</button>`,
+      off: `<p class="ssMuted">Get a buzz on this phone when ${esc(what)}.</p><button class="ssBtn ssWide" data-alerts-on>Turn on alerts</button>`,
+      blocked: '<p class="ssMuted">This phone has alerts blocked for this page. Allow notifications for this site in your browser’s settings, then come back here.</p>',
+      iphone: '<p class="ssMuted">On an iPhone, tap Share, then Add to Home Screen. Open the Team Schedule from your home screen and turn alerts on there.</p>',
+      unsupported: '<p class="ssMuted">This browser can’t show alerts. Chrome on Android works, and so does an iPhone once the page is on its home screen.</p>',
+      soon: '<p class="ssMuted">Phone alerts are coming soon.</p>',
+    }[s] || '';
+    return `<section class="ssCard ssAlerts"><h2>${s === 'on' ? 'Phone alerts are on' : 'Phone alerts'}</h2>${body}</section>`;
   }
 
   /* ---------- Updates: the coach's posts and the team's schedule changes ---------- */
@@ -796,6 +814,15 @@
       catch (e) { window.showToast('That didn’t post. Try again.'); return; }
       window.showToast('Posted to the team.', 'info'); await reload();
     }));
+    on('[data-alerts-on]', b => busy(b, async () => {
+      let r;
+      try { r = await window.ScheduleAlerts.turnOn(myTeam(), me() ? 'coach' : 'family'); } catch (e) { r = { ok: false }; }
+      if (r.ok) window.showToast('Alerts are on for this phone.', 'info');
+      else if (r.why === 'blocked') window.showToast('This phone said no to alerts. You can allow them in the browser’s settings.');
+      else if (r.why !== 'no') window.showToast('Alerts didn’t turn on. Try again in a minute.');
+      draw();
+    }));
+    on('[data-alerts-off]', b => busy(b, async () => { await window.ScheduleAlerts.turnOff(); window.showToast('Alerts are off for this phone.', 'info'); draw(); }));
     const actAs = app.querySelector('[data-act-as]');
     if (actAs) actAs.addEventListener('change', async () => { view.actAs = actAs.value; await reload(); });
   }

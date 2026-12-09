@@ -17,6 +17,10 @@
    who'd rather look at a spreadsheet, and can email a coach the notes
    other coaches send their team ("Email me messages" on the Coaches tab).
 
+   Alerts.js sends phone alerts for the Team Schedule page every five
+   minutes: schedule changes and coach updates to families, plus swap
+   requests and join requests to coaches.
+
    Runs in the league's own Google account (info@), in a Google Sheet
    that account owns, every ten minutes. Setup steps are in README.md.
 
@@ -27,7 +31,9 @@
    Script properties (Project Settings > Script properties):
      FIREBASE_DB_URL   the league database address
      PRACTICE_ADDRESS  the address coaches email (an alias of info@ is fine)
-     SCHEDULE_LINK     the Practice Schedule page, on the league's own link
+     SCHEDULE_LINK     the Team Schedule page, on the league's own link
+     FIREBASE_PROJECT_ID  optional, for phone alerts; read from the
+                       database address when it's missing
    ============================================================ */
 
 const TAB_REQUESTS = 'Request a practice';
@@ -59,11 +65,12 @@ function setUp() {
   sheet_(TAB_SCHEDULE, SCHEDULE_HEADERS);
   GmailApp.getUserLabelByName(LABEL_DONE) || GmailApp.createLabel(LABEL_DONE);
   GmailApp.getUserLabelByName(LABEL_REVIEW) || GmailApp.createLabel(LABEL_REVIEW);
-  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'run').forEach(t => ScriptApp.deleteTrigger(t));
+  stopIt();
   ScriptApp.newTrigger('run').timeBased().everyMinutes(10).create();
+  ScriptApp.newTrigger('alerts').timeBased().everyMinutes(5).create(); // phone alerts, Alerts.js
 }
 function stopIt() {
-  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'run').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.getProjectTriggers().filter(t => ['run', 'alerts'].includes(t.getHandlerFunction())).forEach(t => ScriptApp.deleteTrigger(t));
 }
 
 /* ---------- Every ten minutes ---------- */

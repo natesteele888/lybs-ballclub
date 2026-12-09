@@ -45,9 +45,17 @@ const set = (p, v) => {
   ks.slice(0, -1).forEach(k => { if (o[k] == null || typeof o[k] !== 'object') o[k] = {}; o = o[k]; });
   if (v === null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = JSON.parse(JSON.stringify(v));
 };
-const fetched = [];
+const fetched = [], pushes = [];
 const UrlFetchApp = {
   fetch(url, o) {
+    if (url.startsWith('https://fcm.googleapis.com/')) {
+      assert.strictEqual(url, 'https://fcm.googleapis.com/v1/projects/test-db/messages:send', 'push address from the database address');
+      assert.strictEqual(o.headers.Authorization, 'Bearer tok');
+      const msg = JSON.parse(o.payload).message;
+      pushes.push(msg);
+      if (msg.token === 'dead-phone') return { getResponseCode: () => 404, getContentText: () => '{"error":{"status":"NOT_FOUND","details":[{"errorCode":"UNREGISTERED"}]}}' };
+      return { getResponseCode: () => 200, getContentText: () => '{"name":"x"}' };
+    }
     const m = url.match(/^https:\/\/test-db\.firebaseio\.com\/(.*)\.json\?access_token=tok$/);
     assert(m, 'database address and token: ' + url);
     const p = decodeURIComponent(m[1]), method = o.method;
@@ -96,11 +104,12 @@ const GmailApp = {
 
 /* ---------- Run it ---------- */
 const triggers = [];
+const props = { FIREBASE_DB_URL: 'https://test-db.firebaseio.com', PRACTICE_ADDRESS: 'practice@example.org', SCHEDULE_LINK: 'https://schedule.example.org' };
 const ctx = vm.createContext({
   console, Date, Promise, JSON, Math, Object, Array, String, Number, Set, Map, RegExp, Error, encodeURIComponent, decodeURIComponent,
   UrlFetchApp, SpreadsheetApp, GmailApp,
   ScriptApp: { getOAuthToken: () => 'tok', getProjectTriggers: () => triggers, deleteTrigger() {}, newTrigger: h => ({ timeBased: () => ({ everyMinutes: n => ({ create: () => triggers.push({ h, n, getHandlerFunction: () => h }) }) }) }) },
-  PropertiesService: { getScriptProperties: () => ({ getProperty: k => ({ FIREBASE_DB_URL: 'https://test-db.firebaseio.com', PRACTICE_ADDRESS: 'practice@example.org', SCHEDULE_LINK: 'https://schedule.example.org' })[k] || null }) },
+  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = String(v); } }) },
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
   Session: { getScriptTimeZone: () => Intl.DateTimeFormat().resolvedOptions().timeZone, getEffectiveUser: () => ({ getEmail: () => 'league@example.org' }) },
   Utilities: { getUuid: () => require('crypto').randomUUID(), formatDate: (d, tz, f) => f === 'yyyy-MM-dd' ? iso(d) : d.toISOString() },
@@ -108,11 +117,12 @@ const ctx = vm.createContext({
 ctx.globalThis = ctx;
 vm.runInContext(fs.readFileSync(path.join(dir, 'Shared.js'), 'utf8'), ctx, { filename: 'Shared.js' });
 vm.runInContext(fs.readFileSync(path.join(dir, 'Code.js'), 'utf8'), ctx, { filename: 'Code.js' });
+vm.runInContext(fs.readFileSync(path.join(dir, 'Alerts.js'), 'utf8'), ctx, { filename: 'Alerts.js' });
 
 (async () => {
   ctx.setUp();
   assert.deepStrictEqual(tabs['Request a practice'].rows[0].slice(0, 2), ['Your team', 'Day or date']);
-  assert.strictEqual(triggers.length, 1, 'one ten-minute trigger');
+  assert.deepStrictEqual(triggers.map(t => t.h + ':' + t.n), ['run:10', 'alerts:5'], 'a ten-minute trigger and a five-minute alerts trigger');
   assert(labels['Practice schedule/Done'] && labels['Practice schedule/For the coordinator'], 'labels made');
 
   tabs.Coaches.rows.push(['10U Red', 'Pat Sample', 'red@example.com', 'No'], ['8u gold', 'Sam Sample', 'gold@example.com', 'Yes']);
@@ -172,6 +182,42 @@ vm.runInContext(fs.readFileSync(path.join(dir, 'Code.js'), 'utf8'), ctx, { filen
   await ctx.run();
   assert.strictEqual(JSON.stringify(db).replace(/"at":\d+/g, ''), before.replace(/"at":\d+/g, ''), 'second run changes nothing');
   assert.strictEqual(sent.length, mails, 'no second email');
+
+  /* ---------- Phone alerts ---------- */
+  db.schedPush = {
+    'green-a': { 'u1_d1': { t: 'green-coach', who: 'coach', at: 1 }, 'u2_d1': { t: 'green-mom', who: 'family', at: 1 }, 'u3_d1': { t: 'dead-phone', who: 'family', at: 1 } },
+    'gold-a': { 'u4_d1': { t: 'gold-dad', who: 'family', at: 1 } },
+  };
+  pushes.length = 0;
+  await ctx.alerts();
+  assert.strictEqual(pushes.length, 0, 'first look sends nothing, no backlog');
+  const since = Number(props.ALERTS_SINCE);
+  assert(since > 0, 'bookmark saved');
+  props.ALERTS_SINCE = String(since - 10 * 60 * 1000); // pretend the last look was ten minutes ago
+  const t0 = since - 5 * 60 * 1000;
+  db.fieldSched.log[F].a1 = { text: '10U Green booked Monday 5:30 PM', team: 'green-a', at: t0 };
+  db.fieldSched.log[F].a2 = { text: '10U Green cancelled Tuesday 5:30 PM', team: 'green-a', at: t0 + 1000 };
+  db.fieldSched.log[F].a3 = { text: '10U Red booked Friday', team: 'red-a', at: t0 };
+  db.fieldSched.inbox['green-a'] = { s1: { text: '10U Red asks to swap Saturday 9:00 AM', kind: 'swap', at: t0 }, s2: { text: 'mine', kind: 'sent', at: t0 } };
+  db.teamFeed = { 'green-a': { posts: { p1: { kind: 'shout', text: 'Bring water', by: 'Coach Pat', at: t0, ok: t0 } } } };
+  db.joinRequests = { 'green-a': { u9: { name: 'Riley Sample', rel: 'parent', st: 'pending', at: t0 } } };
+  await ctx.alerts();
+  const to = tok => pushes.filter(p => p.token === tok).map(p => p.data);
+  assert.strictEqual(to('green-mom').length, 1, 'a family phone gets one alert for the batch');
+  assert.strictEqual(to('green-mom')[0].title, '10U Green: 3 updates');
+  assert.match(to('green-mom')[0].body, /^10U Green booked Monday 5:30 PM \(and 2 more\)$/);
+  assert.strictEqual(to('green-mom')[0].link, 'https://schedule.example.org');
+  assert.strictEqual(to('green-coach').length, 2, 'the coach gets the team alert and a coach-only alert');
+  const coachOnly = to('green-coach').find(d => d.tag === 'green-a-coach');
+  assert(coachOnly && /swap Saturday/.test(coachOnly.body) && /\(and 1 more\)/.test(coachOnly.body), 'swap and join request go to the coach: ' + JSON.stringify(coachOnly));
+  assert(!pushes.some(p => p.token === 'green-mom' && /swap|join/.test(p.data.body)), 'families never get coach-only alerts');
+  assert.strictEqual(to('gold-dad').length, 0, 'nothing changed for 8U Gold');
+  assert(!pushes.some(p => /Red booked Friday/.test(p.data.body)), 'nobody on 10U Red signed up, so nothing sent for them');
+  assert(!db.schedPush['green-a'].u3_d1, 'a phone that is gone is dropped');
+  assert(pushes.every(p => !p.notification), 'data-only messages, the page shows them');
+  pushes.length = 0;
+  await ctx.alerts();
+  assert.strictEqual(pushes.length, 0, 'the next look sends nothing new');
 
   console.log('practice-intake: all checks passed');
 })().catch(e => { console.error(e); process.exit(1); });
