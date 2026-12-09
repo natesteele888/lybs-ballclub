@@ -122,6 +122,7 @@ window.window = window;
    ============================================================ */
 (function () {
   const ROOT = 'fieldSched';
+  const LEAGUE_INBOX = '_league';  // fieldSched/inbox/_league: notes to the coordinator
   const path = {
     fields: () => `${ROOT}/fields`,
     settings: f => `${ROOT}/settings/${f}`,
@@ -1847,18 +1848,21 @@ window.window = window;
   // A short note from one team's coach to another team's (or every team
   // on the field when to is '*'), into their Messages. The rules let a
   // coach of a team on the field write a new message to any team's inbox.
+  // to === LEAGUE_INBOX sends it to the league coordinator (the board),
+  // whose Messages read that inbox; only the board can read it.
   async function sendNote(fieldId, from, to, text, opts) {
     const state = await loadField(fieldId), now = nowStamp();
     const who = from ? teamName(state, from) : 'The league';
     const targets = to === '*' ? Object.keys(state.teams).filter(id => id !== from) : [to];
+    const toName = to === '*' ? 'every coach' : to === LEAGUE_INBOX ? 'the coordinator' : teamName(state, to);
     const u = {};
     targets.forEach(t => { u[path.inboxItem(t, newId('n'))] = { text: `${who}: ${String(text).trim()}`.slice(0, 240), from: from || t, field: fieldId, kind: 'note', at: now }; });
-    if (from && to !== from) u[path.inboxItem(from, newId('n'))] = { text: `You to ${to === '*' ? 'every coach' : teamName(state, to)}: ${String(text).trim()}`.slice(0, 240), from, field: fieldId, kind: 'sent', at: now, read: true };
+    if (from && to !== from) u[path.inboxItem(from, newId('n'))] = { text: `You to ${toName}: ${String(text).trim()}`.slice(0, 240), from, field: fieldId, kind: 'sent', at: now, read: true };
     try { await window.dbUpdate(u); } catch (e) { return false; }
     return true;
   }
   const api = {
-    loadFields, loadField, loadInbox, savePlan, sendNote,
+    loadFields, loadField, loadInbox, savePlan, sendNote, LEAGUE_INBOX,
     book: (f, key, team, mins, note, opts) => onField(f, () => book(key, team, 'practice', {}, note, null, opts, mins)),
     release: (f, key, opts) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? release(key, slot, opts) : false; }),
     ask: (f, key, me, give, note, opts, why) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? ask(key, slot, me, give, note, opts, why) : false; }),

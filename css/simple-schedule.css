@@ -245,4 +245,35 @@ textarea.ssInput { resize: vertical; }
   .ssModeDay .ssDayName { justify-content: center; text-align: center; }
   .ssModeDay .ssRow { min-height: 62px; }
   .ssUse tbody th { position: sticky; left: 0; background: var(--card); z-index: 1; }
+  /* Tighter on a phone: smaller type, padding and buttons, so a day's
+     times and the cards fit without feeling oversized. */
+  .ssTop, .ssMain, .ssTabsBottom { font-size: 15px; }
+  h2 { font-size: 1rem; margin-bottom: 8px; }
+  .ssCard { padding: 11px 12px; margin-bottom: 10px; border-radius: 12px; }
+  .ssDay { border-radius: 12px; }
+  .ssModeDay .ssDay { padding: 10px 9px; }
+  .ssModeDay .ssDay h3 { font-size: .98rem; }
+  .ssModeDay .ssRow { min-height: 50px; padding: 7px 8px; gap: 8px; margin-top: 5px; }
+  .ssWhen { min-width: 6.6em; font-size: .88rem; }
+  .ssRow .ssBtn, .ssReq .ssBtn { min-height: 38px; padding: 7px 13px; font-size: .92rem; border-radius: 10px; }
+  .ssBtnBig { padding: 11px; font-size: 1rem; }
+  .ssWeekNav { margin-bottom: 4px; }
+  .ssArrow { width: 40px; height: 40px; font-size: 1.35rem; border-radius: 10px; }
+  .ssWeekLabel { font-size: 1rem; }
+  .ssCount { font-size: .88rem; margin: 2px 0 8px; }
+  .ssSeg { margin-bottom: 8px; }
+  .ssSeg button { min-height: 32px; padding: 5px 18px; font-size: .9rem; }
+  .ssSD { min-height: 54px; padding: 5px 0 4px; border-radius: 10px; }
+  .ssSD span { font-size: .66rem; }
+  .ssSD b { font-size: 1rem; }
+  .ssDStep { width: 34px; height: 34px; font-size: 1.2rem; }
+  .ssKey { margin: 0 0 8px; font-size: .74rem; }
+  .ssReq { padding: 9px 0; }
+  .ssMsg { padding: 8px 2px; }
+  .ssInput { min-height: 42px; padding: 9px 12px; border-radius: 10px; }
+  .ssLabel { margin: 10px 0 5px; font-size: .9rem; }
+  .ssAlert { padding: 10px 12px; font-size: .92rem; }
+  .ssTabsBottom .ssTab { min-height: 50px; padding: 5px 2px 6px; font-size: .68rem; }
+  .ssTabsBottom .ssTabIcon { width: 21px; height: 21px; }
+  .ssUse table { font-size: .8rem; }
 }

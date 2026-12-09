@@ -42,7 +42,7 @@
   let app = document.getElementById('app');
   let who = null;   // {teamId, isCoach, isBoard, name, kind}
   let view = { tab: 'week', monday: null, fieldId: '', actAs: '' };
-  let fields = {}, st = null, inbox = {};
+  let fields = {}, st = null, inbox = {}, leagueBox = {};  // leagueBox: notes to the coordinator, for the board
   let joins = [], teamCode = '', posts = {}; // the coach's join requests and team code; the team's updates
 
   // On a phone the Schedule opens on one day at a time (a strip of the
@@ -359,7 +359,9 @@
       m ? window.dbGet(`joinRequests/${m}`).catch(() => null) : null,
       m ? window.dbGet(`joinCodesByTeam/${m}`).catch(() => null) : null,
       mt ? window.dbGet(`teamFeed/${mt}/posts`).catch(() => null) : null,
+      who.isBoard ? A.loadInbox(A.LEAGUE_INBOX) : {},
     ]);
+    leagueBox = got[4] || {};
     inbox = got[0] || {};
     joins = Object.keys(got[1] || {}).map(uid => Object.assign({ uid }, got[1][uid])).filter(r => r.st === 'pending').sort((a, b) => (a.at || 0) - (b.at || 0));
     teamCode = got[2] || '';
@@ -378,7 +380,7 @@
     const reqs = Object.entries(st.requests || {});
     const toAnswer = m ? reqs.filter(([, r]) => r && r.st === 'pending' && r.to === m) : [];
     const toOk = who.isBoard ? reqs.filter(([, r]) => r && r.st === 'agreed') : [];
-    const unread = Object.values(inbox).filter(n => n && !n.read && n.kind !== 'sent').length;
+    const unread = Object.values(inbox).filter(n => n && !n.read && n.kind !== 'sent').length + (who.isBoard ? Object.values(leagueBox).filter(n => n && !n.read).length : 0);
     const badge = toAnswer.length + toOk.length + unread;
     const live = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
     const teamIds = Object.keys(st.teams);
@@ -615,6 +617,8 @@
     const waitingOk = m ? reqs.filter(([, r]) => r && r.st === 'agreed' && r.to === m) : [];
     const items = Object.entries(inbox).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 30);
     const others = Object.keys(st.teams).filter(id => id !== m);
+    const coord = coordName();
+    const toBoard = who.isBoard ? Object.entries(leagueBox).filter(([, n]) => n).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 30) : [];
     return `
       ${toOk.length ? `<section class="ssCard ssCardHot"><h2>Waiting for your OK</h2><p class="ssMuted">Both coaches said yes. Nothing moves until you OK it.</p>
         ${toOk.map(([rid, r]) => `<div class="ssReq"><div>${r.give ? `Swap ${esc(tname(r.from))}’s <b>${esc(when(r.give))}</b> for ${esc(tname(r.to))}’s <b>${esc(when(r.want))}</b>` : `Give ${esc(tname(r.to))}’s <b>${esc(when(r.want))}</b> to ${esc(tname(r.from))}`}${r.note ? `<div class="ssMuted">“${esc(r.note)}”</div>` : ''}</div>
@@ -629,11 +633,13 @@
       <section class="ssCard">
         <h2>Send a note</h2>
         <label class="ssLabel" for="ssTo">To</label>
-        <select id="ssTo" class="ssInput"><option value="*">Every coach on ${esc(fields[view.fieldId].name)}</option>${others.map(id => `<option value="${esc(id)}">${esc(tname(id))}</option>`).join('')}</select>
+        <select id="ssTo" class="ssInput"><option value="*">Every coach on ${esc(fields[view.fieldId].name)}</option>${m ? `<option value="${A.LEAGUE_INBOX}">${esc(coord)}</option>` : ''}${others.map(id => `<option value="${esc(id)}">${esc(tname(id))}</option>`).join('')}</select>
         <label class="ssLabel" for="ssNote">Message</label>
         <textarea id="ssNote" class="ssInput" rows="3" maxlength="200" placeholder="Running 10 minutes late Tuesday, we’ll be off by 7:10."></textarea>
         <button class="ssBtn ssWide" data-send>Send</button>
       </section>
+      ${who.isBoard ? `<section class="ssCard"><h2>Notes to the coordinator</h2>
+        ${toBoard.length ? toBoard.map(([, n]) => `<div class="ssMsg ${n.read ? '' : 'ssMsgNew'}"><div>${esc(n.text)}</div><div class="ssMuted ssMsgWhen">${esc(ago(n.at))}</div></div>`).join('') : '<p class="ssMuted">No notes yet.</p>'}</section>` : ''}
       ${m ? `<section class="ssCard"><h2>Messages</h2>
         ${items.length ? items.map(([id, n]) => `<div class="ssMsg ${n.read || n.kind === 'sent' ? '' : 'ssMsgNew'}"><div>${esc(n.text)}</div><div class="ssMuted ssMsgWhen">${esc(ago(n.at))}</div></div>`).join('') : '<p class="ssMuted">No messages yet.</p>'}</section>` : ''}`;
   }
@@ -804,7 +810,7 @@
       if (!text) { window.showToast('Type a message first.'); return; }
       const ok = await A.sendNote(view.fieldId, me(), to, text, opts());
       if (!ok) { window.showToast('That didn’t send. Try again.'); return; }
-      window.showToast(to === '*' ? 'Sent to every coach on the field.' : `Sent to ${tname(to)}.`, 'info');
+      window.showToast(to === '*' ? 'Sent to every coach on the field.' : to === A.LEAGUE_INBOX ? `Sent to ${coordName().replace(/^The/, 'the')}.` : `Sent to ${tname(to)}.`, 'info');
       await reload();
     }));
     on('[data-ics]', () => {
@@ -867,8 +873,14 @@
     const actAs = app.querySelector('[data-act-as]');
     if (actAs) actAs.addEventListener('change', async () => { view.actAs = actAs.value; await reload(); });
   }
+  // Who OKs swaps and reads notes for this field: the softball coordinator
+  // on a softball field, otherwise the league coordinator.
+  const coordName = () => /softball/i.test((fields[view.fieldId] || {}).name || '') ? 'The softball coordinator' : 'The league coordinator';
   async function markRead() {
-    const m = me(); if (!m) return;
+    const m = me();
+    const lids = who.isBoard ? Object.keys(leagueBox).filter(id => leagueBox[id] && !leagueBox[id].read) : [];
+    if (lids.length) { await A.markRead(A.LEAGUE_INBOX, lids); lids.forEach(id => { leagueBox[id].read = true; }); }
+    if (!m) return;
     const ids = Object.keys(inbox).filter(id => inbox[id] && !inbox[id].read);
     if (!ids.length) return;
     await A.markRead(m, ids);
@@ -891,7 +903,7 @@
   const live = { srcs: [], key: '', poll: null, timer: null, dirty: false, quietUntil: 0 };
   function livePaths() {
     const f = view.fieldId, m = me(), mt = myTeam();
-    return [T.path.slots(f), T.path.requests(f), T.path.log(f)].concat(m ? [T.path.inbox(m), `joinRequests/${m}`] : [], mt ? [`teamFeed/${mt}/posts`] : []);
+    return [T.path.slots(f), T.path.requests(f), T.path.log(f)].concat(m ? [T.path.inbox(m), `joinRequests/${m}`] : [], mt ? [`teamFeed/${mt}/posts`] : [], who.isBoard ? [T.path.inbox(A.LEAGUE_INBOX)] : []);
   }
   function liveStart() {
     live.quietUntil = Date.now() + 1500;

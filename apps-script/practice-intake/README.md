@@ -19,7 +19,8 @@ Nothing here is running yet. It goes live only on Nathan's yes.
 - **Email:** write to the practice address in plain words: "Tuesdays at
   5:30 for 90 minutes", "Saturday 4/10 at 9am", "can't do Fridays",
   "cancel 4/10". The reply lists what was booked, cancelled or not booked.
-  An email that starts with "Note:" goes to every coach on the field.
+  An email that starts with "Note:" goes to every coach on the field, and
+  one that starts with "Coordinator:" goes to the coordinator.
 - **Messages by email:** a coach with "Yes" under "Email me messages" on
   the Coaches tab gets an email when another coach or the league sends
   their team a note.
@@ -41,7 +42,7 @@ read.
 | Tab | Columns |
 | --- | --- |
 | Request a practice | Your team, Day or date, Start time, Minutes, Note, Status, Done at |
-| Coaches | Team, Coach name, Email, Email me messages (Yes or No) |
+| Coaches | Team, Coach name, Email, Email me messages (Yes or No). A row whose Team is "Softball coordinator" gets coaches' notes to the coordinator by email. |
 | Schedule | The next four weeks, rewritten every ten minutes; for reading only |
 
 Coaches' names and email addresses live only in the Sheet. Never copy

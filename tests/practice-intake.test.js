@@ -125,7 +125,7 @@ vm.runInContext(fs.readFileSync(path.join(dir, 'Alerts.js'), 'utf8'), ctx, { fil
   assert.deepStrictEqual(triggers.map(t => t.h + ':' + t.n), ['run:10', 'alerts:5'], 'a ten-minute trigger and a five-minute alerts trigger');
   assert(labels['Practice schedule/Done'] && labels['Practice schedule/For the coordinator'], 'labels made');
 
-  tabs.Coaches.rows.push(['10U Red', 'Pat Sample', 'red@example.com', 'No'], ['8u gold', 'Sam Sample', 'gold@example.com', 'Yes']);
+  tabs.Coaches.rows.push(['10U Red', 'Pat Sample', 'red@example.com', 'No'], ['8u gold', 'Sam Sample', 'gold@example.com', 'Yes'], ['Softball coordinator', 'Casey Sample', 'coord@example.com', 'Yes']);
   // A weekly row, a dated row that's taken, a team nobody has.
   tabs['Request a practice'].rows.push(
     ['10U Green', 'Wednesdays', '5:30 PM', '90', '', '', ''],
@@ -136,6 +136,7 @@ vm.runInContext(fs.readFileSync(path.join(dir, 'Alerts.js'), 'utf8'), ctx, { fil
     Thread(Msg('Pat Sample <red@example.com>', 'Practice', `Hi, we'd like Thursdays at 5:30 for 90 minutes. Please cancel ${md(tueNext)}. We can't do Fridays.\n\nOn Mon, someone wrote:\n> Tuesdays at 6`)),
     Thread(Msg('Someone <stranger@example.net>', 'Practice', 'Book me Mondays at 5:30')),
     Thread(Msg('Sam Sample <gold@example.com>', 'note', 'Note: Bring rakes Saturday, the infield is soft.')),
+    Thread(Msg('Pat Sample <red@example.com>', 'field', 'Coordinator: Can we borrow the batting cage Sunday?')),
   ];
   await ctx.run();
 
@@ -166,6 +167,14 @@ vm.runInContext(fs.readFileSync(path.join(dir, 'Alerts.js'), 'utf8'), ctx, { fil
 
   assert.match(threads[2].msg.replies[0], /Sent your note to every coach/);
   assert(Object.values(db.fieldSched.inbox['red-a'] || {}).some(n => /8U Gold: Bring rakes Saturday/.test(n.text)), 'note reached 10U Red');
+
+  assert.match(threads[3].msg.replies[0], /Sent your note to the coordinator/);
+  const toCoord = Object.values(db.fieldSched.inbox._league || {});
+  assert(toCoord.some(n => /10U Red: Can we borrow the batting cage Sunday/.test(n.text)), 'note reached the coordinator');
+  assert(!Object.values(db.fieldSched.inbox['gold-a'] || {}).some(n => /batting cage/.test(n.text)), 'coordinator note goes to no coach');
+  const coordMail = sent.find(s => s.to === 'coord@example.com');
+  assert(coordMail && /for the coordinator/.test(coordMail.subject || coordMail.s || JSON.stringify(coordMail)) && /batting cage/.test(coordMail.body), 'coordinator gets the note by email');
+  assert(Object.values(db.fieldSched.inbox._league).every(n => n.emailed), 'coordinator notes marked as emailed');
 
   const mail = sent.find(s => s.to === 'gold@example.com');
   assert(mail && /Field is wet/.test(mail.body), 'Gold coach gets their messages by email');

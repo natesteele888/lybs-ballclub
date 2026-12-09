@@ -165,8 +165,13 @@ async function doEmail_(coaches) {
       const first = coach.name ? coach.name.split(' ')[0] : '';
       try {
         // "Note: ..." goes to every coach on the field, like Send a note on the page.
+        // "Coordinator: ..." (or "Note to the coordinator: ...") goes to the coordinator.
+        const toCoord = text.match(/^\s*(?:note\s+(?:to|for)\s+(?:the\s+)?(?:softball\s+|league\s+)?coordinator|(?:softball\s+|league\s+)?coordinator)\s*:\s*([\s\S]*?)(?:\n\s*\n|$)/i);
         const note = text.match(/^\s*note\s*:\s*([\s\S]*?)(?:\n\s*\n|$)/i);
-        if (note && note[1].trim()) {
+        if (toCoord && toCoord[1].trim()) {
+          const ok = await window.FieldSchedule.api.sendNote(hit.field, hit.team, window.FieldSchedule.api.LEAGUE_INBOX, toCoord[1].trim().slice(0, 200), { name: coach.name });
+          msg.reply(`Hi${first ? ' ' + first : ''},\n\n${ok ? 'Sent your note to the coordinator.' : 'That note didn’t go through. Try again in a few minutes.'}\n\n${SIGNATURE}`);
+        } else if (note && note[1].trim()) {
           const ok = await window.FieldSchedule.api.sendNote(hit.field, hit.team, '*', note[1].trim().slice(0, 200), { name: coach.name });
           msg.reply(`Hi${first ? ' ' + first : ''},\n\n${ok ? 'Sent your note to every coach on the field.' : 'That note didn’t go through. Try again in a few minutes.'}\n\n${SIGNATURE}`);
         } else {
@@ -189,17 +194,23 @@ async function doMessages_(coaches) {
   const S = await window.ScheduleIntake.loadAll();
   const link = prop_('SCHEDULE_LINK');
   for (const c of want) {
-    const hit = teamIdFor_(S, c.team);
-    if (!hit) continue;
-    const box = (await window.dbGet(`fieldSched/inbox/${hit.team}`)) || {};
+    // A row whose Team says "Coordinator" gets the notes coaches send the coordinator.
+    const coord = /coordinator/i.test(c.team);
+    const hit = coord ? null : teamIdFor_(S, c.team);
+    if (!coord && !hit) continue;
+    const boxId = coord ? window.FieldSchedule.api.LEAGUE_INBOX : hit.team;
+    const box = (await window.dbGet(`fieldSched/inbox/${boxId}`)) || {};
     const fresh = Object.keys(box).filter(id => box[id] && !box[id].read && !box[id].emailed && box[id].kind !== 'sent').sort((a, b) => (box[a].at || 0) - (box[b].at || 0));
     if (!fresh.length) continue;
-    const body = [`Hi${c.name ? ' ' + c.name.split(' ')[0] : ''},`, '', `New on the ${S.fields[hit.field].name} schedule for ${c.team}:`, '']
-      .concat(fresh.map(id => `- ${box[id].text}`), ['', 'To send every coach on the field a note, email us and start with "Note:".',
-        'To answer a request to swap times, use the Practice Schedule page or ask the field coordinator.'], link ? [`The schedule: ${link}`] : [], ['', SIGNATURE]).join('\n');
-    GmailApp.sendEmail(c.email, `Field schedule: ${fresh.length} new for ${c.team}`, body, prop_('PRACTICE_ADDRESS') ? { replyTo: prop_('PRACTICE_ADDRESS') } : {});
+    const body = (coord
+      ? [`Hi${c.name ? ' ' + c.name.split(' ')[0] : ''},`, '', 'New notes from coaches for the coordinator:', ''].concat(fresh.map(id => `- ${box[id].text}`), ['', 'To answer, use Send a note on the Practice Schedule page.'])
+      : [`Hi${c.name ? ' ' + c.name.split(' ')[0] : ''},`, '', `New on the ${S.fields[hit.field].name} schedule for ${c.team}:`, '']
+        .concat(fresh.map(id => `- ${box[id].text}`), ['', 'To send every coach on the field a note, email us and start with "Note:". To send the coordinator one, start with "Coordinator:".',
+          'To answer a request to swap times, use the Practice Schedule page or ask the field coordinator.']))
+      .concat(link ? [`The schedule: ${link}`] : [], ['', SIGNATURE]).join('\n');
+    GmailApp.sendEmail(c.email, coord ? `Field schedule: ${fresh.length} new for the coordinator` : `Field schedule: ${fresh.length} new for ${c.team}`, body, prop_('PRACTICE_ADDRESS') ? { replyTo: prop_('PRACTICE_ADDRESS') } : {});
     const u = {};
-    fresh.forEach(id => { u[`fieldSched/inbox/${hit.team}/${id}/emailed`] = true; });
+    fresh.forEach(id => { u[`fieldSched/inbox/${boxId}/${id}/emailed`] = true; });
     await window.dbUpdate(u);
   }
 }
