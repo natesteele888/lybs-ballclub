@@ -646,7 +646,7 @@
         <span class="ssEvPlace">${esc(place)}${x.note && team ? ` · ${esc(x.note)}` : ''}</span></span></button>`;
   }
   function eventsHtml() {
-    const mt = myTeam(), t = today(), all = !mt || !!view.allTeams;
+    const mt = myTeam(), t = today(), all = !mt;
     const evs = eventsFor(all ? '' : mt);
     const up = evs.filter(x => x.date >= t), old = evs.filter(x => x.date < t).reverse();
     const list = (view.evPast ? old : up).slice(0, 80);
@@ -658,7 +658,7 @@
       rows += evRow(x, all ? '' : mt, t);
     });
     return `
-      ${mt ? `<div class="ssSwitchRow"><span>All teams on ${esc(fields[view.fieldId] ? fields[view.fieldId].name : 'the field')}</span><button class="ssSwitch ${all ? 'ssSwitchOn' : ''}" role="switch" aria-checked="${all}" aria-label="Show all teams" data-allteams></button></div>` : ''}
+      ${mt ? `<p class="ssMuted ssSmall ssEvHint">${esc(tname(mt))}’s practices and games. <button class="ssLink ssSmall" data-tab="week">See the field calendar</button></p>` : ''}
       <div class="ssPills" role="group" aria-label="Show"><button class="ssPill ${view.evPast ? '' : 'ssPillOn'}" data-evpast="0" aria-pressed="${!view.evPast}">Upcoming</button><button class="ssPill ${view.evPast ? 'ssPillOn' : ''}" data-evpast="1" aria-pressed="${!!view.evPast}">Past${old.length ? ` <span class="ssPillN">${old.length}</span>` : ''}</button></div>
       <div class="ssEvList">${rows || `<p class="ssEmpty">${view.evPast ? 'Nothing yet.' : (me() && !all ? 'Nothing booked yet. Open the Field and tap Open on a time to book it.' : 'Nothing on the calendar yet.')}</p>`}</div>
       ${mt && !all && up.length && !view.evPast ? '<button class="ssBtn ssBtnGhost ssWide" data-ics>Add these to my phone’s calendar</button>' : ''}`;
@@ -850,22 +850,22 @@
     const likes = Object.values((feed.likes || {})[p.id] || {}).filter(Boolean);
     const liked = !!((feed.likes || {})[p.id] || {})[fkey(myName())];
     const cm = newest((feed.comments || {})[p.id]).reverse();
-    const open = view.cmOpen === p.id;
-    const shown = open ? cm : cm.slice(-2);
+    const open = !!(view.cmOpen || {})[p.id];
+    const cmWord = `${cm.length} comment${cm.length === 1 ? '' : 's'}`;
+    const likeWord = !likes.length ? '' : likes.length === 1 ? likes[0].n : `${likes[0].n} and ${likes.length - 1} other${likes.length === 2 ? '' : 's'}`;
     return `<article class="ssPostCard" data-pid="${esc(p.id)}">
       <header class="ssPostHead"><i class="ssFace">${esc(String(p.by || '?').trim()[0] || '?')}</i><div><b>${esc(p.by || 'Coach')}</b><span class="ssMuted ssSmall">${opts.team ? `${esc(tname(team))} · ` : ''}${esc(ago(p.ok || p.at))}</span></div>
         ${coach && !opts.board ? `<button class="ssLink ssSmall" data-feed-del="${esc(p.id)}">Take down</button>` : ''}</header>
       ${p.text ? `<p class="ssPostText">${esc(p.text)}</p>` : ''}
       ${p.photo ? `<div class="ssPostPhoto" data-feed-photo="${esc(p.id)}" data-feed-team="${esc(team)}"><span class="ssMuted ssSmall">Loading photo…</span></div>` : ''}
       ${opts.board ? `<div class="ssPostBar"><span class="ssMuted ssSmall">${likes.length} like${likes.length === 1 ? '' : 's'} · ${cm.length} comment${cm.length === 1 ? '' : 's'}</span><button class="ssBtn ssBtnGhost ssFbBtn" data-fbget="${esc(team)}|${esc(p.id)}">Get for Facebook</button></div>` : `
+      ${likes.length || cm.length ? `<div class="ssPostStats">${likes.length ? `<span class="ssLikers"><i class="ssHeart" aria-hidden="true">♥</i> ${esc(likeWord)}</span>` : '<span></span>'}${cm.length ? `<button class="ssLink ssSmall" data-cmtoggle="${esc(p.id)}" aria-expanded="${open}">${cmWord}</button>` : ''}</div>` : ''}
       <div class="ssPostBar">
-        <button class="ssLikeBtn ${liked ? 'ssLiked' : ''}" data-like="${esc(p.id)}" aria-pressed="${liked}" ${myName() ? '' : 'disabled'}><span aria-hidden="true">${liked ? '♥' : '♡'}</span> ${likes.length ? likes.length : ''} Like${likes.length === 1 || !likes.length ? '' : 's'}</button>
-        <button class="ssLikeBtn" data-cmfocus="${esc(p.id)}"><span aria-hidden="true">💬</span> ${cm.length ? cm.length : ''} Comment${cm.length === 1 || !cm.length ? '' : 's'}</button>
+        <button class="ssLikeBtn ${liked ? 'ssLiked' : ''}" data-like="${esc(p.id)}" aria-pressed="${liked}" ${myName() ? '' : 'disabled'}><span aria-hidden="true">${liked ? '♥' : '♡'}</span> Like</button>
+        <button class="ssLikeBtn" data-cmfocus="${esc(p.id)}"><span aria-hidden="true">💬</span> Comment</button>
       </div>
-      ${likes.length ? `<p class="ssMuted ssSmall ssLikers">Liked by ${esc(likes.map(l => l.n).slice(0, 3).join(', '))}${likes.length > 3 ? ` and ${likes.length - 3} more` : ''}</p>` : ''}
-      ${cm.length > shown.length ? `<button class="ssLink ssSmall" data-cmall="${esc(p.id)}">View all ${cm.length} comments</button>` : ''}
-      ${shown.map(c => `<div class="ssCmt"><b>${esc(c.n)}</b> ${esc(c.text)}<span class="ssMuted ssSmall"> · ${esc(ago(c.at))}</span>${coach || (who.uid && c.uid === who.uid) ? ` <button class="ssLink ssSmall" data-cmdel="${esc(p.id)}|${esc(c.id)}" aria-label="Delete comment">Delete</button>` : ''}</div>`).join('')}
-      ${myName() ? `<div class="ssCmtRow"><input class="ssInput" data-cmin="${esc(p.id)}" maxlength="300" placeholder="Add a comment…" aria-label="Add a comment"><button class="ssBtn" data-cmsend="${esc(p.id)}">Send</button></div>` : ''}`}
+      ${open ? `<div class="ssCmts">${cm.map(c => `<div class="ssCmt"><b>${esc(c.n)}</b> ${esc(c.text)}<span class="ssMuted ssSmall"> · ${esc(ago(c.at))}</span>${coach || (who.uid && c.uid === who.uid) ? ` <button class="ssLink ssSmall" data-cmdel="${esc(p.id)}|${esc(c.id)}" aria-label="Delete comment">Delete</button>` : ''}</div>`).join('')}
+      ${myName() ? `<div class="ssCmtRow"><input class="ssInput" data-cmin="${esc(p.id)}" maxlength="300" placeholder="Add a comment…" aria-label="Add a comment"><button class="ssBtn" data-cmsend="${esc(p.id)}">Send</button></div>` : ''}</div>` : ''}`}
     </article>`;
   }
   function newsHtml(m, coach) {
@@ -1007,8 +1007,9 @@
       draw();
       try { await window.dbPut(`${base}/likes/${id}/${k}`, rec); } catch (e) { window.showToast('That didn’t save.'); }
     });
-    on('[data-cmfocus]', b => { const i = app.querySelector(`[data-cmin="${cssEsc(b.dataset.cmfocus)}"]`); if (i) i.focus(); });
-    on('[data-cmall]', b => { view.cmOpen = b.dataset.cmall; draw(); });
+    const cmOpen = (id, v) => { view.cmOpen = Object.assign({}, view.cmOpen, { [id]: v }); draw(); };
+    on('[data-cmtoggle]', b => cmOpen(b.dataset.cmtoggle, !(view.cmOpen || {})[b.dataset.cmtoggle]));
+    on('[data-cmfocus]', b => { const id = b.dataset.cmfocus; if (!(view.cmOpen || {})[id]) cmOpen(id, true); const i = app.querySelector(`[data-cmin="${cssEsc(id)}"]`); if (i) i.focus(); });
     const send = async id => {
       const i = app.querySelector(`[data-cmin="${cssEsc(id)}"]`), text = String(i ? i.value : '').trim().slice(0, 300);
       if (!text) return;
@@ -1315,7 +1316,6 @@
     on('[data-chatgo]', b => { view.tab = 'chat'; view.chat = b.dataset.chatgo; draw(); window.scrollTo(0, 0); if (chatWhich() === 'coaches') markRead(); });
     on('[data-goday]', b => { const d = b.dataset.goday; view.tab = 'week'; view.day = d; view.monday = T.mondayOf(d); draw(); window.scrollTo(0, 0); });
     on('[data-evpast]', b => { view.evPast = b.dataset.evpast === '1'; draw(); });
-    on('[data-allteams]', () => { view.allTeams = !view.allTeams; draw(); });
     on('[data-roster]', () => openRoster());
     on('[data-field]', async b => { view.fieldId = b.dataset.field; view.monday = null; view.actAs = ''; await reload(); });
     on('[data-week]', b => { view.monday = T.addDays(view.monday, 7 * Number(b.dataset.week)); draw(); });

@@ -519,14 +519,14 @@ textarea.ssInput { resize: vertical; }
 .ssEvMore { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 
 /* Not available: marked out with stripes (Nathan, Dec 9) */
-.ssCellX { background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgba(120,128,150,.22) 5px 7px) !important; color: var(--muted); }
-.ssCellNone.ssCellX { background-color: var(--taken); border: 1px solid var(--line); }
-.ssKX::before { background: repeating-linear-gradient(135deg, var(--taken) 0 3px, rgba(120,128,150,.5) 3px 5px); border: 1px solid var(--line); }
+.ssCellX { background: transparent !important; border: 1px dashed var(--line) !important; color: var(--muted) !important; opacity: .6; box-shadow: none !important; }
+.ssKX::before { background: transparent; border: 1px dashed var(--muted); opacity: .7; }
 .ssSpread h2 { margin-bottom: 4px; }
 .ssSpHead, .ssSpGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .ssSpHead { margin: 10px 0 4px; font-size: .75rem; color: var(--muted); text-align: center; font-weight: 600; }
 .ssSpDay { min-height: 48px; border-radius: 8px; border: 1px solid var(--line); background: var(--taken); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px; cursor: pointer; font-size: .72rem; color: var(--muted); }
 .ssSpDay b { font-size: 1rem; color: var(--open-line); }
+.ssSpDay.ssCellX { opacity: .45; border-style: solid !important; }
 .ssSpOpen { background: var(--open); border-color: var(--open-line); color: var(--text); }
 .ssSpMine { box-shadow: inset 0 -3px 0 var(--blue); }
 .ssSpSel { outline: 2px solid var(--blue); outline-offset: 1px; }
@@ -586,3 +586,11 @@ textarea.ssInput { resize: vertical; }
 .ssLookBtn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer; }
 .ssLookBtn .ssThemeIcon { width: 26px; height: 26px; }
 .ssLookOn { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue) inset; }
+
+/* Post stats line and folded comments */
+.ssPostStats { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 2px 6px; font-size: .86rem; color: var(--muted); }
+.ssHeart { font-style: normal; color: var(--danger); }
+.ssCmts { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 8px; }
+.ssEvHint { margin: 0 0 10px; }
+.ssPostStats .ssLikers { margin: 0; }
+.ssPostBar .ssLikeBtn { flex: 1; justify-content: center; text-align: center; }
