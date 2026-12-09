@@ -729,6 +729,32 @@
             }
           }
         },
+        "likes": {
+          ".read": "auth != null && (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || auth.token.email == ('player-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).exists() || root.child('boardMembers').child(auth.uid).val() == true || root.child('fans').child($teamId).child(auth.uid).child('feed').val() == true)",
+          "$pid": {
+            "$who": {
+              ".write": "auth != null && (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || auth.token.email == ('player-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).exists() || root.child('boardMembers').child(auth.uid).val() == true)",
+              ".validate": "newData.hasChildren(['n', 'at'])",
+              "n": { ".validate": "newData.isString() && newData.val().length <= 60" },
+              "at": { ".validate": "newData.isNumber()" },
+              "$other": { ".validate": false }
+            }
+          }
+        },
+        "comments": {
+          ".read": "auth != null && (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || auth.token.email == ('player-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).exists() || root.child('boardMembers').child(auth.uid).val() == true || root.child('fans').child($teamId).child(auth.uid).child('feed').val() == true)",
+          "$pid": {
+            "$cid": {
+              ".write": "auth != null && ((!data.exists() && newData.child('uid').val() == auth.uid && (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || auth.token.email == ('player-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).exists() || root.child('boardMembers').child(auth.uid).val() == true)) || (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach' || root.child('boardMembers').child(auth.uid).val() == true) || (!newData.exists() && data.child('uid').val() == auth.uid))",
+              ".validate": "newData.hasChildren(['n', 'text', 'at', 'uid'])",
+              "n": { ".validate": "newData.isString() && newData.val().length <= 60" },
+              "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 300" },
+              "at": { ".validate": "newData.isNumber()" },
+              "uid": { ".validate": "newData.isString() && newData.val().length <= 128" },
+              "$other": { ".validate": false }
+            }
+          }
+        },
         "mine": {
           "$uid": {
             ".read": "auth != null && auth.uid == $uid",

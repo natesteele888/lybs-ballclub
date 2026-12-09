@@ -51,10 +51,7 @@ textarea.ssInput { resize: vertical; }
 
 /* Header */
 .ssTop { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); padding: 10px 14px 0; padding-top: max(10px, env(safe-area-inset-top)); }
-.ssTopRow { display: flex; align-items: center; gap: 10px; max-width: 1100px; margin: 0 auto; }
-.ssTopText { flex: 1; min-width: 0; }
-.ssTitle { font-weight: 700; font-size: 1.1rem; }
-.ssSub { color: var(--muted); font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ssPlace { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 1rem; }
 .ssFields, .ssActAs { max-width: 1100px; margin: 8px auto 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: .95rem; }
 .ssActAs select { padding: 6px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); min-height: 40px; }
 .ssChip { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
@@ -151,6 +148,16 @@ textarea.ssInput { resize: vertical; }
 .ssReq { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; border-top: 1px solid var(--line); padding: 12px 0; }
 .ssReq:first-of-type { border-top: 0; }
 .ssReqBtns { display: flex; gap: 8px; }
+.ssTrade { border-top: 1px solid var(--line); padding: 12px 0; }
+.ssTrade:first-of-type { border-top: 0; padding-top: 4px; }
+.ssTradeFrom { margin: 0 0 8px; }
+.ssTradeRows { display: grid; gap: 6px; margin-bottom: 8px; }
+.ssTradeRow { display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 12px; background: var(--taken); border: 1px solid var(--line); line-height: 1.3; }
+.ssTradeLbl { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.ssTradeGive .ssTradeLbl { color: var(--muted); }
+.ssTradeGet { background: var(--open); border-color: var(--open-line); }
+.ssTradeGet .ssTradeLbl { color: var(--open-line); }
+.ssTradeNote { margin: 0 0 10px; color: var(--muted); font-style: italic; }
 .ssMsg { border-top: 1px solid var(--line); padding: 10px 2px; }
 .ssMsgNew { font-weight: 600; }
 .ssMsgWhen { font-size: .82rem; }
@@ -225,8 +232,8 @@ textarea.ssInput { resize: vertical; }
 .ssDStep { width: 40px; height: 40px; flex: none; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); font-size: 1.4rem; line-height: 1; cursor: pointer; align-items: center; justify-content: center; color: var(--text); }
 
 @container ss (max-width: 640px) {
-  .ssTop { padding: 8px 12px 0; padding-top: max(8px, env(safe-area-inset-top)); }
-  .ssTitle { font-size: 1rem; }
+  .ssTop { position: static; padding: 8px 12px 6px; padding-top: max(8px, env(safe-area-inset-top)); }
+  .ssTopBare { display: none; }
   .ssTabsTop { display: none; }
   .ssTabsBottom { display: flex; position: sticky; bottom: 0; z-index: 6; margin: 0; max-width: none; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -2px 10px rgba(9,13,50,.06); }
   .ssTabsBottom .ssTab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-bottom: 0; border-top: 3px solid transparent; padding: 6px 2px 8px; min-height: 58px; font-size: .74rem; }
@@ -234,7 +241,7 @@ textarea.ssInput { resize: vertical; }
   .ssTabsBottom .ssTabIcon { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .ssTabLabel { white-space: nowrap; }
   .ssTabsBottom .ssBadge { font-size: .68rem; min-width: 17px; padding: 0 5px; }
-  .ssMain { padding: 12px 12px 20px; }
+  .ssMain { padding: 12px 12px 20px; padding-top: max(12px, env(safe-area-inset-top)); }
   .ssSeg { display: flex; }
   .ssModeDay .ssStrip { display: grid; }
   .ssModeDay .ssKeyStrip { display: flex; }
@@ -354,7 +361,8 @@ textarea.ssInput { resize: vertical; }
 .ssSheetTop { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .ssSheetTop h2 { margin: 0; }
 .ssX { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--taken); font-size: 1.4rem; line-height: 1; cursor: pointer; }
-.ssInvite { background: var(--taken); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 6px; }
+.ssInvite { background: var(--taken); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin: 16px 0 6px; }
+.ssRosterJoins { margin-top: 14px; }
 .ssInvite .ssBigCode { font-size: 1.8rem; margin: 8px 0; }
 .ssRosterRow { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
 
@@ -370,3 +378,200 @@ textarea.ssInput { resize: vertical; }
   .ssNext .ssEvTitle { font-size: 1.08rem; }
   .ssTabsBottom .ssTab { font-size: .66rem; }
 }
+
+/* ---------- Event page (Nathan, Dec 9: "when I click on the event, I
+   expect to see the event info, the location ... say yes or no, I'm
+   going to attend or not"). Going / Not going / Need a ride come from
+   js/rsvp.js and the field's banner and Directions from
+   js/field-photos.js and js/field-directions.js, the same as the family
+   side; their rules are copied here from css/styles.css, which this page
+   doesn't load. ---------- */
+:root { --text2: var(--muted); --card-border: var(--line); --status-green: #147a3c; --status-red: #9a2b2b; --gold-fill: #F2C94C; --on-gold: #1a1300;
+  --gold-text: #8a6500; --team-primary: var(--blue); --overlay-rgb: 20, 24, 48; --fieldWash: rgba(255,255,255,.28); --font-label: inherit; --font-body: inherit;
+  --radius-pill: 999px; --bg-elevated: var(--card); }
+@media (prefers-color-scheme: dark) {
+  :root { --status-green: #5fd989; --status-red: #ff8a8a; --gold-text: #F0C84B; --overlay-rgb: 255, 255, 255; --fieldWash: rgba(6,12,20,.42); }
+}
+.btn { background: var(--blue); color: #fff; border: 1px solid transparent; border-radius: 10px; padding: 8px 14px; font-weight: 600; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; white-space: nowrap; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btnGhost { background: transparent; color: var(--text); border-color: var(--line); }
+.btnTiny { padding: 6px 10px; font-size: .82rem; min-height: 36px; min-width: 36px; }
+.sectionLabel { font-size: .78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 18px 0 8px; }
+.helpText { font-size: .85rem; color: var(--muted); line-height: 1.5; margin: 8px 0; }
+.emptyState { color: var(--muted); padding: 16px 0; }
+.rsvpChips { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 10px; }
+.rsvpBtns { display: flex; flex-wrap: wrap; gap: 6px; }
+.rsvpChip {
+  min-height: 40px; min-width: 40px; padding: 0 12px; border-radius: 20px;
+  border: 1px solid var(--card-border); background: rgba(var(--overlay-rgb), 0.05);
+  color: var(--text2); font: 600 14px/1 var(--font-label); letter-spacing: 0.03em;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.rsvpBtns { gap: 5px; }
+.rsvpBtns .rsvpChip { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; padding: 0 10px; font-size: 13px; }
+.rsvpIcon { font-size: 15px; line-height: 1; display: inline-flex; }
+.rsvpIcon svg { display: block; }
+.rsvpChip:active { transform: scale(0.97); }
+.rsvpChipOn { border-color: var(--team-primary); background: var(--team-primary); color: #fff; }
+.rsvpChipIn { border-color: var(--status-green); background: rgba(95, 217, 137, 0.18); color: var(--status-green); }
+.rsvpChipOut { border-color: var(--status-red); background: rgba(255, 138, 138, 0.16); color: var(--status-red); }
+.rsvpChipRide { border-color: var(--gold-text); background: rgba(240, 200, 75, 0.18); color: var(--gold-text); }
+.rsvpCount { font: 500 12px/1.3 var(--font-body); color: var(--text2); background: none; border: 0; padding: 4px 2px; min-height: 28px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; text-align: left; }
+.rsvpRideBadge { display: inline-block; padding: 2px 7px; border-radius: 8px; background: rgba(240, 200, 75, 0.2); color: var(--gold-text); font-weight: 700; text-decoration: none; }
+.rsvpList { display: grid; gap: 8px; }
+.rsvpListHead { font: 700 12px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+.rsvpListHead span { color: var(--text2); margin-left: 4px; }
+.rsvpListIn .rsvpListHead { color: var(--status-green); }
+.rsvpListRide .rsvpListHead { color: var(--gold-text); }
+.rsvpListOut .rsvpListHead { color: var(--status-red); }
+.rsvpListNames { font-size: 14px; line-height: 1.45; }
+.rsvpRideBadge.rsvpRideSet { background: rgba(110, 220, 150, 0.2); color: var(--status-green); }
+.rsvpRideBadge.rsvpRideAsk { background: var(--gold-fill); color: var(--on-gold); }
+.rsvpRideRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--card-border); }
+.rsvpRideRow:last-child { border-bottom: 0; }
+.rsvpRideRow b { font-weight: 600; }
+.rsvpRideSt { font-size: 13px; color: var(--text2); line-height: 1.35; }
+.rsvpRideRowSet .rsvpRideSt { color: var(--status-green); }
+.rsvpRideAct { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: none; }
+.rsvpRideAct .btn { min-height: 36px; }
+.btn.rsvpRideYes, .rsvpRideYes { background: var(--gold-fill); color: var(--on-gold); border-color: color-mix(in srgb, var(--gold-fill) 70%, #000); box-shadow: none; }
+.btn.rsvpRideYes:hover { background: var(--gold-fill); color: var(--on-gold); filter: brightness(1.05); }
+.rsvpListDrive .rsvpListHead { color: var(--text); }
+.rsvpDriverRow .rsvpRideSt { color: var(--status-green); }
+.rsvpDriverFull .rsvpRideSt { color: var(--text2); font-weight: 700; }
+.rsvpSeatPick { margin-top: 10px; }
+.rsvpSeatPick .helpText { margin: 0 0 6px; }
+.rsvpSeatBtns { display: flex; flex-wrap: wrap; gap: 6px; }
+.rsvpSeatBtns .btn { min-height: 36px; min-width: 44px; }
+.rsvpSeatBtns .btn[disabled] { opacity: .45; }
+.rsvpSeatBadge { background: rgba(110, 220, 150, 0.18); color: var(--status-green); }
+.rsvpDetail .rsvpChips { margin-top: 4px; }
+.rsvpInline { margin-top: 10px; padding: 6px 12px; border: 1px solid var(--card-border); border-radius: 12px; background: var(--card); }
+.rsvpSumRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+.rsvpSum { font: 600 14px/1.3 var(--font-body); color: var(--text); background: none; border: 0; padding: 6px 0; min-height: 36px; display: inline-flex; flex-wrap: wrap; align-items: center; text-align: left; cursor: pointer; }
+.rsvpSumStatic { cursor: default; }
+.rsvpSumIn { color: var(--status-green); }
+.rsvpSumOut { color: var(--status-red); }
+.rsvpSumRide { color: var(--gold-text); }
+.rsvpSumDrive { color: var(--text); }
+.rsvpSumDot { color: var(--text2); white-space: pre; }
+.rsvpSumCaret { margin-left: 8px; color: var(--text2); font-size: 11px; }
+.rsvpSumNone { display: inline-block; padding: 8px 0; font-size: 13px; color: var(--text2); }
+.rsvpSeatPick.rsvpSeatPickInline { margin: 0; }
+.rsvpMore { display: grid; gap: 8px; padding: 8px 0 6px; border-top: 1px solid var(--card-border); }
+.rsvpMore[hidden] { display: none; }
+.rsvpList > .rsvpListSec { padding-bottom: 4px; }
+.rsvpNames { font-size: 13px; color: var(--text2); margin-top: 8px; line-height: 1.5; }
+.fieldBanner {
+  --fieldFade: linear-gradient(to bottom, var(--fieldWash) 0%, color-mix(in srgb, var(--card) 40%, transparent) 55%, var(--card) 100%);
+  position: relative; height: 118px; display: flex; align-items: flex-end; padding: 10px 15px;
+  background-color: var(--card);
+  background-image: var(--fieldFade),
+    radial-gradient(ellipse 60% 70% at 50% 108%, #b07a4f 0 38%, transparent 39%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 34px, transparent 34px 68px),
+    linear-gradient(180deg, #4f9257, #2f6b3a);
+  background-size: cover; background-position: center;
+}
+.fieldBanner.hasFieldPhoto { background-image: var(--fieldFade), var(--fieldPhoto); }
+.fieldBannerName { display: grid; gap: 1px; color: var(--text); text-shadow: 0 1px 6px var(--card), 0 0 2px var(--card); }
+.fieldBannerName b { font: 600 17px/1.2 var(--font-label); letter-spacing: .01em; }
+.fieldBannerName span { font-size: 12px; color: var(--text2); }
+.fdHead { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.fdHead b { color: var(--text); font-size: 16px; }
+.fdHead span { color: var(--text2); font-size: 13px; }
+.fdView { border-radius: 12px; overflow: hidden; border: 1px solid var(--card-border); }
+.fdView .fieldBanner { --card: var(--bg-elevated); height: 150px; }
+.fdSum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 12px 0 4px; color: var(--text); font-size: 18px; }
+.fdSum > div { flex-basis: 100%; font-size: 12px; }
+.fdMuted { color: var(--text2); font-size: 13px; }
+.fdWhere { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 12px; }
+.fdWhere b { color: var(--text); }
+.fdWhere span { color: var(--text2); font-size: 13px; }
+.fdOpen { display: flex; justify-content: center; width: 100%; margin-bottom: 14px; }
+.fdPills { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.fdPill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius-pill); border: 1px solid var(--card-border); background: rgba(var(--overlay-rgb), 0.06); color: var(--text); font-size: 13px; font-weight: 600; }
+.fdPillPick { cursor: pointer; color: var(--text2); font-weight: 500; }
+.fdPillPick.on { background: var(--gold-fill); color: var(--on-gold); border-color: var(--gold-fill); font-weight: 600; }
+.fdDiamonds { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; color: var(--text2); font-size: 13px; }
+.fdPinSet { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; color: var(--text2); font-size: 13px; }
+.fdOpen { margin-top: 4px; }
+.fdHead span, .fdMuted { font-size: .85rem; }
+
+/* The event sheet itself */
+.ssEvSheet .ssSheetTop { align-items: center; }
+.ssKind { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--mine); color: var(--blue); }
+.ssEvSheet.ssEvGame .ssKind { background: rgba(240,200,75,.22); color: var(--gold-text); }
+.ssEvH { font-size: 1.35rem; margin: 10px 0 12px; }
+.ssFacts { display: grid; gap: 10px; margin-bottom: 14px; }
+.ssFact { display: flex; gap: 12px; align-items: flex-start; }
+.ssFact svg { width: 22px; height: 22px; flex: none; margin-top: 2px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ssFact div { display: grid; gap: 1px; min-width: 0; }
+.ssFact span { color: var(--muted); font-size: .92rem; }
+.ssEvWhere { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+.ssEvWhere .fieldBanner { height: 120px; }
+.ssEvWhere .fdPills, .ssEvWhere .fdDiamonds { padding: 0 12px; }
+.ssEvWhere .fdPills { margin: 10px 0 2px; }
+.ssEvWhere .fdDiamonds { margin-bottom: 10px; }
+.ssEvBtns { display: flex; gap: 8px; margin: 12px 0 4px; }
+.ssEvBtns .ssBtn { flex: 1; }
+.ssEvRsvp .rsvpInline { background: var(--card); }
+.ssEvMore { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* Not available: marked out with stripes (Nathan, Dec 9) */
+.ssCellX { background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgba(120,128,150,.22) 5px 7px) !important; color: var(--muted); }
+.ssCellNone.ssCellX { background-color: var(--taken); border: 1px solid var(--line); }
+.ssKX::before { background: repeating-linear-gradient(135deg, var(--taken) 0 3px, rgba(120,128,150,.5) 3px 5px); border: 1px solid var(--line); }
+.ssSpread h2 { margin-bottom: 4px; }
+.ssSpHead, .ssSpGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.ssSpHead { margin: 10px 0 4px; font-size: .75rem; color: var(--muted); text-align: center; font-weight: 600; }
+.ssSpDay { min-height: 48px; border-radius: 8px; border: 1px solid var(--line); background: var(--taken); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px; cursor: pointer; font-size: .72rem; color: var(--muted); }
+.ssSpDay b { font-size: 1rem; color: var(--open-line); }
+.ssSpOpen { background: var(--open); border-color: var(--open-line); color: var(--text); }
+.ssSpMine { box-shadow: inset 0 -3px 0 var(--blue); }
+.ssSpSel { outline: 2px solid var(--blue); outline-offset: 1px; }
+
+/* Team feed (Nathan, Dec 9: SportsYou-style posts with photos, likes, comments) */
+.ssCompose textarea { margin-bottom: 8px; }
+.ssComposeRow { display: flex; gap: 8px; }
+.ssComposeRow .ssBtn { flex: 1; }
+.ssPick { display: inline-flex; align-items: center; justify-content: center; }
+.ssPreview { position: relative; margin-bottom: 8px; }
+.ssPreview img { display: block; max-width: 100%; max-height: 260px; border-radius: 12px; }
+.ssPreview .ssX { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,.55); color: #fff; }
+.ssFeed { display: grid; gap: 12px; margin: 12px 0; }
+.ssPostCard { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(9,13,50,.05); }
+.ssPostHead { display: flex; align-items: center; gap: 10px; }
+.ssPostHead > div { display: grid; flex: 1; min-width: 0; }
+.ssPostText { margin: 10px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ssPostPhoto { margin: 10px -14px 0; min-height: 60px; display: flex; align-items: center; justify-content: center; background: var(--taken); }
+.ssPostPhoto img { display: block; width: 100%; max-height: 520px; object-fit: cover; }
+.ssPostBar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); }
+.ssLikeBtn { flex: 1; background: none; border: 0; border-radius: 10px; padding: 8px; min-height: 40px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.ssLikeBtn:hover { background: var(--taken); }
+.ssLiked { color: #d6336c; }
+.ssLikers { margin: 2px 0 4px; }
+.ssCmt { font-size: .93rem; margin: 4px 0; overflow-wrap: anywhere; }
+.ssCmtRow { display: flex; gap: 8px; margin-top: 8px; }
+.ssCmtRow .ssInput { min-height: 40px; padding: 8px 12px; font-size: .95rem; }
+.ssCmtRow .ssBtn { min-height: 40px; }
+.ssWait { align-items: center; }
+.ssWaitImg { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; flex: none; }
+.ssChanges summary { cursor: pointer; list-style: none; }
+.ssChanges summary h2 { display: inline; }
+.ssChanges summary::after { content: " ▾"; color: var(--muted); }
+.ssChanges[open] summary::after { content: " ▴"; }
+.ssPillsWrap { flex-wrap: wrap; }
+.ssFbBtn { min-height: 36px; padding: 6px 12px; }
+.ssFbImg { display: block; width: 100%; max-height: 360px; object-fit: contain; border-radius: 12px; background: var(--taken); }
+.ssDl { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* More: a tile for each setting, each opening its own page */
+.ssPageH { font-size: 1.5rem; margin: 4px 0 12px; }
+.ssBento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ssTile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; min-height: 112px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); box-shadow: 0 1px 3px rgba(9,13,50,.05); cursor: pointer; }
+.ssTile svg { width: 28px; height: 28px; fill: none; stroke: var(--blue); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: auto; }
+.ssTile b { font-size: 1rem; }
+.ssTile span { color: var(--muted); font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.ssTileHot { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.ssBack { background: none; border: 0; color: var(--blue); font-weight: 600; font-size: 1rem; padding: 8px 0; margin-bottom: 6px; cursor: pointer; min-height: 44px; }
+@container ss (min-width: 640px) { .ssBento { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

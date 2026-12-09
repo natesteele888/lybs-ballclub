@@ -49,6 +49,7 @@
   let view = { tab: 'home', monday: null, fieldId: '', actAs: '' };
   let fields = {}, st = null, inbox = {}, leagueBox = {};  // leagueBox: notes to the coordinator, for the board
   let joins = [], teamCode = '', posts = {}, roster = []; // the coach's join requests and team code; the team's updates
+  let feed = { likes: {}, comments: {}, queue: {}, mine: [] }, boardFeed = null, draft = { text: '', photo: null };
 
   // On a phone the Schedule opens on one day at a time (a strip of the
   // week's days on top), with a Week button for the whole grid. The
@@ -378,6 +379,8 @@
     joins = Object.keys(got[1] || {}).map(uid => Object.assign({ uid }, got[1][uid])).filter(r => r.st === 'pending').sort((a, b) => (a.at || 0) - (b.at || 0));
     teamCode = got[2] || '';
     posts = got[3] || {};
+    boardFeed = null;
+    if (mt) await loadFeed(mt, !!(m === mt || who.isBoard)); else feed = { likes: {}, comments: {}, queue: {}, mine: [] };
     if (!view.monday) {
       const s = st.settings, t = today();
       view.monday = T.mondayOf(t < s.seasonStart ? s.seasonStart : (t > s.seasonEnd ? s.seasonEnd : t));
@@ -397,15 +400,14 @@
     const live = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
     const teamIds = Object.keys(st.teams);
     const tabs = `${tabBtn('home', mt ? 'Team' : 'Home', m ? joins.length : 0)}${tabBtn('events', 'Events')}${tabBtn('week', 'Field')}${tabBtn('chat', 'Chat', badge)}${tabBtn('more', 'More')}`;
-    const fieldName = fields[view.fieldId] ? fields[view.fieldId].name : '';
     const main = { home: homeHtml, events: eventsHtml, week: weekHtml, chat: chatHtml, more: moreHtml }[view.tab] || homeHtml;
+    // No team bar at the top (Nathan, Dec 9: he didn't like it stuck up
+    // there while scrolling): the team's name is in the home banner. The
+    // header keeps only the board's field and team pickers, and the tabs
+    // on a wide screen.
+    const extras = (live.length > 1 && (who.isBoard || !m)) || who.isBoard;
     app.innerHTML = `
-      <header class="ssTop">
-        <div class="ssTopRow">
-          <img src="assets/images/lybs-icon.png" alt="" width="32" height="32">
-          <div class="ssTopText"><div class="ssTitle">${esc(mt ? tname(mt) : (who.isBoard ? 'League board' : 'Team Schedule'))}</div>
-            <div class="ssSub">${mt && (st.teams[mt] || {}).division ? `${esc(st.teams[mt].division)} · ` : ''}${esc(fieldName)} <span class="ssLiveDot" title="Changes show up here as they happen">Live</span></div></div>
-        </div>
+      <header class="ssTop ${extras ? '' : 'ssTopBare'}">
         ${live.length > 1 && (who.isBoard || !m) ? `<div class="ssFields">${live.map(id => `<button class="ssChip ${id === view.fieldId ? 'ssChipOn' : ''}" data-field="${esc(id)}">${esc(fields[id].name)}</button>`).join('')}</div>` : ''}
         ${who.isBoard ? `<label class="ssActAs">Booking for <select data-act-as><option value="">Pick a team</option>${teamIds.map(id => `<option value="${esc(id)}" ${id === view.actAs ? 'selected' : ''}>${esc(tname(id))}</option>`).join('')}</select></label>` : ''}
         <nav class="ssTabs ssTabsTop" role="tablist">${tabs}</nav>
@@ -458,6 +460,7 @@
     return `
       ${toAnswer.length ? `<button class="ssAlert" data-chatgo="coaches">${esc(tname(toAnswer[0][1].from))} asked for one of your times. Tap to answer.</button>` : ''}
       ${who.isBoard && !m ? '<p class="ssHint">Pick a team under “Booking for” to book for them.</p>' : ''}
+      <div class="ssPlace"><b>${esc(fields[view.fieldId] ? fields[view.fieldId].name : 'Field')}</b> <span class="ssLiveDot" title="Changes show up here as they happen">Live</span></div>
       <div class="ssWeekNav">
         <button class="ssArrow" data-week="-1" aria-label="Previous week">‹</button>
         <div class="ssWeekLabel">${esc(dayShort(view.monday).replace(/^\w+ /, ''))} – ${esc(dayShort(end).replace(/^\w+ /, ''))}${view.monday !== T.mondayOf(t) ? ' <button class="ssLink" data-thisweek>This week</button>' : ''}</div>
@@ -469,11 +472,34 @@
       <div class="ssStrip">${strip}</div>
       <div class="ssKey ssKeyStrip"><span class="ssKDOpen">Open time</span>${mt ? '<span class="ssKDMine">Your team</span>' : ''}<span class="ssKDGame">Game</span></div>
       ${times.length ? `<div class="ssGrid" role="grid"><div class="ssGCorner"></div>${head}${rows}</div>` : '<p class="ssHint">No field time this week.</p>'}
-      <div class="ssKey ssKeyGrid"><span class="ssKOpen">Open</span>${mt ? '<span class="ssKMine">Your team</span>' : ''}<span class="ssKTaken">Booked</span><span class="ssKGame">Game</span></div>
+      <div class="ssKey ssKeyGrid"><span class="ssKOpen">Open</span>${mt ? '<span class="ssKMine">Your team</span>' : ''}<span class="ssKTaken">Booked</span><span class="ssKGame">Game</span><span class="ssKX">Not available</span></div>
       <section class="ssDay" id="ssDayDetail"><h3><button class="ssDStep" data-dstep="-1" aria-label="Day before">‹</button><span class="ssDayName">${esc(dayLong(view.day))}${view.day === t ? ' <span class="ssNow">Today</span>' : ''}${dp.closed ? ` <span class="ssClosedTag">${esc(dp.closed)}</span>` : ''}</span><button class="ssDStep" data-dstep="1" aria-label="Day after">›</button></h3>
         ${detail.length ? detail.join('') : `<p class="ssMuted">${view.day < s.seasonStart || view.day > s.seasonEnd ? 'Outside the season.' : 'No field time this day.'}</p>`}</section>
       </div>
-      ${usageHtml()}`;
+      ${spreadHtml(m, t)}
+      ${who.isBoard ? usageHtml() : ''}`;
+  }
+  // The field over the next weeks (Nathan, Dec 9: "look at the calendar
+  // view over the spread of time to see when the field is available"):
+  // one square a day with how many practice times are still open, and the
+  // days with none, or closed, marked out. Tap a day to open its week.
+  function spreadHtml(m, t) {
+    const s = st.settings, start = T.mondayOf(t < s.seasonStart ? s.seasonStart : t), weeks = [];
+    for (let i = 0; i < 6; i++) { const mo = T.addDays(start, 7 * i); if (mo > s.seasonEnd) break; weeks.push(mo); }
+    if (!weeks.length) return '';
+    const cells = weeks.map(mo => T.weekDates(mo).map(d => {
+      const x = parse(d), out = d < t || d < s.seasonStart || d > s.seasonEnd;
+      const why = out ? '' : T.closedWhy(s, d);
+      let open = 0;
+      if (!out && !why) T.blocksFor(s, d).forEach(b => { const k = `${d}/${b.start}`; if ((b.kinds || []).includes('practice') && !T.slotAt(st.slots, k) && (!m || T.canBook(st, m, k, 'practice', t).ok)) open++; });
+      const mine = myTeam() && T.flatSlots({ [d]: st.slots[d] || {} }).some(z => T.involves(z, myTeam()));
+      const say = `${dayLong(d)}: ${out ? 'past or outside the season' : why ? why : `${open} open`}${mine ? ', your team is on' : ''}`;
+      return `<button class="ssSpDay ${open ? 'ssSpOpen' : 'ssCellX'} ${d === view.day ? 'ssSpSel' : ''} ${mine ? 'ssSpMine' : ''}" data-spday="${d}" aria-label="${esc(say)}"><span>${x.getDate() === 1 || d === T.weekDates(weeks[0])[0] ? MONTHS[x.getMonth()] + ' ' : ''}${x.getDate()}</span>${open ? `<b>${open}</b>` : ''}</button>`;
+    }).join('')).join('');
+    return `<section class="ssCard ssSpread"><h2>Open times, next ${weeks.length} weeks</h2>
+      <p class="ssMuted ssSmall">${m ? 'How many times you could book each day.' : 'How many practice times are open each day.'} Marked out: nothing open, closed or past.</p>
+      <div class="ssSpHead">${[1, 2, 3, 4, 5, 6, 0].map(i => `<span>${DAY_SHORT[i]}</span>`).join('')}</div>
+      <div class="ssSpGrid">${cells}</div></section>`;
   }
   // One square of the week: who has it, or Open.
   function cellHtml(d, time, p, m, t) {
@@ -484,21 +510,26 @@
       const game = slot.kind === 'game';
       const label = game ? `${short(slot.team)}<i>v</i>${esc(slot.oppTeam ? short(slot.oppTeam) : (slot.opp || 'TBD').slice(0, 5))}` : esc(short(slot.team));
       let act = `data-day="${d}"`;
-      if (!past && m && isMine && !game) act = `data-mine="${esc(key)}"`;
+      if (isMine) act = `data-ev="${esc(key)}"`;
       else if (!past && m && !isMine && !game && !slot.locked) act = `data-ask="${esc(key)}"`;
       else if (!past && who.isBoard && !m) act = `data-mine="${esc(key)}"`;
       const tip = `${tname(slot.team)} ${game ? T.gameLabel(st, slot, slot.team) : 'practice'}, ${dayShort(d)} ${T.fmtTime(time)}`;
       return `<button class="ssCell ${game ? 'ssCellGame' : 'ssCellTaken'} ${isMine ? 'ssCellMine' : ''} ${past ? 'ssCellPast' : ''}" style="--team:${esc(teamColor(slot.team))}" ${act} aria-label="${esc(tip)}"><span>${label}</span>${!game && slot.mins ? `<small>${slot.mins}m</small>` : ''}</button>`;
     }
-    if (!b) return '<div class="ssCell ssCellNone" aria-hidden="true"></div>';
-    if (p.closed) return `<button class="ssCell ssCellClosed" data-day="${d}" aria-label="Field closed ${esc(dayShort(d))}"><span>Closed</span></button>`;
-    if (past) return `<div class="ssCell ssCellPast ssCellOpenPast" aria-hidden="true"></div>`;
-    if (!(b.kinds || []).includes('practice')) return `<button class="ssCell ssCellGameOnly" data-day="${d}" aria-label="Kept for games"><span>Games</span></button>`;
+    if (!b) return '<div class="ssCell ssCellNone ssCellX" aria-hidden="true"></div>';
+    if (p.closed) return `<button class="ssCell ssCellClosed ssCellX" data-day="${d}" aria-label="Field closed ${esc(dayShort(d))}"><span>Closed</span></button>`;
+    if (past) return `<div class="ssCell ssCellPast ssCellOpenPast ssCellX" aria-hidden="true"></div>`;
+    if (!(b.kinds || []).includes('practice')) return `<button class="ssCell ssCellGameOnly ssCellX" data-day="${d}" aria-label="Kept for games"><span>Games</span></button>`;
     if (m && T.canBook(st, m, key, 'practice', today()).ok) return `<button class="ssCell ssCellOpen" data-book="${esc(key)}" aria-label="Open ${esc(dayShort(d))} ${esc(T.fmtTime(time))}, tap to book"><span>Open</span><small>+</small></button>`;
+    // A coach who can't take it (their week is full, a night off, first
+    // pick): marked out like the rest of what isn't open to them.
+    if (m) return `<button class="ssCell ssCellNo ssCellX" data-day="${d}" aria-label="${esc(dayShort(d))} ${esc(T.fmtTime(time))}: ${esc(T.canBook(st, m, key, 'practice', today()).why || 'not open to you')}"><span>${esc(T.canBook(st, m, key, 'practice', today()).why.indexOf('practice') >= 0 ? 'Max' : '–')}</span></button>`;
     return `<button class="ssCell ssCellOpen ssCellNo" data-day="${d}" aria-label="Open ${esc(dayShort(d))} ${esc(T.fmtTime(time))}"><span>Open</span></button>`;
   }
   // Field use over the next weeks: each team's practices and games, and
-  // how many practice times are still open.
+  // how many practice times are still open. The board's view only
+  // (Nathan, Dec 9: a coach doesn't need the weekly spread; the weekly
+  // practice limit is checked when they book).
   function usageHtml() {
     const s = st.settings, t = today(), teams = Object.keys(st.teams).sort((a, b) => tname(a).localeCompare(tname(b)));
     const weeks = [];
@@ -526,7 +557,7 @@
       const what = slot.kind === 'game' ? (isMine ? T.gameLabel(st, slot, mt) : `Game: ${tname(slot.team)} vs ${T.oppName(st, slot) || 'TBD'}`) : 'Practice';
       const who2 = slot.kind === 'game' ? '' : tname(slot.team);
       let btn = '';
-      if (!past && m && isMine && slot.kind === 'practice') btn = `<button class="ssBtn ssBtnGhost" data-mine="${esc(key)}">Change</button>`;
+      if (isMine) btn = `<button class="ssBtn ssBtnGhost" data-ev="${esc(key)}">Open</button>`;
       else if (!past && m && !isMine && slot.kind === 'practice' && !slot.locked) btn = `<button class="ssBtn ssBtnGhost" data-ask="${esc(key)}">Ask</button>`;
       else if (!past && who.isBoard && !m) btn = `<button class="ssBtn ssBtnGhost" data-mine="${esc(key)}">Change</button>`;
       return `<div class="ssRow ${isMine ? 'ssRowMine' : 'ssRowTaken'}" style="--team:${esc(color)}"><div class="ssWhen">${esc(when)}</div><div class="ssWhat"><b>${esc(isMine && slot.kind === 'practice' ? `${m ? 'Your' : tname(mt)} practice` : (who2 || what))}</b>${who2 && !(isMine && slot.kind === 'practice') ? ` <span class="ssMuted">${esc(what)}</span>` : ''}${slot.note && isMine ? ` <span class="ssMuted">· ${esc(slot.note)}</span>` : ''}${slot.locked ? ' <span class="ssMuted">· league</span>' : ''}</div>${btn}</div>`;
@@ -584,13 +615,8 @@
     if (x.kind === 'game') return team ? T.gameLabel(st, x, team) : `${tname(x.team)} vs ${T.oppName(st, x) || 'TBD'}`;
     return team ? 'Practice' : `${tname(x.team)} practice`;
   }
-  // What tapping an event does: a coach changes their own practice, anything
-  // else opens that day on the Field.
-  function evAct(x, t) {
-    const m = me();
-    if (x.date >= t && ((m && x.team === m && x.kind === 'practice') || (who.isBoard && !m))) return `data-mine="${esc(x.key)}"`;
-    return `data-goday="${esc(x.date)}"`;
-  }
+  // Tapping an event opens its own page (openEvent).
+  function evAct(x) { return `data-ev="${esc(x.key)}"`; }
   function soonWord(d, t) {
     const n = Math.round((parse(d) - parse(t)) / 864e5);
     return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 1 && n < 7 ? `In ${n} days` : '';
@@ -598,7 +624,7 @@
   function evRow(x, team, t) {
     const dt = parse(x.date), soon = x.date === t;
     const place = fields[view.fieldId] ? fields[view.fieldId].name : '';
-    return `<button class="ssEv ${x.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'} ${x.date < t ? 'ssEvPast' : ''}" ${evAct(x, t)}>
+    return `<button class="ssEv ${x.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'} ${x.date < t ? 'ssEvPast' : ''}" ${evAct(x)}>
       <span class="ssEvDate"><span>${DAY_SHORT[dt.getDay()]}</span><b>${dt.getDate()}</b>${soon ? '<em>Today</em>' : ''}</span>
       <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(evTitle(x, team))}</b><span class="ssEvTime">${esc(x.end ? range(x.time, x.end) : T.fmtTime(x.time))}</span></span>
         <span class="ssEvPlace">${esc(place)}${x.note && team ? ` · ${esc(x.note)}` : ''}</span></span></button>`;
@@ -640,10 +666,10 @@
     const chips = m ? `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Book a time</button><button class="ssChipBtn" data-roster>Invite</button><button class="ssChipBtn" data-chatgo="team">Post an update</button><button class="ssChipBtn" data-chatgo="coaches">Message coaches</button>`
       : mt ? `<button class="ssChipBtn ssChipBtnOn" data-ics>Add to my calendar</button><button class="ssChipBtn" data-chatgo="team">Team updates</button><button class="ssChipBtn" data-tab="week">Field</button>`
       : `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Field</button><button class="ssChipBtn" data-chatgo="coaches">Notes and swaps</button>`;
-    const post = mt ? Object.keys(posts || {}).map(id => posts[id]).filter(p => p && p.ok && p.text).sort((a, b) => (b.ok || b.at || 0) - (a.ok || a.at || 0))[0] : null;
+    const post = mt ? Object.keys(posts || {}).map(id => posts[id]).filter(p => p && p.ok && (p.text || p.photo)).sort((a, b) => (b.ok || b.at || 0) - (a.ok || a.at || 0))[0] : null;
     const nextCard = next ? (() => {
       const dt = parse(next.date), when = soonWord(next.date, t);
-      return `<button class="ssNext ${next.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'}" ${evAct(next, t)}>
+      return `<button class="ssNext ${next.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'}" ${evAct(next)}>
         <span class="ssEvDate"><span>${MONTHS[dt.getMonth()]}</span><b>${dt.getDate()}</b><em>${esc(when || DAY_SHORT[dt.getDay()])}</em></span>
         <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(evTitle(next, mt))}</b><span class="ssEvTime">${esc(next.end ? range(next.time, next.end) : T.fmtTime(next.time))}</span></span>
           <span class="ssEvPlace">${esc(f.name || '')}</span>${next.note && mt ? `<span class="ssEvNote">${esc(next.note)}</span>` : ''}</span></button>`;
@@ -653,7 +679,7 @@
         <div class="ssBanner" aria-hidden="true"></div>
         <div class="ssCrestRing"><img src="assets/images/lybs-icon.png" alt="LYBS"></div>
         <h1 class="ssTeamName">${esc(title)}</h1>
-        ${sub ? `<p class="ssTeamSub">${esc(sub)}</p>` : ''}
+        <p class="ssTeamSub">${esc(sub)}${sub ? ' · ' : ''}<span class="ssLiveDot" title="Changes show up here as they happen">Live</span></p>
         <div class="ssHeroBtns"><button class="ssPill" data-tab="events">Schedule</button>${mt ? '<button class="ssPill ssPillOn" data-roster>View roster</button>' : '<button class="ssPill ssPillOn" data-tab="week">Field</button>'}</div>
         ${people}
       </section>
@@ -664,13 +690,14 @@
       <div class="ssSecHead"><h2>Up next</h2><button class="ssLink" data-tab="events">See all</button></div>
       ${nextCard}
       ${later.length ? `<div class="ssEvList ssLater">${later.map(x => evRow(x, mt, t)).join('')}</div>` : ''}
-      ${post ? `<div class="ssSecHead"><h2>From the coach</h2><button class="ssLink" data-chatgo="team">All updates</button></div>
-        <button class="ssPost" data-chatgo="team"><span>${esc(post.text)}</span><span class="ssMuted ssSmall">${esc(post.by || 'Coach')} · ${esc(ago(post.ok || post.at))}</span></button>` : ''}`;
+      ${post ? `<div class="ssSecHead"><h2>On the team feed</h2><button class="ssLink" data-chatgo="team">See the feed</button></div>
+        <button class="ssPost" data-chatgo="team"><span>${esc(post.text || 'Posted a photo')}</span><span class="ssMuted ssSmall">${esc(post.by || 'Coach')} · ${esc(ago(post.ok || post.at))}</span></button>` : ''}`;
   }
 
   /* ---------- Chat: the team's updates, and notes between coaches ---------- */
   function chatWhich() {
     const mt = myTeam(), coachSide = !!(me() || who.isBoard);
+    if (who.isBoard && view.chat === 'feeds') return 'feeds';
     if (!mt) return 'coaches';
     if (!coachSide) return 'team';
     return view.chat === 'coaches' ? 'coaches' : 'team';
@@ -678,53 +705,72 @@
   function chatHtml(m, toAnswer, toOk) {
     const mt = myTeam(), which = chatWhich();
     const unread = Object.values(inbox).filter(n => n && !n.read && n.kind !== 'sent').length + toAnswer.length + toOk.length;
-    const seg = mt && (m || who.isBoard) ? `<div class="ssPills" role="group" aria-label="Show"><button class="ssPill ${which === 'team' ? 'ssPillOn' : ''}" data-chatgo="team" aria-pressed="${which === 'team'}">Team</button><button class="ssPill ${which === 'coaches' ? 'ssPillOn' : ''}" data-chatgo="coaches" aria-pressed="${which === 'coaches'}">Coaches${unread ? ` <span class="ssBadge">${unread}</span>` : ''}</button></div>` : '';
-    return seg + (which === 'team' ? newsHtml(mt, !!m) : msgsHtml(m, toAnswer, toOk));
+    const pill = (id, label, n) => `<button class="ssPill ${which === id ? 'ssPillOn' : ''}" data-chatgo="${id}" aria-pressed="${which === id}">${label}${n ? ` <span class="ssBadge">${n}</span>` : ''}</button>`;
+    const waiting = m ? newest(feed.queue).filter(q => q.st === 'pending').length : 0;
+    const seg = mt && (m || who.isBoard) || who.isBoard ? `<div class="ssPills" role="group" aria-label="Show">${mt ? pill('team', 'Team feed', waiting) : ''}${pill('coaches', 'Coaches', unread)}${who.isBoard ? pill('feeds', 'All teams') : ''}</div>` : '';
+    return seg + (which === 'feeds' ? boardFeedHtml() : which === 'team' ? newsHtml(mt, !!m) : msgsHtml(m, toAnswer, toOk));
   }
 
   /* ---------- More: the team's settings ---------- */
+  // Nathan, Dec 9: not every setting open and stacked; a tile for each
+  // ("bento cards"), and a tap opens that one on its own page.
+  const MORE_ICONS = {
+    name: '<path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4"/>',
+    code: '<path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v-3h2v-2h2l1.1-1.1A4 4 0 0 1 15 7z"/><circle cx="16" cy="10" r="1"/>',
+    alerts: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 20a2 2 0 0 0 4 0"/>',
+    cal: '<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM12 12v5M9.5 14.5h5"/>',
+    off: '<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>',
+    ways: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>',
+    you: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  };
   function moreHtml(m) {
     const mt = myTeam(), coach = !!m, off = coach ? ((st.unavail || {})[m] || {}) : {};
     const offDays = Object.keys(off.days || {}).filter(k => off.days[k]).map(Number);
-    return `
-      ${coach ? teamNameHtml(m) : ''}
-      ${coach ? `<section class="ssCard">
+    const team = coach ? (st.teams[m] || {}) : {};
+    const pages = [
+      coach && { id: 'name', title: team.nick ? 'Team name' : 'Name your team', sub: team.nick || 'Not named yet', hot: !team.nick, html: () => teamNameHtml(m) },
+      coach && { id: 'code', title: 'Team code', sub: teamCode || 'None yet', html: () => `<section class="ssCard">
         <h2>Team code</h2>
         ${teamCode ? `<div class="ssBigCode">${esc(teamCode)}</div>
           <p class="ssMuted">Players and families type this on this page, sign in with their email and say who they are. You let them in on the Team page.</p>
           <div class="ssBtnRow"><button class="ssBtn" data-copyinvite>Copy an invite</button><button class="ssBtn ssBtnGhost" data-newcode>Make a new code</button></div>`
         : `<p class="ssMuted">Make a code to hand out to your players and families. They use it to join and see the schedule.</p><button class="ssBtn ssWide" data-newcode>Make a team code</button>`}
-      </section>` : ''}
-      ${mt ? alertsHtml(mt, coach) : ''}
-      ${mt ? `<section class="ssCard"><h2>Phone calendar</h2><p class="ssMuted">Put ${esc(tname(mt))}’s practices and games on your phone’s calendar.</p><button class="ssBtn ssBtnGhost ssWide" data-ics>Add to my phone’s calendar</button></section>` : ''}
-      ${coach ? `<section class="ssCard">
+      </section>` },
+      mt && window.ScheduleAlerts && { id: 'alerts', title: 'Phone alerts', sub: 'Changes and messages', html: () => alertsHtml(mt, coach) },
+      mt && { id: 'cal', title: 'Phone calendar', sub: 'Add the schedule', html: () => `<section class="ssCard"><h2>Phone calendar</h2><p class="ssMuted">Put ${esc(tname(mt))}’s practices and games on your phone’s calendar.</p><button class="ssBtn ssBtnGhost ssWide" data-ics>Add to my phone’s calendar</button></section>` },
+      coach && { id: 'off', title: 'Nights off', sub: offDays.length ? offDays.sort((x, y) => ((x + 6) % 7) - ((y + 6) % 7)).map(d => DAY_SHORT[d]).join(', ') : 'None set', html: () => `<section class="ssCard">
         <h2>Nights you can’t coach</h2>
         <p class="ssMuted">Tap the nights that never work. Other coaches see those nights are more likely open.</p>
         <div class="ssDays">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button class="ssDayBtn ${offDays.includes(d) ? 'ssDayOff' : ''}" data-offday="${d}" aria-pressed="${offDays.includes(d)}">${DAY_SHORT[d]}</button>`).join('')}</div>
         <button class="ssBtn ssWide" data-saveoff>Save</button>
-      </section>
-      <section class="ssCard ssOther">
-        <h2>Other ways to send in times</h2>
-        ${otherWaysHtml(CFG())}
-      </section>` : ''}
-      <section class="ssCard"><h2>Signed in</h2><p class="ssMuted">${esc(who.name || (coach ? 'Coach' : 'Team member'))}${mt ? ` · ${esc(tname(mt))}` : (who.isBoard ? ' · League board' : '')}</p><button class="ssBtn ssBtnGhost ssWide" data-signout>Sign out</button></section>`;
+      </section>` },
+      coach && { id: 'ways', title: 'Other ways in', sub: 'Email or a spreadsheet', html: () => `<section class="ssCard ssOther"><h2>Other ways to send in times</h2>${otherWaysHtml(CFG())}</section>` },
+      { id: 'you', title: 'Signed in', sub: who.name || (coach ? 'Coach' : 'Team member'), html: () => `<section class="ssCard"><h2>Signed in</h2><p class="ssMuted">${esc(who.name || (coach ? 'Coach' : 'Team member'))}${mt ? ` · ${esc(tname(mt))}` : (who.isBoard ? ' · League board' : '')}</p><button class="ssBtn ssBtnGhost ssWide" data-signout>Sign out</button></section>` },
+    ].filter(Boolean);
+    const page = pages.find(x => x.id === view.morePage);
+    if (page) return `<button class="ssBack" data-morepage="">‹ More</button>${page.html()}`;
+    return `<h1 class="ssPageH">More</h1>
+      <div class="ssBento">${pages.map(x => `<button class="ssTile ${x.hot ? 'ssTileHot' : ''}" data-morepage="${x.id}"><svg viewBox="0 0 24 24" aria-hidden="true">${MORE_ICONS[x.id]}</svg><b>${esc(x.title)}</b><span>${esc(x.sub)}</span></button>`).join('')}</div>`;
   }
 
-  // The roster: players from the team's roster, and the team code for the coach.
+  // The roster: the team's players first (Nathan, Dec 9: "you should be
+  // seeing the roster, and then down below ... the invite code"). Who's
+  // waiting to join and the team code are the coach's alone, under it.
   function openRoster() {
     const m = me(), mt = myTeam(); if (!mt) return;
     const rows = roster.map(r => `<div class="ssRosterRow"><i class="ssFace">${esc(r.number || String(r.name).trim()[0] || '?')}</i><div><b>${esc(r.name)}</b>${r.number || r.position ? `<div class="ssMuted ssSmall">${r.number ? `#${esc(r.number)}` : ''}${r.number && r.position ? ' ' : ''}${esc(r.position || '')}</div>` : ''}</div></div>`).join('');
     sheet(`
       <div class="ssSheetTop"><h2>Roster</h2><button class="ssX" data-close aria-label="Close">×</button></div>
-      ${m ? `<div class="ssInvite"><b>Invite or add people</b>
-        ${teamCode ? `<div class="ssBigCode">${esc(teamCode)}</div><button class="ssBtn ssWide" data-copyinvite>Share the team code</button>`
-          : '<p class="ssMuted ssSmall">Make a code to hand out. People sign in with their email and you let them in.</p><button class="ssBtn ssWide" data-newcode>Make a team code</button>'}</div>` : ''}
-      ${m && joins.length ? `<p class="ssMuted ssSmall">${joins.length} waiting to join. Let them in on the Team page.</p>` : ''}
-      <h3 class="ssMonth">Players</h3>
-      ${rows || `<p class="ssMuted">${m ? 'No players listed yet.' : 'The coach hasn’t listed players yet.'}</p>`}`,
+      <h3 class="ssMonth">Players${roster.length ? ` <span class="ssMuted">${roster.length}</span>` : ''}</h3>
+      ${rows || `<p class="ssMuted">${m ? 'No players listed yet.' : 'The coach hasn’t listed players yet.'}</p>`}
+      ${m && joins.length ? `<button class="ssAlert ssRosterJoins" data-gojoins>${joins.length} waiting to join. Tap to let them in.</button>` : ''}
+      ${m ? `<div class="ssInvite"><b>Invite people</b>
+        ${teamCode ? `<p class="ssMuted ssSmall">Players and families type this code, sign in with their email, and you let them in.</p><div class="ssBigCode">${esc(teamCode)}</div><button class="ssBtn ssWide" data-copyinvite>Share the team code</button>`
+          : '<p class="ssMuted ssSmall">Make a code to hand out. People sign in with their email and you let them in.</p><button class="ssBtn ssWide" data-newcode>Make a team code</button>'}</div>` : ''}`,
     (el, close) => {
       const c = el.querySelector('[data-copyinvite]'); if (c) c.addEventListener('click', () => copyInvite());
       const n = el.querySelector('[data-newcode]'); if (n) n.addEventListener('click', async () => { close(); await newCode(); });
+      const j = el.querySelector('[data-gojoins]'); if (j) j.addEventListener('click', () => { close(); view.tab = 'home'; draw(); const box = app.querySelector('.ssCardHot'); if (box && box.scrollIntoView) box.scrollIntoView({ block: 'start' }); });
     });
   }
 
@@ -744,25 +790,230 @@
     return `<section class="ssCard ssAlerts"><h2>${s === 'on' ? 'Phone alerts are on' : 'Phone alerts'}</h2>${body}</section>`;
   }
 
-  /* ---------- Updates: the coach's posts and the team's schedule changes ---------- */
+  /* ---------- Team feed ----------
+     Nathan, Dec 9: like SportsYou's, "somebody can post something with
+     pictures ... and people can like it and comment on it". Same data as
+     the family side's Team Feed (js/team-feed.js): the coach posts
+     straight up; a family's post waits for the coach's OK
+     (teamFeed/{team}/queue). New here:
+       teamFeed/{team}/likes/{pid}/{name}    {n, at}
+       teamFeed/{team}/comments/{pid}/{cid}  {n, text, at, uid}
+     Only the team (and the board) can see any of it. A photo is redrawn
+     at 1280px at most before it leaves the phone, which also drops its
+     location. The board sees every team's posts and can pull one out
+     (photo and words) to share on the league's Facebook themselves;
+     nothing is posted anywhere from here. */
+  const fkey = n => String(n || '').trim().slice(0, 60).replace(/[.#$\[\]\/]/g, '_') || '_';
+  const photoCache = {};
+  function loadPhoto(team, pid) {
+    const k = team + '/' + pid;
+    if (!photoCache[k]) photoCache[k] = window.dbGet(`teamFeed/${team}/photos/${pid}`).catch(() => null);
+    return photoCache[k];
+  }
+  async function loadFeed(mt, coachSide) {
+    const [likes, comments, queue, mine] = await Promise.all([
+      window.dbGet(`teamFeed/${mt}/likes`).catch(() => null),
+      window.dbGet(`teamFeed/${mt}/comments`).catch(() => null),
+      coachSide ? window.dbGet(`teamFeed/${mt}/queue`).catch(() => null) : null,
+      !coachSide && who.uid ? window.dbGet(`teamFeed/${mt}/mine/${who.uid}`).catch(() => null) : null,
+    ]);
+    let myQ = [];
+    if (mine) myQ = (await Promise.all(Object.keys(mine).map(pid => window.dbGet(`teamFeed/${mt}/queue/${pid}`).catch(() => null).then(q => q && Object.assign({ id: pid }, q))))).filter(Boolean);
+    feed = { likes: likes || {}, comments: comments || {}, queue: queue || {}, mine: myQ };
+  }
+  const newest = o => Object.keys(o || {}).map(id => Object.assign({ id }, o[id])).sort((a, b) => (b.ok || b.at || 0) - (a.ok || a.at || 0));
+  const myName = () => String(who.name || (me() ? 'Coach' : '')).trim().slice(0, 60);
+  const cssEsc = v => (window.CSS && CSS.escape) ? CSS.escape(v) : String(v).replace(/[^\w-]/g, c => '\\' + c);
+  const canPost = coach => coach || !!(who.uid && who.kind !== 'coach');
+  function postHtml(team, p, coach, opts) {
+    opts = opts || {};
+    const likes = Object.values((feed.likes || {})[p.id] || {}).filter(Boolean);
+    const liked = !!((feed.likes || {})[p.id] || {})[fkey(myName())];
+    const cm = newest((feed.comments || {})[p.id]).reverse();
+    const open = view.cmOpen === p.id;
+    const shown = open ? cm : cm.slice(-2);
+    return `<article class="ssPostCard" data-pid="${esc(p.id)}">
+      <header class="ssPostHead"><i class="ssFace">${esc(String(p.by || '?').trim()[0] || '?')}</i><div><b>${esc(p.by || 'Coach')}</b><span class="ssMuted ssSmall">${opts.team ? `${esc(tname(team))} · ` : ''}${esc(ago(p.ok || p.at))}</span></div>
+        ${coach && !opts.board ? `<button class="ssLink ssSmall" data-feed-del="${esc(p.id)}">Take down</button>` : ''}</header>
+      ${p.text ? `<p class="ssPostText">${esc(p.text)}</p>` : ''}
+      ${p.photo ? `<div class="ssPostPhoto" data-feed-photo="${esc(p.id)}" data-feed-team="${esc(team)}"><span class="ssMuted ssSmall">Loading photo…</span></div>` : ''}
+      ${opts.board ? `<div class="ssPostBar"><span class="ssMuted ssSmall">${likes.length} like${likes.length === 1 ? '' : 's'} · ${cm.length} comment${cm.length === 1 ? '' : 's'}</span><button class="ssBtn ssBtnGhost ssFbBtn" data-fbget="${esc(team)}|${esc(p.id)}">Get for Facebook</button></div>` : `
+      <div class="ssPostBar">
+        <button class="ssLikeBtn ${liked ? 'ssLiked' : ''}" data-like="${esc(p.id)}" aria-pressed="${liked}" ${myName() ? '' : 'disabled'}><span aria-hidden="true">${liked ? '♥' : '♡'}</span> ${likes.length ? likes.length : ''} Like${likes.length === 1 || !likes.length ? '' : 's'}</button>
+        <button class="ssLikeBtn" data-cmfocus="${esc(p.id)}"><span aria-hidden="true">💬</span> ${cm.length ? cm.length : ''} Comment${cm.length === 1 || !cm.length ? '' : 's'}</button>
+      </div>
+      ${likes.length ? `<p class="ssMuted ssSmall ssLikers">Liked by ${esc(likes.map(l => l.n).slice(0, 3).join(', '))}${likes.length > 3 ? ` and ${likes.length - 3} more` : ''}</p>` : ''}
+      ${cm.length > shown.length ? `<button class="ssLink ssSmall" data-cmall="${esc(p.id)}">View all ${cm.length} comments</button>` : ''}
+      ${shown.map(c => `<div class="ssCmt"><b>${esc(c.n)}</b> ${esc(c.text)}<span class="ssMuted ssSmall"> · ${esc(ago(c.at))}</span>${coach || (who.uid && c.uid === who.uid) ? ` <button class="ssLink ssSmall" data-cmdel="${esc(p.id)}|${esc(c.id)}" aria-label="Delete comment">Delete</button>` : ''}</div>`).join('')}
+      ${myName() ? `<div class="ssCmtRow"><input class="ssInput" data-cmin="${esc(p.id)}" maxlength="300" placeholder="Add a comment…" aria-label="Add a comment"><button class="ssBtn" data-cmsend="${esc(p.id)}">Send</button></div>` : ''}`}
+    </article>`;
+  }
   function newsHtml(m, coach) {
-    const list = Object.keys(posts || {}).map(id => Object.assign({ id }, posts[id])).filter(p => p.ok && p.text).sort((a, b) => (b.ok || b.at || 0) - (a.ok || a.at || 0)).slice(0, 30);
-    const changes = Object.values(st.log || {}).filter(l => l && l.team === m).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 15);
+    const mt = myTeam();
+    const list = newest(posts).filter(p => p.ok && (p.text || p.photo)).slice(0, 40);
+    const waiting = coach ? newest(feed.queue).filter(q => q.st === 'pending').reverse() : [];
+    const changes = Object.values(st.log || {}).filter(l => l && l.team === mt).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 15);
+    const compose = canPost(coach) ? `<section class="ssCard ssCompose">
+        <textarea id="ssPost" class="ssInput" rows="2" maxlength="500" placeholder="${coach ? 'Practice moves to 6 tonight. Bring water.' : 'Great catch today! Team dinner Friday…'}">${esc(draft.text)}</textarea>
+        <div id="ssPreview">${draft.photo ? `<div class="ssPreview"><img src="${esc(draft.photo.data)}" alt="Your photo"><button class="ssX" data-unpick aria-label="Remove the photo">×</button></div>` : ''}</div>
+        <div class="ssComposeRow"><label class="ssBtn ssBtnGhost ssPick">Add a photo<input id="ssFile" type="file" accept="image/*" hidden></label><button class="ssBtn" data-post>${coach ? 'Post' : 'Send to the coach'}</button></div>
+        <p class="ssMuted ssSmall">${coach ? `Everyone on ${esc(tname(mt))} sees it right away.` : 'Only the team sees posts. The coach okays each one first.'}</p></section>`
+      : '<p class="ssMuted ssSmall">To post, sign in with your own email.</p>';
     return `
-      ${coach ? `<section class="ssCard"><h2>Post an update</h2>
-        <textarea id="ssPost" class="ssInput" rows="3" maxlength="500" placeholder="Practice moves to 6 tonight. Bring water."></textarea>
-        <button class="ssBtn ssWide" data-post>Post to the team</button>
-        <p class="ssMuted ssSmall">Everyone on ${esc(tname(m))} sees it here.</p></section>` : ''}
-      <section class="ssCard"><h2>From the coach</h2>
-        ${list.length ? list.map(p => `<div class="ssMsg"><div>${esc(p.text)}</div><div class="ssMuted ssMsgWhen">${esc(p.by || 'Coach')} · ${esc(ago(p.ok || p.at))}</div></div>`).join('') : '<p class="ssMuted">No updates yet.</p>'}</section>
-      <section class="ssCard"><h2>Schedule changes</h2>
-        ${changes.length ? changes.map(l => `<div class="ssMsg"><div>${esc(l.text)}</div><div class="ssMuted ssMsgWhen">${esc(ago(l.at))}</div></div>`).join('') : '<p class="ssMuted">No changes yet.</p>'}</section>`;
+      ${compose}
+      ${waiting.length ? `<section class="ssCard ssCardHot"><h2>Waiting for your OK</h2>${waiting.map(q => `<div class="ssReq ssWait">${q.data ? `<img class="ssWaitImg" src="${esc(q.data)}" alt="Photo waiting for your OK">` : ''}<div>${q.text ? esc(q.text) : ''}<div class="ssMuted ssSmall">From ${esc(q.by)} · ${esc(ago(q.at))}</div></div>
+        <div class="ssReqBtns"><button class="ssBtn" data-feed-ok="${esc(q.id)}">Post it</button><button class="ssBtn ssBtnGhost" data-feed-no="${esc(q.id)}">Not now</button></div></div>`).join('')}</section>` : ''}
+      ${feed.mine.length ? `<section class="ssCard"><h2>Your posts</h2>${feed.mine.map(q => `<div class="ssReq">${q.data ? `<img class="ssWaitImg" src="${esc(q.data)}" alt="Your photo">` : ''}<div>${esc(q.text || '')}<div class="ssMuted ssSmall">${q.st === 'declined' ? 'Not posted' : 'Waiting for the coach'} · ${esc(ago(q.at))}</div></div><div class="ssReqBtns"><button class="ssBtn ssBtnGhost" data-feed-cancel="${esc(q.id)}">${q.st === 'declined' ? 'Clear' : 'Take it back'}</button></div></div>`).join('')}</section>` : ''}
+      <div class="ssFeed">${list.length ? list.map(p => postHtml(mt, p, coach)).join('') : '<p class="ssEmpty">Nothing posted yet. Be the first.</p>'}</div>
+      <details class="ssCard ssChanges"><summary><h2>Schedule changes</h2></summary>
+        ${changes.length ? changes.map(l => `<div class="ssMsg"><div>${esc(l.text)}</div><div class="ssMuted ssMsgWhen">${esc(ago(l.at))}</div></div>`).join('') : '<p class="ssMuted">No changes yet.</p>'}</details>`;
+  }
+  // The board: every team's posts on this field, newest first, each one
+  // ready to pull out for the league's Facebook.
+  async function loadBoardFeed() {
+    const ids = Object.keys(st.teams);
+    const got = await Promise.all(ids.map(id => Promise.all([window.dbGet(`teamFeed/${id}/posts`).catch(() => null), window.dbGet(`teamFeed/${id}/likes`).catch(() => null), window.dbGet(`teamFeed/${id}/comments`).catch(() => null)])));
+    boardFeed = { field: view.fieldId, list: [] };
+    ids.forEach((id, i) => {
+      newest(got[i][0]).filter(p => p.ok && (p.text || p.photo)).forEach(p => boardFeed.list.push({ team: id, p }));
+      Object.keys(got[i][1] || {}).forEach(pid => { feed.likes[pid] = feed.likes[pid] || got[i][1][pid]; });
+      Object.keys(got[i][2] || {}).forEach(pid => { feed.comments[pid] = feed.comments[pid] || got[i][2][pid]; });
+    });
+    boardFeed.list.sort((a, b) => (b.p.ok || b.p.at || 0) - (a.p.ok || a.p.at || 0));
+  }
+  function boardFeedHtml() {
+    if (!boardFeed || boardFeed.field !== view.fieldId) {
+      loadBoardFeed().then(() => { if (view.tab === 'chat' && view.chat === 'feeds') draw(); });
+      return '<p class="ssLoading">Loading every team’s posts…</p>';
+    }
+    const team = view.feedTeam || '';
+    const list = boardFeed.list.filter(x => !team || x.team === team).slice(0, 60);
+    return `<p class="ssMuted ssSmall">Every team’s posts on ${esc(fields[view.fieldId] ? fields[view.fieldId].name : 'the field')}. Tap Get for Facebook to save the photo and copy the words. Nothing is posted from here.</p>
+      <div class="ssPills ssPillsWrap"><button class="ssPill ${team ? '' : 'ssPillOn'}" data-feedteam="">All teams</button>${Object.keys(st.teams).map(id => `<button class="ssPill ${team === id ? 'ssPillOn' : ''}" data-feedteam="${esc(id)}">${esc(tname(id))}</button>`).join('')}</div>
+      <div class="ssFeed">${list.length ? list.map(x => postHtml(x.team, Object.assign({ id: x.p.id }, x.p), false, { board: true, team: true })).join('') : '<p class="ssEmpty">No posts yet.</p>'}</div>`;
+  }
+  async function openFbPull(team, pid) {
+    const p = (boardFeed && boardFeed.list.find(x => x.team === team && x.p.id === pid) || {}).p; if (!p) return;
+    const ph = p.photo ? await loadPhoto(team, pid) : null;
+    const caption = `${p.text ? p.text.trim() + '\n\n' : ''}${tname(team)} · Lunenburg Youth Baseball & Softball`;
+    const ext = ph && /image\/png/.test(ph.type || ph.data || '') ? 'png' : 'jpg';
+    const file = `${tname(team).replace(/\W+/g, '-')}-${new Date(p.ok || p.at).toISOString().slice(0, 10)}.${ext}`;
+    sheet(`<div class="ssSheetTop"><h2>For Facebook</h2><button class="ssX" data-close aria-label="Close">×</button></div>
+      ${ph && ph.data ? `<img class="ssFbImg" src="${esc(ph.data)}" alt="The post’s photo"><a class="ssBtn ssWide ssDl" href="${esc(ph.data)}" download="${esc(file)}" data-fbsave>Save the photo</a>` : ''}
+      <label class="ssLabel" for="ssFbText">Words to go with it</label>
+      <textarea id="ssFbText" class="ssInput" rows="4">${esc(caption)}</textarea>
+      <button class="ssBtn ssWide" data-fbcopy>Copy the words</button>
+      <p class="ssMuted ssSmall">Then post it on the league’s Facebook yourself. Nothing is posted from here.</p>`,
+    el => {
+      el.querySelector('[data-fbcopy]').addEventListener('click', async () => {
+        const ta = el.querySelector('#ssFbText');
+        try { await navigator.clipboard.writeText(ta.value); window.showToast('Copied.', 'info'); } catch (e) { ta.focus(); ta.select(); window.showToast('Press and hold to copy.', 'info'); }
+      });
+      const dl = el.querySelector('[data-fbsave]');
+      if (dl && window.__ssSaveFile) dl.addEventListener('click', e => { e.preventDefault(); window.__ssSaveFile(file, ph.data, true); });
+    });
+  }
+  function shrinkPhoto(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        res({ data: c.toDataURL('image/jpeg', 0.82), w: c.width, h: c.height });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('not a photo')); };
+      img.src = url;
+    });
+  }
+  function paintPhotos() {
+    app.querySelectorAll('[data-feed-photo]').forEach(box => loadPhoto(box.dataset.feedTeam, box.dataset.feedPhoto).then(ph => {
+      box.innerHTML = ph && ph.data && /^data:image\//.test(ph.data) ? `<img src="${esc(ph.data)}" alt="Team photo" loading="lazy">` : '<span class="ssMuted ssSmall">Photo not available</span>';
+    }));
+  }
+  function wireFeed(on) {
+    const mt = myTeam(), base = `teamFeed/${mt}`;
+    const ta = app.querySelector('#ssPost');
+    if (ta) ta.addEventListener('input', () => { draft.text = ta.value; });
+    const file = app.querySelector('#ssFile');
+    if (file) file.addEventListener('change', async () => {
+      const f = file.files && file.files[0]; if (!f) return;
+      if (!/^image\//.test(f.type)) { window.showToast('Pick a photo.'); return; }
+      try { draft.photo = await shrinkPhoto(f); } catch (e) { window.showToast('That photo didn’t load. Try another.'); return; }
+      draw();
+    });
+    on('[data-unpick]', () => { draft.photo = null; draw(); });
+    on('[data-post]', b => busy(b, async () => {
+      const ta = app.querySelector('#ssPost'); if (ta) draft.text = ta.value;
+      const m = me(), coach = !!(m === mt || who.isBoard), text = String(draft.text || '').trim().slice(0, 500), photo = draft.photo;
+      if (!text && !photo) { window.showToast('Add a photo or a few words.'); return; }
+      if (photo && photo.data.length > 1900000) { window.showToast('That photo is too big. Try another.'); return; }
+      const now = Date.now(), pid = now.toString(36) + Math.random().toString(36).slice(2, 8), by = myName() || 'Coach';
+      const u = {};
+      if (coach) {
+        u[`${base}/posts/${pid}`] = { kind: photo ? 'photo' : 'shout', text, by, uid: who.uid || 'coach', at: now, ok: now, okBy: by, photo: !!photo };
+        if (photo) u[`${base}/photos/${pid}`] = { type: 'image/jpeg', data: photo.data, w: photo.w, h: photo.h };
+      } else {
+        u[`${base}/queue/${pid}`] = Object.assign({ uid: who.uid, by, kind: photo ? 'photo' : 'shout', text, st: 'pending', at: now }, photo ? { type: 'image/jpeg', data: photo.data, w: photo.w, h: photo.h } : {});
+        u[`${base}/mine/${who.uid}/${pid}`] = true;
+      }
+      try { await window.dbUpdate(u); } catch (e) { window.showToast('That didn’t post. Try again.'); return; }
+      draft = { text: '', photo: null };
+      window.showToast(coach ? 'Posted to the team.' : 'Sent. It shows up once the coach okays it.', 'info'); await reload();
+    }));
+    on('[data-feed-ok]', b => busy(b, async () => {
+      const q = Object.assign({ id: b.dataset.feedOk }, feed.queue[b.dataset.feedOk]), now = Date.now(), by = myName() || 'Coach';
+      const u = { [`${base}/posts/${q.id}`]: { kind: q.kind, text: q.text || '', by: q.by, uid: q.uid, at: q.at, ok: now, okBy: by, photo: !!q.data }, [`${base}/queue/${q.id}`]: null, [`${base}/mine/${q.uid}/${q.id}`]: null };
+      if (q.data) u[`${base}/photos/${q.id}`] = { type: q.type || 'image/jpeg', data: q.data, w: q.w || 0, h: q.h || 0 };
+      try { await window.dbUpdate(u); } catch (e) { window.showToast('That didn’t go through. Try again.'); return; }
+      await reload();
+    }));
+    on('[data-feed-no]', b => busy(b, async () => {
+      const id = b.dataset.feedNo, rec = Object.assign({}, feed.queue[id], { st: 'declined' });
+      try { await window.dbPut(`${base}/queue/${id}`, rec); } catch (e) { return; }
+      await reload();
+    }));
+    on('[data-feed-cancel]', b => busy(b, async () => { const id = b.dataset.feedCancel; await window.dbUpdate({ [`${base}/queue/${id}`]: null, [`${base}/mine/${who.uid}/${id}`]: null }).catch(() => {}); await reload(); }));
+    on('[data-feed-del]', b => busy(b, async () => {
+      const id = b.dataset.feedDel;
+      await window.dbUpdate({ [`${base}/posts/${id}`]: null, [`${base}/photos/${id}`]: null, [`${base}/likes/${id}`]: null, [`${base}/comments/${id}`]: null }).catch(() => {});
+      delete photoCache[mt + '/' + id]; await reload();
+    }));
+    on('[data-like]', async b => {
+      const id = b.dataset.like, k = fkey(myName()), had = !!((feed.likes[id] || {})[k]);
+      const rec = had ? null : { n: myName(), at: Date.now() };
+      feed.likes[id] = Object.assign({}, feed.likes[id]); if (rec) feed.likes[id][k] = rec; else delete feed.likes[id][k];
+      draw();
+      try { await window.dbPut(`${base}/likes/${id}/${k}`, rec); } catch (e) { window.showToast('That didn’t save.'); }
+    });
+    on('[data-cmfocus]', b => { const i = app.querySelector(`[data-cmin="${cssEsc(b.dataset.cmfocus)}"]`); if (i) i.focus(); });
+    on('[data-cmall]', b => { view.cmOpen = b.dataset.cmall; draw(); });
+    const send = async id => {
+      const i = app.querySelector(`[data-cmin="${cssEsc(id)}"]`), text = String(i ? i.value : '').trim().slice(0, 300);
+      if (!text) return;
+      const now = Date.now(), cid = now.toString(36) + Math.random().toString(36).slice(2, 6), rec = { n: myName(), text, at: now, uid: who.uid || 'coach' };
+      try { await window.dbPut(`${base}/comments/${id}/${cid}`, rec); } catch (e) { window.showToast('That didn’t send. Try again.'); return; }
+      feed.comments[id] = Object.assign({}, feed.comments[id], { [cid]: rec });
+      draw();
+    };
+    on('[data-cmsend]', b => send(b.dataset.cmsend));
+    app.querySelectorAll('[data-cmin]').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); send(i.dataset.cmin); } }));
+    on('[data-cmdel]', async b => {
+      const [pid, cid] = b.dataset.cmdel.split('|');
+      try { await window.dbPut(`${base}/comments/${pid}/${cid}`, null); } catch (e) { return; }
+      feed.comments[pid] = Object.assign({}, feed.comments[pid]); delete feed.comments[pid][cid]; draw();
+    });
+    on('[data-feedteam]', b => { view.feedTeam = b.dataset.feedteam; draw(); });
+    on('[data-fbget]', b => { const [t, id] = b.dataset.fbget.split('|'); openFbPull(t, id); });
+    paintPhotos();
   }
 
   /* ---------- Messages ---------- */
   function msgsHtml(m, toAnswer, toOk) {
     const s = st.settings;
     const when = key => { const sl = T.slotAt(st.slots, key); return key ? T.fmtKey(key, s, sl) : ''; };
+    const two = key => { const w = when(key), i = w.indexOf(', '); return i > 0 ? `<b>${esc(w.slice(0, i))}</b><br>${esc(w.slice(i + 2))}` : `<b>${esc(w)}</b>`; };
     const reqs = Object.entries(st.requests || {});
     const asked = m ? reqs.filter(([, r]) => r && (r.st === 'pending' || r.st === 'agreed') && r.from === m) : [];
     const waitingOk = m ? reqs.filter(([, r]) => r && r.st === 'agreed' && r.to === m) : [];
@@ -774,10 +1025,16 @@
       ${toOk.length ? `<section class="ssCard ssCardHot"><h2>Waiting for your OK</h2><p class="ssMuted">Both coaches said yes. Nothing moves until you OK it.</p>
         ${toOk.map(([rid, r]) => `<div class="ssReq"><div>${r.give ? `Swap ${esc(tname(r.from))}’s <b>${esc(when(r.give))}</b> for ${esc(tname(r.to))}’s <b>${esc(when(r.want))}</b>` : `Give ${esc(tname(r.to))}’s <b>${esc(when(r.want))}</b> to ${esc(tname(r.from))}`}${r.note ? `<div class="ssMuted">“${esc(r.note)}”</div>` : ''}</div>
           <div class="ssReqBtns"><button class="ssBtn" data-approve="${esc(rid)}">OK it</button><button class="ssBtn ssBtnGhost" data-turndown="${esc(rid)}">Turn down</button></div></div>`).join('')}</section>` : ''}
-      ${toAnswer.length ? `<section class="ssCard ssCardHot"><h2>Needs your answer</h2>
-        ${toAnswer.map(([rid, r]) => `<div class="ssReq"><div><b>${esc(tname(r.from))}</b> ${r.give ? `would trade their <b>${esc(when(r.give))}</b> for your <b>${esc(when(r.want))}</b>` : `asks for your <b>${esc(when(r.want))}</b>`}${r.note ? `<div class="ssMuted">“${esc(r.note)}”</div>` : ''}</div>
-          <div class="ssReqBtns"><button class="ssBtn" data-accept="${esc(rid)}">Yes</button><button class="ssBtn ssBtnGhost" data-decline="${esc(rid)}">No thanks</button></div></div>`).join('')}
-        <p class="ssMuted">After your yes, the league coordinator OKs it and the times move.</p></section>` : ''}
+      ${toAnswer.length ? `<section class="ssCard ssCardHot"><h2>${toAnswer.length > 1 ? 'Trades for you' : (toAnswer[0][1].give ? 'Trade offer' : 'Time request')}</h2>
+        ${toAnswer.map(([rid, r]) => `<div class="ssTrade">
+          <p class="ssTradeFrom"><b>${esc(tname(r.from))}</b> ${r.give ? 'wants to trade' : 'asks for your time'}</p>
+          <div class="ssTradeRows">
+            <div class="ssTradeRow ssTradeGive"><span class="ssTradeLbl">You give</span><span>${two(r.want)}</span></div>
+            ${r.give ? `<div class="ssTradeRow ssTradeGet"><span class="ssTradeLbl">You get</span><span>${two(r.give)}</span></div>` : ''}
+          </div>
+          ${r.note ? `<p class="ssTradeNote">“${esc(r.note)}”</p>` : ''}
+          <div class="ssReqBtns"><button class="ssBtn" data-accept="${esc(rid)}">${r.give ? 'Trade' : 'Give it'}</button><button class="ssBtn ssBtnGhost" data-decline="${esc(rid)}">No thanks</button></div></div>`).join('')}
+        <p class="ssMuted ssSmall">The league coordinator OKs it, then the times move.</p></section>` : ''}
       ${asked.length || waitingOk.length ? `<section class="ssCard"><h2>Waiting</h2>
         ${asked.map(([rid, r]) => `<div class="ssReq"><div>${r.st === 'agreed' ? `${esc(tname(r.to))} said yes to <b>${esc(when(r.want))}</b>. Waiting on the coordinator.` : `You asked ${esc(tname(r.to))} for <b>${esc(when(r.want))}</b>.`}</div><div class="ssReqBtns"><button class="ssBtn ssBtnGhost" data-withdraw="${esc(rid)}">Cancel</button></div></div>`).join('')}
         ${waitingOk.map(([, r]) => `<div class="ssReq"><div>You said yes to ${esc(tname(r.from))} for <b>${esc(when(r.want))}</b>. Waiting on the coordinator.</div></div>`).join('')}</section>` : ''}
@@ -805,6 +1062,11 @@
   }
 
   /* ---------- Sheets (pop-ups) ---------- */
+  // js/rsvp.js and js/field-directions.js open their lists in the app's
+  // info pop-up; on this page that's a sheet.
+  if (!window.openInfoModal) {
+    window.openInfoModal = (title, html) => sheet(`<div class="ssSheetTop"><h2>${esc(title)}</h2><button class="ssX" data-close aria-label="Close">×</button></div><div id="infoModalBody">${html}</div>`, () => {});
+  }
   function sheet(html, onWire) {
     const back = document.createElement('div');
     back.className = 'ssSheetBack';
@@ -879,6 +1141,101 @@
     });
   }
 
+  /* ---------- An event's own page ----------
+     Nathan, Dec 9: "when I click on the event, I expect to see the event
+     info, the location, the information to say yes or no, I'm going to
+     attend or not". The same as the family side's cards: what and when,
+     the field's banner with what's there and Directions (the drive's
+     miles and minutes, js/field-directions.js), and Going / Not going /
+     Need a ride with rides and seats (js/rsvp.js), saved on the team as
+     teams/{team}/rsvp/f-{field}_{date}_{time}. The coach's own practice
+     keeps Change; anything else can open its day on the Field. */
+  const FACT = {
+    when: '<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
+    where: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    vs: '<path d="M4 5l7 7M4 19l7-7M20 5l-7 7M20 19l-7-7"/>',
+    note: '<path d="M5 4h14v12l-4 4H5zM15 20v-4h4"/>',
+  };
+  const fact = (icon, b, sub) => `<div class="ssFact"><svg viewBox="0 0 24 24" aria-hidden="true">${FACT[icon]}</svg><div><b>${esc(b)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div></div>`;
+  // The league's list of fields (data/league-info.json): addresses and map pins.
+  let facilitiesP = null;
+  function facilities() {
+    if (!facilitiesP) facilitiesP = (window.LeagueInfo && window.LeagueInfo.ensureLoaded ? window.LeagueInfo.ensureLoaded()
+      : fetch('data/league-info.json?v=' + (window.BUILD_V || '')).then(r => r.json())).then(i => (i && i.facilities) || []).catch(() => []);
+    return facilitiesP;
+  }
+  function openEvent(key) {
+    const slot = T.slotAt(st.slots, key); if (!slot) return;
+    const [d, time] = key.split('/'), t = today(), past = d < t, m = me(), mt = myTeam(), f = fields[view.fieldId] || {};
+    const x = Object.assign({ key, date: d, time }, slot), game = x.kind === 'game';
+    const ours = !!(mt && T.involves(x, mt)), team = ours ? mt : '';
+    const end = !game && x.mins ? addMins(time, x.mins) : '';
+    const when = end ? `${range(time, end)} · ${lenWords(Number(x.mins))}` : T.fmtTime(time);
+    const away = game && ours && x.oppTeam === mt;
+    const opp = game ? (away ? tname(x.team) : T.oppName(st, x) || 'Opponent to be set') : '';
+    const kind = game ? `Game${ours ? (away ? ' · Away' : ' · Home') : ''}` : 'Practice';
+    const title = game ? (ours ? T.gameLabel(st, x, mt) : `${tname(x.team)} vs ${T.oppName(st, x) || 'TBD'}`) : (ours ? `${tname(mt)} practice` : `${tname(x.team)} practice`);
+    const canChange = !past && ((m && x.team === m && !game) || (who.isBoard && !m));
+    const viewer = String(who.name || '').trim();
+    const rsvpOn = !!(team && window.Rsvp);
+    const evKey = rsvpOn ? window.Rsvp.fieldKey(view.fieldId, d, time) : '';
+    sheet(`
+      <div class="ssEvSheet ${game ? 'ssEvGame' : 'ssEvPractice'}">
+      <div class="ssSheetTop"><span class="ssKind">${esc(kind)}</span><button class="ssX" data-close aria-label="Close">×</button></div>
+      <h2 class="ssEvH">${esc(title)}</h2>
+      <div class="ssFacts">
+        ${fact('when', dayLong(d) + (soonWord(d, t) ? ` · ${soonWord(d, t)}` : ''), when)}
+        ${fact('where', f.name || 'The field', '')}
+        ${game ? fact('vs', away ? `At ${opp}’s home field` : `Opponent: ${opp}`, '') : ''}
+        ${x.note && (ours || who.isBoard) ? fact('note', x.note, '') : ''}
+      </div>
+      <div class="ssEvWhere" data-ev-where>${window.FieldPhotos ? window.FieldPhotos.bannerHtml(f.name || 'The field', '') : ''}</div>
+      <div class="ssEvBtns"><button class="ssBtn" data-ev-dir>Directions</button>${team ? '<button class="ssBtn ssBtnGhost" data-ev-ics>Add to calendar</button>' : ''}</div>
+      ${rsvpOn ? `<div class="ssEvRsvp" data-ev-rsvp><p class="ssMuted">Loading who’s going…</p></div>` : ''}
+      <div class="ssEvMore">${canChange ? `<button class="ssBtn ssBtnGhost" data-ev-change>${m ? 'Change or cancel' : 'Change'}</button>` : ''}<button class="ssLink" data-ev-day>See this day on the Field</button></div>
+      </div>`,
+    (el, close) => {
+      const where = el.querySelector('[data-ev-where]');
+      let place = { name: f.name || '', dest: f.name ? `${f.name}, Lunenburg, MA` : '' };
+      // The field's address, what's there, and its photo.
+      Promise.all([facilities(), window.dbGet(`fieldSched/amenities/${view.fieldId}`).catch(() => null),
+        window.FieldPhotos ? window.FieldPhotos.all().catch(() => ({})) : {}]).then(([facs, rec, photos]) => {
+        const FD = window.FieldDirections;
+        const fac = FD ? FD.facilityFor(facs, f.name) : null;
+        if (fac) place = { name: f.name || fac.name, dest: fac.lat != null ? `${fac.lat},${fac.lng}` : fac.address, address: fac.address };
+        if (rec && rec.pin) place.dest = `${rec.pin.lat},${rec.pin.lng}`;
+        if (!document.body.contains(where)) return;
+        if (window.FieldPhotos) where.innerHTML = window.FieldPhotos.bannerHtml(f.name || (fac && fac.name) || 'The field', place.address || '');
+        if (FD) where.insertAdjacentHTML('beforeend', FD.pillsHtml(FD.haveFor(fac, rec), fac && fac.diamonds).replace('helpText fdNoInfo', 'helpText fdNoInfo ssEvNoInfo'));
+        const k = window.FieldPhotos ? window.FieldPhotos.pick(photos, view.fieldId, fac) : '';
+        if (k) window.FieldPhotos.apply(where.querySelector('.fieldBanner'), photos[k]);
+        const fl = el.querySelectorAll('.ssFact')[1];
+        if (fl && place.address) fl.querySelector('div').insertAdjacentHTML('beforeend', `<span>${esc(place.address)}</span>`);
+        if (!where.innerHTML.trim()) where.remove();
+      });
+      el.querySelector('[data-ev-dir]').addEventListener('click', () => {
+        const whenText = `${dayShort(d)} · ${end ? range(time, end) : T.fmtTime(time)}`;
+        if (window.FieldDirections && window.FieldDirections.open({ title, whenText, place: place.name, dest: place.dest, fieldId: view.fieldId })) return;
+        window.open(window.directionsLink ? window.directionsLink(place.dest) : 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(place.dest), '_blank', 'noopener');
+      });
+      const ics = el.querySelector('[data-ev-ics]');
+      if (ics) ics.addEventListener('click', () => saveIcs(team, [x], `${title}.ics`));
+      const ch = el.querySelector('[data-ev-change]');
+      if (ch) ch.addEventListener('click', () => { close(); openMine(key); });
+      el.querySelector('[data-ev-day]').addEventListener('click', () => { close(); view.tab = 'week'; view.day = d; view.monday = T.mondayOf(d); draw(); window.scrollTo(0, 0); });
+      const box = el.querySelector('[data-ev-rsvp]');
+      if (box) {
+        const R = window.Rsvp, canEdit = !!(m && T.involves(x, m)), name = past ? '' : viewer;
+        const paint = () => {
+          if (!document.body.contains(box)) return;
+          box.innerHTML = R.detailHtml(team, evKey, name, canEdit, null, null).replace('style="margin-top:16px;"', '');
+          R.wireDetail(box, team, evKey, name, null, null, paint);
+        };
+        R.ensureLoaded(team, true).then(paint, () => { box.innerHTML = '<p class="ssMuted">Couldn’t load who’s going. Close and try again.</p>'; });
+      }
+    });
+  }
+
   function openAsk(key) {
     const m = me(), slot = T.slotAt(st.slots, key), [d, t] = key.split('/');
     if (!slot) return;
@@ -903,9 +1260,9 @@
   }
 
   /* ---------- Calendar file ---------- */
-  function icsFor(m) {
+  function icsFor(m, only) {
     const t = today(), f = fields[view.fieldId];
-    const list = T.flatSlots(st.slots).filter(x => x.date >= t && T.involves(x, m));
+    const list = only || T.flatSlots(st.slots).filter(x => x.date >= t && T.involves(x, m));
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
     const ev = list.map(x => {
       const end = x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : addMins(x.time, 90);
@@ -916,11 +1273,23 @@
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LYBS//Practice Schedule//EN'].concat(ev, ['END:VCALENDAR']).join('\r\n') + '\r\n';
   }
 
+  // A page that can't start downloads itself (the test copy) hands the file over.
+  function saveIcs(team, only, name) {
+    name = String(name).replace(/[^\w.-]+/g, '-');
+    const text = icsFor(team, only);
+    if (window.__ssSaveFile) return window.__ssSaveFile(name, text);
+    const blob = new Blob([text], { type: 'text/calendar' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
   /* ---------- Wiring ---------- */
   function wire() {
     const on = (sel, fn) => app.querySelectorAll(sel).forEach(b => b.addEventListener('click', e => fn(b, e)));
     on('[data-signout]', signOut);
-    on('[data-tab]', b => { view.tab = b.dataset.tab; draw(); window.scrollTo(0, 0); if (view.tab === 'chat' && chatWhich() === 'coaches') markRead(); });
+    on('[data-morepage]', b => { view.morePage = b.dataset.morepage; draw(); window.scrollTo(0, 0); });
+    on('[data-tab]', b => { view.tab = b.dataset.tab; view.morePage = ''; draw(); window.scrollTo(0, 0); if (view.tab === 'chat' && chatWhich() === 'coaches') markRead(); });
     on('[data-chatgo]', b => { view.tab = 'chat'; view.chat = b.dataset.chatgo; draw(); window.scrollTo(0, 0); if (chatWhich() === 'coaches') markRead(); });
     on('[data-goday]', b => { const d = b.dataset.goday; view.tab = 'week'; view.day = d; view.monday = T.mondayOf(d); draw(); window.scrollTo(0, 0); });
     on('[data-evpast]', b => { view.evPast = b.dataset.evpast === '1'; draw(); });
@@ -929,6 +1298,7 @@
     on('[data-field]', async b => { view.fieldId = b.dataset.field; view.monday = null; view.actAs = ''; await reload(); });
     on('[data-week]', b => { view.monday = T.addDays(view.monday, 7 * Number(b.dataset.week)); draw(); });
     on('[data-thisweek]', () => { view.monday = T.mondayOf(today()); draw(); });
+    on('[data-spday]', b => { const d = b.dataset.spday; view.day = d; view.monday = T.mondayOf(d); draw(); const g = app.querySelector('.ssWeekNav'); if (g && g.scrollIntoView) g.scrollIntoView({ block: 'start' }); });
     on('[data-gotoweek]', b => { view.monday = b.dataset.gotoweek; draw(); window.scrollTo(0, 0); });
     const stepDay = n => { view.day = T.addDays(view.day, n); if (!T.weekDates(view.monday).includes(view.day)) view.monday = T.mondayOf(view.day); draw(); };
     on('[data-dstep]', b => stepDay(Number(b.dataset.dstep)));
@@ -946,6 +1316,7 @@
     on('[data-day]', b => { view.day = b.dataset.day; draw(); const el = app.querySelector('#ssDayDetail'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
     on('[data-book]', b => openBook(b.dataset.book));
     on('[data-mine]', b => openMine(b.dataset.mine));
+    on('[data-ev]', b => openEvent(b.dataset.ev));
     on('[data-ask]', b => openAsk(b.dataset.ask));
     on('[data-accept]', b => busy(b, async () => { await A.accept(view.fieldId, b.dataset.accept, opts()); await reload(); }));
     on('[data-decline]', b => busy(b, async () => { await A.decline(view.fieldId, b.dataset.decline, opts()); await reload(); }));
@@ -978,15 +1349,7 @@
       window.showToast(to === '*' ? 'Sent to every coach on the field.' : to === A.LEAGUE_INBOX ? `Sent to ${coordName().replace(/^The/, 'the')}.` : `Sent to ${tname(to)}.`, 'info');
       await reload();
     }));
-    on('[data-ics]', () => {
-      // A page that can't start downloads itself (the test copy) hands the file over here.
-      const mt = myTeam(), name = `${tname(mt).replace(/\W+/g, '-')}-schedule.ics`;
-      if (window.__ssSaveFile) return window.__ssSaveFile(name, icsFor(mt));
-      const blob = new Blob([icsFor(mt)], { type: 'text/calendar' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = name;
-      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    });
+    on('[data-ics]', () => { const mt = myTeam(); saveIcs(mt, null, `${tname(mt).replace(/\W+/g, '-')}-schedule.ics`); });
     on('[data-letin]', b => busy(b, async () => {
       const m = me(), r = joins.find(x => x.uid === b.dataset.letin); if (!m || !r) return;
       try { await window.dbUpdate({ [window.accessPath(m, r.uid)]: r.rel === 'coach' ? 'coach' : 'parent', [`joinRequests/${m}/${r.uid}`]: null }); }
@@ -1005,14 +1368,7 @@
         (el, close) => el.querySelector('[data-do]').addEventListener('click', () => { close(); newCode(); }));
     });
     on('[data-copyinvite]', () => copyInvite());
-    on('[data-post]', b => busy(b, async () => {
-      const m = me(), text = app.querySelector('#ssPost').value.trim();
-      if (!text) { window.showToast('Type the update first.'); return; }
-      const now = Date.now(), by = String(who.name || 'Coach').slice(0, 60);
-      try { await window.dbPut(`teamFeed/${m}/posts/${window.uid('p')}`, { kind: 'shout', text: text.slice(0, 500), by, uid: who.uid || 'coach', at: now, ok: now, okBy: by, photo: false }); }
-      catch (e) { window.showToast('That didn’t post. Try again.'); return; }
-      window.showToast('Posted to the team.', 'info'); await reload();
-    }));
+    wireFeed(on);
     on('[data-alerts-on]', b => busy(b, async () => {
       let r;
       try { r = await window.ScheduleAlerts.turnOn(myTeam(), me() ? 'coach' : 'family'); } catch (e) { r = { ok: false }; }
