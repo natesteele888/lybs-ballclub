@@ -13,7 +13,7 @@
       "Tuesdays at 5:30 for 90 minutes, can't do Fridays, cancel 4/10".
       The script books what fits and replies with what it did.
 
-   It also keeps a "Schedule" tab with the next four weeks, for people
+   It also keeps a "Schedule" tab with the whole season, for people
    who'd rather look at a spreadsheet, and can email a coach the notes
    other coaches send their team ("Email me messages" on the Coaches tab).
 
@@ -215,13 +215,16 @@ async function doMessages_(coaches) {
   }
 }
 
-/* ---------- Schedule tab: the next four weeks ---------- */
+/* ---------- Schedule tab: the whole season ----------
+   Nathan, Dec 9: the Sheet is the league's hard copy of the one shared
+   schedule, next to the app and the web page. So it holds every booking
+   on every field, past and coming, with each swap as it stands. */
 async function writeSchedule_() {
-  const S = await window.ScheduleIntake.loadAll(), T = window.FieldSchedule._test, today = window.todayIso();
-  const end = T.addDays(today, 28), rows = [];
+  const S = await window.ScheduleIntake.loadAll(), T = window.FieldSchedule._test;
+  const rows = [];
   Object.keys(S.st).sort((a, b) => (S.fields[a].order || 99) - (S.fields[b].order || 99)).forEach(f => {
     const st = S.st[f], name = id => (st.teams[id] && st.teams[id].name) || id;
-    Object.keys(st.slots || {}).filter(d => d >= today && d < end).forEach(d => {
+    Object.keys(st.slots || {}).forEach(d => {
       Object.keys(st.slots[d] || {}).forEach(t => {
         const x = st.slots[d][t];
         if (!x) return;

@@ -43,7 +43,7 @@ read.
 | --- | --- |
 | Request a practice | Your team, Day or date, Start time, Minutes, Note, Status, Done at |
 | Coaches | Team, Coach name, Email, Email me messages (Yes or No). A row whose Team is "Softball coordinator" gets coaches' notes to the coordinator by email. |
-| Schedule | The next four weeks, rewritten every ten minutes; for reading only |
+| Schedule | The whole season on every field, rewritten every ten minutes; for reading only (the league's hard copy) |
 
 Coaches' names and email addresses live only in the Sheet. Never copy
 them into this repository, which is public.
