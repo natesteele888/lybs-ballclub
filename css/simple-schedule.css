@@ -6,10 +6,11 @@
   --bg: #F3F5FA; --card: #FFFFFF; --line: #DDE2EE; --text: #0B1030; --muted: #5B6482;
   --open: #E9F7EE; --open-line: #3FA463; --mine: #E8EDFF; --taken: #F6F7FB; --closed: #FBECEC; --danger: #C0392B;
   --gold: #F0C84B;
-  color-scheme: light dark;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #05071C; --card: #0F1538; --line: rgba(180,187,191,.18); --text: #F3F5FA; --muted: #9AA3C2;
+:root[data-ss-theme="dark"] { color-scheme: dark; }
+@media all {
+  :root[data-ss-theme="dark"] { --bg: #05071C; --card: #0F1538; --line: rgba(180,187,191,.18); --text: #F3F5FA; --muted: #9AA3C2;
     --open: rgba(95,217,137,.12); --open-line: #5fd989; --mine: rgba(46,82,232,.25); --taken: rgba(255,255,255,.04); --closed: rgba(255,138,138,.12); --danger: #ff8a8a; }
 }
 * { box-sizing: border-box; }
@@ -389,8 +390,8 @@ textarea.ssInput { resize: vertical; }
 :root { --text2: var(--muted); --card-border: var(--line); --status-green: #147a3c; --status-red: #9a2b2b; --gold-fill: #F2C94C; --on-gold: #1a1300;
   --gold-text: #8a6500; --team-primary: var(--blue); --overlay-rgb: 20, 24, 48; --fieldWash: rgba(255,255,255,.28); --font-label: inherit; --font-body: inherit;
   --radius-pill: 999px; --bg-elevated: var(--card); }
-@media (prefers-color-scheme: dark) {
-  :root { --status-green: #5fd989; --status-red: #ff8a8a; --gold-text: #F0C84B; --overlay-rgb: 255, 255, 255; --fieldWash: rgba(6,12,20,.42); }
+@media all {
+  :root[data-ss-theme="dark"] { --status-green: #5fd989; --status-red: #ff8a8a; --gold-text: #F0C84B; --overlay-rgb: 255, 255, 255; --fieldWash: rgba(6,12,20,.42); }
 }
 .btn { background: var(--blue); color: #fff; border: 1px solid transparent; border-radius: 10px; padding: 8px 14px; font-weight: 600; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; white-space: nowrap; }
 .btn:disabled { opacity: .45; cursor: default; }
@@ -575,3 +576,13 @@ textarea.ssInput { resize: vertical; }
 .ssTileHot { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
 .ssBack { background: none; border: 0; color: var(--blue); font-weight: 600; font-size: 1rem; padding: 8px 0; margin-bottom: 6px; cursor: pointer; min-height: 44px; }
 @container ss (min-width: 640px) { .ssBento { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ---------- Light or dark switch ---------- */
+.ssThemeBtn { position: absolute; top: 10px; right: 10px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(9,13,50,.35); color: #fff; display: grid; place-items: center; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.ssThemeIcon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ssThemeIcon path[d^="M20"] { fill: currentColor; stroke: none; }
+.ssThemeIcon path[fill] { fill: currentColor; stroke: none; }
+.ssLookBtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ssLookBtn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer; }
+.ssLookBtn .ssThemeIcon { width: 26px; height: 26px; }
+.ssLookOn { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue) inset; }

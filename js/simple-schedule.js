@@ -42,6 +42,22 @@
   const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  // Light or dark: the person's own pick, kept on this phone, or the phone's setting.
+  const THEME_KEY = 'lybsScheduleTheme';
+  const darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  const themePick = () => { try { const t = localStorage.getItem(THEME_KEY); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; } };
+  const themeNow = () => { const t = themePick(); return t === 'auto' ? (darkMq && darkMq.matches ? 'dark' : 'light') : t; };
+  function applyTheme() {
+    const t = themeNow();
+    document.documentElement.setAttribute('data-ss-theme', t);
+    const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute('content', t === 'dark' ? '#05071C' : '#F3F5FA');
+    return t;
+  }
+  applyTheme();
+  if (darkMq) { const f = () => { if (themePick() === 'auto') applyTheme(); }; if (darkMq.addEventListener) darkMq.addEventListener('change', f); else if (darkMq.addListener) darkMq.addListener(f); }
+  const SUN = '<svg class="ssThemeIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg>';
+  const MOON = '<svg class="ssThemeIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+  const themeBtn = () => { const t = themeNow(); return `<button class="ssThemeBtn" data-theme-toggle aria-label="${t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}" title="${t === 'dark' ? 'Light mode' : 'Dark mode'}">${t === 'dark' ? SUN : MOON}</button>`; };
   const SESSION_KEY = 'lybsScheduleWho'; // {kind: 'coach'|'google', teamId}
 
   let app = document.getElementById('app');
@@ -677,6 +693,7 @@
     return `
       <section class="ssHero" style="--team:${esc(mt ? teamColor(mt) : '#2E52E8')}">
         <div class="ssBanner" aria-hidden="true"></div>
+        ${themeBtn()}
         <div class="ssCrestRing"><img src="assets/images/lybs-icon.png" alt="LYBS"></div>
         <h1 class="ssTeamName">${esc(title)}</h1>
         <p class="ssTeamSub">${esc(sub)}${sub ? ' · ' : ''}<span class="ssLiveDot" title="Changes show up here as they happen">Live</span></p>
@@ -722,6 +739,7 @@
     off: '<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>',
     ways: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>',
     you: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    look: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
   };
   function moreHtml(m) {
     const mt = myTeam(), coach = !!m, off = coach ? ((st.unavail || {})[m] || {}) : {};
@@ -745,6 +763,8 @@
         <button class="ssBtn ssWide" data-saveoff>Save</button>
       </section>` },
       coach && { id: 'ways', title: 'Other ways in', sub: 'Email or a spreadsheet', html: () => `<section class="ssCard ssOther"><h2>Other ways to send in times</h2>${otherWaysHtml(CFG())}</section>` },
+      { id: 'look', title: 'Light or dark', sub: { light: 'Light', dark: 'Dark', auto: 'Match my phone' }[themePick()], html: () => `<section class="ssCard"><h2>Light or dark</h2><p class="ssMuted">Pick how this page looks on this phone.</p>
+        <div class="ssLookBtns">${[['light', 'Light', SUN], ['dark', 'Dark', MOON], ['auto', 'Match my phone', MORE_ICONS.look ? `<svg class="ssThemeIcon" viewBox="0 0 24 24" aria-hidden="true">${MORE_ICONS.look}</svg>` : '']].map(([v, l, ic]) => `<button class="ssLookBtn ${themePick() === v ? 'ssLookOn' : ''}" data-theme-set="${v}" aria-pressed="${themePick() === v}">${ic}<span>${l}</span></button>`).join('')}</div></section>` },
       { id: 'you', title: 'Signed in', sub: who.name || (coach ? 'Coach' : 'Team member'), html: () => `<section class="ssCard"><h2>Signed in</h2><p class="ssMuted">${esc(who.name || (coach ? 'Coach' : 'Team member'))}${mt ? ` · ${esc(tname(mt))}` : (who.isBoard ? ' · League board' : '')}</p><button class="ssBtn ssBtnGhost ssWide" data-signout>Sign out</button></section>` },
     ].filter(Boolean);
     const page = pages.find(x => x.id === view.morePage);
@@ -1288,6 +1308,8 @@
   function wire() {
     const on = (sel, fn) => app.querySelectorAll(sel).forEach(b => b.addEventListener('click', e => fn(b, e)));
     on('[data-signout]', signOut);
+    on('[data-theme-toggle]', () => { try { localStorage.setItem(THEME_KEY, themeNow() === 'dark' ? 'light' : 'dark'); } catch (e) {} applyTheme(); draw(); });
+    on('[data-theme-set]', b => { try { if (b.dataset.themeSet === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, b.dataset.themeSet); } catch (e) {} applyTheme(); draw(); });
     on('[data-morepage]', b => { view.morePage = b.dataset.morepage; draw(); window.scrollTo(0, 0); });
     on('[data-tab]', b => { view.tab = b.dataset.tab; view.morePage = ''; draw(); window.scrollTo(0, 0); if (view.tab === 'chat' && chatWhich() === 'coaches') markRead(); });
     on('[data-chatgo]', b => { view.tab = 'chat'; view.chat = b.dataset.chatgo; draw(); window.scrollTo(0, 0); if (chatWhich() === 'coaches') markRead(); });
