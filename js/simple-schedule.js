@@ -456,6 +456,8 @@
       await reload();
     }));
     on('[data-ics]', () => {
+      // A page that can't start downloads itself (the test copy) hands the file over here.
+      if (window.__ssSaveFile) return window.__ssSaveFile(`${tname(me()).replace(/\W+/g, '-')}-practices.ics`, icsFor(me()));
       const blob = new Blob([icsFor(me())], { type: 'text/calendar' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = `${tname(me()).replace(/\W+/g, '-')}-practices.ics`;
