@@ -13,6 +13,12 @@
    ============================================================ */
 (function () {
   let cache = null; // league-info.json contents
+  let siteDates = null; // data/lybs-dates.json: the dates on lunenburgybs.com
+  // Important Dates shows Lunenburg's own dates from lunenburgybs.com
+  // (Nathan, Dec 5: the MAC League's generic dates aren't the ones the
+  // league uses). The MAC season cards are only switched off, not
+  // deleted: set this to true to show them again under the site's dates.
+  const SHOW_MAC_DATES = false;
 
   // ---- Age eligibility chart: an overlapping-bars timeline (one bar per
   // division, positioned by its real birth-date cutoff range) instead of
@@ -143,11 +149,13 @@
       // Lunenburg's own dates (the LYBS Dashboard's League calendar, via
       // js/league-events.js) open Important Dates; fetched alongside, and a
       // failure there just leaves them out.
-      const [info] = await Promise.all([
+      const [info, dates] = await Promise.all([
         fetch('data/league-info.json?v=' + window.BUILD_V).then(r => r.json()).catch(() => null),
+        fetch('data/lybs-dates.json?v=' + window.BUILD_V).then(r => r.json()).catch(() => null),
         window.LeagueEvents ? window.LeagueEvents.ensureLoaded().catch(() => null) : null,
       ]);
       cache = info;
+      siteDates = dates;
       return cache;
     },
 
@@ -162,7 +170,8 @@
       return season ? season.label : '';
     },
 
-    render(containerEl) {
+    render(containerEl, opts) {
+      opts = opts || {};
       if (!cache) {
         containerEl.innerHTML = '<div class="emptyState">League info isn\'t available right now.</div>';
         return;
@@ -178,12 +187,22 @@
             <div class="listRowMain">
               <div class="listRowTitle">${escapeHtml(f.name)}</div>
               <div class="listRowSub">${escapeHtml(f.town)} &middot; ${escapeHtml(f.address)}</div>
+              ${fieldHas(f)}
             </div>
             <div class="fieldRowLinks">
               ${f.address ? `<button type="button" class="btn btnGhost btnTiny mapTriggerBtn" data-map-label="${escapeHtml(f.name)}" data-map-address="${escapeHtml(f.address)}">Map</button>` : ''}
               ${canRoute ? `<a class="btn btnGhost btnTiny" href="${fieldDirectionsUrl(f)}" target="_blank" rel="noopener">Directions</a>` : ''}
+              ${opts.isBoard && window.FieldPhotos ? `<button type="button" class="btn btnGhost btnTiny" data-fac-photo="${escapeHtml(f.name)}">Photo</button>` : ''}
             </div>
           </div>`;
+      }
+
+      // What a home field has (restrooms, snack shack, its diamonds), from
+      // its macleague.org Facilities page. The Directions pop-up
+      // (js/field-directions.js) shows the same.
+      function fieldHas(f) {
+        if (!window.FieldDirections || (!(f.amenities || []).length && !(f.diamonds || []).length)) return '';
+        return `<div class="facHas">${window.FieldDirections.pillsHtml(window.FieldDirections.haveFor(f, null), f.diamonds)}</div>`;
       }
 
       function renderFields() {
@@ -201,6 +220,48 @@
       // card's own accent (top bar + every row's left border) picks up the
       // status color, so "this is the one happening now" reads at a glance
       // before anyone reads the Current/Draft badge text itself.
+      // The dates on lunenburgybs.com, soonest first. A dated item drops
+      // off once it (or its last day, for a run like the winter clinics)
+      // has passed; an item the site gives only roughly ("Around April
+      // 1") keeps its words and sorts by its rough date. The site's
+      // "coming soon, no date yet" events get a card of their own.
+      function renderSiteDates() {
+        if (!siteDates || !Array.isArray(siteDates.items)) return '';
+        const t = new Date();
+        const today = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+        const fmt = (iso, o) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', o);
+        const items = siteDates.items
+          .filter(ev => (ev.end || ev.date || ev.sortDate || today) >= today)
+          .sort((a, b) => (a.date || a.sortDate || '').localeCompare(b.date || b.sortDate || ''));
+        const rows = items.map(ev => {
+          const when = ev.date ? fmt(ev.date, { weekday: 'short', month: 'short', day: 'numeric' }) + (ev.end ? ' to ' + fmt(ev.end, { month: 'short', day: 'numeric' }) : '') : ev.when;
+          const sub = [when, ev.time, ev.where].filter(Boolean).join(' · ');
+          return `
+            <div class="dateEventRow">
+              ${ev.date ? `
+                <div class="dateChip">
+                  <div class="dateChipMonth">${escapeHtml(fmt(ev.date, { month: 'short' }))}</div>
+                  <div class="dateChipDay">${Number(ev.date.slice(8))}</div>
+                </div>` : ''}
+              <div class="dateEventBody">
+                <div class="dateEventTitle">${escapeHtml(ev.title || '')}</div>
+                ${sub ? `<div class="dateEventSub">${escapeHtml(sub)}</div>` : ''}
+                ${ev.note ? `<div class="dateEventSub">${escapeHtml(ev.note)}</div>` : ''}
+              </div>
+            </div>`;
+        }).join('');
+        const soon = Array.isArray(siteDates.comingSoon) ? siteDates.comingSoon : [];
+        return (rows ? `
+          <div class="dateSeasonCard dateSeasonCardCurrent">
+            <div class="dateSeasonHeader"><div class="dateSeasonTitle">Lunenburg (LYBS) dates</div></div>
+            <div class="dateEventGrid">${rows}</div>
+          </div>` : '') + (soon.length ? `
+          <div class="dateSeasonCard">
+            <div class="dateSeasonHeader"><div class="dateSeasonTitle">Coming soon, no date yet</div></div>
+            <div class="dateEventGrid">${soon.map(s => `<div class="dateEventRow"><div class="dateEventBody"><div class="dateEventValue">${escapeHtml(s)}</div></div></div>`).join('')}</div>
+          </div>` : '');
+      }
+
       function renderDates() {
         const statusBadge = (status) => {
           if (status === 'current') return '<span class="badge badgeW">Current</span>';
@@ -269,6 +330,8 @@
         // Lunenburg's own upcoming dates first, as their own card: the
         // league's calendar from the LYBS Dashboard, the same list every
         // team's Home shows. The MAC League's cards follow.
+        const siteCards = renderSiteDates();
+        if (!SHOW_MAC_DATES) return siteCards || '<div class="detailCard"><div class="helpText">The league\'s dates couldn\'t load. They\'re on lunenburgybs.com.</div></div>';
         const lybs = window.LeagueEvents ? window.LeagueEvents.getUpcoming() : [];
         const lybsCard = !lybs.length ? '' : `
           <div class="dateSeasonCard dateSeasonCardCurrent">
@@ -296,7 +359,7 @@
               }).join('')}
             </div>
           </div>`;
-        return lybsCard + cache.seasons.map(s => `
+        return siteCards + lybsCard + cache.seasons.map(s => `
           <div class="dateSeasonCard ${s.status === 'current' ? 'dateSeasonCardCurrent' : ''}">
             <div class="dateSeasonHeader">
               <div class="dateSeasonTitle">${escapeHtml(s.label)}</div>
@@ -461,12 +524,12 @@
         // nest a card around cards.
         const body = current.id === 'dates' ? current.run() : `<div class="detailCard">${current.run()}</div>`;
         containerEl.innerHTML = `
-          <div class="helpText">Mirrored from macleague.org -- field addresses, league dates, officials, and age cutoffs in one place.</div>
+          <div class="helpText">${current.id === 'dates' && !SHOW_MAC_DATES ? 'Lunenburg\'s own dates, from lunenburgybs.com.' : 'Mirrored from macleague.org -- field addresses, league dates, officials, and age cutoffs in one place.'}</div>
           <div class="leagueSectionTabs">
             ${sections.map(s => `<button class="tabBtn ${s.id === current.id ? 'active' : ''}" data-id="${s.id}">${escapeHtml(s.title)}</button>`).join('')}
           </div>
           ${body}
-          <div class="helpText" style="margin-top:12px;">${escapeHtml(cache.source)}</div>`;
+          <div class="helpText" style="margin-top:12px;">${escapeHtml(current.id === 'dates' && !SHOW_MAC_DATES && siteDates ? siteDates.source : cache.source)}</div>`;
         scrollActiveTabIntoView(containerEl);
         containerEl.querySelectorAll('.leagueSectionTabs [data-id]').forEach(el => {
           el.addEventListener('click', () => {
@@ -476,6 +539,10 @@
         });
         containerEl.querySelectorAll('.mapTriggerBtn').forEach(el => {
           el.addEventListener('click', () => window.openMapModal(el.dataset.mapLabel, el.dataset.mapAddress));
+        });
+        // Board: a league field's photo for the game and practice cards.
+        containerEl.querySelectorAll('[data-fac-photo]').forEach(el => {
+          el.addEventListener('click', () => { const f = cache.facilities.find(x => x.name === el.dataset.facPhoto); if (f) window.FieldPhotos.openFacility(f); });
         });
         if (current.id === 'ages') wireAgeEligibility(containerEl);
       }

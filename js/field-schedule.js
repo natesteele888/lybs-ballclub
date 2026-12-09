@@ -23,9 +23,11 @@
      to another team themselves.
    - To get another team's block, a coach sends a request: "swap
      for one of mine" or "can we have it". Only that team's coach
-     can accept. Accepting moves both blocks in one atomic update,
-     and the rule only allows that move while the request is still
-     pending, so a request can't be replayed.
+     can say yes, and a yes doesn't move anything yet: it goes to the
+     coordinator (the board) as "agreed" (Nathan, Dec 6: requests go
+     through the softball coordinator). The coordinator's OK moves
+     both blocks in one atomic update; only the board can write that
+     move, so a coach can't take a block on a request alone.
    - The board can book, change or lock any block (a league game the
      coaches shouldn't move), and edit Settings.
 
@@ -54,7 +56,9 @@
                                     team is the home team; oppTeam is the visiting field team,
                                     picked from the home team's division; opp is free text the
                                     board can use for a team that isn't on the field)
-     unavail/{teamId}              {days: {0..6: true}, dates: {YYYY-MM-DD: true}, note}
+     unavail/{teamId}              {days: {0..6: true}, dates: {YYYY-MM-DD: true}, note, confirmed}
+                                   (confirmed: the coach answered the up-front question, even
+                                   with "any night works", so it isn't asked again)
                                    -- nights a coach can't do ("I work late Tuesdays"). The
                                    team's coach or the board sets it; booking respects it and
                                    the shared week shows it, so other coaches see why.
@@ -63,8 +67,12 @@
                                    only accept a game whose teams both point at it here, so a
                                    team can't be in two games on one night, on any field.
      requests/{fieldId}/{rid}      {from, to, want, give, note, st, at, by, answeredAt}
+                                   st: pending -> agreed (the other coach said yes)
+                                   -> accepted (the coordinator OK'd and the blocks moved);
+                                   or declined / cancelled
      inbox/{teamId}/{nid}          {text, from, field, kind, at, read}
      log/{fieldId}/{id}            {text, team, at}
+     photos/{fieldId}              a JPEG data URL of the field, no people (js/field-photos.js)
    A field team's id is its Ballclub teamId, so the coach signed in to
    that team is the coach of that field team. No player or family data
    lives anywhere in here.
@@ -464,7 +472,7 @@
   // block goes to the asking team, the offered block (a swap) goes to the
   // answering team, the request is marked accepted, and both teams hear
   // about it. Returns {updates} or {error} when a block has changed since.
-  function acceptUpdates(state, fieldId, rid, req, who, now, ids) {
+  function acceptUpdates(state, fieldId, rid, req, who, now, ids, byCoordinator) {
     const want = slotAt(state.slots, req.want);
     if (!want || want.team !== req.to) return { error: 'That block has changed since the request was sent.' };
     const give = req.give ? slotAt(state.slots, req.give) : null;
@@ -490,9 +498,9 @@
     const what = req.give
       ? `${teamName(state, req.to)} swapped ${fmtKey(req.want, state.settings, want)} for ${fmtKey(req.give, state.settings, give)} with ${teamName(state, req.from)}.`
       : `${teamName(state, req.to)} gave ${fmtKey(req.want, state.settings, want)} to ${teamName(state, req.from)}.`;
-    u[path.inboxItem(req.from, ids[0])] = { text: `Yes: ${what}`, from: req.to, field: fieldId, kind: 'answer', at: now };
+    u[path.inboxItem(req.from, ids[0])] = { text: `${byCoordinator ? 'The coordinator OK’d it' : 'Yes'}: ${what}`, from: req.to, field: fieldId, kind: 'answer', at: now };
     // The answering team's other coaches see it too.
-    u[path.inboxItem(req.to, ids[4] || `${ids[0]}t`)] = { text: `You said yes: ${what}`, from: req.to, field: fieldId, kind: 'answer', read: true, at: now };
+    u[path.inboxItem(req.to, ids[4] || `${ids[0]}t`)] = { text: `${byCoordinator ? 'The coordinator OK’d it' : 'You said yes'}: ${what}`, from: req.to, field: fieldId, kind: 'answer', read: !byCoordinator, at: now };
     u[path.logItem(fieldId, ids[1])] = { text: what, team: req.to, at: now };
     // A visiting team that isn't part of the trade hears who it plays now.
     [[req.want, newWant], [req.give, newGive]].forEach(([key, rec], i) => {
@@ -824,6 +832,12 @@
     const pending = Object.entries(state.requests).filter(([, r]) => r && r.st === 'pending');
     const incoming = me ? pending.filter(([, r]) => r.to === me) : [];
     const outgoing = me ? pending.filter(([, r]) => r.from === me) : [];
+    // Both coaches said yes; waiting on the coordinator (the board).
+    const agreed = Object.entries(state.requests).filter(([, r]) => r && r.st === 'agreed');
+    const myAgreed = me ? agreed.filter(([, r]) => r.from === me || r.to === me) : [];
+    const toApprove = opts.isBoard ? agreed : [];
+    const reqWhat = r => r.give ? `${esc(teamName(state, r.from))}’s <b>${esc(fmtKey(r.give, s, slotAt(state.slots, r.give)))}</b> for ${esc(teamName(state, r.to))}’s <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>`
+      : `${esc(teamName(state, r.to))}’s <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b> to ${esc(teamName(state, r.from))}`;
 
     const fieldChips = me && !opts.isBoard ? '' : Object.keys(fields).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99))
       .filter(id => fields[id].live || opts.isBoard)
@@ -859,19 +873,37 @@
         <div class="fsLegendRow">${legend}</div>
       </div>`;
 
-    if (incoming.length || outgoing.length) {
+    if (toApprove.length) {
+      html += `<div class="detailCard fsReqCard" data-approve-card><div class="sectionLabel">Swaps waiting for your OK</div>
+        <p class="helpText">Both coaches said yes. Nothing moves until you OK it.</p>
+        ${toApprove.map(([rid, r]) => `<div class="fsReq">
+          <div>${r.give ? 'Swap ' : 'Give '}${reqWhat(r)}${r.why && SWAP_WHY[r.why] ? `<div class="helpText">Why: ${esc(SWAP_WHY[r.why])}</div>` : ''}${r.note ? `<div class="helpText">“${esc(r.note)}”</div>` : ''}</div>
+          <div class="fsReqBtns"><button class="btn btnSmall" data-approve="${esc(rid)}">OK it</button><button class="btn btnSmall btnGhost" data-turn-down="${esc(rid)}">Turn down</button></div>
+        </div>`).join('')}
+      </div>`;
+    }
+    if (incoming.length || outgoing.length || myAgreed.length) {
       html += `<div class="detailCard fsReqCard"><div class="sectionLabel">Requests</div>
+        ${incoming.length ? '<p class="helpText">A yes goes to the coordinator, who OKs it before anything moves.</p>' : ''}
         ${incoming.map(([rid, r]) => `<div class="fsReq">
           <div><b>${esc(teamName(state, r.from))}</b> ${r.give ? `wants to swap their <b>${esc(fmtKey(r.give, s, slotAt(state.slots, r.give)))}</b> for your <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>` : `asks for your <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>`}${r.why && SWAP_WHY[r.why] ? `<div class="helpText">Why: ${esc(SWAP_WHY[r.why])}</div>` : ''}${r.note ? `<div class="helpText">“${esc(r.note)}”</div>` : ''}</div>
-          <div class="fsReqBtns"><button class="btn btnSmall" data-accept="${esc(rid)}">${r.give ? 'Swap' : 'Give it'}</button><button class="btn btnSmall btnGhost" data-decline="${esc(rid)}">No thanks</button></div>
+          <div class="fsReqBtns"><button class="btn btnSmall" data-accept="${esc(rid)}">${r.give ? 'Yes, swap' : 'Yes, give it'}</button><button class="btn btnSmall btnGhost" data-decline="${esc(rid)}">No thanks</button></div>
         </div>`).join('')}
         ${outgoing.map(([rid, r]) => `<div class="fsReq">
           <div>Waiting on <b>${esc(teamName(state, r.to))}</b> for <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>${r.give ? ` (swap for your ${esc(fmtKey(r.give, s, slotAt(state.slots, r.give)))})` : ''}</div>
           <div class="fsReqBtns"><button class="btn btnSmall btnGhost" data-withdraw="${esc(rid)}">Cancel request</button></div>
         </div>`).join('')}
+        ${myAgreed.map(([rid, r]) => `<div class="fsReq">
+          <div>Both coaches said yes: ${r.give ? 'swap ' : ''}${reqWhat(r)}. <b>Waiting on the coordinator’s OK.</b></div>
+          ${r.from === me ? `<div class="fsReqBtns"><button class="btn btnSmall btnGhost" data-withdraw="${esc(rid)}">Cancel request</button></div>` : ''}
+        </div>`).join('')}
       </div>`;
     }
 
+    // Before a coach books anything: the nights they can't coach, asked
+    // once (Nathan, Dec 6: "so there's leniency"). Answered = a saved
+    // unavail record, even "any night works" ({confirmed: true}).
+    if (view.panel === 'week' && me && !(state.unavail || {})[me]) html += offHtml(state, me, true);
     if (view.panel === 'week') html += weekHtml(state, me, opts, cap, myCount);
     else if (view.panel === 'mine') html += mineHtml(state, me);
     else if (view.panel === 'inbox') html += inboxHtml(inbox);
@@ -1052,17 +1084,18 @@
   }
 
   // A coach's nights off. The shared week shows them to every team.
-  function offHtml(state, me) {
+  function offHtml(state, me, first) {
     const u = (state.unavail || {})[me] || {};
     const days = [1, 2, 3, 4, 5, 6, 0].map(i => `<label class="fsOffDay"><input type="checkbox" data-off-day="${i}" ${u.days && u.days[i] ? 'checked' : ''}> ${DAY_SHORT[i]}</label>`).join('');
     const dates = Object.keys(u.dates || {}).sort().join('\n');
-    return `<div class="detailCard fsSettings">
-      <div class="sectionLabel">Nights ${esc(teamName(state, me))} can’t do</div>
-      <p class="helpText">Your team’s own rules, like no Monday nights. They don’t close the field: every coach here sees these nights on the week as open for other teams, nobody books you a game then, and a schedule the league brings in skips them. You can’t book these nights either until you clear them.</p>
+    return `<div class="detailCard fsSettings ${first ? 'fsReqCard' : ''}" ${first ? 'data-off-first' : ''}>
+      <div class="sectionLabel">${first ? 'First: any nights you can’t coach?' : `Nights ${esc(teamName(state, me))} can’t do`}</div>
+      ${first ? '<p class="helpText">Tick the nights that never work and add single dates you already know. Every coach on the field sees them, and nobody books you a game then. You can change them any time under Nights we can’t do.</p>' : ''}
+      <p class="helpText" ${first ? 'hidden' : ''}>Your team’s own rules, like no Monday nights. They don’t close the field: every coach here sees these nights on the week as open for other teams, nobody books you a game then, and a schedule the league brings in skips them. You can’t book these nights either until you clear them.</p>
       <div class="fsOffDays">${days}</div>
       <label class="fsSetRow fsSetCol">Single dates (one per line, YYYY-MM-DD)<textarea rows="3" data-off-dates>${esc(dates)}</textarea></label>
       <label class="fsSetRow fsSetCol">Why, if you want to say (everyone on the field sees this)<input data-off-note maxlength="80" value="${esc(u.note || '')}" placeholder="e.g. coach works late"></label>
-      <div class="detailActions"><button class="btn" data-save-off>Save</button></div>
+      <div class="detailActions"><button class="btn" data-save-off>Save</button>${first ? '<button class="btn btnGhost" data-off-none>Any night works</button>' : ''}</div>
     </div>`;
   }
   // Board: bring in a coach's schedule from the template or their own words.
@@ -1186,6 +1219,10 @@
         <label>Crossbar facility<input data-set="cbFacility" maxlength="60" value="${esc(s.cbFacility)}" placeholder="e.g. Fitzgerald Fields"></label>
         <label>Field in that facility<input data-set="cbSpace" maxlength="60" value="${esc(s.cbSpace)}" placeholder="e.g. Softball"></label>
       </div>
+      <div class="sectionLabel">Field photo</div>
+      <div data-photo-slot></div>
+      <div class="sectionLabel">At the field</div>
+      <div data-amenity-slot></div>
       <div class="sectionLabel">Teams on this field</div>
       <p class="helpText">The team id must match the team’s id in this app, so its coaches can book. The GameChanger name and the Crossbar upload code are for the season export.</p>
       <div class="fsTeamRows">${teams.map(([id, t]) => teamRow(id, t)).join('')}</div>
@@ -1248,7 +1285,9 @@
       } else window.showToast('Phone alerts aren’t set up in this version.', 'info');
     });
     if (view.panel === 'settings') wireSettings(el, opts, fields, state, rerender);
-    if (view.panel === 'off' && me) wireOff(el, opts, state, me, rerender);
+    if ((view.panel === 'off' || el.querySelector('[data-off-first]')) && me) wireOff(el, opts, state, me, rerender);
+    el.querySelectorAll('[data-approve]').forEach(b => b.addEventListener('click', () => window.withBusyButton(b, 'Saving…', () => approve(b.dataset.approve, opts, rerender))));
+    el.querySelectorAll('[data-turn-down]').forEach(b => b.addEventListener('click', () => window.withBusyButton(b, 'Saving…', () => turnDown(b.dataset.turnDown, opts, rerender))));
     if (view.panel === 'import' && opts.isBoard) wireImport(el, opts, state, rerender);
     if (view.panel === 'export' && opts.isBoard) wireExport(el, fields);
   }
@@ -1258,10 +1297,15 @@
       el.querySelectorAll('[data-off-day]').forEach(c => { if (c.checked) days[c.dataset.offDay] = true; });
       el.querySelector('[data-off-dates]').value.split(/\s+/).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).forEach(d => { dates[d] = true; });
       const note = el.querySelector('[data-off-note]').value.trim().slice(0, 80);
-      const rec = clean({ days: Object.keys(days).length ? days : null, dates: Object.keys(dates).length ? dates : null, note });
-      try { await window.dbPut(path.unavail(me), Object.keys(rec).length ? rec : null); } catch (err) { window.showToast('That didn’t save.'); return; }
+      const rec = clean({ days: Object.keys(days).length ? days : null, dates: Object.keys(dates).length ? dates : null, note, confirmed: true });
+      try { await window.dbPut(path.unavail(me), rec); } catch (err) { window.showToast('That didn’t save.'); return; }
       window.showToast('Saved. Everyone on the field sees these nights.', 'info');
       view.panel = 'week'; done();
+    }));
+    const none = el.querySelector('[data-off-none]');
+    if (none) none.addEventListener('click', e => window.withBusyButton(e.currentTarget, 'Saving…', async () => {
+      try { await window.dbPut(path.unavail(me), { confirmed: true }); } catch (err) { window.showToast('That didn’t save.'); return; }
+      done();
     }));
   }
   function wireImport(el, opts, state, done) {
@@ -1521,10 +1565,25 @@
     try { await window.dbUpdate(u); } catch (e) { return false; }
     window.showToast(`Sent to ${teamName(state, slot.team)}.`, 'info');
   }
+  // The asked coach's yes: it goes to the coordinator, nothing moves yet.
+  // (The board, acting as a team, OKs it in the same tap.)
   async function accept(rid, opts, done) {
     const fieldId = view.fieldId, state = await loadField(fieldId), req = state.requests[rid];
     if (!req || req.st !== 'pending') { window.showToast('That request was already answered.'); done(); return; }
-    const res = acceptUpdates(state, fieldId, rid, req, opts.name || '', nowStamp(), [newId('n'), newId('l'), newId('n'), newId('n'), newId('n')]);
+    if (!opts.isBoard) {
+      const now = nowStamp(), what = req.give ? `the swap of your ${fmtKey(req.give, state.settings)} for their ${fmtKey(req.want, state.settings)}` : fmtKey(req.want, state.settings);
+      const u = { [path.request(fieldId, rid) + '/st']: 'agreed', [path.request(fieldId, rid) + '/answeredAt']: now };
+      u[path.inboxItem(req.from, newId('n'))] = { text: `${teamName(state, req.to)} said yes to ${what}. It moves once the coordinator OKs it.`, from: req.to, field: fieldId, kind: 'answer', at: now };
+      try { await window.dbUpdate(u); } catch (e) { return; }
+      window.showToast('Sent to the coordinator. It moves once they OK it.', 'info');
+      done(); return;
+    }
+    return approve(rid, opts, done, true);
+  }
+  async function approve(rid, opts, done, fromPending) {
+    const fieldId = view.fieldId, state = await loadField(fieldId), req = state.requests[rid];
+    if (!req || req.st !== (fromPending ? 'pending' : 'agreed')) { window.showToast('That request was already answered.'); done(); return; }
+    const res = acceptUpdates(state, fieldId, rid, req, opts.name || '', nowStamp(), [newId('n'), newId('l'), newId('n'), newId('n'), newId('n')], !fromPending);
     if (res.error) {
       window.showToast(res.error);
       await window.dbUpdate({ [path.request(fieldId, rid) + '/st']: 'declined', [path.request(fieldId, rid) + '/answeredAt']: nowStamp() }).catch(() => {});
@@ -1532,6 +1591,16 @@
     }
     try { await window.dbUpdate(res.updates); } catch (e) { return; }
     window.showToast('Done. Both teams can see the change.', 'info');
+    done();
+  }
+  async function turnDown(rid, opts, done) {
+    const fieldId = view.fieldId, state = await loadField(fieldId), req = state.requests[rid], now = nowStamp();
+    if (!req || req.st !== 'agreed') { window.showToast('That request was already answered.'); done(); return; }
+    const text = `The coordinator turned down ${req.give ? 'the swap of' : ''} ${fmtKey(req.want, state.settings)}${req.give ? ' and ' + fmtKey(req.give, state.settings) : ''}. Nothing moved.`.replace('  ', ' ');
+    const u = { [path.request(fieldId, rid) + '/st']: 'declined', [path.request(fieldId, rid) + '/answeredAt']: now };
+    u[path.inboxItem(req.from, newId('n'))] = { text, from: req.to, field: fieldId, kind: 'answer', at: now };
+    u[path.inboxItem(req.to, newId('n'))] = { text, from: req.to, field: fieldId, kind: 'answer', at: now };
+    try { await window.dbUpdate(u); } catch (e) { return; }
     done();
   }
   async function answer(rid, st, opts, done) {
@@ -1560,6 +1629,11 @@
       wireDel(el);
     });
     wireDel(el);
+    const photoSlot = el.querySelector('[data-photo-slot]');
+    if (photoSlot && window.FieldPhotos) window.FieldPhotos.get(view.fieldId).then(data => { const nm = fields && fields[view.fieldId] ? fields[view.fieldId].name : ""; photoSlot.innerHTML = window.FieldPhotos.settingHtml(view.fieldId, data, nm); window.FieldPhotos.wireSetting(photoSlot, view.fieldId, null, nm); });
+    // What the field has, for the Directions pop-up (js/field-directions.js).
+    const amSlot = el.querySelector('[data-amenity-slot]');
+    if (amSlot && window.FieldDirections) window.FieldDirections.mountSetting(amSlot, view.fieldId);
     el.querySelector('[data-save-settings]').addEventListener('click', e => window.withBusyButton(e.currentTarget, 'Saving…', async () => {
       const fieldId = view.fieldId, get = k => el.querySelector(`[data-set="${k}"]`);
       const blocks = {};
@@ -1648,7 +1722,10 @@
         if (!teams || !teams[teamId]) return;
         const st = { settings: mergeSettings(settings), teams, slots: slots || {} };
         flatSlots(st.slots).filter(x => x.date >= (from || '') && involves(x, teamId)).forEach(x => {
-          out.push({ key: x.key, date: x.date, when: fmtKey(x.key, st.settings, x), what: gameLabel(st, x, teamId), field: fields[fid].name, kind: x.kind });
+          // closed: the league closed that night after it was booked (a
+          // blackout or a closed weekday), so families see it's off.
+          const inSeason = x.date >= st.settings.seasonStart && x.date <= st.settings.seasonEnd;
+          out.push({ key: x.key, date: x.date, t: x.key.split('/')[1], fieldId: fid, when: fmtKey(x.key, st.settings, x), what: gameLabel(st, x, teamId), field: fields[fid].name, site: fields[fid].site || '', kind: x.kind, note: x.note || '', closed: inSeason ? closedWhy(st.settings, x.date) : '' });
         });
       }));
       return out.sort((a, b) => a.key.localeCompare(b.key));
@@ -1664,7 +1741,7 @@
   }
 
   window.FieldSchedule = {
-    render, unreadCount, teamBookings, renderTeamCard, DEFAULT_FIELDS, DEFAULT_SETTINGS, GC_COLUMNS,
+    render, unreadCount, teamBookings, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, GC_COLUMNS,
     _test: { crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();

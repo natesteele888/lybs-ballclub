@@ -10,14 +10,12 @@
                        resolves there, our own tracked record/schedule
                        otherwise), this season's Game Ball leader when
                        at least one has been given out (see
-                       js/schedule.js's gameBallHtml), and a running
-                       count of Awards given (teams/{teamId}/awards) --
-                       each a stat tile, not its own whole section, so
-                       a running tally doesn't add its own scroll-
-                       length to an already-long page. Awards doesn't
-                       try to name a "leader" the way Game Ball does --
-                       every category's normally won by someone
-                       different, so there's no one name that fits.
+                       js/schedule.js's gameBallHtml) -- each a stat
+                       tile, not its own whole section, so a running
+                       tally doesn't add its own scroll-length to an
+                       already-long page. (Awards came out of the app,
+                       Nathan, Dec 3; any saved awards stay in the
+                       database untouched.)
                        Plus "Sponsored by" (js/team-sponsor.js): the season's
                        sponsor the board lined up with this team, name and
                        logo only. Plus our own logo and a link to our real
@@ -263,7 +261,6 @@
         window.PitchSmart.ensureLoaded(),
         window.LeagueEvents.ensureLoaded(),
         window.LeagueSchedule.ensureLoaded(),
-        window.Awards.ensureLoaded(teamId),
         window.SignUp.ensureLoaded(teamId),
         window.Equipment.ensureLoaded(teamId),
       ]);
@@ -344,18 +341,10 @@
       games.forEach(g => { if (g.gameBall && g.gameBall.name) gameBallCounts[g.gameBall.name] = (gameBallCounts[g.gameBall.name] || 0) + 1; });
       const gameBallLeader = Object.keys(gameBallCounts).sort((a, b) => gameBallCounts[b] - gameBallCounts[a])[0] || null;
 
-      // Awards given this season -- a count, not a "leader" the way Game
-      // Ball has one, since every category is normally won by someone
-      // different (there's no single name to put next to it the same way).
-      // ensureLoaded() already fetched and cached this in the Promise.all
-      // above -- this just reads the memoized array, not a second round trip.
-      const awardsData = await window.Awards.ensureLoaded(teamId);
-      const awardsGiven = awardsData.filter(a => a.playerName).length;
-
       // Sign-Up items nobody's claimed yet -- the one thing on this whole
       // page that's a direct ask of whoever's reading it, not just
       // information, so it gets its own section instead of folding into a
-      // stat tile the way Awards/Game Ball do.
+      // stat tile the way Game Ball does.
       const signupsData = await window.SignUp.ensureLoaded(teamId);
       const openSignupItems = signupsData
         .flatMap(s => (s.items || []).filter(i => !i.claimedBy).map(i => ({ name: i.name, sheetTitle: s.title })));
@@ -378,9 +367,6 @@
       statTiles.push(statTileHtml(gamesRemaining, 'Games Left'));
       if (gameBallLeader) {
         statTiles.push(statTileHtml(gameBallCounts[gameBallLeader], escapeHtml(gameBallLeader)));
-      }
-      if (awardsGiven) {
-        statTiles.push(statTileHtml(awardsGiven, 'Awards Given'));
       }
 
       containerEl.innerHTML = `
@@ -419,7 +405,7 @@
           ${sectionHeaderHtml('leagueEvents', 'League Events')}
           <div id="homeLeagueEventsSlot"></div>` : ''}
 
-        ${openSignupItems.length ? `
+        ${openSignupItems.length && opts.canEdit && opts.onViewSignups ? `
           ${sectionHeaderHtml('volunteer', 'Needs a Volunteer')}
           <div class="helpText">${openSignupItems.length} item${openSignupItems.length === 1 ? '' : 's'} still open: ${openSignupItems.slice(0, 4).map(i => escapeHtml(i.name)).join(', ')}${openSignupItems.length > 4 ? ', &hellip;' : ''}</div>
           <button class="btn btnSmall" id="homeViewSignups" style="width:100%;margin-top:8px;">Open Sign-Up Sheets</button>` : ''}
@@ -432,7 +418,7 @@
           ? `<div class="helpText" style="color:var(--gold);margin-top:6px;">&#9888; Nobody has: ${uncheckedEquipment.map(e => escapeHtml(e.name)).join(', ')}</div>`
           : ''}
 
-        ${todayGames.length ? `
+        ${todayGames.length && opts.canEdit ? `
           ${sectionHeaderHtml('pitch', 'Who Can Pitch Today')}
           <div id="homePitchSlot"></div>` : ''}
 

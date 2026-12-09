@@ -17,12 +17,13 @@
        date is edited to the makeup date -- no auto-detection, same
        as every other manual field here),
      pitchCounts: [{name, pitches}],
-     rsvps: {name: 'in'|'out'}, driving: {name: seatsOpenForTeammates},
+     rsvps: {name: 'in'|'out'}, driving: {name: seats} (older answers and
+       Carpool seats; new ones are js/rsvp.js records, read with these),
      gameBall: {playerId, name} | null}
 
-   driving (see js/util.js's carpoolHtml/wireCarpool) only ever renders
-   for an upcoming Away game -- a home game doesn't need a ride.
-   gameBall is the mirror case: only ever renders once a game is played.
+   Going, Need a Ride and drivers' seats are on every upcoming game and
+   practice now (js/rsvp.js detailHtml), in place of the old Away-only
+   Carpool. gameBall only ever renders once a game is played.
 
    An upcoming game's detail view also links to the opponent's own
    macleague.org team page when js/league-teams.js can resolve one --
@@ -61,8 +62,12 @@
       id: g.id, opponent: g.opponent, date: g.date, arriveTime: g.arriveTime,
       gameTime: g.gameTime, homeAway: g.homeAway, location: g.location,
       gameType: g.gameType, status: g.status, ourScore: g.ourScore, oppScore: g.oppScore,
+      // The GameChanger recap a coach pasted (Dec 3, for fans, js/fan-view.js):
+      // a gc.com link only, so nothing else rides along.
+      recapUrl: validRecapUrl(g.recapUrl) ? g.recapUrl.trim() : null,
     };
   }
+  function validRecapUrl(u) { return /^https:\/\/([a-z0-9-]+\.)*gc\.com(\/[^\s"'<>]*)?$/i.test(String(u || '').trim()); }
 
   // Game Ball -- a completed-game-only highlight (game.gameBall =
   // {playerId, name} or null), same "attached to the item" shape as rsvps/
@@ -435,6 +440,9 @@
       const editing = !!opts.editing;
       if (!editing) {
         const played = game.ourScore != null && game.oppScore != null;
+        // RSVPs: older taps saved on the game plus js/rsvp.js's own records.
+        const rs = window.Rsvp && game.id ? { teamId, key: window.Rsvp.gameKey(game.id) } : null;
+        const shown = rs ? Object.assign({}, game, { rsvps: window.Rsvp.answers(teamId, rs.key, game.rsvps) }) : game;
         containerEl.innerHTML = `
           <div class="detailCard">
             <h3><span class="standingsTeamLink" data-team-nav="${escapeHtml(game.opponent || '')}" tabindex="0" role="button" title="See ${escapeHtml(game.opponent || 'this team')}'s team page">${window.ClubLogos.badgeHtml(game.opponent, 26)}${game.homeAway === 'Away' ? '@' : 'vs'} ${escapeHtml(game.opponent || 'TBD')}</span>
@@ -452,8 +460,7 @@
             ${(game.ourScore != null && game.oppScore != null) ? `<div class="detailRow"><b>Final: ${game.ourScore}-${game.oppScore}</b></div>` : ''}
             ${game.notes ? `<div class="detailRow">${escapeHtml(game.notes)}</div>` : ''}
             <div id="weatherSlot"></div>
-            ${!played && game.status !== 'cancelled' ? rsvpHtml(game, opts.viewerName, opts.canEdit) : ''}
-            ${!played && game.status !== 'cancelled' && game.homeAway === 'Away' ? carpoolHtml(game, opts.viewerName) : ''}
+            ${!played && game.status !== 'cancelled' ? (rs ? window.Rsvp.detailHtml(teamId, rs.key, opts.viewerName, opts.canEdit, game.rsvps, game.driving) : rsvpHtml(shown, opts.viewerName, opts.canEdit)) : ''}
             ${played ? gameBallHtml(game, opts) : ''}
             <div class="sectionLabel" style="margin-top:16px;">Pitching</div>
             <div id="pitchingSlot"></div>
@@ -468,8 +475,8 @@
         renderPitchingSlot(teamId, game, containerEl.querySelector('#pitchingSlot'), opts);
         const contactSlot = containerEl.querySelector('#theirContactSlot');
         if (contactSlot) renderTheirContactSlot(game.opponent, contactSlot);
-        if (!played) wireRsvp(containerEl, game, opts.viewerName, updated => window.Schedule.saveGame(teamId, updated), opts.onItemChange);
-        if (!played && game.homeAway === 'Away') wireCarpool(containerEl, game, opts.viewerName, updated => window.Schedule.saveGame(teamId, updated), opts.onItemChange);
+        if (!played && rs) window.Rsvp.wireDetail(containerEl, teamId, rs.key, opts.viewerName, game.rsvps, game.driving, opts.onItemChange);
+        else if (!played) wireRsvp(containerEl, game, opts.viewerName, updated => window.Schedule.saveGame(teamId, updated), opts.onItemChange, rs);
         if (played) wireGameBall(containerEl, teamId, game, opts);
         const editBtn = containerEl.querySelector('#editBtn');
         if (editBtn) editBtn.addEventListener('click', () => opts.onEdit && opts.onEdit());
@@ -510,6 +517,7 @@
             <label>Location / address<input id="fLocation" value="${escapeHtml(game.location || '')}"></label>
             <label>Our score<input type="number" id="fOurScore" value="${game.ourScore != null ? game.ourScore : ''}"></label>
             <label>Opponent score<input type="number" id="fOppScore" value="${game.oppScore != null ? game.oppScore : ''}"></label>
+            <label>GameChanger recap link (optional)<input type="url" id="fRecapUrl" inputmode="url" placeholder="https://web.gc.com/..." value="${escapeHtml(game.recapUrl || '')}"></label>
             <label>Notes<textarea id="fNotes">${escapeHtml(game.notes || '')}</textarea></label>
             <div class="detailActions">
               <button class="btn" id="saveBtn">Save</button>
@@ -532,6 +540,8 @@
           const opp = containerEl.querySelector('#fOppScore').value;
           updated.ourScore = our === '' ? null : Number(our);
           updated.oppScore = opp === '' ? null : Number(opp);
+          const recap = containerEl.querySelector('#fRecapUrl').value.trim();
+          updated.recapUrl = validRecapUrl(recap) ? recap : null;
           if (opts.onSave) withBusyButton(btnEvt.target, 'Saving...', () => opts.onSave(updated));
         });
         containerEl.querySelector('#cancelBtn').addEventListener('click', () => opts.onCancel && opts.onCancel());

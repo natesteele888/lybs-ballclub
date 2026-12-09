@@ -9,6 +9,7 @@
    ============================================================ */
 
 :root {
+  --fieldWash: rgba(6, 12, 20, 0.42);
   /* -- Brand, sampled from the logo files -- */
   --lybs-blue: #2E52E8;
   --lybs-blue-deep: #1A2CBD;
@@ -35,6 +36,8 @@
   --text3: #6B7394;
   --glow: rgba(46, 82, 232, 0.45);
   --gold: #F0C84B;
+  --gold-fill: #F0C84B;  /* filled gold buttons and tags; always with --on-gold text */
+  --on-gold: #1a1300;
   /* Status-color family (eligible/win/positive, rest/loss/negative,
      championship-orange) -- dark-mode values pulled straight off a dark
      navy card, retuned for light mode below since none of them were
@@ -89,6 +92,7 @@
    light surface anyway, not broken.
    ============================================================ */
 :root[data-theme="light"] {
+  --fieldWash: rgba(255, 255, 255, 0.28);
   --bg: #F4F5F9;
   --bg-elevated: #FFFFFF;
   --card: #FFFFFF;
@@ -118,6 +122,8 @@
      own rules -- since both keep an always-dark background in either
      theme). */
   --gold: #8A6914;
+  --gold-fill: #F2C94C;
+  --on-gold: #1a1300;
   /* --lybs-silver is a brand constant, not one of the semantic tokens
      above -- but 13 call sites use it directly as the color for a small
      uppercase caption (section labels, form field labels, etc.), and its
@@ -465,6 +471,13 @@ a { color: var(--lybs-blue-bright); }
   transition: color .15s;
 }
 .tabBtn:hover { color: var(--text2); }
+/* More (the simple nav's list of everything not up front) */
+.moreHead h2 { margin: 4px 0 2px; font-size: 20px; }
+.moreGroup { margin-top: 16px; }
+.moreGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 6px; }
+.moreItem { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--card-border); background: var(--card); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+.moreItem span { color: var(--text2); font-size: 20px; line-height: 1; }
+.moreItem:hover { border-color: var(--gold); }
 .tabBtn:active { color: var(--text); background: rgba(var(--overlay-rgb),0.05); }
 .tabBtn.active { color: #fff; border-bottom-color: var(--lybs-blue-bright); text-shadow: 0 0 18px rgba(76,106,235,0.6); }
 :root[data-theme="light"] .tabBtn.active { color: var(--lybs-blue-deep); text-shadow: none; }
@@ -563,6 +576,12 @@ a { color: var(--lybs-blue-bright); }
   font-family: var(--font-label); font-size: 11px; font-weight: 600; color: var(--lybs-silver);
   text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;
 }
+/* Room above a section heading or the next card when a card comes first, so
+   the card's shadow doesn't run into it (Nathan, Dec 3: "no space between
+   sections with the shadow showing"). :where() keeps these at zero
+   specificity, so any margin a screen sets itself still wins. */
+:where(.detailCard, .feedPost, .feedWaiting, .unCard, .listRow, .emptyState, .upNextCoachBar) + :where(.sectionLabel) { margin-top: 22px; }
+:where(.detailCard) + :where(.detailCard) { margin-top: 16px; }
 .helpText { font-size: 12px; color: var(--text2); line-height: 1.6; margin: 8px 0; }
 .helpText code { background: rgba(var(--overlay-rgb),0.08); padding: 1px 6px; border-radius: 4px; font-size: 11px; }
 .errorText { color: var(--status-red); font-size: 12px; min-height: 16px; }
@@ -680,6 +699,10 @@ a { color: var(--lybs-blue-bright); }
   border: 1px solid var(--card-border); border-radius: 16px; padding: 20px;
   box-shadow: 0 16px 40px rgba(2,3,12,0.5);
 }
+/* Light mode: a soft lift. The dark-mode shadow reads as a heavy smudge on a
+   light page (Nathan, Dec 3: "drop shadow on the post section is too much
+   on light mode"). */
+:root[data-theme="light"] .detailCard { box-shadow: 0 1px 2px rgba(20, 28, 60, 0.06), 0 4px 12px rgba(20, 28, 60, 0.07); }
 .detailCard h3 { margin: 0 0 10px; font-family: var(--font-display); font-weight: 400; font-size: 22px; letter-spacing: 0.01em; text-transform: uppercase; }
 .detailRow { font-size: 14px; margin-bottom: 7px; color: var(--text); }
 .detailRow a { color: var(--lybs-blue-bright); }
@@ -1366,6 +1389,32 @@ a { color: var(--lybs-blue-bright); }
 .calDotPractice { background: #E6B935; }
 .calDotLeague { background: #8A93B8; }
 .calDayPanel { margin-top: 14px; }
+/* Games gold, practices blue (Nathan, Dec 3: tell them apart at a
+   glance). A game day is tinted; each item is a short bar in the cell. */
+.calGrid .calCell:not(.calCellEmpty) { aspect-ratio: auto; min-height: 58px; justify-content: flex-start; padding: 5px 2px 4px; min-width: 0; overflow: hidden; }
+.calCellGame { background: color-mix(in srgb, var(--gold) 14%, var(--card)); border-color: color-mix(in srgb, var(--gold) 45%, var(--card-border)); }
+.calCellNum { display: inline-flex; align-items: center; gap: 3px; }
+.calTags { display: flex; flex-direction: column; gap: 2px; width: 100%; min-width: 0; }
+.calTag {
+  display: block; min-width: 0; padding: 1px 3px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 600 9.5px/1.35 var(--font-body); text-align: left;
+}
+.calTagGame { background: var(--gold-fill); color: var(--on-gold); }
+.calTagPractice { background: color-mix(in srgb, var(--lybs-blue-bright) 22%, transparent); color: var(--text); box-shadow: inset 2px 0 0 var(--lybs-blue-bright); }
+.calTagOff { opacity: .5; text-decoration: line-through; }
+.calTagMore { font-size: 9px; color: var(--text2); text-align: left; padding-left: 3px; }
+.calLegend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 11px; color: var(--text2); }
+.calLegend span { display: inline-flex; align-items: center; gap: 5px; }
+.calKey { display: inline-block; width: 14px; height: 8px; border-radius: 3px; }
+.calKeyGame { background: var(--gold-fill); }
+.calKeyPractice { background: color-mix(in srgb, var(--lybs-blue-bright) 22%, transparent); box-shadow: inset 2px 0 0 var(--lybs-blue-bright); }
+.calRowGame { border-left: 4px solid var(--gold); }
+.calRowPractice { border-left: 4px solid var(--lybs-blue-bright); }
+.calKind { font: 600 10.5px/1.3 var(--font-label); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1px; }
+.calRowGame .calKind { color: var(--gold); }
+.calRowPractice .calKind { color: var(--lybs-blue-bright); }
+.calBadgeGame { background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); }
+.calBadgePractice { background: color-mix(in srgb, var(--lybs-blue-bright) 15%, transparent); color: var(--lybs-blue-bright); border: 1px solid color-mix(in srgb, var(--lybs-blue-bright) 35%, transparent); }
 /* Read-only MAC League rows (js/calendar-view.js) -- nothing to EDIT, so no
    hover lift the way our own editable .listRow entries get (that reads as
    "tap to open for editing," which this never is) -- but still tappable
@@ -1431,7 +1480,7 @@ a { color: var(--lybs-blue-bright); }
 }
 
 /* Pop + glow reveal for a one-shot recognition emoji -- Game Ball's star
-   (js/schedule.js, js/homepage.js) and Awards' trophy (js/awards.js).
+   (js/schedule.js, js/homepage.js).
    Plays once per render (first view after being given, or anyone opening
    that detail afterward), not a perpetual pulse. */
 .popReveal {
@@ -1662,6 +1711,282 @@ a { color: var(--lybs-blue-bright); }
 .fsCheckHead { font-weight: 700; margin-bottom: 2px; }
 .fsCheckTight { border-color: var(--gold); background: rgba(240, 200, 75, 0.08); }
 .fsCheckBad { border-color: var(--status-red); }
+
+/* =====================================================
+   Family side: Up Next, Team Feed, team code join, RSVP chips,
+   team alerts (js/up-next.js, js/team-feed.js, js/family-join.js,
+   js/rsvp.js, js/team-alerts.js). Built phone-first: every tap target
+   at least 44px tall, nothing wider than the screen. Colors come from
+   the theme tokens above, so the light theme works with no extra rules.
+   ============================================================ */
+
+/* ---- RSVP chips: Going / Can't go ---- */
+/* Going / Not going / Need a ride: compact, on the right of the card's top row. */
+/* Going / Not going / Ride: a row across the bottom of the card, each
+   button with its icon and word, the count under them (Nathan, Dec 3). */
+.rsvpChips { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 10px; }
+.rsvpBtns { display: flex; flex-wrap: wrap; gap: 6px; }
+.rsvpChip {
+  min-height: 40px; min-width: 40px; padding: 0 12px; border-radius: 20px;
+  border: 1px solid var(--card-border); background: rgba(var(--overlay-rgb), 0.05);
+  color: var(--text2); font: 600 14px/1 var(--font-label); letter-spacing: 0.03em;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.rsvpBtns { gap: 5px; }
+.rsvpBtns .rsvpChip { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; padding: 0 10px; font-size: 13px; }
+.rsvpIcon { font-size: 15px; line-height: 1; display: inline-flex; }
+.rsvpIcon svg { display: block; }
+.rsvpChip:active { transform: scale(0.97); }
+.rsvpChipOn { border-color: var(--team-primary); background: var(--team-primary); color: #fff; }
+.rsvpChipIn { border-color: var(--status-green); background: rgba(95, 217, 137, 0.18); color: var(--status-green); }
+.rsvpChipOut { border-color: var(--status-red); background: rgba(255, 138, 138, 0.16); color: var(--status-red); }
+.rsvpChipRide { border-color: var(--gold); background: rgba(240, 200, 75, 0.18); color: var(--gold); }
+.rsvpCount { font: 500 12px/1.3 var(--font-body); color: var(--text2); background: none; border: 0; padding: 4px 2px; min-height: 28px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; text-align: left; }
+.rsvpRideBadge { display: inline-block; padding: 2px 7px; border-radius: 8px; background: rgba(240, 200, 75, 0.2); color: var(--gold); font-weight: 700; text-decoration: none; }
+.rsvpList { display: grid; gap: 8px; }
+.rsvpListHead { font: 700 12px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+.rsvpListHead span { color: var(--text2); margin-left: 4px; }
+.rsvpListIn .rsvpListHead { color: var(--status-green); }
+.rsvpListRide .rsvpListHead { color: var(--gold); }
+.rsvpListOut .rsvpListHead { color: var(--status-red); }
+.rsvpListNames { font-size: 14px; line-height: 1.45; }
+/* Ride offers inside the who's-going sheet. */
+.rsvpRideBadge.rsvpRideSet { background: rgba(110, 220, 150, 0.2); color: var(--status-green); }
+.rsvpRideBadge.rsvpRideAsk { background: var(--gold-fill); color: var(--on-gold); }
+.rsvpRideRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--card-border); }
+.rsvpRideRow:last-child { border-bottom: 0; }
+.rsvpRideRow b { font-weight: 600; }
+.rsvpRideSt { font-size: 13px; color: var(--text2); line-height: 1.35; }
+.rsvpRideRowSet .rsvpRideSt { color: var(--status-green); }
+.rsvpRideAct { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: none; }
+.rsvpRideAct .btn { min-height: 36px; }
+.btn.rsvpRideYes, .rsvpRideYes { background: var(--gold-fill); color: var(--on-gold); border-color: color-mix(in srgb, var(--gold-fill) 70%, #000); box-shadow: none; }
+.btn.rsvpRideYes:hover { background: var(--gold-fill); color: var(--on-gold); filter: brightness(1.05); }
+.rsvpListDrive .rsvpListHead { color: var(--text); }
+.rsvpDriverRow .rsvpRideSt { color: var(--status-green); }
+.rsvpDriverFull .rsvpRideSt { color: var(--text2); font-weight: 700; }
+.rsvpSeatPick { margin-top: 10px; }
+.rsvpSeatPick .helpText { margin: 0 0 6px; }
+.rsvpSeatBtns { display: flex; flex-wrap: wrap; gap: 6px; }
+.rsvpSeatBtns .btn { min-height: 36px; min-width: 44px; }
+.rsvpSeatBtns .btn[disabled] { opacity: .45; }
+.rsvpSeatBadge { background: rgba(110, 220, 150, 0.18); color: var(--status-green); }
+.rsvpDetail .rsvpChips { margin-top: 4px; }
+.rsvpInline { margin-top: 10px; padding: 6px 12px; border: 1px solid var(--card-border); border-radius: 12px; background: var(--card); }
+/* Who's going, compact (Nathan, Dec 3): one line of counts, names on a tap. */
+.rsvpSumRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+.rsvpSum { font: 600 14px/1.3 var(--font-body); color: var(--text); background: none; border: 0; padding: 6px 0; min-height: 36px; display: inline-flex; flex-wrap: wrap; align-items: center; text-align: left; cursor: pointer; }
+.rsvpSumStatic { cursor: default; }
+.rsvpSumIn { color: var(--status-green); }
+.rsvpSumOut { color: var(--status-red); }
+.rsvpSumRide { color: var(--gold); }
+.rsvpSumDrive { color: var(--text); }
+.rsvpSumDot { color: var(--text2); white-space: pre; }
+.rsvpSumCaret { margin-left: 8px; color: var(--text2); font-size: 11px; }
+.rsvpSumNone { display: inline-block; padding: 8px 0; font-size: 13px; color: var(--text2); }
+.rsvpSeatPick.rsvpSeatPickInline { margin: 0; }
+.rsvpMore { display: grid; gap: 8px; padding: 8px 0 6px; border-top: 1px solid var(--card-border); }
+.rsvpMore[hidden] { display: none; }
+.rsvpList > .rsvpListSec { padding-bottom: 4px; }
+.rsvpNames { font-size: 13px; color: var(--text2); margin-top: 8px; line-height: 1.5; }
+.upNextTop { display: flex; align-items: flex-start; gap: 10px; }
+.upNextMain { flex: 1; min-width: 0; }
+
+/* ---- alert banners (top of Up Next) ---- */
+.alertBanner {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 14px; margin-bottom: 10px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--card-border); border-left: 5px solid var(--team-primary);
+}
+.alertBanner-cancel { border-left-color: var(--status-red); }
+.alertBanner-weather { border-left-color: var(--gold); }
+.alertBanner-change { border-left-color: var(--status-orange); }
+.alertBannerIcon { font-size: 22px; line-height: 1; padding-top: 2px; }
+.alertBannerBody { min-width: 0; flex: 1; }
+.alertBannerTitle { font: 700 16px/1.25 var(--font-label); color: var(--text); }
+.alertBannerScope {
+  display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 10px;
+  background: rgba(var(--overlay-rgb), 0.08); color: var(--text2); font-size: 11px; vertical-align: middle;
+}
+.alertBannerText { margin-top: 4px; color: var(--text); font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.alertBannerMeta { margin-top: 4px; color: var(--text3); font-size: 12px; }
+
+/* The top bar's phone-alerts bell (same round button as the theme toggle). */
+.topBarBellBtn { color: var(--text2); }
+.topBarBellBtn.topBarBellOn { color: #fff; background: var(--lybs-blue); border-color: var(--lybs-blue); box-shadow: 0 0 14px rgba(46,82,232,0.55); }
+:root[data-theme="light"] .topBarBellBtn.topBarBellOn { color: #fff; }
+.topBarBellBtn:disabled { opacity: .6; }
+
+.alertCompose { display: flex; flex-direction: column; gap: 10px; }
+.alertCompose label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text2); }
+.alertCompose input, .alertCompose select, .alertCompose textarea { font-size: 16px; min-height: 44px; }
+.alertKinds { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---- Up Next ---- */
+.upNextCoachBar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.upNextCoachBar .btn { flex: 1 1 140px; min-height: 44px; }
+/* Up Next and the family Schedule (js/up-next.js): simple cards like the
+   Schedule list (Nathan, Dec 3: "way too busy"). A tap opens the card in
+   place: a thin photo of the field, the details, Directions, then Going /
+   Not going / Need a Ride with the ride list and seats. */
+.unCard {
+  margin-bottom: 10px; border-radius: 12px; overflow: hidden;
+  background: linear-gradient(145deg, var(--card), var(--card-gradient-end));
+  border: 1px solid var(--card-border);
+}
+.unCard { --kind: var(--card-border); border-left: 4px solid var(--kind); }
+/* Games gold, practices blue, the same two colors as the month view. */
+.unGame { --kind: var(--gold); }
+.unPractice { --kind: var(--lybs-blue-bright); }
+.unCard.unNext { border-color: color-mix(in srgb, var(--kind) 60%, var(--card-border)); border-left-color: var(--kind); }
+.unDate {
+  flex: none; width: 44px; padding: 6px 0; border-radius: 10px; text-align: center; line-height: 1.05;
+  background: color-mix(in srgb, var(--kind) 16%, transparent); color: var(--text);
+}
+.unDate span { display: block; font: 600 10px/1.2 var(--font-label); letter-spacing: .08em; text-transform: uppercase; color: var(--kind); }
+.unDate b { display: block; font: 700 19px/1.1 var(--font-label); }
+.unKind { display: block; font: 600 10.5px/1.3 var(--font-label); letter-spacing: .08em; text-transform: uppercase; color: var(--kind); margin-bottom: 1px; }
+.unCard.unOpen { border-color: color-mix(in srgb, var(--kind) 45%, var(--card-border)); border-left-color: var(--kind); }
+.unHead.listRow {
+  width: 100%; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none;
+  font: inherit; color: inherit; text-align: left; -webkit-tap-highlight-color: transparent;
+}
+.unHead.listRow:hover, .unHead.listRow:active { border: 0; box-shadow: none; transform: none; background: rgba(var(--overlay-rgb), 0.04); }
+.unHead:focus-visible { outline: 2px solid var(--team-primary); outline-offset: -2px; }
+.unHead .listRowTitle, .unHead .listRowSub { display: block; overflow-wrap: anywhere; }
+.unHead .badge { flex: none; white-space: nowrap; }
+.unChev {
+  flex: none; width: 8px; height: 8px; margin: 0 2px 0 2px;
+  border-right: 2px solid var(--text2); border-bottom: 2px solid var(--text2);
+  transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s;
+}
+.unOpen .unChev { transform: rotate(-135deg) translate(-2px, -2px); }
+.unOff .listRowTitle, .unOff .listRowSub { opacity: 0.6; }
+.unBody { padding: 0 15px 14px; border-top: 1px solid var(--card-border); }
+/* Field banner (js/field-photos.js): the field's name over its photo, or
+   over plain grass until the photo comes. The photo fades into the card
+   below it (Nathan, Dec 3: "a light gradient on light mode so it cuts into
+   the background below seemlessly"): a light fade on light mode, a dark
+   one on dark mode, both ending in the card's own color, with a wash over
+   the top so it's never too bright. */
+.fieldBanner {
+  --fieldFade: linear-gradient(to bottom, var(--fieldWash) 0%, color-mix(in srgb, var(--card) 40%, transparent) 55%, var(--card) 100%);
+  position: relative; height: 118px; display: flex; align-items: flex-end; padding: 10px 15px;
+  background-color: var(--card);
+  background-image: var(--fieldFade),
+    radial-gradient(ellipse 60% 70% at 50% 108%, #b07a4f 0 38%, transparent 39%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 34px, transparent 34px 68px),
+    linear-gradient(180deg, #4f9257, #2f6b3a);
+  background-size: cover; background-position: center;
+}
+.fieldBanner.hasFieldPhoto { background-image: var(--fieldFade), var(--fieldPhoto); }
+.fieldBannerName { display: grid; gap: 1px; color: var(--text); text-shadow: 0 1px 6px var(--card), 0 0 2px var(--card); }
+.fieldBannerName b { font: 600 17px/1.2 var(--font-label); letter-spacing: .01em; }
+.fieldBannerName span { font-size: 12px; color: var(--text2); }
+.unBanner { margin: 0 -15px; }
+.unDetails { display: grid; gap: 6px; padding: 12px 0 4px; }
+.unRow { display: flex; gap: 10px; font-size: 14px; line-height: 1.35; }
+.unRow span { flex: none; width: 72px; color: var(--text2); font-size: 12px; padding-top: 1px; }
+.unRow b { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; text-transform: none; }
+.unActions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.unActions:empty { display: none; }
+.unActions .btn { min-height: 40px; text-decoration: none; display: inline-flex; align-items: center; }
+.unBody .rsvpChips { margin-top: 10px; }
+/* The list right under the buttons already shows who's going, so the
+   count line that opens it elsewhere isn't needed here. */
+.unBody .rsvpCount { display: none; }
+.unBody .rsvpInline { margin-top: 6px; }
+.fieldPhotoPreview { border-radius: 12px; border: 1px solid var(--card-border); overflow: hidden; }
+.fieldPhotoBtns { display: flex; gap: 8px; margin: 8px 0 4px; }
+/* Family Schedule: the Practices on/off switch in the List/Month/Week row. */
+.schedPracticeSwitch { margin-left: auto; }
+/* Family gear (js/family-gear.js). */
+.gearList, .gearFam { display: grid; gap: 8px; }
+.gearFam { margin-bottom: 12px; }
+.gearFamName { font: 700 13px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; color: var(--text2); margin: 4px 0; }
+.gearItem { display: flex; align-items: center; gap: 10px; }
+.gearThumb { width: 52px; height: 52px; flex: none; border-radius: 10px; background: var(--card-border); display: grid; place-items: center; overflow: hidden; font-size: 22px; }
+.gearThumb[role=button] { cursor: pointer; }
+.gearThumb img { width: 100%; height: 100%; object-fit: cover; }
+.gearMain { flex: 1; min-width: 0; }
+.gearName { font-weight: 600; }
+.gearKid { font-size: 12px; color: var(--text2); font-weight: 500; margin-left: 4px; }
+.gearNote { font-size: 13px; color: var(--text2); overflow-wrap: anywhere; }
+.gearAct { flex: none; }
+.gearForm { display: grid; gap: 10px; }
+.gearForm label { display: grid; gap: 4px; font-size: 13px; color: var(--text2); }
+.gearForm input:not([type=file]) { font-size: 16px; min-height: 44px; }
+.gearForm .gearPick { justify-self: start; }
+.gearSearch { width: 100%; font-size: 16px; min-height: 44px; margin-bottom: 10px; box-sizing: border-box; }
+.gearBig { width: 100%; border-radius: 12px; }
+.upNextWhen { font: 600 13px/1.3 var(--font-label); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text2); }
+.upNextTitle { margin-top: 4px; font: 700 18px/1.25 var(--font-label); color: var(--text); overflow-wrap: anywhere; }
+.upNextKind {
+  display: inline-block; padding: 2px 8px; margin-right: 4px; border-radius: 8px;
+  font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; vertical-align: 2px;
+  background: rgba(var(--overlay-rgb), 0.1); color: var(--text2);
+}
+.upNextKind-game { background: rgba(240, 200, 75, 0.18); color: var(--gold); }
+.upNextStatus { color: var(--status-red); text-transform: capitalize; font-size: 14px; }
+.upNextPlace { margin-top: 4px; color: var(--text2); font-size: 14px; overflow-wrap: anywhere; }
+.upNextStand, .upNextPost { cursor: pointer; }
+.upNextStandRow { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--card-border); font-size: 15px; }
+.upNextStandRow:last-of-type { border-bottom: 0; }
+
+/* ---- Team Feed ---- */
+.feedCompose textarea { width: 100%; min-height: 72px; font-size: 16px; box-sizing: border-box; }
+.feedPick { position: relative; overflow: hidden; }
+.feedPreview { position: relative; margin-top: 10px; }
+.feedPreview img { display: block; width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; }
+.feedPreview .feedRemove { position: absolute; top: 8px; right: 8px; }
+.feedPost, .feedWaiting {
+  margin-bottom: 12px; border-radius: 14px; overflow: hidden;
+  background: var(--card); border: 1px solid var(--card-border);
+}
+.feedPhoto { background: rgba(var(--sunken-rgb), 0.5); min-height: 120px; }
+.feedPhoto img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; }
+.feedPhotoWait { padding: 48px 12px; text-align: center; color: var(--text3); font-size: 13px; }
+.feedText { margin: 0; padding: 12px 14px 0; font-size: 16px; line-height: 1.45; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.feedMeta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; padding: 10px 14px 12px; font-size: 13px; color: var(--text2); }
+.feedRemove {
+  min-height: 36px; padding: 0 12px; border-radius: 18px; cursor: pointer;
+  border: 1px solid var(--card-border); background: rgba(var(--sunken-rgb), 0.6); color: var(--text);
+  font-size: 13px;
+}
+.feedWaiting { display: flex; gap: 12px; padding: 12px; }
+.feedWaitImg { width: 96px; height: 96px; flex: none; object-fit: cover; border-radius: 10px; }
+.feedWaitBody { flex: 1; min-width: 0; }
+.feedWaitBody .feedText, .feedWaitBody .feedMeta { padding-left: 0; padding-right: 0; }
+.feedWaitBody .feedText { padding-top: 0; }
+.feedDeclined { opacity: 0.75; border-style: dashed; }
+.feedWhy { margin: 0 0 8px; font-size: 14px; color: var(--text2); }
+
+/* ---- team code join (sign-in screen) and the coach's code card ---- */
+.familyJoinHint { margin-top: 14px; }
+.familyJoinCard {
+  margin: 16px auto 0; max-width: 420px; padding: 18px 16px; text-align: left;
+  border-radius: 16px; background: var(--card); border: 1px solid var(--card-border);
+}
+.familyJoinCard input { width: 100%; box-sizing: border-box; min-height: 48px; font-size: 16px; margin-top: 8px; }
+.familyJoinCard .btn { width: 100%; min-height: 48px; margin-top: 10px; }
+.familyJoinTitle { font: 700 20px/1.2 var(--font-label); color: var(--text); }
+.familyJoinNote { margin: 8px 0 0; color: var(--text2); font-size: 15px; line-height: 1.45; }
+.familyJoinCode { text-transform: uppercase; letter-spacing: 0.3em; text-align: center; font: 700 22px/1 var(--font-label) !important; }
+.familyJoinError { min-height: 18px; margin-top: 8px; color: var(--status-red); font-size: 14px; }
+.familyJoinRow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.familyJoinRow .btn { flex: 1 1 120px; min-height: 44px; }
+.familyCodeCard { text-align: center; }
+.familyCodeBig { font: 700 40px/1.1 var(--font-display); letter-spacing: 0.18em; color: var(--text); margin: 4px 0 6px; user-select: all; }
+.familyReqRow { flex-wrap: wrap; gap: 8px; }
+.familyReqPlayer { font-weight: 400; color: var(--text2); font-size: 13px; }
+.familyReqBtns { display: flex; gap: 8px; width: 100%; }
+.familyReqBtns .btn { flex: 1; min-height: 44px; }
+@media (min-width: 600px) {
+  .familyReqBtns { width: auto; }
+  .familyReqBtns .btn { flex: none; }
+}
+.upNextStandRow.standingsUsRow { padding-left: 8px; border-radius: 6px; }
+=======
 /* Field Time on a phone: the field's month with a bar per block, and a day sheet. */
 .fsPhoneOnly { display: block; }
 .fsWideOnly { display: none; }
@@ -1698,3 +2023,55 @@ a { color: var(--lybs-blue-bright); }
   .fsTeamRow [data-t="gcName"] { grid-column: 1 / 2; }
   .fsTeamRow [data-t="cbCode"] { grid-column: 2 / -1; }
 }
+
+/* ---- Fans (js/fan-view.js): games, scores and standings, no RSVPs ---- */
+#fanView { min-height: 100vh; }
+.fanGame .unHead { cursor: default; }
+.fanGameFoot { padding: 0 15px 12px; }
+.fanGameFoot .btn, .fanRecap { min-height: 40px; text-decoration: none; display: inline-flex; align-items: center; }
+.fanResult { display: flex; flex-direction: column; gap: 10px; }
+.fanResultTop { display: flex; align-items: center; gap: 12px; }
+.fanResultTop .badge { flex: none; font-size: 14px; }
+.fanResultWho { display: flex; flex-direction: column; min-width: 0; }
+.fanResultWho b { color: var(--text); font-size: 16px; }
+.fanResultWho span { color: var(--text2); font-size: 13px; }
+.fanRecap { align-self: flex-start; }
+.fanLineWrap { overflow-x: auto; }
+.fanLine { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 100%; }
+.fanLine th, .fanLine td { padding: 4px 6px; text-align: center; color: var(--text); border-bottom: 1px solid var(--card-border); }
+.fanLine thead th { color: var(--text2); font-weight: 600; }
+.fanLine tbody th { text-align: left; white-space: nowrap; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+.fanLine .fanLineTot { font-weight: 700; }
+.fanLine tbody tr:last-child th, .fanLine tbody tr:last-child td { border-bottom: 0; }
+.fanInviteForm input:not([type]) { width: 100%; box-sizing: border-box; min-height: 48px; font-size: 16px; margin-top: 8px; }
+.fanInviteForm .btn { width: 100%; min-height: 48px; margin-top: 10px; }
+.fanCheck { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--text); font-size: 15px; line-height: 1.35; }
+.fanCheck input { width: 22px; height: 22px; flex: none; accent-color: var(--gold); }
+.fanInviteTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fanInviteTop b { color: var(--text); font-size: 16px; }
+.fanCodeBig { font: 700 30px/1.1 var(--font-display); letter-spacing: 0.16em; color: var(--text); margin: 8px 0 2px; user-select: all; }
+.calDayCards { gap: 10px; }
+
+/* Directions pop-up (js/field-directions.js): route map, miles and minutes, field pills */
+.fdHead { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.fdHead b { color: var(--text); font-size: 16px; }
+.fdHead span { color: var(--text2); font-size: 13px; }
+/* The view of the field in Directions: the cards' field banner, fading into the sheet. */
+.fdView { border-radius: 12px; overflow: hidden; border: 1px solid var(--card-border); }
+.fdView .fieldBanner { --card: var(--bg-elevated); height: 150px; }
+.fdSum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 12px 0 4px; color: var(--text); font-size: 18px; }
+.fdSum > div { flex-basis: 100%; font-size: 12px; }
+.fdMuted { color: var(--text2); font-size: 13px; }
+.fdWhere { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 12px; }
+.fdWhere b { color: var(--text); }
+.fdWhere span { color: var(--text2); font-size: 13px; }
+.fdOpen { display: flex; justify-content: center; width: 100%; margin-bottom: 14px; }
+.fdPills { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.fdPill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius-pill); border: 1px solid var(--card-border); background: rgba(var(--overlay-rgb), 0.06); color: var(--text); font-size: 13px; font-weight: 600; }
+.fdPillPick { cursor: pointer; color: var(--text2); font-weight: 500; }
+.fdPillPick.on { background: var(--gold-fill); color: var(--on-gold); border-color: var(--gold-fill); font-weight: 600; }
+.fdDiamonds { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; color: var(--text2); font-size: 13px; }
+.fdPinSet { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; color: var(--text2); font-size: 13px; }
+.facHas { margin-top: 6px; }
+.facHas .fdPill { padding: 3px 9px; font-size: 12px; }
+.facHas .fdDiamonds { font-size: 12px; }

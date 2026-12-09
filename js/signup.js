@@ -9,7 +9,7 @@
 
    Stored at teams/{teamId}/signups = [{id, title,
      items: [{id, name, claimedBy: viewerName|null}]}]. Claiming is
-   open to anyone signed in, same reasoning as RSVP/Carpool: a parent
+   open to anyone signed in, same reasoning as RSVP/rides: a parent
    needs to claim an item without being the coach. Creating/deleting a
    sheet or adding/removing an item is meant to be coach-only -- but,
    same caveat as js/equipment.js, that split is UI-only (opts.canEdit

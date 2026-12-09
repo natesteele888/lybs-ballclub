@@ -58,6 +58,27 @@
      3. firebase functions:secrets:set WEBPUSH_PRIVATE_KEY  (the privateKey)
      4. firebase deploy --only database,functions
 
+   Family alerts (added 2026-12-03, see js/team-alerts.js; the words are
+   in functions/family-alerts.js):
+     onTeamAlert       -- a coach taps "Tell the team" -> every family and
+                         coach phone on that team with alerts on.
+     onLeagueAlert     -- the board sends a league alert to every team, or
+                         one field's or one division's teams (fields closed
+                         for weather...) -> those phones, once each.
+     onScheduleChange  -- a game in the next two weeks cancelled,
+                         postponed or moved -> that team's phones.
+     onPracticesChange -- a practice in the next two weeks removed or moved.
+     onFieldOpened     -- (above) also tells the families of the team whose
+                         Field Time block within a week was dropped.
+     onJoinRequest     -- a family typed the team code -> the coaches.
+     onFeedQueued      -- a family posted a photo or shout-out -> the
+                         coaches, to look before the team sees it.
+   Same pushKey and WEBPUSH secrets as the walk-up alerts, no new setup.
+   Like every function here, none of these run until the project is on
+   the Blaze plan and `firebase deploy --only functions` has run. Until
+   then the app saves and shows every alert in Up Next; phones just
+   don't buzz.
+
    One sign-in for coaches (added 2026-11-18, see functions/dashboard-sync.js):
      dashboardCoachSync -- a coach signs in to Ballclub with Google and gets
                          the teams the LYBS Dashboard gives them, as coach.
@@ -74,7 +95,7 @@
    from the Dashboard (js/board-invite.js) keep working as before.
    ============================================================ */
 const { onRequest } = require('firebase-functions/v2/https');
-const { onValueCreated, onValueUpdated, onValueDeleted } = require('firebase-functions/v2/database');
+const { onValueCreated, onValueUpdated, onValueDeleted, onValueWritten } = require('firebase-functions/v2/database');
 const webpush = require('web-push');
 const { defineSecret } = require('firebase-functions/params');
 const logger = require('firebase-functions/logger');
@@ -183,15 +204,20 @@ async function rosterPlayer(teamId, pid) {
   return list.find(p => p && p.id === pid) || null;
 }
 // Sends one alert to every subscription under ref; drops the ones the push service says are gone.
-async function sendAll(ref, payload) {
+// seen (optional): endpoints already sent this alert, so a phone signed up
+// under two lists gets it once.
+// skipUid: a phone signed up by this account gets nothing (the one who posted).
+async function sendAll(ref, payload, seen, skipUid) {
   const subs = (await ref.get()).val() || {};
   webpush.setVapidDetails('https://natesteele888.github.io/lybs-ballclub/', WEBPUSH_PUBLIC_KEY.value().trim(), WEBPUSH_PRIVATE_KEY.value().trim());
   const body = JSON.stringify(payload);
   await Promise.all(Object.keys(subs).map(async key => {
     const rec = subs[key];
     if (!rec || !rec.sub || !rec.sub.endpoint) return;
+    if (skipUid && rec.uid === skipUid) return;
+    if (seen) { if (seen.has(rec.sub.endpoint)) return; seen.add(rec.sub.endpoint); }
     try {
-      await webpush.sendNotification(rec.sub, body, { TTL: 24 * 3600, urgency: 'normal' });
+      await webpush.sendNotification(rec.sub, body, { TTL: 24 * 3600, urgency: payload.urgent ? 'high' : 'normal' });
     } catch (e) {
       if (e && (e.statusCode === 404 || e.statusCode === 410)) await ref.child(key).remove();
       else logger.warn('push failed', e && e.statusCode);
@@ -228,6 +254,7 @@ exports.onSongDecision = onValueUpdated(Object.assign({ ref: '/teams/{teamId}/so
    Same coach subscriptions as the walk-up alerts (pushSubs/{teamId}/coach),
    so a coach who turned alerts on once gets both. Words in field-alerts.js. */
 const FieldAlerts = require('./field-alerts');
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 async function fieldInfo(fieldId) {
   const [teams, field] = await Promise.all([
     admin.database().ref(`fieldSched/teams/${fieldId}`).get(),
@@ -251,8 +278,81 @@ exports.onFieldAnswer = onValueUpdated(Object.assign({ ref: '/fieldSched/request
 exports.onFieldOpened = onValueDeleted(Object.assign({ ref: '/fieldSched/slots/{fieldId}/{date}/{time}' }, DB_TRIGGER), async event => {
   const { fieldId, date, time } = event.params;
   const { teams, field } = await fieldInfo(fieldId);
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
-  await sendField(FieldAlerts.openedAlert(`${date}/${time}`, event.data.val(), teams, field, today));
+  const was = event.data.val();
+  await Promise.all([
+    sendField(FieldAlerts.openedAlert(`${date}/${time}`, was, teams, field, today())),
+    // The families of the team that had it (functions/family-alerts.js).
+    was && was.team ? sendTeam(was.team, FamilyAlerts.fieldDropped(`${date}/${time}`, was, await teamName(was.team), field && field.name, today()), ['family']) : null,
+  ]);
+});
+
+/* ---------- family alerts (js/team-alerts.js, functions/family-alerts.js) ----------
+   Families turn alerts on at pushSubs/{teamId}/family, coaches at
+   pushSubs/{teamId}/coach. The words never say anything about a player. */
+const FamilyAlerts = require('./family-alerts');
+async function teamName(teamId) {
+  const c = (await admin.database().ref(`teams/${teamId}/config`).get()).val() || {};
+  return String(c.shortName || c.name || teamId).slice(0, 40);
+}
+// Sends payload to the team's phones, each phone once even if it turned
+// alerts on as both a coach and a family.
+async function sendTeam(teamId, payloads, who, skipUid) {
+  const list = (Array.isArray(payloads) ? payloads : [payloads]).filter(Boolean);
+  if (!list.length) return;
+  for (const payload of list) {
+    const seen = new Set();
+    for (const w of who || ['family', 'coach']) await sendAll(admin.database().ref(`pushSubs/${teamId}/${w}`), payload, seen, skipUid);
+  }
+}
+exports.onTeamAlert = onValueCreated(Object.assign({ ref: '/teams/{teamId}/alerts/{aid}' }, DB_TRIGGER), async event => {
+  const { teamId, aid } = event.params;
+  await sendTeam(teamId, FamilyAlerts.teamAlert(event.data.val(), await teamName(teamId), aid));
+});
+exports.onLeagueAlert = onValueCreated(Object.assign({ ref: '/leagueAlerts/{aid}' }, DB_TRIGGER), async event => {
+  const rec = event.data.val();
+  const payload = FamilyAlerts.leagueAlert(rec, event.params.aid);
+  if (!payload) return;
+  // One field or one division: only the teams the Field Time list puts there.
+  const only = rec && (rec.to === 'field' || rec.to === 'div')
+    ? FamilyAlerts.audienceTeams(rec, (await admin.database().ref('fieldSched/teams').get()).val())
+    : null;
+  const all = (await admin.database().ref('pushSubs').get()).val() || {};
+  const seen = new Set();
+  for (const teamId of Object.keys(all)) {
+    if (only && !only.includes(teamId)) continue;
+    for (const w of ['family', 'coach']) {
+      if (all[teamId] && all[teamId][w]) await sendAll(admin.database().ref(`pushSubs/${teamId}/${w}`), payload, seen);
+    }
+  }
+});
+exports.onScheduleChange = onValueWritten(Object.assign({ ref: '/teams/{teamId}/schedule' }, DB_TRIGGER), async event => {
+  const { teamId } = event.params;
+  const before = event.data.before.val(), after = event.data.after.val();
+  if (!before) return; // first load of a schedule isn't news
+  await sendTeam(teamId, FamilyAlerts.gameChanges(before, after, today(), await teamName(teamId)));
+});
+exports.onPracticesChange = onValueWritten(Object.assign({ ref: '/teams/{teamId}/practices' }, DB_TRIGGER), async event => {
+  const { teamId } = event.params;
+  const before = event.data.before.val(), after = event.data.after.val();
+  if (!before) return;
+  await sendTeam(teamId, FamilyAlerts.practiceChanges(before, after, today(), await teamName(teamId)));
+});
+exports.onJoinRequest = onValueWritten(Object.assign({ ref: '/joinRequests/{teamId}/{uid}' }, DB_TRIGGER), async event => {
+  const before = event.data.before.val(), after = event.data.after.val();
+  if (!after || (before && before.st === 'pending')) return; // only a new ask
+  const { teamId } = event.params;
+  await sendTeam(teamId, FamilyAlerts.joinRequestAlert(after, await teamName(teamId)), ['coach']);
+});
+// A post goes up on the team feed: a coach's own, or a family's the coach
+// okayed (it moves from queue/ to posts/ only then). Families and coaches
+// with alerts on hear about it, except whoever posted it.
+exports.onFeedPosted = onValueCreated(Object.assign({ ref: '/teamFeed/{teamId}/posts/{pid}' }, DB_TRIGGER), async event => {
+  const { teamId } = event.params, post = event.data.val();
+  await sendTeam(teamId, FamilyAlerts.feedPostedAlert(post, await teamName(teamId)), ['family', 'coach'], post && post.uid);
+});
+exports.onFeedQueued = onValueCreated(Object.assign({ ref: '/teamFeed/{teamId}/queue/{pid}' }, DB_TRIGGER), async event => {
+  const { teamId } = event.params;
+  await sendTeam(teamId, FamilyAlerts.feedQueuedAlert(event.data.val(), await teamName(teamId)), ['coach']);
 });
 
 /* ---------- one sign-in for coaches: Dashboard teams -> Ballclub access ---------- */
