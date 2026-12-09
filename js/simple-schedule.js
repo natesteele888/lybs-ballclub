@@ -5,12 +5,16 @@
    booking practice time on a shared field and talking to each other,
    usable by anyone, whatever their comfort with apps. Then (Dec 9) the
    whole team: players and families see the same schedule. So:
-     Schedule  -- the field's week on one row, Monday to Sunday. A coach
+     Team      -- the team's home: its name and crest, the roster, what's
+                  up next, anything waiting on the coach, the latest update.
+     Events    -- the team's practices and games by month (Upcoming/Past),
+                  or every team's on the field with "All teams".
+     Field     -- the field's week on one row, Monday to Sunday. A coach
                   taps Open to book. Below it, field use over the weeks.
-     My team   -- the team's calendar and phone alerts. A coach also lets
-                  people join, hands out the team code and marks nights off.
-     Updates   -- the coach's posts to the team and its schedule changes.
-     Messages  -- coaches only: swaps and notes to other coaches.
+     Chat      -- the coach's posts to the team, and (coaches) swaps and
+                  notes to the other coaches on the field.
+     More      -- team name, team code, phone alerts, nights off, calendar,
+                  other ways to send in times, sign out.
    A change anyone makes shows up on everyone's open page (see Live).
 
    It is the same schedule as the Coaches app's Field Time tab (the
@@ -36,14 +40,15 @@
   const CFG = () => window.SCHEDULE_CONFIG || {};
   const DAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const SESSION_KEY = 'lybsScheduleWho'; // {kind: 'coach'|'google', teamId}
 
   let app = document.getElementById('app');
   let who = null;   // {teamId, isCoach, isBoard, name, kind}
-  let view = { tab: 'week', monday: null, fieldId: '', actAs: '' };
+  let view = { tab: 'home', monday: null, fieldId: '', actAs: '' };
   let fields = {}, st = null, inbox = {}, leagueBox = {};  // leagueBox: notes to the coordinator, for the board
-  let joins = [], teamCode = '', posts = {}; // the coach's join requests and team code; the team's updates
+  let joins = [], teamCode = '', posts = {}, roster = []; // the coach's join requests and team code; the team's updates
 
   // On a phone the Schedule opens on one day at a time (a strip of the
   // week's days on top), with a Week button for the whole grid. The
@@ -51,6 +56,11 @@
   const MODE_KEY = 'lybsScheduleMode';
   const savedMode = () => { try { return localStorage.getItem(MODE_KEY) === 'week' ? 'week' : 'day'; } catch (e) { return 'day'; } };
   const ICONS = {
+    home: '<path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
+    events: '<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 13h3M8 16.5h6"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
+    more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+    field: '<path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/>',
     week: '<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
     mine: '<path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"/>',
     news: '<path d="M4 11v2a1 1 0 0 0 1 1h2l5 4V6L7 10H5a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
@@ -326,7 +336,7 @@
     if (who && who.kind !== 'coach' && window.googleAuth) window.googleAuth.signOut();
     else if (!who && window.googleAuth) { try { window.googleAuth.signOut(); } catch (e) {} }
     if (window.signOutOfGate) window.signOutOfGate();
-    who = null; st = null; view = { tab: 'week', monday: null, fieldId: '', actAs: '' };
+    who = null; st = null; view = { tab: 'home', monday: null, fieldId: '', actAs: '' };
     signInScreen();
   }
 
@@ -360,7 +370,9 @@
       m ? window.dbGet(`joinCodesByTeam/${m}`).catch(() => null) : null,
       mt ? window.dbGet(`teamFeed/${mt}/posts`).catch(() => null) : null,
       who.isBoard ? A.loadInbox(A.LEAGUE_INBOX) : {},
+      mt ? window.dbGet(window.teamPath ? window.teamPath(mt, 'roster') : `teams/${mt}/roster`).catch(() => null) : null,
     ]);
+    roster = (Array.isArray(got[5]) ? got[5] : Object.values(got[5] || {})).filter(x => x && x.name);
     leagueBox = got[4] || {};
     inbox = got[0] || {};
     joins = Object.keys(got[1] || {}).map(uid => Object.assign({ uid }, got[1][uid])).filter(r => r.st === 'pending').sort((a, b) => (a.at || 0) - (b.at || 0));
@@ -370,13 +382,13 @@
       const s = st.settings, t = today();
       view.monday = T.mondayOf(t < s.seasonStart ? s.seasonStart : (t > s.seasonEnd ? s.seasonEnd : t));
     }
-    if (!view.tab || (view.tab === 'msgs' && !m && !who.isBoard) || ((view.tab === 'mine' || view.tab === 'news') && !mt)) view.tab = 'week';
+    if (!['home', 'events', 'week', 'chat', 'more'].includes(view.tab)) view.tab = 'home';
     draw();
     liveStart();
   }
 
   function draw() {
-    const m = me();
+    const m = me(), mt = myTeam();
     const reqs = Object.entries(st.requests || {});
     const toAnswer = m ? reqs.filter(([, r]) => r && r.st === 'pending' && r.to === m) : [];
     const toOk = who.isBoard ? reqs.filter(([, r]) => r && r.st === 'agreed') : [];
@@ -384,25 +396,26 @@
     const badge = toAnswer.length + toOk.length + unread;
     const live = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
     const teamIds = Object.keys(st.teams);
-    const tabs = `${tabBtn('week', 'Schedule')}${myTeam() ? tabBtn('mine', 'My team', m ? joins.length : 0) : ''}${myTeam() ? tabBtn('news', 'Updates') : ''}${(m || who.isBoard) ? tabBtn('msgs', 'Messages', badge) : ''}`;
+    const tabs = `${tabBtn('home', mt ? 'Team' : 'Home', m ? joins.length : 0)}${tabBtn('events', 'Events')}${tabBtn('week', 'Field')}${tabBtn('chat', 'Chat', badge)}${tabBtn('more', 'More')}`;
+    const fieldName = fields[view.fieldId] ? fields[view.fieldId].name : '';
+    const main = { home: homeHtml, events: eventsHtml, week: weekHtml, chat: chatHtml, more: moreHtml }[view.tab] || homeHtml;
     app.innerHTML = `
       <header class="ssTop">
         <div class="ssTopRow">
-          <img src="assets/images/lybs-icon.png" alt="" width="36" height="36">
-          <div class="ssTopText"><div class="ssTitle">Team Schedule</div>
-            <div class="ssSub">${myTeam() ? `${esc(tname(myTeam()))} · ` : (who.isBoard ? 'League board · ' : '')}${esc(fields[view.fieldId] ? fields[view.fieldId].name : '')} <span class="ssLiveDot" title="Changes show up here as they happen">Live</span></div></div>
-          <button class="ssLink ssSignOut" data-signout>Sign out</button>
+          <img src="assets/images/lybs-icon.png" alt="" width="32" height="32">
+          <div class="ssTopText"><div class="ssTitle">${esc(mt ? tname(mt) : (who.isBoard ? 'League board' : 'Team Schedule'))}</div>
+            <div class="ssSub">${mt && (st.teams[mt] || {}).division ? `${esc(st.teams[mt].division)} · ` : ''}${esc(fieldName)} <span class="ssLiveDot" title="Changes show up here as they happen">Live</span></div></div>
         </div>
         ${live.length > 1 && (who.isBoard || !m) ? `<div class="ssFields">${live.map(id => `<button class="ssChip ${id === view.fieldId ? 'ssChipOn' : ''}" data-field="${esc(id)}">${esc(fields[id].name)}</button>`).join('')}</div>` : ''}
         ${who.isBoard ? `<label class="ssActAs">Booking for <select data-act-as><option value="">Pick a team</option>${teamIds.map(id => `<option value="${esc(id)}" ${id === view.actAs ? 'selected' : ''}>${esc(tname(id))}</option>`).join('')}</select></label>` : ''}
         <nav class="ssTabs ssTabsTop" role="tablist">${tabs}</nav>
       </header>
-      <main class="ssMain">${view.tab === 'mine' && myTeam() ? mineHtml(myTeam(), !!m) : view.tab === 'news' && myTeam() ? newsHtml(myTeam(), !!m) : view.tab === 'msgs' && (m || who.isBoard) ? msgsHtml(m, toAnswer, toOk) : weekHtml(m, toAnswer)}</main>
+      <main class="ssMain ssMain-${esc(view.tab)}">${main(m, toAnswer, toOk)}</main>
       <nav class="ssTabs ssTabsBottom" aria-label="Sections">${tabs}</nav>`;
     wire();
   }
   function tabBtn(id, label, n) {
-    return `<button role="tab" class="ssTab ${view.tab === id ? 'ssTabOn' : ''}" aria-selected="${view.tab === id}" data-tab="${id}"><svg class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg><span class="ssTabLabel">${label}${n ? ` <span class="ssBadge">${n}</span>` : ''}</span></button>`;
+    return `<button role="tab" class="ssTab ${view.tab === id ? 'ssTabOn' : ''}" aria-selected="${view.tab === id}" data-tab="${id}"><svg class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id === 'week' ? 'field' : id]}</svg><span class="ssTabLabel">${label}${n ? ` <span class="ssBadge">${n}</span>` : ''}</span></button>`;
   }
 
   /* ---------- Schedule: the whole week on one row ----------
@@ -443,7 +456,7 @@
     const detail = dp.blocks.map(b => rowHtml(view.day, b, T.slotAt(st.slots, `${view.day}/${b.start}`), dp.closed, m, t))
       .concat(dp.extra.map(x => rowHtml(view.day, { start: x.time, end: x.time, kinds: [] }, x, '', m, t)));
     return `
-      ${toAnswer.length ? `<button class="ssAlert" data-tab="msgs">${esc(tname(toAnswer[0][1].from))} asked for one of your times. Tap to answer.</button>` : ''}
+      ${toAnswer.length ? `<button class="ssAlert" data-chatgo="coaches">${esc(tname(toAnswer[0][1].from))} asked for one of your times. Tap to answer.</button>` : ''}
       ${who.isBoard && !m ? '<p class="ssHint">Pick a team under “Booking for” to book for them.</p>' : ''}
       <div class="ssWeekNav">
         <button class="ssArrow" data-week="-1" aria-label="Previous week">‹</button>
@@ -552,34 +565,139 @@
       <button class="ssBtn ssWide" data-savenick>Save the name</button>
     </section>`;
   }
-  function mineHtml(m, coach) {
-    const t = today();
-    const list = T.flatSlots(st.slots).filter(x => x.date >= t && T.involves(x, m)).sort((a, b) => a.key.localeCompare(b.key));
-    const off = (st.unavail || {})[m] || {};
-    const offDays = Object.keys(off.days || {}).filter(k => off.days[k]).map(Number);
-    return `
-      ${coach && joins.length ? `<section class="ssCard ssCardHot"><h2>Waiting to join</h2>
+  // Who's waiting to join, for the coach (on Team).
+  function joinsHtml() {
+    return joins.length ? `<section class="ssCard ssCardHot"><h2>Waiting to join</h2>
         ${joins.map(r => `<div class="ssReq"><div><b>${esc(r.name)}</b> · ${esc(relWord(r.rel))}${r.player ? ` <span class="ssMuted">(${esc(r.player)})</span>` : ''}<div class="ssMuted">${esc(r.email)}</div></div>
           <div class="ssReqBtns"><button class="ssBtn" data-letin="${esc(r.uid)}">Let in</button><button class="ssBtn ssBtnGhost" data-notnow="${esc(r.uid)}">Not now</button></div></div>`).join('')}
-        <p class="ssMuted">Only let in people you know are on the team.</p></section>` : ''}
-      ${coach ? teamNameHtml(m) : ''}
-      ${alertsHtml(m, coach)}
-      <section class="ssCard">
-        <h2>Coming up for ${esc(tname(m))}</h2>
-        ${list.length ? list.slice(0, 40).map(x => {
-          const end = x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : '';
-          return `<button class="ssListRow" ${coach && x.kind === 'practice' && x.team === m ? `data-mine="${esc(x.key)}"` : 'disabled'}><span class="ssListDay">${esc(dayShort(x.date))}</span><span>${esc(end ? range(x.time, end) : T.fmtTime(x.time))}</span><span class="ssMuted">${esc(x.kind === 'practice' ? 'Practice' : T.gameLabel(st, x, m))}</span></button>`;
-        }).join('') : `<p class="ssMuted">${coach ? 'Nothing booked yet. Open the Schedule and tap Open on a time to book it.' : 'Nothing on the calendar yet.'}</p>`}
-        ${list.length ? '<button class="ssBtn ssBtnGhost ssWide" data-ics>Add these to my phone’s calendar</button>' : ''}
+        <p class="ssMuted ssSmall">Only let in people you know are on the team.</p></section>` : '';
+  }
+
+  /* ---------- Events: practices and games as a list ----------
+     The team's (or, with "All teams", every team's on the field), with
+     the time each ends. Practices have a blue bar, games a gold one. */
+  function eventsFor(team) {
+    return T.flatSlots(st.slots).filter(x => !team || T.involves(x, team))
+      .map(x => Object.assign({}, x, { end: x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : '' }));
+  }
+  function evTitle(x, team) {
+    if (x.kind === 'game') return team ? T.gameLabel(st, x, team) : `${tname(x.team)} vs ${T.oppName(st, x) || 'TBD'}`;
+    return team ? 'Practice' : `${tname(x.team)} practice`;
+  }
+  // What tapping an event does: a coach changes their own practice, anything
+  // else opens that day on the Field.
+  function evAct(x, t) {
+    const m = me();
+    if (x.date >= t && ((m && x.team === m && x.kind === 'practice') || (who.isBoard && !m))) return `data-mine="${esc(x.key)}"`;
+    return `data-goday="${esc(x.date)}"`;
+  }
+  function soonWord(d, t) {
+    const n = Math.round((parse(d) - parse(t)) / 864e5);
+    return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 1 && n < 7 ? `In ${n} days` : '';
+  }
+  function evRow(x, team, t) {
+    const dt = parse(x.date), soon = x.date === t;
+    const place = fields[view.fieldId] ? fields[view.fieldId].name : '';
+    return `<button class="ssEv ${x.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'} ${x.date < t ? 'ssEvPast' : ''}" ${evAct(x, t)}>
+      <span class="ssEvDate"><span>${DAY_SHORT[dt.getDay()]}</span><b>${dt.getDate()}</b>${soon ? '<em>Today</em>' : ''}</span>
+      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(evTitle(x, team))}</b><span class="ssEvTime">${esc(x.end ? range(x.time, x.end) : T.fmtTime(x.time))}</span></span>
+        <span class="ssEvPlace">${esc(place)}${x.note && team ? ` · ${esc(x.note)}` : ''}</span></span></button>`;
+  }
+  function eventsHtml() {
+    const mt = myTeam(), t = today(), all = !mt || !!view.allTeams;
+    const evs = eventsFor(all ? '' : mt);
+    const up = evs.filter(x => x.date >= t), old = evs.filter(x => x.date < t).reverse();
+    const list = (view.evPast ? old : up).slice(0, 80);
+    const yr = parse(t).getFullYear();
+    let month = '', rows = '';
+    list.forEach(x => {
+      const dt = parse(x.date), mo = x.date.slice(0, 7);
+      if (mo !== month) { month = mo; rows += `<h3 class="ssMonth">${esc(MONTHS_LONG[dt.getMonth()])}${dt.getFullYear() !== yr ? ` ${dt.getFullYear()}` : ''}</h3>`; }
+      rows += evRow(x, all ? '' : mt, t);
+    });
+    return `
+      ${mt ? `<div class="ssSwitchRow"><span>All teams on ${esc(fields[view.fieldId] ? fields[view.fieldId].name : 'the field')}</span><button class="ssSwitch ${all ? 'ssSwitchOn' : ''}" role="switch" aria-checked="${all}" aria-label="Show all teams" data-allteams></button></div>` : ''}
+      <div class="ssPills" role="group" aria-label="Show"><button class="ssPill ${view.evPast ? '' : 'ssPillOn'}" data-evpast="0" aria-pressed="${!view.evPast}">Upcoming</button><button class="ssPill ${view.evPast ? 'ssPillOn' : ''}" data-evpast="1" aria-pressed="${!!view.evPast}">Past${old.length ? ` <span class="ssPillN">${old.length}</span>` : ''}</button></div>
+      <div class="ssEvList">${rows || `<p class="ssEmpty">${view.evPast ? 'Nothing yet.' : (me() && !all ? 'Nothing booked yet. Open the Field and tap Open on a time to book it.' : 'Nothing on the calendar yet.')}</p>`}</div>
+      ${mt && !all && up.length && !view.evPast ? '<button class="ssBtn ssBtnGhost ssWide" data-ics>Add these to my phone’s calendar</button>' : ''}`;
+  }
+
+  /* ---------- Team: the home page ----------
+     The team's banner and crest, its name (the coach's, with the league's
+     division under it), the roster, what's up next and anything waiting
+     on the coach. The board without a team sees the field's. */
+  function homeHtml(m, toAnswer, toOk) {
+    const mt = myTeam(), t = today(), f = fields[view.fieldId] || {};
+    const team = mt ? (st.teams[mt] || {}) : null;
+    const up = eventsFor(mt).filter(x => x.date >= t);
+    const next = up[0], later = up.slice(1, 4);
+    const title = mt ? (team.nick || tname(mt)) : (f.name || 'Field schedule');
+    const sub = mt ? [team.nick ? team.division : '', f.name].filter(Boolean).join(' · ') : 'League board';
+    const firsts = roster.map(r => String(r.name).trim().split(/\s+/)[0]).filter(Boolean);
+    const people = roster.length ? `<button class="ssPeople" data-roster><span class="ssFaces">${roster.slice(0, 4).map(r => `<i>${esc(r.number || String(r.name).trim()[0] || '?')}</i>`).join('')}</span>
+        <span class="ssPeopleText"><b>${esc(firsts.slice(0, 2).join(', '))}${firsts.length > 2 ? ` and ${firsts.length - 2} other${firsts.length - 2 === 1 ? '' : 's'}` : ''}</b><span>View the roster</span></span><span class="ssChev" aria-hidden="true">›</span></button>`
+      : (m ? `<button class="ssPeople" data-roster><span class="ssFaces"><i>+</i></span><span class="ssPeopleText"><b>Invite your team</b><span>Share the team code</span></span><span class="ssChev" aria-hidden="true">›</span></button>` : '');
+    const chips = m ? `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Book a time</button><button class="ssChipBtn" data-roster>Invite</button><button class="ssChipBtn" data-chatgo="team">Post an update</button><button class="ssChipBtn" data-chatgo="coaches">Message coaches</button>`
+      : mt ? `<button class="ssChipBtn ssChipBtnOn" data-ics>Add to my calendar</button><button class="ssChipBtn" data-chatgo="team">Team updates</button><button class="ssChipBtn" data-tab="week">Field</button>`
+      : `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Field</button><button class="ssChipBtn" data-chatgo="coaches">Notes and swaps</button>`;
+    const post = mt ? Object.keys(posts || {}).map(id => posts[id]).filter(p => p && p.ok && p.text).sort((a, b) => (b.ok || b.at || 0) - (a.ok || a.at || 0))[0] : null;
+    const nextCard = next ? (() => {
+      const dt = parse(next.date), when = soonWord(next.date, t);
+      return `<button class="ssNext ${next.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'}" ${evAct(next, t)}>
+        <span class="ssEvDate"><span>${MONTHS[dt.getMonth()]}</span><b>${dt.getDate()}</b><em>${esc(when || DAY_SHORT[dt.getDay()])}</em></span>
+        <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(evTitle(next, mt))}</b><span class="ssEvTime">${esc(next.end ? range(next.time, next.end) : T.fmtTime(next.time))}</span></span>
+          <span class="ssEvPlace">${esc(f.name || '')}</span>${next.note && mt ? `<span class="ssEvNote">${esc(next.note)}</span>` : ''}</span></button>`;
+    })() : `<div class="ssEmpty">${m ? 'Nothing booked yet.<br><button class="ssBtn" data-tab="week">Book a practice time</button>' : 'Nothing on the calendar yet.'}</div>`;
+    return `
+      <section class="ssHero" style="--team:${esc(mt ? teamColor(mt) : '#2E52E8')}">
+        <div class="ssBanner" aria-hidden="true"></div>
+        <div class="ssCrestRing"><img src="assets/images/lybs-icon.png" alt="LYBS"></div>
+        <h1 class="ssTeamName">${esc(title)}</h1>
+        ${sub ? `<p class="ssTeamSub">${esc(sub)}</p>` : ''}
+        <div class="ssHeroBtns"><button class="ssPill" data-tab="events">Schedule</button>${mt ? '<button class="ssPill ssPillOn" data-roster>View roster</button>' : '<button class="ssPill ssPillOn" data-tab="week">Field</button>'}</div>
+        ${people}
       </section>
+      <div class="ssChipRow">${chips}</div>
+      ${m ? joinsHtml() : ''}
+      ${toAnswer.length ? `<button class="ssAlert" data-chatgo="coaches">${esc(tname(toAnswer[0][1].from))} asked for one of your times. Tap to answer.</button>` : ''}
+      ${toOk.length ? `<button class="ssAlert" data-chatgo="coaches">${toOk.length} swap${toOk.length === 1 ? '' : 's'} waiting for your OK. Tap to see.</button>` : ''}
+      <div class="ssSecHead"><h2>Up next</h2><button class="ssLink" data-tab="events">See all</button></div>
+      ${nextCard}
+      ${later.length ? `<div class="ssEvList ssLater">${later.map(x => evRow(x, mt, t)).join('')}</div>` : ''}
+      ${post ? `<div class="ssSecHead"><h2>From the coach</h2><button class="ssLink" data-chatgo="team">All updates</button></div>
+        <button class="ssPost" data-chatgo="team"><span>${esc(post.text)}</span><span class="ssMuted ssSmall">${esc(post.by || 'Coach')} · ${esc(ago(post.ok || post.at))}</span></button>` : ''}`;
+  }
+
+  /* ---------- Chat: the team's updates, and notes between coaches ---------- */
+  function chatWhich() {
+    const mt = myTeam(), coachSide = !!(me() || who.isBoard);
+    if (!mt) return 'coaches';
+    if (!coachSide) return 'team';
+    return view.chat === 'coaches' ? 'coaches' : 'team';
+  }
+  function chatHtml(m, toAnswer, toOk) {
+    const mt = myTeam(), which = chatWhich();
+    const unread = Object.values(inbox).filter(n => n && !n.read && n.kind !== 'sent').length + toAnswer.length + toOk.length;
+    const seg = mt && (m || who.isBoard) ? `<div class="ssPills" role="group" aria-label="Show"><button class="ssPill ${which === 'team' ? 'ssPillOn' : ''}" data-chatgo="team" aria-pressed="${which === 'team'}">Team</button><button class="ssPill ${which === 'coaches' ? 'ssPillOn' : ''}" data-chatgo="coaches" aria-pressed="${which === 'coaches'}">Coaches${unread ? ` <span class="ssBadge">${unread}</span>` : ''}</button></div>` : '';
+    return seg + (which === 'team' ? newsHtml(mt, !!m) : msgsHtml(m, toAnswer, toOk));
+  }
+
+  /* ---------- More: the team's settings ---------- */
+  function moreHtml(m) {
+    const mt = myTeam(), coach = !!m, off = coach ? ((st.unavail || {})[m] || {}) : {};
+    const offDays = Object.keys(off.days || {}).filter(k => off.days[k]).map(Number);
+    return `
+      ${coach ? teamNameHtml(m) : ''}
       ${coach ? `<section class="ssCard">
         <h2>Team code</h2>
         ${teamCode ? `<div class="ssBigCode">${esc(teamCode)}</div>
-          <p class="ssMuted">Players and families type this on this page, sign in with their email and say who they are. You let them in here.</p>
+          <p class="ssMuted">Players and families type this on this page, sign in with their email and say who they are. You let them in on the Team page.</p>
           <div class="ssBtnRow"><button class="ssBtn" data-copyinvite>Copy an invite</button><button class="ssBtn ssBtnGhost" data-newcode>Make a new code</button></div>`
         : `<p class="ssMuted">Make a code to hand out to your players and families. They use it to join and see the schedule.</p><button class="ssBtn ssWide" data-newcode>Make a team code</button>`}
-      </section>
-      <section class="ssCard">
+      </section>` : ''}
+      ${mt ? alertsHtml(mt, coach) : ''}
+      ${mt ? `<section class="ssCard"><h2>Phone calendar</h2><p class="ssMuted">Put ${esc(tname(mt))}’s practices and games on your phone’s calendar.</p><button class="ssBtn ssBtnGhost ssWide" data-ics>Add to my phone’s calendar</button></section>` : ''}
+      ${coach ? `<section class="ssCard">
         <h2>Nights you can’t coach</h2>
         <p class="ssMuted">Tap the nights that never work. Other coaches see those nights are more likely open.</p>
         <div class="ssDays">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button class="ssDayBtn ${offDays.includes(d) ? 'ssDayOff' : ''}" data-offday="${d}" aria-pressed="${offDays.includes(d)}">${DAY_SHORT[d]}</button>`).join('')}</div>
@@ -588,7 +706,26 @@
       <section class="ssCard ssOther">
         <h2>Other ways to send in times</h2>
         ${otherWaysHtml(CFG())}
-      </section>` : ''}`;
+      </section>` : ''}
+      <section class="ssCard"><h2>Signed in</h2><p class="ssMuted">${esc(who.name || (coach ? 'Coach' : 'Team member'))}${mt ? ` · ${esc(tname(mt))}` : (who.isBoard ? ' · League board' : '')}</p><button class="ssBtn ssBtnGhost ssWide" data-signout>Sign out</button></section>`;
+  }
+
+  // The roster: players from the team's roster, and the team code for the coach.
+  function openRoster() {
+    const m = me(), mt = myTeam(); if (!mt) return;
+    const rows = roster.map(r => `<div class="ssRosterRow"><i class="ssFace">${esc(r.number || String(r.name).trim()[0] || '?')}</i><div><b>${esc(r.name)}</b>${r.number || r.position ? `<div class="ssMuted ssSmall">${r.number ? `#${esc(r.number)}` : ''}${r.number && r.position ? ' ' : ''}${esc(r.position || '')}</div>` : ''}</div></div>`).join('');
+    sheet(`
+      <div class="ssSheetTop"><h2>Roster</h2><button class="ssX" data-close aria-label="Close">×</button></div>
+      ${m ? `<div class="ssInvite"><b>Invite or add people</b>
+        ${teamCode ? `<div class="ssBigCode">${esc(teamCode)}</div><button class="ssBtn ssWide" data-copyinvite>Share the team code</button>`
+          : '<p class="ssMuted ssSmall">Make a code to hand out. People sign in with their email and you let them in.</p><button class="ssBtn ssWide" data-newcode>Make a team code</button>'}</div>` : ''}
+      ${m && joins.length ? `<p class="ssMuted ssSmall">${joins.length} waiting to join. Let them in on the Team page.</p>` : ''}
+      <h3 class="ssMonth">Players</h3>
+      ${rows || `<p class="ssMuted">${m ? 'No players listed yet.' : 'The coach hasn’t listed players yet.'}</p>`}`,
+    (el, close) => {
+      const c = el.querySelector('[data-copyinvite]'); if (c) c.addEventListener('click', () => copyInvite());
+      const n = el.querySelector('[data-newcode]'); if (n) n.addEventListener('click', async () => { close(); await newCode(); });
+    });
   }
 
   // Phone alerts (js/schedule-alerts.js).
@@ -783,7 +920,12 @@
   function wire() {
     const on = (sel, fn) => app.querySelectorAll(sel).forEach(b => b.addEventListener('click', e => fn(b, e)));
     on('[data-signout]', signOut);
-    on('[data-tab]', b => { view.tab = b.dataset.tab; draw(); if (view.tab === 'msgs') markRead(); });
+    on('[data-tab]', b => { view.tab = b.dataset.tab; draw(); window.scrollTo(0, 0); if (view.tab === 'chat' && chatWhich() === 'coaches') markRead(); });
+    on('[data-chatgo]', b => { view.tab = 'chat'; view.chat = b.dataset.chatgo; draw(); window.scrollTo(0, 0); if (chatWhich() === 'coaches') markRead(); });
+    on('[data-goday]', b => { const d = b.dataset.goday; view.tab = 'week'; view.day = d; view.monday = T.mondayOf(d); draw(); window.scrollTo(0, 0); });
+    on('[data-evpast]', b => { view.evPast = b.dataset.evpast === '1'; draw(); });
+    on('[data-allteams]', () => { view.allTeams = !view.allTeams; draw(); });
+    on('[data-roster]', () => openRoster());
     on('[data-field]', async b => { view.fieldId = b.dataset.field; view.monday = null; view.actAs = ''; await reload(); });
     on('[data-week]', b => { view.monday = T.addDays(view.monday, 7 * Number(b.dataset.week)); draw(); });
     on('[data-thisweek]', () => { view.monday = T.mondayOf(today()); draw(); });
@@ -858,24 +1000,11 @@
       await reload();
     }));
     on('[data-newcode]', b => {
-      const go = () => busy(b, async () => {
-        const m = me(); let fresh = '';
-        for (let i = 0; i < 8 && !fresh; i++) { const c = makeCode(); if (!(await window.dbGet(`joinCodes/${c}`).catch(() => null))) fresh = c; }
-        if (!fresh) { window.showToast('Couldn’t make a code. Try again.'); return; }
-        const u = { [`joinCodes/${fresh}`]: m, [`joinCodesByTeam/${m}`]: fresh };
-        if (teamCode) u[`joinCodes/${teamCode}`] = null;
-        try { await window.dbUpdate(u); } catch (e) { window.showToast('That didn’t save. Try again.'); return; }
-        window.showToast(`Your team code is ${fresh}.`, 'info'); await reload();
-      });
-      if (!teamCode) return go();
+      if (!teamCode) return busy(b, newCode);
       sheet(`<h2>Make a new code?</h2><p>${esc(teamCode)} stops working. Everyone already on the team stays on.</p><div class="ssBtnRow"><button class="ssBtn" data-do>Make a new code</button><button class="ssBtn ssBtnGhost" data-close>Keep this one</button></div>`,
-        (el, close) => el.querySelector('[data-do]').addEventListener('click', () => { close(); go(); }));
+        (el, close) => el.querySelector('[data-do]').addEventListener('click', () => { close(); newCode(); }));
     });
-    on('[data-copyinvite]', async () => {
-      const text = `Join ${tname(me())} on the LYBS Team Schedule. Open ${location.origin}${location.pathname}, enter team code ${teamCode}, and sign in with your email.`;
-      try { await navigator.clipboard.writeText(text); window.showToast('Invite copied. Paste it in a text or email.', 'info'); }
-      catch (e) { sheet(`<h2>Your invite</h2><textarea class="ssInput" rows="4" readonly>${esc(text)}</textarea><button class="ssBtn ssWide" data-close>Done</button>`, el => { const x = el.querySelector('textarea'); x.focus(); x.select(); }); }
-    });
+    on('[data-copyinvite]', () => copyInvite());
     on('[data-post]', b => busy(b, async () => {
       const m = me(), text = app.querySelector('#ssPost').value.trim();
       if (!text) { window.showToast('Type the update first.'); return; }
@@ -895,6 +1024,22 @@
     on('[data-alerts-off]', b => busy(b, async () => { await window.ScheduleAlerts.turnOff(); window.showToast('Alerts are off for this phone.', 'info'); draw(); }));
     const actAs = app.querySelector('[data-act-as]');
     if (actAs) actAs.addEventListener('change', async () => { view.actAs = actAs.value; await reload(); });
+  }
+  // A new team code (the old one stops working).
+  async function newCode() {
+    const m = me(); if (!m) return;
+    let fresh = '';
+    for (let i = 0; i < 8 && !fresh; i++) { const c = makeCode(); if (!(await window.dbGet(`joinCodes/${c}`).catch(() => null))) fresh = c; }
+    if (!fresh) { window.showToast('Couldn’t make a code. Try again.'); return; }
+    const u = { [`joinCodes/${fresh}`]: m, [`joinCodesByTeam/${m}`]: fresh };
+    if (teamCode) u[`joinCodes/${teamCode}`] = null;
+    try { await window.dbUpdate(u); } catch (e) { window.showToast('That didn’t save. Try again.'); return; }
+    window.showToast(`Your team code is ${fresh}.`, 'info'); await reload();
+  }
+  async function copyInvite() {
+    const text = `Join ${tname(me())} on the LYBS Team Schedule. Open ${location.origin}${location.pathname}, enter team code ${teamCode}, and sign in with your email.`;
+    try { await navigator.clipboard.writeText(text); window.showToast('Invite copied. Paste it in a text or email.', 'info'); }
+    catch (e) { sheet(`<h2>Your invite</h2><textarea class="ssInput" rows="4" readonly>${esc(text)}</textarea><button class="ssBtn ssWide" data-close>Done</button>`, el => { const x = el.querySelector('textarea'); x.focus(); x.select(); }); }
   }
   // Who OKs swaps and reads notes for this field: the softball coordinator
   // on a softball field, otherwise the league coordinator.
@@ -973,7 +1118,7 @@
   document.addEventListener('focusout', () => { if (live.dirty) setTimeout(liveKick, 50); });
 
   /* ---------- Start ---------- */
-  window.SimpleSchedule = { start: () => { liveStop(); view = { tab: 'week', monday: null, fieldId: '', actAs: '' }; return boot(); }, reload: () => reload(), liveRefresh: () => liveRefresh(), _view: () => view, _who: () => who };
+  window.SimpleSchedule = { start: () => { liveStop(); view = { tab: 'home', monday: null, fieldId: '', actAs: '' }; return boot(); }, reload: () => reload(), liveRefresh: () => liveRefresh(), _view: () => view, _who: () => who };
   async function boot() {
     app = document.getElementById('app');
     // The test copy sets who itself (window.__ssTestWho).

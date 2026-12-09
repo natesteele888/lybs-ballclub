@@ -277,3 +277,96 @@ textarea.ssInput { resize: vertical; }
   .ssTabsBottom .ssTabIcon { width: 21px; height: 21px; }
   .ssUse table { font-size: .8rem; }
 }
+
+/* ---------- Team-app look (Dec 9): Team home, Events, Chat, More ----------
+   A team page like the team apps families already know: a banner with the
+   crest, the team's name, the roster, what's up next. Practices carry a
+   blue bar and games a gold one, everywhere. */
+.ssMain-home, .ssMain-events, .ssMain-chat, .ssMain-more { max-width: 720px; }
+.ssSecHead { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 2px 8px; }
+.ssSecHead h2 { margin: 0; font-size: 1.15rem; }
+.ssSecHead .ssLink { text-decoration: none; font-weight: 600; }
+.ssEmpty { background: var(--card); border: 1px dashed var(--line); border-radius: 14px; padding: 18px; text-align: center; color: var(--muted); }
+.ssEmpty .ssBtn { margin-top: 10px; }
+
+/* Hero */
+.ssHero { position: relative; text-align: center; margin: -2px 0 4px; }
+.ssBanner { height: 132px; border-radius: 16px; background:
+    radial-gradient(120% 90% at 50% 120%, rgba(255,255,255,.22) 0 38%, transparent 39%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 18px, transparent 18px 36px),
+    linear-gradient(135deg, var(--team, var(--blue)) 0%, var(--navy) 100%); }
+.ssCrestRing { width: 104px; height: 104px; margin: -60px auto 0; position: relative; border-radius: 50%; background: var(--card); padding: 6px; box-shadow: 0 0 0 4px var(--team, var(--blue)), 0 6px 18px rgba(9,13,50,.18); display: flex; align-items: center; justify-content: center; }
+.ssCrestRing img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+.ssTeamName { font-size: 1.75rem; font-weight: 800; margin: 12px 0 2px; letter-spacing: -.01em; }
+.ssTeamSub { color: var(--muted); margin: 0 0 12px; font-weight: 500; }
+.ssHeroBtns { display: flex; gap: 10px; justify-content: center; margin-bottom: 12px; }
+.ssPill { border: 0; border-radius: 999px; padding: 10px 20px; min-height: 42px; font-weight: 700; background: var(--taken); color: var(--text); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
+.ssPillOn { background: var(--blue); color: #fff; box-shadow: none; }
+.ssPillN { display: inline-block; font-size: .78rem; background: rgba(0,0,0,.08); border-radius: 999px; padding: 0 7px; margin-left: 3px; }
+.ssPillOn .ssPillN { background: rgba(255,255,255,.25); }
+.ssPills { display: flex; gap: 8px; margin: 4px 0 12px; }
+.ssPeople { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 2px; cursor: pointer; }
+.ssFaces { display: flex; flex: none; }
+.ssFaces i, .ssFace { width: 36px; height: 36px; border-radius: 50%; background: var(--mine); color: var(--blue); font-style: normal; font-weight: 800; font-size: .85rem; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--card); }
+.ssFaces i + i { margin-left: -10px; }
+.ssPeopleText { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.ssPeopleText span { color: var(--muted); font-size: .9rem; }
+.ssChev { font-size: 1.5rem; color: var(--muted); }
+
+/* Quick actions */
+.ssChipRow { display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px 4px; margin: 0 -2px; scrollbar-width: none; }
+.ssChipRow::-webkit-scrollbar { display: none; }
+.ssChipBtn { flex: none; border: 0; border-radius: 999px; padding: 9px 16px; min-height: 40px; font-weight: 600; background: var(--taken); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; white-space: nowrap; }
+.ssChipBtnOn { background: var(--blue); color: #fff; box-shadow: none; }
+.ssChipRow + .ssCard, .ssChipRow + .ssAlert { margin-top: 10px; }
+
+/* Event rows: date, colored bar, what, where, when */
+.ssEvList { display: grid; gap: 0; }
+.ssMonth { font-size: 1.05rem; font-weight: 800; margin: 16px 2px 4px; }
+.ssMonth:first-child { margin-top: 4px; }
+.ssEv, .ssNext { display: flex; align-items: stretch; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 2px; cursor: pointer; color: inherit; }
+.ssEvDate { flex: none; width: 3em; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+.ssEvDate span { font-size: .8rem; color: var(--muted); font-weight: 600; }
+.ssEvDate b { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.ssEvDate em { font-style: normal; font-size: .68rem; font-weight: 800; color: var(--blue); text-transform: uppercase; letter-spacing: .03em; }
+.ssEvBody { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding-left: 12px; border-left: 4px solid var(--blue); }
+.ssEvGame .ssEvBody { border-left-color: var(--gold); }
+.ssEvTop { display: flex; align-items: baseline; gap: 8px; justify-content: space-between; }
+.ssEvTitle { font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; }
+.ssEvTime { flex: none; font-size: .88rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+.ssEvPlace { color: var(--muted); font-size: .9rem; }
+.ssEvNote { font-size: .88rem; }
+.ssEvPast { opacity: .6; }
+.ssNext { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 14px; box-shadow: 0 2px 10px rgba(9,13,50,.06); }
+.ssNext .ssEvDate b { font-size: 1.6rem; }
+.ssNext .ssEvTitle { font-size: 1.2rem; }
+.ssLater { margin-top: 4px; }
+.ssPost { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer; color: inherit; }
+
+/* "All teams" switch */
+.ssSwitchRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; font-weight: 600; }
+.ssSwitch { flex: none; width: 50px; height: 30px; border-radius: 999px; border: 0; background: var(--line); position: relative; cursor: pointer; transition: background .2s; }
+.ssSwitch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+.ssSwitchOn { background: var(--blue); }
+.ssSwitchOn::after { transform: translateX(20px); }
+
+/* Roster sheet */
+.ssSheetTop { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.ssSheetTop h2 { margin: 0; }
+.ssX { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--taken); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.ssInvite { background: var(--taken); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 6px; }
+.ssInvite .ssBigCode { font-size: 1.8rem; margin: 8px 0; }
+.ssRosterRow { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+
+@container ss (max-width: 640px) {
+  .ssBanner { height: 112px; border-radius: 14px; }
+  .ssCrestRing { width: 92px; height: 92px; margin-top: -52px; }
+  .ssTeamName { font-size: 1.5rem; }
+  .ssPill { padding: 8px 18px; min-height: 38px; }
+  .ssEv { padding: 10px 0; }
+  .ssEvTitle { font-size: 1rem; }
+  .ssEvTime { font-size: .82rem; }
+  .ssNext { padding: 13px 12px; }
+  .ssNext .ssEvTitle { font-size: 1.08rem; }
+  .ssTabsBottom .ssTab { font-size: .66rem; }
+}
