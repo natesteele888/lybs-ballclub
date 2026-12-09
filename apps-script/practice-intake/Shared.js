@@ -38,9 +38,10 @@ window.window = window;
    Field Time -- one shared booking sheet per LYBS field, so the
    teams that share a field stop scheduling it by text message.
 
-   Starts with Fitzgerald Softball (8U and 10U softball share it),
-   but every path is keyed by field from day one, so Marshall Upper,
-   Marshall Lower, McNally and Fitzgerald Baseball are a board toggle
+   Starts with Fitzgerald Park Softball (8U and 10U softball share it),
+   but every path is keyed by field from day one, so Marshall Park's
+   two fields, McNally Park, Fitzgerald Park Baseball and the two
+   T-ball fields at TC Passios Fields are a board toggle
    in Settings away, not new code.
 
    How booking works
@@ -156,11 +157,17 @@ window.window = window;
      needs a code change. Until the board saves once, the board sees a
      banner asking them to check these. */
   const DEFAULT_FIELDS = {
-    'fitz-softball': { name: 'Fitzgerald Softball', site: 'Fitzgerald', sport: 'Softball', divisions: ['8U Softball', '10U Softball'], live: true, order: 1 },
-    'marshall-upper': { name: 'Marshall Upper', site: 'Marshall Park', sport: 'Softball', divisions: ['12U Softball', '16U Softball'], live: false, order: 2 },
-    'marshall-lower': { name: 'Marshall Lower', site: 'Marshall Park', sport: 'Baseball', divisions: ['12U / Majors'], live: false, order: 3 },
-    mcnally: { name: 'McNally', site: 'McNally', sport: 'Baseball', divisions: ['Minors'], live: false, order: 4 },
-    'fitz-baseball': { name: 'Fitzgerald Baseball', site: 'Fitzgerald', sport: 'Baseball', divisions: ['Rookies'], live: false, order: 5 },
+    // Names follow the league website's Our Facilities page (Dec 2026):
+    // Fitzgerald Park, Marshall Park, McNally Park and TC Passios Fields.
+    // The ids stay as they were, since saved schedules are keyed by them.
+    'fitz-softball': { name: 'Fitzgerald Park Softball', site: 'Fitzgerald Park', sport: 'Softball', divisions: ['8U Softball', '10U Softball'], live: true, order: 1 },
+    'marshall-upper': { name: 'Marshall Park Softball', site: 'Marshall Park', sport: 'Softball', divisions: ['12U Softball', '16U Softball'], live: false, order: 2 },
+    'marshall-lower': { name: 'Marshall Park Baseball', site: 'Marshall Park', sport: 'Baseball', divisions: ['12U / Majors'], live: false, order: 3 },
+    mcnally: { name: 'McNally Park', site: 'McNally Park', sport: 'Baseball', divisions: ['Minors'], live: false, order: 4 },
+    'fitz-baseball': { name: 'Fitzgerald Park Baseball', site: 'Fitzgerald Park', sport: 'Baseball', divisions: ['Rookies'], live: false, order: 5 },
+    // Coed T-Ball plays on two fields in the green space behind TC Passios.
+    'passios-tball-1': { name: 'TC Passios Field 1', site: 'TC Passios Fields', sport: 'Baseball', divisions: ['Coed T-Ball'], live: false, order: 6 },
+    'passios-tball-2': { name: 'TC Passios Field 2', site: 'TC Passios Fields', sport: 'Baseball', divisions: ['Coed T-Ball'], live: false, order: 7 },
   };
   // A block's kind: 'any' (practice, or a home game inside the game
   // window), 'practice' (practices only) or 'game' (home games only).

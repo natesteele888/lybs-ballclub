@@ -462,11 +462,13 @@
     // No team bar at the top (Nathan, Dec 9: he didn't like it stuck up
     // there while scrolling): the team's name is in the home banner. The
     // header keeps only the board's field and team pickers, and the tabs
-    // on a wide screen.
-    const extras = (live.length > 1 && (who.isBoard || !m)) || who.isBoard;
+    // on a wide screen. A coach or family with a team sees only that
+    // team's field; the field chips are for the board and someone with
+    // no team yet.
+    const extras = (live.length > 1 && (who.isBoard || !mt)) || who.isBoard;
     app.innerHTML = `
       <header class="ssTop ${extras ? '' : 'ssTopBare'}">
-        ${live.length > 1 && (who.isBoard || !m) ? `<div class="ssFields">${live.map(id => `<button class="ssChip ${id === view.fieldId ? 'ssChipOn' : ''}" data-field="${esc(id)}">${esc(fields[id].name)}</button>`).join('')}</div>` : ''}
+        ${live.length > 1 && (who.isBoard || !mt) ? `<div class="ssFields">${live.map(id => `<button class="ssChip ${id === view.fieldId ? 'ssChipOn' : ''}" data-field="${esc(id)}">${esc(fields[id].name)}</button>`).join('')}</div>` : ''}
         ${who.isBoard ? `<label class="ssActAs">Booking for <select data-act-as><option value="">Pick a team</option>${teamIds.map(id => `<option value="${esc(id)}" ${id === view.actAs ? 'selected' : ''}>${esc(tname(id))}</option>`).join('')}</select></label>` : ''}
         <nav class="ssTabs ssTabsTop" role="tablist">${tabs}</nav>
       </header>
