@@ -11,8 +11,8 @@
                   or every team's on the field with "All teams".
      Field     -- the field's week on one row, Monday to Sunday. A coach
                   taps Open to book. Below it, field use over the weeks.
-     Chat      -- the coach's posts to the team, and (coaches) swaps and
-                  notes to the other coaches on the field.
+     Requests  -- change requests (a swap, or just asking for a time),
+                  and notes to the other coaches on the field.
      More      -- team name, team code, phone alerts, nights off, calendar,
                   other ways to send in times, sign out.
    A change anyone makes shows up on everyone's open page (see Live).
@@ -457,19 +457,22 @@
     const badge = toAnswer.length + toOk.length + unread;
     const live = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
     const teamIds = Object.keys(st.teams);
-    const tabs = `${tabBtn('home', mt ? 'Team' : 'Home', m ? joins.length : 0)}${tabBtn('events', 'Events')}${tabBtn('week', 'Field')}${chatOn() ? tabBtn('chat', 'Chat', badge) : ''}${tabBtn('more', 'More')}`;
+    const tabs = `${tabBtn('home', mt ? 'Team' : 'Home', m ? joins.length : 0)}${tabBtn('events', 'Events')}${tabBtn('week', 'Field')}${chatOn() ? tabBtn('chat', 'Requests', badge) : ''}${tabBtn('more', 'More')}`;
     const main = { home: homeHtml, events: eventsHtml, week: weekHtml, chat: chatHtml, more: moreHtml }[view.tab] || homeHtml;
     // No team bar at the top (Nathan, Dec 9: he didn't like it stuck up
     // there while scrolling): the team's name is in the home banner. The
     // header keeps only the board's field and team pickers, and the tabs
-    // on a wide screen. A coach or family with a team sees only that
+    // on a wide screen. The board moves field to field with the field
+    // chips and has no team picker here (Nathan, Dec 9: the board goes
+    // from field to field and sees what's on each one's calendar; it
+    // picks a team only when it books an open time for one). A coach or
+    // family with a team sees only that
     // team's field; the field chips are for the board and someone with
     // no team yet.
     const extras = (live.length > 1 && (who.isBoard || !mt)) || who.isBoard;
     app.innerHTML = `
       <header class="ssTop ${extras ? '' : 'ssTopBare'}">
         ${live.length > 1 && (who.isBoard || !mt) ? `<div class="ssFields">${live.map(id => `<button class="ssChip ${id === view.fieldId ? 'ssChipOn' : ''}" data-field="${esc(id)}">${esc(fields[id].name)}</button>`).join('')}</div>` : ''}
-        ${who.isBoard ? `<label class="ssActAs">Booking for <select data-act-as><option value="">Pick a team</option>${teamIds.map(id => `<option value="${esc(id)}" ${id === view.actAs ? 'selected' : ''}>${esc(tname(id))}</option>`).join('')}</select></label>` : ''}
         <nav class="ssTabs ssTabsTop" role="tablist">${tabs}</nav>
       </header>
       <main class="ssMain ssMain-${esc(view.tab)}">${main(m, toAnswer, toOk)}</main>
@@ -519,7 +522,7 @@
       .concat(dp.extra.map(x => rowHtml(view.day, { start: x.time, end: x.time, kinds: [] }, x, '', m, t)));
     return `
       ${toAnswer.length ? `<button class="ssAlert" data-chatgo="coaches">${esc(tname(toAnswer[0][1].from))} asked for one of your times. Tap to answer.</button>` : ''}
-      ${who.isBoard && !m ? '<p class="ssHint">Pick a team under “Booking for” to book for them.</p>' : ''}
+      ${who.isBoard && !m ? '<p class="ssHint">Tap an open time to book it for a team.</p>' : ''}
       <div class="ssPlace"><b>${esc(fields[view.fieldId] ? fields[view.fieldId].name : 'Field')}</b> <span class="ssLiveDot" title="Changes show up here as they happen">Live</span></div>
       <div class="ssWeekNav">
         <button class="ssArrow" data-week="-1" aria-label="Previous week">‹</button>
@@ -580,7 +583,7 @@
     if (p.closed) return `<button class="ssCell ssCellClosed ssCellX" data-day="${d}" aria-label="Field closed ${esc(dayShort(d))}"><span>Closed</span></button>`;
     if (past) return `<div class="ssCell ssCellPast ssCellOpenPast ssCellX" aria-hidden="true"></div>`;
     if (!(b.kinds || []).includes('practice')) return `<button class="ssCell ssCellGameOnly ssCellX" data-day="${d}" aria-label="Kept for games"><span>Games</span></button>`;
-    if (m && T.canBook(st, m, key, 'practice', today()).ok) return `<button class="ssCell ssCellOpen" data-book="${esc(key)}" aria-label="Open ${esc(dayShort(d))} ${esc(T.fmtTime(time))}, tap to book"><span>Open</span><small>+</small></button>`;
+    if ((m && T.canBook(st, m, key, 'practice', today()).ok) || (who.isBoard && !m)) return `<button class="ssCell ssCellOpen" data-book="${esc(key)}" aria-label="Open ${esc(dayShort(d))} ${esc(T.fmtTime(time))}, tap to book"><span>Open</span><small>+</small></button>`;
     // A coach who can't take it (their week is full, a night off, first
     // pick): marked out like the rest of what isn't open to them.
     if (m) return `<button class="ssCell ssCellNo ssCellX" data-day="${d}" aria-label="${esc(dayShort(d))} ${esc(T.fmtTime(time))}: ${esc(T.canBook(st, m, key, 'practice', today()).why || 'not open to you')}"><span>${esc(T.canBook(st, m, key, 'practice', today()).why.indexOf('practice') >= 0 ? 'Max' : '–')}</span></button>`;
@@ -627,6 +630,7 @@
     if (past) return `<div class="ssRow ssRowPast"><div class="ssWhen">${esc(when)}</div><div class="ssWhat ssMuted">Open</div></div>`;
     const practiceOK = (b.kinds || []).includes('practice');
     if (!practiceOK) return `<div class="ssRow ssRowGameOnly"><div class="ssWhen">${esc(when)}</div><div class="ssWhat ssMuted">Kept for games</div></div>`;
+    if (!m && who.isBoard) return `<div class="ssRow ssRowOpen"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open</div><button class="ssBtn" data-book="${esc(key)}">Book for a team</button></div>`;
     if (!m) return `<div class="ssRow ssRowOpen"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open</div></div>`;
     const check = T.canBook(st, m, key, 'practice', today());
     if (!check.ok) return `<div class="ssRow ssRowOpen ssRowNo"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open <span class="ssMuted">· ${esc(shortWhy(check.why))}</span></div></div>`;
@@ -725,7 +729,7 @@
       : (m && familiesOn() ? `<button class="ssPeople" data-roster><span class="ssFaces"><i>+</i></span><span class="ssPeopleText"><b>Invite your team</b><span>Share the team code</span></span><span class="ssChev" aria-hidden="true">›</span></button>` : '');
     const chips = m ? `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Book a time</button>${familiesOn() ? '<button class="ssChipBtn" data-roster>Invite</button>' : ''}${feedOn() ? '<button class="ssChipBtn" data-chatgo="team">Post an update</button>' : ''}<button class="ssChipBtn" data-chatgo="coaches">Message coaches</button>`
       : mt ? `<button class="ssChipBtn ssChipBtnOn" data-ics>Add to my calendar</button>${feedOn() ? '<button class="ssChipBtn" data-chatgo="team">Team updates</button>' : ''}<button class="ssChipBtn" data-tab="week">Field</button>`
-      : `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Field</button><button class="ssChipBtn" data-chatgo="coaches">Notes and swaps</button>${who.isBoard ? '<button class="ssChipBtn" data-gomore="export">GameChanger export</button>' : ''}`;
+      : `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Field</button><button class="ssChipBtn" data-chatgo="coaches">Requests</button>${who.isBoard ? '<button class="ssChipBtn" data-gomore="export">GameChanger export</button>' : ''}`;
     const post = mt && feedOn() ? Object.keys(posts || {}).map(id => posts[id]).filter(p => p && p.ok && (p.text || p.photo)).sort((a, b) => (b.ok || b.at || 0) - (a.ok || a.at || 0))[0] : null;
     const nextCard = next ? (() => {
       const dt = parse(next.date), when = soonWord(next.date, t);
@@ -747,7 +751,7 @@
       <div class="ssChipRow">${chips}</div>
       ${m ? joinsHtml() : ''}
       ${toAnswer.length ? `<button class="ssAlert" data-chatgo="coaches">${esc(tname(toAnswer[0][1].from))} asked for one of your times. Tap to answer.</button>` : ''}
-      ${toOk.length ? `<button class="ssAlert" data-chatgo="coaches">${toOk.length} swap${toOk.length === 1 ? '' : 's'} waiting for your OK. Tap to see.</button>` : ''}
+      ${toOk.length ? `<button class="ssAlert" data-chatgo="coaches">${toOk.length} change request${toOk.length === 1 ? '' : 's'} waiting for your OK. Tap to see.</button>` : ''}
       <div class="ssSecHead"><h2>Up next</h2><button class="ssLink" data-tab="events">See all</button></div>
       ${nextCard}
       ${later.length ? `<div class="ssEvList ssLater">${later.map(x => evRow(x, mt, t)).join('')}</div>` : ''}
@@ -892,7 +896,7 @@
   function alertsHtml(m, coach) {
     const SA = window.ScheduleAlerts; if (!SA) return '';
     const s = SA.state(m);
-    const what = coach ? 'another coach asks for a swap or sends a note, someone asks to join, or your team’s schedule changes' : 'the coach posts an update or the team’s schedule changes';
+    const what = coach ? 'another coach sends a change request or a note, someone asks to join, or your team’s schedule changes' : 'the coach posts an update or the team’s schedule changes';
     const body = {
       on: `<p class="ssMuted">This phone gets a buzz when ${esc(what)}.</p><button class="ssBtn ssBtnGhost ssWide" data-alerts-off>Turn off alerts</button>`,
       off: `<p class="ssMuted">Get a buzz on this phone when ${esc(what)}.</p><button class="ssBtn ssWide" data-alerts-on>Turn on alerts</button>`,
@@ -1128,7 +1132,10 @@
   function msgsHtml(m, toAnswer, toOk) {
     const s = st.settings;
     const when = key => { const sl = T.slotAt(st.slots, key); return key ? T.fmtKey(key, s, sl) : ''; };
-    // Every trade reads the same way: one row for each side, not a sentence.
+    // Every change request reads the same way: one row for each side, not
+    // a sentence. A swap is one kind; a coach can also just ask for a time
+    // (Nathan, Dec 9: "it doesn't have to be a trade"). The tab is called
+    // Requests (Nathan, Dec 9: "Chat can be changed to requests").
     const trade = (top, rows, note, foot, btns) => `<div class="ssTrade">
           <p class="ssTradeFrom">${top}</p>
           <div class="ssTradeRows">${rows.filter(Boolean).map(([lbl, key, get]) => `<div class="ssTradeRow ${get ? 'ssTradeGet' : 'ssTradeGive'}"><span class="ssTradeLbl">${esc(lbl)}</span><span>${two(key)}</span></div>`).join('')}</div>
@@ -1143,25 +1150,25 @@
     const toBoard = who.isBoard ? Object.entries(leagueBox).filter(([, n]) => n).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 30) : [];
     return `
       ${toOk.length ? `<section class="ssCard ssCardHot"><h2>Waiting for your OK</h2><p class="ssMuted">Both coaches said yes. Nothing moves until you OK it.</p>
-        ${toOk.map(([rid, r]) => trade(`<b>${esc(tname(r.from))}</b> and <b>${esc(tname(r.to))}</b> agreed to ${r.give ? 'trade' : 'hand over a time'}`,
+        ${toOk.map(([rid, r]) => trade(`<b>${esc(tname(r.from))}</b> and <b>${esc(tname(r.to))}</b> agreed to a change`,
           [r.give && [`${tname(r.from)} gives`, r.give, false], [`${tname(r.to)} gives`, r.want, !r.give]], r.note, '',
           `<button class="ssBtn" data-approve="${esc(rid)}">OK it</button><button class="ssBtn ssBtnGhost" data-turndown="${esc(rid)}">Turn down</button>`)).join('')}</section>` : ''}
-      ${toAnswer.length ? `<section class="ssCard ssCardHot"><h2>${toAnswer.length > 1 ? 'Trades for you' : (toAnswer[0][1].give ? 'Trade offer' : 'Time request')}</h2>
+      ${toAnswer.length ? `<section class="ssCard ssCardHot"><h2>${toAnswer.length > 1 ? 'Change requests for you' : 'Change request for you'}</h2>
         ${toAnswer.map(([rid, r]) => `<div class="ssTrade">
-          <p class="ssTradeFrom"><b>${esc(tname(r.from))}</b> ${r.give ? 'wants to trade' : 'asks for your time'}</p>
+          <p class="ssTradeFrom"><b>${esc(tname(r.from))}</b> ${r.give ? 'asks to swap times' : 'asks for your time'}</p>
           <div class="ssTradeRows">
             <div class="ssTradeRow ssTradeGive"><span class="ssTradeLbl">You give</span><span>${two(r.want)}</span></div>
             ${r.give ? `<div class="ssTradeRow ssTradeGet"><span class="ssTradeLbl">You get</span><span>${two(r.give)}</span></div>` : ''}
           </div>
           ${r.note ? `<p class="ssTradeNote">“${esc(r.note)}”</p>` : ''}
-          <div class="ssReqBtns"><button class="ssBtn" data-accept="${esc(rid)}">${r.give ? 'Trade' : 'Give it'}</button><button class="ssBtn ssBtnGhost" data-decline="${esc(rid)}">No thanks</button></div></div>`).join('')}
+          <div class="ssReqBtns"><button class="ssBtn" data-accept="${esc(rid)}">Say yes</button><button class="ssBtn ssBtnGhost" data-decline="${esc(rid)}">No thanks</button></div></div>`).join('')}
         <p class="ssMuted ssSmall">The league coordinator OKs it, then the times move.</p></section>` : ''}
       ${asked.length || waitingOk.length ? `<section class="ssCard"><h2>Waiting</h2>
-        ${asked.map(([rid, r]) => trade(`${r.give ? 'Your trade with' : 'You asked'} <b>${esc(tname(r.to))}</b>`,
+        ${asked.map(([rid, r]) => trade(`Your change request to <b>${esc(tname(r.to))}</b>`,
           [r.give && ['You give', r.give, false], ['You get', r.want, true]], r.note,
           r.st === 'agreed' ? `${esc(tname(r.to))} said yes. The coordinator OKs it next.` : `Waiting on ${esc(tname(r.to))}.`,
           `<button class="ssBtn ssBtnGhost" data-withdraw="${esc(rid)}">Cancel</button>`)).join('')}
-        ${waitingOk.map(([, r]) => trade(`${r.give ? 'Your trade with' : 'Giving a time to'} <b>${esc(tname(r.from))}</b>`,
+        ${waitingOk.map(([, r]) => trade(`Change request from <b>${esc(tname(r.from))}</b>`,
           [['You give', r.want, false], r.give && ['You get', r.give, true]], r.note, 'You said yes. The coordinator OKs it next.', '')).join('')}</section>` : ''}
       <section class="ssCard">
         <h2>Send a note</h2>
@@ -1210,24 +1217,36 @@
   }
 
   function openBook(key) {
-    const m = me(), s = st.settings, [d, t] = key.split('/');
+    const s = st.settings, [d, t] = key.split('/');
     const b = T.blocksFor(s, d).find(x => x.start === t);
     if (!b) return;
+    // The board books for a team it picks here, not from the page's top.
+    const forTeam = who.isBoard && !me();
+    const teamIds = Object.keys(st.teams).sort((a, x) => tname(a).localeCompare(tname(x)));
+    let m = forTeam ? '' : me();
+    if (forTeam && !teamIds.length) { window.showToast('No teams on this field yet.', 'info'); return; }
     const lens = T.practiceLengths(s, d, b);
-    const weekly = T.planImport(st, [{ team: m, day: parse(d).getDay(), start: t, kind: 'practice', mins: lens[lens.length - 1] }], d).filter(p => p.ok).length;
+    const weeklyFor = team => team ? T.planImport(st, [{ team, day: parse(d).getDay(), start: t, kind: 'practice', mins: lens[lens.length - 1] }], d).filter(p => p.ok).length : 0;
+    const weekly = forTeam ? 2 : weeklyFor(m);
     sheet(`
       <h2>Book a practice</h2>
       <p class="ssBig">${esc(dayLong(d))}<br>${esc(T.fmtTime(t))} · ${esc(fields[view.fieldId].name)}</p>
+      ${forTeam ? `<label class="ssLabel" for="ssBookTeam">For which team?</label>
+      <select id="ssBookTeam" class="ssInput"><option value="">Pick a team</option>${teamIds.map(id => `<option value="${esc(id)}">${esc(tname(id))}</option>`).join('')}</select>` : ''}
       <p class="ssLabel">How long?</p>
       <div class="ssLens">${lens.map((l, i) => `<button class="ssLen ${i === lens.length - 1 ? 'ssLenOn' : ''}" data-len="${l}">${esc(lenWords(l))}<span class="ssMuted"> to ${esc(T.fmtTime(addMins(t, l)))}</span></button>`).join('')}</div>
-      ${weekly > 1 ? `<label class="ssCheck"><input type="checkbox" data-weekly> Every ${esc(DAY_LONG[parse(d).getDay()])} at ${esc(T.fmtTime(t))} while it’s open <span class="ssMuted">(about ${weekly} weeks)</span></label>` : ''}
+      ${weekly > 1 ? `<label class="ssCheck"><input type="checkbox" data-weekly> Every ${esc(DAY_LONG[parse(d).getDay()])} at ${esc(T.fmtTime(t))} while it’s open${forTeam ? '' : ` <span class="ssMuted">(about ${weekly} weeks)</span>`}</label>` : ''}
       <label class="ssLabel" for="ssBookNote">Note <span class="ssMuted">(optional)</span></label>
       <input id="ssBookNote" class="ssInput" maxlength="120" placeholder="Pitchers only, bring helmets">
       <div class="ssSheetBtns"><button class="ssBtn ssBtnBig" data-do>Book it</button><button class="ssBtn ssBtnGhost" data-close>Cancel</button></div>`,
     (el, close) => {
       let len = lens[lens.length - 1];
       el.querySelectorAll('[data-len]').forEach(x => x.addEventListener('click', () => { len = Number(x.dataset.len); el.querySelectorAll('[data-len]').forEach(y => y.classList.toggle('ssLenOn', y === x)); }));
+      const teamSel = el.querySelector('#ssBookTeam');
+      if (teamSel) teamSel.addEventListener('change', () => { m = teamSel.value; });
       el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
+        if (forTeam && !m) { window.showToast('Pick the team first.', 'info'); return; }
+        if (forTeam) { const c = T.canBook(st, m, key, 'practice', today()); if (!c.ok && !/practices? that week/.test(c.why || '')) { window.showToast(c.why || 'That time can’t be booked for them.', 'info'); return; } }
         const note = el.querySelector('#ssBookNote').value.trim();
         const wk = el.querySelector('[data-weekly]');
         if (wk && wk.checked) {
@@ -1366,11 +1385,11 @@
     if (!slot) return;
     const mineUp = T.flatSlots(st.slots).filter(x => x.date >= today() && x.team === m && x.kind === 'practice' && !x.locked).sort((a, b) => a.key.localeCompare(b.key));
     sheet(`
-      <h2>Ask ${esc(tname(slot.team))}</h2>
+      <h2>Change request to ${esc(tname(slot.team))}</h2>
       <p class="ssBig">${esc(dayLong(d))}<br>${esc(T.fmtTime(t))}</p>
       <p class="ssMuted">They get your request in Messages. If they say yes, the league coordinator OKs it and the time moves to you.</p>
-      ${mineUp.length ? `<label class="ssLabel" for="ssGive">Offer one of your times in trade? <span class="ssMuted">(optional)</span></label>
-      <select id="ssGive" class="ssInput"><option value="">No trade, just ask</option>${mineUp.map(x => `<option value="${esc(x.key)}">${esc(T.fmtKey(x.key, st.settings, x))}</option>`).join('')}</select>` : ''}
+      ${mineUp.length ? `<label class="ssLabel" for="ssGive">Offer one of your times in return? <span class="ssMuted">(optional)</span></label>
+      <select id="ssGive" class="ssInput"><option value="">Nothing in return, just ask</option>${mineUp.map(x => `<option value="${esc(x.key)}">${esc(T.fmtKey(x.key, st.settings, x))}</option>`).join('')}</select>` : ''}
       <label class="ssLabel" for="ssWhy">Note <span class="ssMuted">(optional)</span></label>
       <input id="ssWhy" class="ssInput" maxlength="120" placeholder="Our game got moved to that Thursday">
       <div class="ssSheetBtns"><button class="ssBtn ssBtnBig" data-do>Send request</button><button class="ssBtn ssBtnGhost" data-close>Cancel</button></div>`,
