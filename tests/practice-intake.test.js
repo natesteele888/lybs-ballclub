@@ -1,0 +1,177 @@
+// Run: node tests/practice-intake.test.js
+// Runs the league's Apps Script (apps-script/practice-intake/Shared.js and
+// Code.js) against stand-ins for Google Sheets, Gmail and the database,
+// with made-up teams and addresses, and checks that a spreadsheet row and
+// an email each book, cancel and answer the way the Practice Schedule
+// page would. Rebuild Shared.js first if js/field-schedule.js or
+// js/schedule-intake.js changed: node scripts/build-practice-intake.cjs
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const dir = path.join(__dirname, '../apps-script/practice-intake');
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
+const day = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+const m0 = (() => { const d = day(0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; })();
+const plus = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const next = dow => { for (let i = 1; i < 8; i++) if (day(i).getDay() === dow) return day(i); };
+
+/* ---------- The database ---------- */
+const F = 'test-field';
+const db = {
+  fieldSched: {
+    fields: { [F]: { name: 'Test Field', live: true, order: 1 } },
+    settings: { [F]: {
+      seasonStart: iso(m0), seasonEnd: iso(plus(m0, 62)), gameStart: iso(plus(m0, 42)), gameEnd: iso(plus(m0, 62)), homeGames: 0, gameEarliest: '1730',
+      practiceMin: 60, practiceMax: 90, practiceDoneEarly: '1915', practiceDoneLate: '2000', lateFrom: iso(plus(m0, 42)), practicesPerWeek: 3, blackouts: [], closedDays: [],
+      blocks: { 0: [], 1: [{ start: '1730', end: '1930', kind: 'any' }], 2: [{ start: '1730', end: '1930', kind: 'any' }], 3: [{ start: '1730', end: '1930', kind: 'any' }],
+        4: [{ start: '1730', end: '1930', kind: 'any' }], 5: [], 6: [{ start: '0900', end: '1030', kind: 'practice' }, { start: '1030', end: '1200', kind: 'practice' }] },
+    } },
+    teams: { [F]: { 'red-a': { name: '10U Red' }, 'green-a': { name: '10U Green' }, 'gold-a': { name: '8U Gold' } } },
+    slots: { [F]: {} }, requests: { [F]: {} }, log: { [F]: {} }, inbox: {}, unavail: {},
+  },
+};
+const satNext = next(6), tueNext = next(2);
+db.fieldSched.slots[F][iso(satNext)] = { '0900': { team: 'green-a', kind: 'practice', mins: 90 } };
+db.fieldSched.slots[F][iso(tueNext)] = { '1730': { team: 'red-a', kind: 'practice', mins: 90 } };
+db.fieldSched.inbox['gold-a'] = { n1: { text: '10U Green: Field is wet, check before you come.', kind: 'note', at: Date.now() - 5000 } };
+
+const get = p => p.split('/').filter(Boolean).reduce((o, k) => (o == null ? undefined : o[k]), db);
+const set = (p, v) => {
+  const ks = p.split('/').filter(Boolean); let o = db;
+  ks.slice(0, -1).forEach(k => { if (o[k] == null || typeof o[k] !== 'object') o[k] = {}; o = o[k]; });
+  if (v === null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = JSON.parse(JSON.stringify(v));
+};
+const fetched = [];
+const UrlFetchApp = {
+  fetch(url, o) {
+    const m = url.match(/^https:\/\/test-db\.firebaseio\.com\/(.*)\.json\?access_token=tok$/);
+    assert(m, 'database address and token: ' + url);
+    const p = decodeURIComponent(m[1]), method = o.method;
+    fetched.push(method + ' ' + p);
+    let out = null;
+    if (method === 'get') out = get(p) === undefined ? null : get(p);
+    else if (method === 'put') { set(p, JSON.parse(o.payload)); out = JSON.parse(o.payload); }
+    else if (method === 'patch') { const u = JSON.parse(o.payload); Object.keys(u).forEach(k => set(p ? `${p}/${k}` : k, u[k])); out = u; }
+    return { getResponseCode: () => 200, getContentText: () => JSON.stringify(out) };
+  },
+};
+
+/* ---------- The spreadsheet ---------- */
+const tabs = {};
+function Range(sh, r, c, nr, nc) {
+  return {
+    getDisplayValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => String(((sh.rows[r - 1 + i] || [])[c - 1 + j]) ?? ''))),
+    setValues(v) { v.forEach((row, i) => row.forEach((x, j) => { sh.rows[r - 1 + i] = sh.rows[r - 1 + i] || []; sh.rows[r - 1 + i][c - 1 + j] = x; })); return this; },
+    setValue(x) { return this.setValues([[x]]); },
+    clearContent() { for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) if (sh.rows[r - 1 + i]) sh.rows[r - 1 + i][c - 1 + j] = ''; return this; },
+    setFontWeight() { return this; },
+  };
+}
+function Sheet(name) {
+  const sh = { name, rows: [] };
+  Object.assign(sh, { getLastRow: () => { let n = sh.rows.length; while (n && !(sh.rows[n - 1] || []).some(x => x !== '' && x != null)) n--; return n; }, getRange: (r, c, nr = 1, nc = 1) => Range(sh, r, c, nr, nc), setFrozenRows() {} });
+  return sh;
+}
+const SpreadsheetApp = { getActiveSpreadsheet: () => ({ getSheetByName: n => tabs[n] || null, insertSheet: n => (tabs[n] = Sheet(n)) }) };
+
+/* ---------- Gmail ---------- */
+const sent = [], labels = {};
+function Msg(from, subject, body) {
+  const m = { unread: true, replies: [], from, subject, body };
+  Object.assign(m, { getFrom: () => from, getSubject: () => subject, getPlainBody: () => body, isUnread: () => m.unread, markRead() { m.unread = false; }, getHeader: () => '', reply(t) { m.replies.push(t); } });
+  return m;
+}
+function Thread(msg) { const t = { msg, labels: [] }; return Object.assign(t, { getMessages: () => [msg], addLabel(l) { t.labels.push(l.name); } }); }
+let threads = [];
+const GmailApp = {
+  search(q) { assert(/to:practice@example\.org is:unread/.test(q), 'searches the practice address: ' + q); return threads.filter(t => t.msg.unread && !t.labels.length); },
+  getUserLabelByName: n => labels[n] || null,
+  createLabel: n => (labels[n] = { name: n }),
+  sendEmail(to, subject, body, o) { sent.push({ to, subject, body, o }); },
+};
+
+/* ---------- Run it ---------- */
+const triggers = [];
+const ctx = vm.createContext({
+  console, Date, Promise, JSON, Math, Object, Array, String, Number, Set, Map, RegExp, Error, encodeURIComponent, decodeURIComponent,
+  UrlFetchApp, SpreadsheetApp, GmailApp,
+  ScriptApp: { getOAuthToken: () => 'tok', getProjectTriggers: () => triggers, deleteTrigger() {}, newTrigger: h => ({ timeBased: () => ({ everyMinutes: n => ({ create: () => triggers.push({ h, n, getHandlerFunction: () => h }) }) }) }) },
+  PropertiesService: { getScriptProperties: () => ({ getProperty: k => ({ FIREBASE_DB_URL: 'https://test-db.firebaseio.com', PRACTICE_ADDRESS: 'practice@example.org', SCHEDULE_LINK: 'https://schedule.example.org' })[k] || null }) },
+  LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
+  Session: { getScriptTimeZone: () => Intl.DateTimeFormat().resolvedOptions().timeZone, getEffectiveUser: () => ({ getEmail: () => 'league@example.org' }) },
+  Utilities: { getUuid: () => require('crypto').randomUUID(), formatDate: (d, tz, f) => f === 'yyyy-MM-dd' ? iso(d) : d.toISOString() },
+});
+ctx.globalThis = ctx;
+vm.runInContext(fs.readFileSync(path.join(dir, 'Shared.js'), 'utf8'), ctx, { filename: 'Shared.js' });
+vm.runInContext(fs.readFileSync(path.join(dir, 'Code.js'), 'utf8'), ctx, { filename: 'Code.js' });
+
+(async () => {
+  ctx.setUp();
+  assert.deepStrictEqual(tabs['Request a practice'].rows[0].slice(0, 2), ['Your team', 'Day or date']);
+  assert.strictEqual(triggers.length, 1, 'one ten-minute trigger');
+  assert(labels['Practice schedule/Done'] && labels['Practice schedule/For the coordinator'], 'labels made');
+
+  tabs.Coaches.rows.push(['10U Red', 'Pat Sample', 'red@example.com', 'No'], ['8u gold', 'Sam Sample', 'gold@example.com', 'Yes']);
+  // A weekly row, a dated row that's taken, a team nobody has.
+  tabs['Request a practice'].rows.push(
+    ['10U Green', 'Wednesdays', '5:30 PM', '90', '', '', ''],
+    ['8U Gold', md(satNext), '9:00 AM', '60', '', '', ''],
+    ['12U Purple', 'Mon', '5:30', '60', '', '', ''],
+  );
+  threads = [
+    Thread(Msg('Pat Sample <red@example.com>', 'Practice', `Hi, we'd like Thursdays at 5:30 for 90 minutes. Please cancel ${md(tueNext)}. We can't do Fridays.\n\nOn Mon, someone wrote:\n> Tuesdays at 6`)),
+    Thread(Msg('Someone <stranger@example.net>', 'Practice', 'Book me Mondays at 5:30')),
+    Thread(Msg('Sam Sample <gold@example.com>', 'note', 'Note: Bring rakes Saturday, the infield is soft.')),
+  ];
+  await ctx.run();
+
+  const req = tabs['Request a practice'].rows;
+  assert.match(req[1][5], /^Booked: Wednesdays at 5:30 PM \(90 min\): \d+ weeks/, 'weekly sheet row booked: ' + req[1][5]);
+  assert(req[1][6], 'done-at filled');
+  assert.match(req[2][5], /Not booked: .*10U Green already has it.*open that day 10:30 AM/, 'taken date says why and what is open: ' + req[2][5]);
+  assert.match(req[3][5], /no team called “12U Purple”/, 'unknown team: ' + req[3][5]);
+  const wed = next(3);
+  assert.strictEqual(db.fieldSched.slots[F][iso(wed)]['1730'].team, 'green-a', 'the Wednesday is in the database');
+
+  const red = threads[0].msg;
+  assert.strictEqual(red.replies.length, 1, 'coach gets one reply');
+  assert.match(red.replies[0], /^Hi Pat,/);
+  assert.match(red.replies[0], /Cancelled for 10U Red:\n- /, 'cancel listed: ' + red.replies[0]);
+  assert.match(red.replies[0], /Booked for 10U Red:\n- Thursdays at 5:30 PM \(90 min\)/);
+  assert.match(red.replies[0], /Saved as nights you can’t do: Fridays/);
+  assert.doesNotMatch(red.replies[0], /Tuesdays at 6/, 'quoted text left out');
+  assert.match(red.replies[0], /https:\/\/schedule\.example\.org/);
+  assert(!(db.fieldSched.slots[F][iso(tueNext)] || {})['1730'], 'cancelled practice is gone');
+  assert.strictEqual(db.fieldSched.slots[F][iso(next(4))]['1730'].team, 'red-a', 'Thursday booked');
+  assert(db.fieldSched.unavail['red-a'].days[5], 'Fridays off saved');
+  assert(!red.unread && threads[0].labels.includes('Practice schedule/Done'));
+
+  const stranger = threads[1].msg;
+  assert.strictEqual(stranger.replies.length, 0, 'no reply to someone not on the Coaches tab');
+  assert(threads[1].labels.includes('Practice schedule/For the coordinator'), 'left for the coordinator');
+
+  assert.match(threads[2].msg.replies[0], /Sent your note to every coach/);
+  assert(Object.values(db.fieldSched.inbox['red-a'] || {}).some(n => /8U Gold: Bring rakes Saturday/.test(n.text)), 'note reached 10U Red');
+
+  const mail = sent.find(s => s.to === 'gold@example.com');
+  assert(mail && /Field is wet/.test(mail.body), 'Gold coach gets their messages by email');
+  assert.strictEqual(mail.o.replyTo, 'practice@example.org');
+  assert(db.fieldSched.inbox['gold-a'].n1.emailed, 'marked as emailed');
+  assert(!sent.some(s => s.to === 'red@example.com'), 'only coaches who asked get messages');
+
+  const sched = tabs.Schedule.rows;
+  assert(sched.length > 5, 'schedule tab filled');
+  assert(sched.slice(1).some(r => r[4] === '10U Green' && r[5] === 'Practice (90 min)'), 'schedule lists the new practice');
+
+  // A second run does nothing new.
+  const before = JSON.stringify(db), mails = sent.length;
+  await ctx.run();
+  assert.strictEqual(JSON.stringify(db).replace(/"at":\d+/g, ''), before.replace(/"at":\d+/g, ''), 'second run changes nothing');
+  assert.strictEqual(sent.length, mails, 'no second email');
+
+  console.log('practice-intake: all checks passed');
+})().catch(e => { console.error(e); process.exit(1); });

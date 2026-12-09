@@ -1,0 +1,219 @@
+/* ============================================================
+   LYBS practice requests by spreadsheet and email.
+
+   Not every coach will use the Practice Schedule page. This script lets
+   a coach book practice times two other ways, and both land in the same
+   schedule (fieldSched/ in the league database) through the same checks
+   as the page (Shared.js is the page's own booking code):
+
+   1. The spreadsheet. A coach adds a row to the "Request a practice" tab:
+      Your team | Day or date | Start time | Minutes | Note. Within ten
+      minutes the Status column says what was booked and what wasn't.
+   2. Email. A coach emails the league's practice address, for example
+      "Tuesdays at 5:30 for 90 minutes, can't do Fridays, cancel 4/10".
+      The script books what fits and replies with what it did.
+
+   It also keeps a "Schedule" tab with the next four weeks, for people
+   who'd rather look at a spreadsheet, and can email a coach the notes
+   other coaches send their team ("Email me messages" on the Coaches tab).
+
+   Runs in the league's own Google account (info@), in a Google Sheet
+   that account owns, every ten minutes. Setup steps are in README.md.
+
+   Coaches tab: Team | Coach name | Email | Email me messages (Yes/No).
+   Coaches' names and addresses live only in that Sheet, never in this
+   repository.
+
+   Script properties (Project Settings > Script properties):
+     FIREBASE_DB_URL   the league database address
+     PRACTICE_ADDRESS  the address coaches email (an alias of info@ is fine)
+     SCHEDULE_LINK     the Practice Schedule page, on the league's own link
+   ============================================================ */
+
+const TAB_REQUESTS = 'Request a practice';
+const TAB_COACHES = 'Coaches';
+const TAB_SCHEDULE = 'Schedule';
+const REQUEST_HEADERS = ['Your team', 'Day or date', 'Start time', 'Minutes', 'Note', 'Status (filled in for you)', 'Done at'];
+const COACH_HEADERS = ['Team', 'Coach name', 'Email', 'Email me messages'];
+const SCHEDULE_HEADERS = ['Date', 'Day', 'Time', 'Field', 'Team', 'What'];
+const LABEL_DONE = 'Practice schedule/Done';
+const LABEL_REVIEW = 'Practice schedule/For the coordinator';
+const SIGNATURE = 'LYBS Field Schedule';
+
+function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k) || ''; }
+function sheet_(name, headers) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
+  if (headers && sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+/* ---------- Setup: run once from the editor, as info@ ---------- */
+function setUp() {
+  sheet_(TAB_REQUESTS, REQUEST_HEADERS);
+  sheet_(TAB_COACHES, COACH_HEADERS);
+  sheet_(TAB_SCHEDULE, SCHEDULE_HEADERS);
+  GmailApp.getUserLabelByName(LABEL_DONE) || GmailApp.createLabel(LABEL_DONE);
+  GmailApp.getUserLabelByName(LABEL_REVIEW) || GmailApp.createLabel(LABEL_REVIEW);
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'run').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('run').timeBased().everyMinutes(10).create();
+}
+function stopIt() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'run').forEach(t => ScriptApp.deleteTrigger(t));
+}
+
+/* ---------- Every ten minutes ---------- */
+async function run() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try {
+    const coaches = readCoaches_();
+    await doSheet_();
+    await doEmail_(coaches);
+    await doMessages_(coaches);
+    await writeSchedule_();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ---------- Coaches tab ---------- */
+function readCoaches_() {
+  const sh = sheet_(TAB_COACHES, COACH_HEADERS);
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return [];
+  return sh.getRange(2, 1, n, 4).getDisplayValues()
+    .map(r => ({ team: r[0].trim(), name: r[1].trim(), email: r[2].trim().toLowerCase(), messages: /^y/i.test(r[3]) }))
+    .filter(c => c.team && /@/.test(c.email));
+}
+// The team id for a name typed in the Coaches tab or a request.
+function teamIdFor_(S, word) {
+  const I = window.ScheduleIntake;
+  for (const f of Object.keys(S.st)) { const t = I.findTeam(S.st[f], word); if (t) return { team: t, field: f }; }
+  return null;
+}
+
+/* ---------- 1. The spreadsheet ---------- */
+async function doSheet_() {
+  const sh = sheet_(TAB_REQUESTS, REQUEST_HEADERS);
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return;
+  // Display values: "4/10/2027" and "5:30 PM" as the coach sees them.
+  const rows = sh.getRange(2, 1, n, 7).getDisplayValues();
+  const tz = Session.getScriptTimeZone();
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r[0].trim() || !r[1].trim() || r[5].trim()) continue;
+    let status;
+    try {
+      status = (await window.ScheduleIntake.handleSheetRow({ team: r[0], when: r[1], start: r[2], minutes: r[3], note: r[4], line: i + 2 })).status;
+    } catch (e) {
+      console.error(e); // Status stays empty, so the next run tries again
+      sh.getRange(i + 2, 7).setValue('Tried ' + Utilities.formatDate(new Date(), tz, 'M/d h:mm a'));
+      continue;
+    }
+    sh.getRange(i + 2, 6, 1, 2).setValues([[status, Utilities.formatDate(new Date(), tz, 'M/d h:mm a')]]);
+  }
+}
+
+/* ---------- 2. Email ---------- */
+async function doEmail_(coaches) {
+  const addr = prop_('PRACTICE_ADDRESS').trim().toLowerCase();
+  if (!addr) return;
+  const done = GmailApp.getUserLabelByName(LABEL_DONE) || GmailApp.createLabel(LABEL_DONE);
+  const review = GmailApp.getUserLabelByName(LABEL_REVIEW) || GmailApp.createLabel(LABEL_REVIEW);
+  // When coaches write to the league's main address rather than an alias
+  // of it, only mail about practice is read, so other league mail is left alone.
+  const own = String(Session.getEffectiveUser().getEmail() || '').toLowerCase() === addr;
+  const threads = GmailApp.search(`to:${addr} is:unread newer_than:7d${own ? ' subject:practice' : ''} -label:"${LABEL_DONE}" -label:"${LABEL_REVIEW}"`, 0, 30);
+  if (!threads.length) return;
+  const S = await window.ScheduleIntake.loadAll();
+  for (const thread of threads) {
+    for (const msg of thread.getMessages().filter(m => m.isUnread())) {
+      const from = (String(msg.getFrom()).match(/<([^>]+)>/) || [0, msg.getFrom()])[1].trim().toLowerCase();
+      if (from === addr || /mailer-daemon|no-?reply/i.test(from) || msg.getHeader('Auto-Submitted') && !/^no$/i.test(msg.getHeader('Auto-Submitted'))) { msg.markRead(); continue; }
+      const mine = coaches.filter(c => c.email === from);
+      const text = String(msg.getPlainBody() || '');
+      if (!mine.length) { thread.addLabel(review); continue; } // the coordinator reads it
+      // A coach of two teams says which team.
+      let pick = mine;
+      if (mine.length > 1) {
+        const said = (msg.getSubject() + ' ' + text).toLowerCase();
+        pick = mine.filter(c => said.includes(c.team.toLowerCase()));
+      }
+      if (pick.length !== 1) {
+        msg.reply(`Hi${mine[0].name ? ' ' + mine[0].name.split(' ')[0] : ''},\n\nWhich team is this for: ${mine.map(c => c.team).join(' or ')}? Reply with the team name and the times, and I'll book them.\n\n${SIGNATURE}`);
+        msg.markRead(); thread.addLabel(done); continue;
+      }
+      const coach = pick[0], hit = teamIdFor_(S, coach.team);
+      if (!hit) { thread.addLabel(review); continue; }
+      const first = coach.name ? coach.name.split(' ')[0] : '';
+      try {
+        // "Note: ..." goes to every coach on the field, like Send a note on the page.
+        const note = text.match(/^\s*note\s*:\s*([\s\S]*?)(?:\n\s*\n|$)/i);
+        if (note && note[1].trim()) {
+          const ok = await window.FieldSchedule.api.sendNote(hit.field, hit.team, '*', note[1].trim().slice(0, 200), { name: coach.name });
+          msg.reply(`Hi${first ? ' ' + first : ''},\n\n${ok ? 'Sent your note to every coach on the field.' : 'That note didn’t go through. Try again in a few minutes.'}\n\n${SIGNATURE}`);
+        } else {
+          const res = await window.ScheduleIntake.handleEmail(hit.team, text, { coach: first, link: prop_('SCHEDULE_LINK'), label: `${coach.name || coach.team} by email`, signature: SIGNATURE });
+          if (!res.field) { thread.addLabel(review); continue; }
+          msg.reply(res.text);
+        }
+        msg.markRead(); thread.addLabel(done);
+      } catch (e) {
+        console.error(e); // left unread, so the next run tries again
+      }
+    }
+  }
+}
+
+/* ---------- Notes from other coaches, by email ---------- */
+async function doMessages_(coaches) {
+  const want = coaches.filter(c => c.messages);
+  if (!want.length) return;
+  const S = await window.ScheduleIntake.loadAll();
+  const link = prop_('SCHEDULE_LINK');
+  for (const c of want) {
+    const hit = teamIdFor_(S, c.team);
+    if (!hit) continue;
+    const box = (await window.dbGet(`fieldSched/inbox/${hit.team}`)) || {};
+    const fresh = Object.keys(box).filter(id => box[id] && !box[id].read && !box[id].emailed && box[id].kind !== 'sent').sort((a, b) => (box[a].at || 0) - (box[b].at || 0));
+    if (!fresh.length) continue;
+    const body = [`Hi${c.name ? ' ' + c.name.split(' ')[0] : ''},`, '', `New on the ${S.fields[hit.field].name} schedule for ${c.team}:`, '']
+      .concat(fresh.map(id => `- ${box[id].text}`), ['', 'To send every coach on the field a note, email us and start with "Note:".',
+        'To answer a request to swap times, use the Practice Schedule page or ask the field coordinator.'], link ? [`The schedule: ${link}`] : [], ['', SIGNATURE]).join('\n');
+    GmailApp.sendEmail(c.email, `Field schedule: ${fresh.length} new for ${c.team}`, body, prop_('PRACTICE_ADDRESS') ? { replyTo: prop_('PRACTICE_ADDRESS') } : {});
+    const u = {};
+    fresh.forEach(id => { u[`fieldSched/inbox/${hit.team}/${id}/emailed`] = true; });
+    await window.dbUpdate(u);
+  }
+}
+
+/* ---------- Schedule tab: the next four weeks ---------- */
+async function writeSchedule_() {
+  const S = await window.ScheduleIntake.loadAll(), T = window.FieldSchedule._test, today = window.todayIso();
+  const end = T.addDays(today, 28), rows = [];
+  Object.keys(S.st).sort((a, b) => (S.fields[a].order || 99) - (S.fields[b].order || 99)).forEach(f => {
+    const st = S.st[f], name = id => (st.teams[id] && st.teams[id].name) || id;
+    Object.keys(st.slots || {}).filter(d => d >= today && d < end).forEach(d => {
+      Object.keys(st.slots[d] || {}).forEach(t => {
+        const x = st.slots[d][t];
+        if (!x) return;
+        const what = x.kind === 'practice' ? `Practice${x.mins ? ` (${x.mins} min)` : ''}` : x.kind === 'game' ? `Game vs ${name(x.oppTeam) || x.opp || 'TBD'}` : (x.label || x.kind || '');
+        rows.push([d, t, S.fields[f].name, name(x.team), what]);
+      });
+    });
+  });
+  rows.sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1]));
+  const out = rows.map(r => {
+    const [y, m, dd] = r[0].split('-').map(Number), dt = new Date(y, m - 1, dd, 12);
+    return [`${m}/${dd}/${y}`, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dt.getDay()], T.fmtTime(r[1]), r[2], r[3], r[4]];
+  });
+  const sh = sheet_(TAB_SCHEDULE, SCHEDULE_HEADERS);
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, SCHEDULE_HEADERS.length).clearContent();
+  if (out.length) sh.getRange(2, 1, out.length, SCHEDULE_HEADERS.length).setValues(out);
+}

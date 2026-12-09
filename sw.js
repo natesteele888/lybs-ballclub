@@ -17,13 +17,16 @@
 // zone at the field didn't just show stale data -- it broke outright: the
 // shell loaded but every tab's own module was missing, since only
 // index.html/styles.css/manifest.json were ever cached.
-const CACHE_NAME = 'lybs-ballclub-shell-20261206a';
+const CACHE_NAME = 'lybs-ballclub-shell-20261209a';
 // Only ever delete our own caches. Every natesteele888.github.io app shares
 // one origin and so one Cache Storage, so deleting "everything but ours"
 // wiped other apps' offline copies (Power Program, Toolbox...) on each update.
 const CACHE_PREFIX = 'lybs-ballclub-shell-';
 const SHELL_FILES = [
   './index.html',
+  './schedule.html',
+  './css/simple-schedule.css',
+  './js/simple-schedule.js',
   './css/styles.css',
   './css/situations.css',
   './manifest.json',
@@ -170,7 +173,10 @@ self.addEventListener('fetch', (event) => {
   // never matches a cache entry keyed by the resolved './index.html' URL
   // SHELL_FILES caches it under -- route every top-level navigation to
   // that one entry regardless of the exact URL requested.
-  const cacheKey = event.request.mode === 'navigate' ? './index.html' : event.request;
+  // The Practice Schedule page (schedule.html) is its own page, not the app.
+  const cacheKey = event.request.mode === 'navigate'
+    ? (/\/schedule\.html$/.test(new URL(event.request.url).pathname) ? './schedule.html' : './index.html')
+    : event.request;
   event.respondWith((async () => {
     const networkPromise = fetch(event.request).catch(() => null);
     // On a weak sideline connection fetch() can sit pending a long time

@@ -696,23 +696,60 @@
     });
     return Array.from(new Set(out));
   }
+  // Dates in a coach's words: "4/10", "4/10/27", "April 10", "Apr 10th".
+  // No year: the season's year. [{date, at}] in the order written.
+  const MONTH_WORDS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  function datesIn(text, year) {
+    const out = [], re = /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b/g;
+    let m;
+    while ((m = re.exec(text))) {
+      let y = year, mo, d;
+      if (m[1]) { mo = Number(m[1]); d = Number(m[2]); if (m[3]) y = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]); }
+      else { mo = MONTH_WORDS.indexOf(m[4].slice(0, 3)) + 1; d = Number(m[5]); }
+      if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) out.push({ date: `${y}-${pad(mo)}-${pad(d)}`, at: m.index, len: m[0].length });
+    }
+    return out;
+  }
   function rowsFromText(state, team, text) {
     const out = [];
-    String(text || '').toLowerCase().split(/[.;\n!]|\bbut\b/).forEach(part => {
+    const year = Number(String((state.settings && state.settings.seasonStart) || window.todayIso()).slice(0, 4));
+    String(text || '').toLowerCase().split(/[;\n!]|\.(?!\d)|\bbut\b/).forEach(part => {
       const m = part.match(NO_WORD);
       let yes = m ? part.slice(0, m.index) : part, no = m ? part.slice(m.index) : '';
       // "Mondays no good": a no after the days, with no time, is all no.
       if (m && !/\d/.test(yes)) { no = part; yes = ''; }
-      const offDays = daysIn(no);
+      // Dates first: a dated part is about those dates, not every week.
+      const offDates = datesIn(no, year), yesDates = datesIn(yes, year);
+      offDates.forEach(x => out.push({ team, date: x.date, kind: 'off', note: 'from the coach’s note' }));
+      let yesText = yes;
+      yesDates.slice().reverse().forEach(x => { yesText = yesText.slice(0, x.at) + ' '.repeat(x.len) + yesText.slice(x.at + x.len); });
+      const noText = offDates.length ? '' : no;
+      const offDays = daysIn(noText);
       offDays.forEach(d => out.push({ team, day: d, kind: 'off', note: 'from the coach’s note' }));
-      const days = daysIn(yes).filter(d => !offDays.includes(d)); // weeknights except Fri
-      if (!days.length) return;
-      const minsM = yes.match(/(\d{2,3})\s*(min|mins|minutes)\b/) || (/(hour and a half|1\.5 ?(h|hours?))/.test(yes) ? [0, '90'] : (/\b(an hour|1 hour|one hour)\b/.test(yes) ? [0, '60'] : null));
-      const tm = yes.replace(/(\d{2,3})\s*(min|mins|minutes)\b/g, '').match(/\b\d{1,2}(:\d{2})?\s*(a\.?m\.?|p\.?m\.?)?/);
-      const kind = /\bgames?\b/.test(yes) ? 'game' : 'practice';
+      const days = yesDates.length ? [] : daysIn(yesText).filter(d => !offDays.includes(d)); // weeknights except Fri
+      if (!days.length && !yesDates.length) return;
+      const minsM = yesText.match(/(\d{2,3})\s*(min|mins|minutes)\b/) || (/(hour and a half|1\.5 ?(h|hours?)|90 ?min)/.test(yesText) ? [0, '90'] : (/\b(an hour|1 hour|one hour)\b/.test(yesText) ? [0, '60'] : null));
+      const tm = yesText.replace(/(\d{2,3})\s*(min|mins|minutes)\b/g, '').replace(/1\.5 ?(h|hours?)/g, '').match(/\b\d{1,2}(:\d{2})?\s*(a\.?m\.?|p\.?m\.?)?/);
+      const kind = /\bgames?\b/.test(yesText) ? 'game' : 'practice';
+      // "5:30 to 7" / "5:30-7:00": the end time gives the length.
+      const endM = !minsM && tm ? yesText.slice(yesText.indexOf(tm[0]) + tm[0].length).match(/^\s*(?:to|until|till|-|–)\s*(\d{1,2}(?::\d{2})?\s*(?:a\.?m\.?|p\.?m\.?)?)/) : null;
+      const lenFor = wk => {
+        if (minsM) return Number(minsM[1]);
+        if (!endM) return 0;
+        const a = readTime(tm[0], wk), b = readTime(endM[1], wk);
+        const mins = a && b ? (Number(b.slice(0, 2)) * 60 + Number(b.slice(2))) - (Number(a.slice(0, 2)) * 60 + Number(a.slice(2))) : 0;
+        return mins > 0 && mins <= 180 ? mins : 0;
+      };
+      yesDates.forEach(x => {
+        const wk = [0, 6].includes(parseDate(x.date).getDay());
+        const row = { team, date: x.date, kind, start: tm ? readTime(tm[0], wk) : '', note: 'from the coach’s note' };
+        if (lenFor(wk)) row.mins = lenFor(wk);
+        if (!row.start) row.problem = `No time given for ${fmtDay(x.date)}.`;
+        out.push(row);
+      });
       days.forEach(d => {
         const row = { team, day: d, kind, start: tm ? readTime(tm[0], d === 0 || d === 6) : '', note: 'from the coach’s note' };
-        if (minsM) row.mins = Number(minsM[1]);
+        if (lenFor(d === 0 || d === 6)) row.mins = lenFor(d === 0 || d === 6);
         if (!row.start) row.problem = `No time given for ${DAY_LONG[d]}s.`;
         out.push(row);
       });
@@ -1513,6 +1550,7 @@
     if (rec.oppTeam) extra[path.inboxItem(rec.oppTeam, newId('n'))] = { text: `${teamName(state, team)} booked a home game against you: ${fmtKey(key, state.settings)}.`, from: team, field: fieldId, kind: 'game', at: now };
     await window.dbUpdate(extra).catch(() => {});
     window.showToast(`Booked: ${fmtKey(key, state.settings, rec)}`, 'info');
+    return true;
   }
   async function saveOwn(key, slot, next, opts) {
     const fieldId = view.fieldId, state = cache[fieldId], now = nowStamp();
@@ -1740,8 +1778,66 @@
     if (onOpen) el.querySelectorAll('[data-ft-open]').forEach(r => r.addEventListener('click', onOpen));
   }
 
+  /* ---------- The same writes, for other pages ----------
+     The simple Practice Schedule page (schedule.html, js/simple-schedule.js)
+     and the email/spreadsheet intake (js/schedule-intake.js) book through
+     these, so every way in follows the same checks and the same database
+     rules as the Field Time tab. Each takes the field first. */
+  async function onField(fieldId, fn) { view.fieldId = fieldId; await loadField(fieldId); return fn(cache[fieldId]); }
+  // A plan from planImport (rows from the simple page's "every week", a
+  // spreadsheet row or an email) -> saved one booking at a time, so the
+  // rules check each one and a block someone took meanwhile is just
+  // skipped. Nights off in the plan save too. {saved, failed}
+  async function savePlan(fieldId, plan, opts, source) {
+    const state = await loadField(fieldId), now = nowStamp();
+    let saved = 0; const failed = [];
+    const offs = {};
+    plan.filter(p => p.ok && p.off).forEach(p => {
+      const u = offs[p.row.team] = offs[p.row.team] || JSON.parse(JSON.stringify((state.unavail || {})[p.row.team] || {}));
+      if (p.row.date) { u.dates = u.dates || {}; u.dates[p.row.date] = true; } else { u.days = u.days || {}; u.days[p.row.day] = true; }
+      u.confirmed = true;
+    });
+    for (const team of Object.keys(offs)) { try { await window.dbPut(path.unavail(team), offs[team]); } catch (e) { failed.push(`${teamName(state, team)} nights off`); } }
+    for (const p of plan.filter(x => x.ok && !x.off)) {
+      const rec = Object.assign({}, p.rec, { at: now, by: (opts && opts.name) || '' });
+      try { await window.dbUpdate(Object.assign({ [path.slot(fieldId, p.key)]: rec }, nightUpdates(fieldId, [[p.key, null, rec]]))); saved++; p.saved = true; } catch (e) { failed.push(p.text); p.saved = false; }
+    }
+    if (saved) {
+      const teams = Array.from(new Set(plan.filter(p => p.saved).map(p => p.rec.team)));
+      await window.dbUpdate({ [path.logItem(fieldId, newId('l'))]: { text: `${teams.map(t => teamName(state, t)).join(', ')} booked ${plural(saved, 'practice')}${source ? ' ' + source : ''}.`, team: teams[0] || '', at: now } }).catch(() => {});
+    }
+    return { saved, failed };
+  }
+  // A short note from one team's coach to another team's (or every team
+  // on the field when to is '*'), into their Messages. The rules let a
+  // coach of a team on the field write a new message to any team's inbox.
+  async function sendNote(fieldId, from, to, text, opts) {
+    const state = await loadField(fieldId), now = nowStamp();
+    const who = from ? teamName(state, from) : 'The league';
+    const targets = to === '*' ? Object.keys(state.teams).filter(id => id !== from) : [to];
+    const u = {};
+    targets.forEach(t => { u[path.inboxItem(t, newId('n'))] = { text: `${who}: ${String(text).trim()}`.slice(0, 240), from: from || t, field: fieldId, kind: 'note', at: now }; });
+    if (from && to !== from) u[path.inboxItem(from, newId('n'))] = { text: `You to ${to === '*' ? 'every coach' : teamName(state, to)}: ${String(text).trim()}`.slice(0, 240), from, field: fieldId, kind: 'sent', at: now, read: true };
+    try { await window.dbUpdate(u); } catch (e) { return false; }
+    return true;
+  }
+  const api = {
+    loadFields, loadField, loadInbox, savePlan, sendNote,
+    book: (f, key, team, mins, note, opts) => onField(f, () => book(key, team, 'practice', {}, note, null, opts, mins)),
+    release: (f, key, opts) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? release(key, slot, opts) : false; }),
+    ask: (f, key, me, give, note, opts, why) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? ask(key, slot, me, give, note, opts, why) : false; }),
+    accept: (f, rid, opts) => onField(f, () => accept(rid, opts, () => {})),
+    decline: (f, rid, opts) => onField(f, () => answer(rid, 'declined', opts, () => {})),
+    withdraw: (f, rid, opts) => onField(f, () => answer(rid, 'cancelled', opts, () => {})),
+    approve: (f, rid, opts) => onField(f, () => approve(rid, opts, () => {})),
+    turnDown: (f, rid, opts) => onField(f, () => turnDown(rid, opts, () => {})),
+    markRead: async (team, ids) => { const u = {}; ids.forEach(id => { u[path.inboxItem(team, id) + '/read'] = true; }); if (ids.length) await window.dbUpdate(u).catch(() => {}); },
+    saveOff: (team, rec) => window.dbPut(path.unavail(team), rec),
+  };
+
   window.FieldSchedule = {
+    api,
     render, unreadCount, teamBookings, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, GC_COLUMNS,
-    _test: { crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
+    _test: { practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();

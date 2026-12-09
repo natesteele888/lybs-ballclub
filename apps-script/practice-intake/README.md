@@ -1,0 +1,83 @@
+# Practice requests by spreadsheet and email
+
+The board asked (Dec 8, 2026) for coaches to be able to book practice
+times however they're comfortable: the Practice Schedule page
+(`schedule.html`) on a phone or a computer, a row in a Google Sheet, or a
+plain email. This script handles the Sheet and the email. All four ways
+land in the same schedule and go through the same checks, because
+`Shared.js` is the page's own booking code (`js/field-schedule.js` and
+`js/schedule-intake.js`).
+
+Nothing here is running yet. It goes live only on Nathan's yes.
+
+## What coaches do
+
+- **Spreadsheet:** add a row to the "Request a practice" tab: team, a
+  weekday ("Tuesdays") or a date ("4/10"), start time, minutes, an
+  optional note. Within ten minutes the Status column says what was
+  booked, and what wasn't and why, with the open times that day.
+- **Email:** write to the practice address in plain words: "Tuesdays at
+  5:30 for 90 minutes", "Saturday 4/10 at 9am", "can't do Fridays",
+  "cancel 4/10". The reply lists what was booked, cancelled or not booked.
+  An email that starts with "Note:" goes to every coach on the field.
+- **Messages by email:** a coach with "Yes" under "Email me messages" on
+  the Coaches tab gets an email when another coach or the league sends
+  their team a note.
+
+Email from an address that isn't on the Coaches tab gets no reply. The
+script labels it "Practice schedule/For the coordinator" for a person to
+read.
+
+## Tabs
+
+| Tab | Columns |
+| --- | --- |
+| Request a practice | Your team, Day or date, Start time, Minutes, Note, Status, Done at |
+| Coaches | Team, Coach name, Email, Email me messages (Yes or No) |
+| Schedule | The next four weeks, rewritten every ten minutes; for reading only |
+
+Coaches' names and email addresses live only in the Sheet. Never copy
+them into this repository, which is public.
+
+## Going live (only after Nathan says yes)
+
+1. Signed in as the league account (info@), make a new Google Sheet, for
+   example "LYBS Practice Schedule". Share it only with the coaches who
+   will use it (edit access), so only they can add rows.
+2. In the Sheet: Extensions > Apps Script. Add `Code.js` and `Shared.js`
+   from this folder (as `Code.gs` and `Shared.gs`), and replace
+   `appsscript.json` (Project Settings > Show "appsscript.json").
+3. Project Settings > Script properties:
+   - `FIREBASE_DB_URL`: the league database address (the same value as
+     `FIREBASE_DB_URL` in `index.html`).
+   - `PRACTICE_ADDRESS`: the address coaches email. A separate alias of
+     info@ (for example a "practice@" address) is best. If it's info@
+     itself, the script only reads mail with "practice" in the subject.
+   - `SCHEDULE_LINK`: the Practice Schedule page, on a league link (not a
+     personal one).
+4. In the Firebase console for the league project, give info@ access
+   (Project settings > Users and permissions, role Editor), so the script
+   can write to the database. It writes as the league, so it checks every
+   request with the page's own rules before saving.
+5. Run `setUp` once from the editor and allow the permissions it asks
+   for. That makes the tabs, the two Gmail labels and the ten-minute
+   timer. Then run `run` once by hand and read the execution log.
+6. Fill in the Coaches tab.
+7. On `schedule.html`, set `SCHEDULE_CONFIG.email` to the practice address
+   and `SCHEDULE_CONFIG.sheetUrl` to the Sheet's link, so the sign-in
+   screen tells coaches about these ways in.
+
+To pause it, run `stopIt`.
+
+## Changing it
+
+`Shared.js` is built, not written by hand. After changing
+`js/field-schedule.js` or `js/schedule-intake.js`:
+
+```
+node scripts/build-practice-intake.cjs
+node tests/practice-intake.test.js
+```
+
+The test runs this script against stand-ins for Sheets, Gmail and the
+database, with made-up teams.
