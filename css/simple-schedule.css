@@ -595,3 +595,8 @@ textarea.ssInput { resize: vertical; }
 .ssEvHint { margin: 0 0 10px; }
 .ssPostStats .ssLikers { margin: 0; }
 .ssPostBar .ssLikeBtn { flex: 1; justify-content: center; text-align: center; }
+
+/* GameChanger export (board) */
+.ssExpH { font-size: 15px; margin: 16px 0 4px; }
+.ssExpBtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.ssExpBtns .ssBtn { flex: 0 1 auto; }

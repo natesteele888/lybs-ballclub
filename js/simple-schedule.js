@@ -723,7 +723,7 @@
       : (m && familiesOn() ? `<button class="ssPeople" data-roster><span class="ssFaces"><i>+</i></span><span class="ssPeopleText"><b>Invite your team</b><span>Share the team code</span></span><span class="ssChev" aria-hidden="true">›</span></button>` : '');
     const chips = m ? `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Book a time</button>${familiesOn() ? '<button class="ssChipBtn" data-roster>Invite</button>' : ''}${feedOn() ? '<button class="ssChipBtn" data-chatgo="team">Post an update</button>' : ''}<button class="ssChipBtn" data-chatgo="coaches">Message coaches</button>`
       : mt ? `<button class="ssChipBtn ssChipBtnOn" data-ics>Add to my calendar</button>${feedOn() ? '<button class="ssChipBtn" data-chatgo="team">Team updates</button>' : ''}<button class="ssChipBtn" data-tab="week">Field</button>`
-      : `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Field</button><button class="ssChipBtn" data-chatgo="coaches">Notes and swaps</button>`;
+      : `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Field</button><button class="ssChipBtn" data-chatgo="coaches">Notes and swaps</button>${who.isBoard ? '<button class="ssChipBtn" data-gomore="export">GameChanger export</button>' : ''}`;
     const post = mt && feedOn() ? Object.keys(posts || {}).map(id => posts[id]).filter(p => p && p.ok && (p.text || p.photo)).sort((a, b) => (b.ok || b.at || 0) - (a.ok || a.at || 0))[0] : null;
     const nextCard = next ? (() => {
       const dt = parse(next.date), when = soonWord(next.date, t);
@@ -773,6 +773,46 @@
     return seg + (which === 'feeds' ? boardFeedHtml() : which === 'team' ? newsHtml(mt, !!m) : msgsHtml(m, toAnswer, toOk));
   }
 
+  /* ---------- GameChanger export (board) ----------
+     Nathan, Dec 9: coaches build the schedule here, then it goes into
+     GameChanger once it's final. GameChanger's importer takes head-to-head
+     games only (org admins, web.gc.com); practices go in by hand or once
+     through the league's own browser, so they get their own list. Same
+     files as the Coaches app's Season export (js/field-schedule.js). */
+  let exportData = null;
+  async function loadExport() {
+    const ids = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
+    const states = await Promise.all(ids.map(id => id === view.fieldId ? st : A.loadField(id)));
+    const seasons = ids.map((id, i) => ({ fieldId: id, field: fields[id], state: states[i] }));
+    const teams = [];
+    seasons.forEach(({ state }) => Object.keys(state.teams || {}).forEach(id => { if (!teams.some(t => t.id === id)) teams.push({ id, name: (state.teams[id] || {}).name || id }); }));
+    exportData = { rows: T.seasonRows(seasons), teams, fieldNames: seasons.map(x => x.field.name) };
+  }
+  function exportHtml() {
+    if (!exportData) return '<section class="ssCard"><h2>GameChanger export</h2><p class="ssMuted">Getting every field’s schedule…</p></section>';
+    const r = exportData.rows, pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    const row = (attr, has) => `<div class="ssExpBtns"><button class="ssBtn" ${attr}="" ${has('') ? '' : 'disabled'}>All teams</button>${exportData.teams.map(t => `<button class="ssBtn ssBtnGhost" ${attr}="${esc(t.id)}" ${has(t.id) ? '' : 'disabled'}>${esc(t.name)}</button>`).join('')}</div>`;
+    const part = (id, k) => (id ? T.forTeam(r, id) : r)[k];
+    return `<section class="ssCard ssExport"><h2>GameChanger export</h2>
+      <p class="ssMuted">When the coaches’ schedule is final, download it here and bring it into GameChanger. It has every swap and change as it stands now: ${pl(r.games.length, 'game')} and ${pl(r.practices.length, 'practice')} on ${esc(exportData.fieldNames.join(', ') || 'no fields')}.</p>
+      <h3 class="ssExpH">1. Games</h3>
+      <p class="ssMuted ssSmall">On web.gc.com, open the Organization’s schedule, then Add Games and Import Teams’ Schedule from Spreadsheet. Org admins only, and every team has to be in the Organization first. Use the All teams file once, so no game goes in twice.</p>
+      ${row('data-gcgames', id => part(id, 'games').length > 0)}
+      ${r.skipped.length ? `<p class="ssMuted ssSmall">Left out because GameChanger won’t take a game with no opponent team: ${r.skipped.map(g => esc(`${dayShort(g.date)} ${T.fmtTime(g.start)} ${g.homeName}`)).join('; ')}.</p>` : ''}
+      <h3 class="ssExpH">2. Practices</h3>
+      <p class="ssMuted ssSmall">GameChanger’s import takes games only, so practices go onto each team’s schedule from this list: team, date, start, end and field.</p>
+      ${row('data-gcprac', id => part(id, 'practices').length > 0)}
+      <p class="ssMuted ssSmall">Check the first file against GameChanger’s own sample spreadsheet before the first import, since its date format isn’t on its help pages.</p></section>`;
+  }
+  function saveCsv(name, text) {
+    name = String(name).replace(/[^\w.-]+/g, '-');
+    if (window.__ssSaveFile) return window.__ssSaveFile(name, text);
+    const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
   /* ---------- More: the team's settings ---------- */
   // Nathan, Dec 9: not every setting open and stacked; a tile for each
   // ("bento cards"), and a tap opens that one on its own page.
@@ -785,6 +825,7 @@
     ways: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>',
     feed: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="M20 15l-5-5L5 20"/>',
     you: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    export: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
     look: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
   };
   function moreHtml(m) {
@@ -792,6 +833,7 @@
     const offDays = Object.keys(off.days || {}).filter(k => off.days[k]).map(Number);
     const team = coach ? (st.teams[m] || {}) : {};
     const pages = [
+      who.isBoard && { id: 'export', title: 'GameChanger export', sub: 'Once the schedule is final', hot: true, html: exportHtml },
       coach && { id: 'name', title: team.nick ? 'Team name' : 'Name your team', sub: team.nick || 'Not named yet', hot: !team.nick, html: () => teamNameHtml(m) },
       coach && familiesOn() && { id: 'code', title: 'Team code', sub: teamCode || 'None yet', html: () => `<section class="ssCard">
         <h2>Team code</h2>
@@ -1378,7 +1420,12 @@
       window.showToast(on ? 'Team feed is on for every team.' : 'Team feed is off.');
       await reload();
     }));
-    on('[data-morepage]', b => { view.morePage = b.dataset.morepage; draw(); window.scrollTo(0, 0); });
+    const openMore = id => { view.morePage = id; if (id === 'export') { exportData = null; loadExport().then(draw, () => { window.showToast('The schedule didn’t load. Try again.'); }); } draw(); window.scrollTo(0, 0); };
+    on('[data-morepage]', b => openMore(b.dataset.morepage));
+    on('[data-gomore]', b => { view.tab = 'more'; openMore(b.dataset.gomore); });
+    const expName = id => id ? (exportData.teams.find(t => t.id === id) || {}).name || id : 'all-teams';
+    on('[data-gcgames]', b => { const id = b.dataset.gcgames, r = exportData.rows; saveCsv(`gamechanger-games-${expName(id)}.csv`, T.gamesCsv(id ? T.forTeam(r, id).games : r.games)); });
+    on('[data-gcprac]', b => { const id = b.dataset.gcprac, r = exportData.rows; saveCsv(`practices-${expName(id)}.csv`, T.practicesCsv(id ? T.forTeam(r, id).practices : r.practices)); });
     on('[data-tab]', b => { view.tab = b.dataset.tab; view.morePage = ''; draw(); window.scrollTo(0, 0); if (view.tab === 'chat' && chatWhich() === 'coaches') markRead(); });
     on('[data-chatgo]', b => { view.tab = 'chat'; view.chat = b.dataset.chatgo; draw(); window.scrollTo(0, 0); if (chatWhich() === 'coaches') markRead(); });
     on('[data-goday]', b => { const d = b.dataset.goday; view.tab = 'week'; view.day = d; view.monday = T.mondayOf(d); draw(); window.scrollTo(0, 0); });
