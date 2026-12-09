@@ -45,6 +45,17 @@
   let fields = {}, st = null, inbox = {};
   let joins = [], teamCode = '', posts = {}; // the coach's join requests and team code; the team's updates
 
+  // On a phone the Schedule opens on one day at a time (a strip of the
+  // week's days on top), with a Week button for the whole grid. The
+  // choice is kept on the phone.
+  const MODE_KEY = 'lybsScheduleMode';
+  const savedMode = () => { try { return localStorage.getItem(MODE_KEY) === 'week' ? 'week' : 'day'; } catch (e) { return 'day'; } };
+  const ICONS = {
+    week: '<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
+    mine: '<path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"/>',
+    news: '<path d="M4 11v2a1 1 0 0 0 1 1h2l5 4V6L7 10H5a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
+    msgs: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  };
   const today = () => window.todayIso();
   const parse = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd, 12); };
   const dayLong = d => { const x = parse(d); return `${DAY_LONG[x.getDay()]}, ${MONTHS[x.getMonth()]} ${x.getDate()}`; };
@@ -371,6 +382,7 @@
     const badge = toAnswer.length + toOk.length + unread;
     const live = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
     const teamIds = Object.keys(st.teams);
+    const tabs = `${tabBtn('week', 'Schedule')}${myTeam() ? tabBtn('mine', 'My team', m ? joins.length : 0) : ''}${myTeam() ? tabBtn('news', 'Updates') : ''}${(m || who.isBoard) ? tabBtn('msgs', 'Messages', badge) : ''}`;
     app.innerHTML = `
       <header class="ssTop">
         <div class="ssTopRow">
@@ -381,15 +393,14 @@
         </div>
         ${live.length > 1 && (who.isBoard || !m) ? `<div class="ssFields">${live.map(id => `<button class="ssChip ${id === view.fieldId ? 'ssChipOn' : ''}" data-field="${esc(id)}">${esc(fields[id].name)}</button>`).join('')}</div>` : ''}
         ${who.isBoard ? `<label class="ssActAs">Booking for <select data-act-as><option value="">Pick a team</option>${teamIds.map(id => `<option value="${esc(id)}" ${id === view.actAs ? 'selected' : ''}>${esc(tname(id))}</option>`).join('')}</select></label>` : ''}
-        <nav class="ssTabs" role="tablist">
-          ${tabBtn('week', 'Schedule')}${myTeam() ? tabBtn('mine', 'My team', m ? joins.length : 0) : ''}${myTeam() ? tabBtn('news', 'Updates') : ''}${(m || who.isBoard) ? tabBtn('msgs', 'Messages', badge) : ''}
-        </nav>
+        <nav class="ssTabs ssTabsTop" role="tablist">${tabs}</nav>
       </header>
-      <main class="ssMain">${view.tab === 'mine' && myTeam() ? mineHtml(myTeam(), !!m) : view.tab === 'news' && myTeam() ? newsHtml(myTeam(), !!m) : view.tab === 'msgs' && (m || who.isBoard) ? msgsHtml(m, toAnswer, toOk) : weekHtml(m, toAnswer)}</main>`;
+      <main class="ssMain">${view.tab === 'mine' && myTeam() ? mineHtml(myTeam(), !!m) : view.tab === 'news' && myTeam() ? newsHtml(myTeam(), !!m) : view.tab === 'msgs' && (m || who.isBoard) ? msgsHtml(m, toAnswer, toOk) : weekHtml(m, toAnswer)}</main>
+      <nav class="ssTabs ssTabsBottom" aria-label="Sections">${tabs}</nav>`;
     wire();
   }
   function tabBtn(id, label, n) {
-    return `<button role="tab" class="ssTab ${view.tab === id ? 'ssTabOn' : ''}" aria-selected="${view.tab === id}" data-tab="${id}">${label}${n ? ` <span class="ssBadge">${n}</span>` : ''}</button>`;
+    return `<button role="tab" class="ssTab ${view.tab === id ? 'ssTabOn' : ''}" aria-selected="${view.tab === id}" data-tab="${id}"><svg class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg><span class="ssTabLabel">${label}${n ? ` <span class="ssBadge">${n}</span>` : ''}</span></button>`;
   }
 
   /* ---------- Schedule: the whole week on one row ----------
@@ -414,6 +425,18 @@
     const head = days.map(d => { const x = parse(d); return `<button class="ssGD ${d === t ? 'ssGToday' : ''} ${d === view.day ? 'ssGSel' : ''}" data-day="${d}" aria-label="${esc(dayLong(d))}"><span>${DAY_SHORT[x.getDay()]}</span><b>${x.getDate()}</b></button>`; }).join('');
     const rows = times.map(time => `<div class="ssGT">${esc(T.shortTime(time))}</div>` + days.map((d, i) => cellHtml(d, time, parts[i], m, t)).join('')).join('');
     const end = T.addDays(view.monday, 6);
+    const mode = view.mode || (view.mode = savedMode());
+    const strip = days.map((d, i) => {
+      const x = parse(d), p = parts[i];
+      let open = 0, mineN = 0, game = false;
+      p.blocks.map(b => b.start).concat(p.extra.map(e => e.time)).forEach(time => {
+        const sl = T.slotAt(st.slots, `${d}/${time}`), b = p.blocks.find(z => z.start === time);
+        if (sl) { if (mt && T.involves(sl, mt)) mineN++; if (sl.kind === 'game') game = true; }
+        else if (b && !p.closed && d >= t && (b.kinds || []).includes('practice')) open++;
+      });
+      const say = [dayLong(d), p.closed ? 'field closed' : `${open} open`, mineN ? (m ? 'your team is on' : `${tname(mt)} is on`) : '', game ? 'a game' : ''].filter(Boolean).join(', ');
+      return `<button class="ssSD ${d === t ? 'ssSDToday' : ''} ${d === view.day ? 'ssSDSel' : ''} ${d < t ? 'ssSDPast' : ''} ${p.closed ? 'ssSDClosed' : ''}" data-day="${d}" aria-label="${esc(say)}" aria-pressed="${d === view.day}"><span>${DAY_SHORT[x.getDay()]}</span><b>${x.getDate()}</b><i class="ssDots">${mineN ? '<em class="ssDotMine"></em>' : ''}${game ? '<em class="ssDotGame"></em>' : ''}${open ? '<em class="ssDotOpen"></em>' : ''}</i></button>`;
+    }).join('');
     const dp = parts[days.indexOf(view.day)];
     const detail = dp.blocks.map(b => rowHtml(view.day, b, T.slotAt(st.slots, `${view.day}/${b.start}`), dp.closed, m, t))
       .concat(dp.extra.map(x => rowHtml(view.day, { start: x.time, end: x.time, kinds: [] }, x, '', m, t)));
@@ -426,10 +449,15 @@
         <button class="ssArrow" data-week="1" aria-label="Next week">›</button>
       </div>
       ${mt ? `<p class="ssCount">${esc(tname(mt))}: ${mine}${cap && m ? ` of ${cap}` : ''} practice${mine === 1 && !(cap && m) ? '' : 's'} this week.</p>` : ''}
+      <div class="ssSeg" role="group" aria-label="Show"><button data-mode="day" class="${mode === 'day' ? 'ssSegOn' : ''}" aria-pressed="${mode === 'day'}">Day</button><button data-mode="week" class="${mode === 'week' ? 'ssSegOn' : ''}" aria-pressed="${mode === 'week'}">Week</button></div>
+      <div class="ssSched ${mode === 'week' ? 'ssModeWeek' : 'ssModeDay'}">
+      <div class="ssStrip">${strip}</div>
+      <div class="ssKey ssKeyStrip"><span class="ssKDOpen">Open time</span>${mt ? '<span class="ssKDMine">Your team</span>' : ''}<span class="ssKDGame">Game</span></div>
       ${times.length ? `<div class="ssGrid" role="grid"><div class="ssGCorner"></div>${head}${rows}</div>` : '<p class="ssHint">No field time this week.</p>'}
-      <div class="ssKey"><span class="ssKOpen">Open</span>${mt ? '<span class="ssKMine">Your team</span>' : ''}<span class="ssKTaken">Booked</span><span class="ssKGame">Game</span></div>
-      <section class="ssDay" id="ssDayDetail"><h3>${esc(dayLong(view.day))}${view.day === t ? ' <span class="ssNow">Today</span>' : ''}${dp.closed ? ` <span class="ssClosedTag">${esc(dp.closed)}</span>` : ''}</h3>
+      <div class="ssKey ssKeyGrid"><span class="ssKOpen">Open</span>${mt ? '<span class="ssKMine">Your team</span>' : ''}<span class="ssKTaken">Booked</span><span class="ssKGame">Game</span></div>
+      <section class="ssDay" id="ssDayDetail"><h3><button class="ssDStep" data-dstep="-1" aria-label="Day before">‹</button><span class="ssDayName">${esc(dayLong(view.day))}${view.day === t ? ' <span class="ssNow">Today</span>' : ''}${dp.closed ? ` <span class="ssClosedTag">${esc(dp.closed)}</span>` : ''}</span><button class="ssDStep" data-dstep="1" aria-label="Day after">›</button></h3>
         ${detail.length ? detail.join('') : `<p class="ssMuted">${view.day < s.seasonStart || view.day > s.seasonEnd ? 'Outside the season.' : 'No field time this day.'}</p>`}</section>
+      </div>
       ${usageHtml()}`;
   }
   // One square of the week: who has it, or Open.
@@ -740,6 +768,19 @@
     on('[data-week]', b => { view.monday = T.addDays(view.monday, 7 * Number(b.dataset.week)); draw(); });
     on('[data-thisweek]', () => { view.monday = T.mondayOf(today()); draw(); });
     on('[data-gotoweek]', b => { view.monday = b.dataset.gotoweek; draw(); window.scrollTo(0, 0); });
+    const stepDay = n => { view.day = T.addDays(view.day, n); if (!T.weekDates(view.monday).includes(view.day)) view.monday = T.mondayOf(view.day); draw(); };
+    on('[data-dstep]', b => stepDay(Number(b.dataset.dstep)));
+    on('[data-mode]', b => { view.mode = b.dataset.mode === 'week' ? 'week' : 'day'; try { localStorage.setItem(MODE_KEY, view.mode); } catch (e) {} draw(); });
+    // Swipe the day left or right on a phone for the next or previous day.
+    const dayBox = app.querySelector('.ssModeDay #ssDayDetail');
+    if (dayBox) {
+      let sx = 0, sy = 0;
+      dayBox.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      dayBox.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 60 && Math.abs(dy) < 40) stepDay(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    }
     on('[data-day]', b => { view.day = b.dataset.day; draw(); const el = app.querySelector('#ssDayDetail'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
     on('[data-book]', b => openBook(b.dataset.book));
     on('[data-mine]', b => openMine(b.dataset.mine));

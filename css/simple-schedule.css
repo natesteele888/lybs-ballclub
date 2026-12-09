@@ -106,8 +106,8 @@ textarea.ssInput { resize: vertical; }
 .ssKMine::before { background: var(--blue); }
 .ssKTaken::before { background: var(--taken); border-top: 3px solid #7E8284 !important; }
 .ssKGame::before { background: rgba(240,200,75,.4); border-color: var(--gold) !important; }
-@media (min-width: 760px) { .ssGrid { grid-template-columns: 4.2em repeat(7, minmax(0, 1fr)); gap: 5px; } .ssCell { min-height: 54px; font-size: .85rem; } .ssGT { font-size: .82rem; } }
-@media (max-width: 360px) { .ssGrid { gap: 2px; grid-template-columns: 2.5em repeat(7, minmax(0, 1fr)); } .ssCell { font-size: .62rem; } }
+@container ss (min-width: 760px) { .ssGrid { grid-template-columns: 4.2em repeat(7, minmax(0, 1fr)); gap: 5px; } .ssCell { min-height: 54px; font-size: .85rem; } .ssGT { font-size: .82rem; } }
+@container ss (max-width: 360px) { .ssGrid { gap: 2px; grid-template-columns: 2.5em repeat(7, minmax(0, 1fr)); } .ssCell { font-size: .62rem; } }
 
 /* Field use over the weeks */
 .ssUse { margin-top: 12px; }
@@ -137,7 +137,7 @@ textarea.ssInput { resize: vertical; }
 .ssRowTaken { background: var(--taken); border-left: 5px solid var(--team, #7E8284); }
 .ssRowClosed { background: var(--closed); border-left: 5px solid var(--danger); color: var(--danger); }
 .ssRowPast, .ssRowGameOnly { background: var(--taken); border-left: 5px solid var(--line); }
-@media (max-width: 380px) { .ssWhen { min-width: 6.4em; font-size: .88rem; } .ssRow .ssBtn { padding: 8px 12px; } }
+@container ss (max-width: 380px) { .ssWhen { min-width: 6.4em; font-size: .88rem; } .ssRow .ssBtn { padding: 8px 12px; } }
 
 /* Cards */
 .ssCard { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
@@ -191,3 +191,58 @@ textarea.ssInput { resize: vertical; }
 .ssLiveDot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--open-line); animation: ssPulse 2s ease-in-out infinite; }
 @keyframes ssPulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .ssLiveDot::before { animation: none; } }
+
+/* Phone layout. The page sizes itself by the width of #app (a container),
+   not the window, so a phone-sized frame shows it too. On a phone: one day
+   at a time with a strip of the week's days on top (a Week button brings
+   back the whole grid), arrows and a swipe for the next day, and the
+   sections in a bar along the bottom where a thumb reaches. */
+#app { container-type: inline-size; container-name: ss; }
+.ssStrip, .ssSeg, .ssTabsBottom, .ssDStep, .ssKeyStrip, .ssTabIcon { display: none; }
+.ssDayName { flex: 1; min-width: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ssSeg { margin: 0 auto 10px; width: max-content; background: var(--taken); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
+.ssSeg button { border: 0; background: none; border-radius: 9px; padding: 7px 22px; font-weight: 600; color: var(--muted); min-height: 38px; cursor: pointer; }
+.ssSeg .ssSegOn { background: var(--card); color: var(--blue); box-shadow: 0 1px 3px rgba(9,13,50,.15); }
+.ssStrip { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 6px; }
+.ssSD { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 6px 0 5px; min-height: 64px; display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer; }
+.ssSD span { font-size: .72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.ssSD b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.ssSDToday b { color: var(--blue); }
+.ssSDSel { background: var(--blue); border-color: var(--blue); }
+.ssSDSel span, .ssSDSel b { color: #fff; }
+.ssSDPast { opacity: .55; }
+.ssSDClosed { background: var(--closed); }
+.ssDots { display: flex; gap: 3px; height: 7px; font-style: normal; }
+.ssDots em { width: 7px; height: 7px; border-radius: 50%; display: block; }
+.ssDotMine { background: var(--blue); }
+.ssDotGame { background: var(--gold); }
+.ssDotOpen { background: var(--open-line); }
+.ssSDSel .ssDotMine { background: #fff; }
+.ssKeyStrip span::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 0; margin-right: 5px; vertical-align: 1px; }
+.ssKDOpen::before { background: var(--open-line); }
+.ssKDMine::before { background: var(--blue); }
+.ssKDGame::before { background: var(--gold); }
+.ssDStep { width: 40px; height: 40px; flex: none; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); font-size: 1.4rem; line-height: 1; cursor: pointer; align-items: center; justify-content: center; color: var(--text); }
+
+@container ss (max-width: 640px) {
+  .ssTop { padding: 8px 12px 0; padding-top: max(8px, env(safe-area-inset-top)); }
+  .ssTitle { font-size: 1rem; }
+  .ssTabsTop { display: none; }
+  .ssTabsBottom { display: flex; position: sticky; bottom: 0; z-index: 6; margin: 0; max-width: none; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -2px 10px rgba(9,13,50,.06); }
+  .ssTabsBottom .ssTab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-bottom: 0; border-top: 3px solid transparent; padding: 6px 2px 8px; min-height: 58px; font-size: .74rem; }
+  .ssTabsBottom .ssTabOn { border-top-color: var(--blue); border-bottom-color: transparent; }
+  .ssTabsBottom .ssTabIcon { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ssTabLabel { white-space: nowrap; }
+  .ssTabsBottom .ssBadge { font-size: .68rem; min-width: 17px; padding: 0 5px; }
+  .ssMain { padding: 12px 12px 20px; }
+  .ssSeg { display: flex; }
+  .ssModeDay .ssStrip { display: grid; }
+  .ssModeDay .ssKeyStrip { display: flex; }
+  .ssModeDay .ssGrid, .ssModeDay .ssKeyGrid { display: none; }
+  .ssModeDay .ssDStep { display: inline-flex; }
+  .ssModeDay .ssDay { padding: 12px 10px; }
+  .ssModeDay .ssDay h3 { flex-wrap: nowrap; font-size: 1.05rem; }
+  .ssModeDay .ssDayName { justify-content: center; text-align: center; }
+  .ssModeDay .ssRow { min-height: 62px; }
+  .ssUse tbody th { position: sticky; left: 0; background: var(--card); z-index: 1; }
+}
