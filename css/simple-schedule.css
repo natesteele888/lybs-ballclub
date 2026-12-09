@@ -74,9 +74,52 @@ textarea.ssInput { resize: vertical; }
 .ssCount { margin: 4px 0 12px; color: var(--muted); text-align: center; font-size: .95rem; }
 .ssHint { color: var(--muted); font-size: .9rem; text-align: center; margin: 14px 0; }
 
-/* The week: one card per day; side by side on a computer */
-.ssWeek { display: grid; gap: 10px; grid-template-columns: 1fr; }
-@media (min-width: 760px) { .ssWeek { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; } }
+/* The week on one row: seven columns, Monday to Sunday, one row per
+   start time. Fits a phone screen with short team names in the squares. */
+.ssGrid { display: grid; grid-template-columns: 2.9em repeat(7, minmax(0, 1fr)); gap: 3px; margin-bottom: 8px; }
+.ssGCorner { }
+.ssGD { border: 0; background: none; padding: 4px 0 6px; border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; line-height: 1.1; color: var(--muted); }
+.ssGD span { font-size: .72rem; text-transform: uppercase; letter-spacing: .02em; }
+.ssGD b { font-size: 1.05rem; color: var(--text); }
+.ssGToday b { background: var(--blue); color: #fff; border-radius: 999px; min-width: 1.7em; padding: 1px 4px; }
+.ssGSel { background: var(--mine); }
+.ssGT { font-size: .7rem; font-weight: 700; color: var(--muted); text-align: right; padding-right: 3px; align-self: center; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.ssCell { min-height: 46px; border-radius: 8px; border: 1px solid transparent; padding: 3px 1px; font-size: .7rem; line-height: 1.1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow: hidden; cursor: pointer; }
+.ssCell span { font-weight: 700; overflow-wrap: anywhere; }
+.ssCell small { font-size: .62rem; opacity: .8; }
+.ssCell i { font-style: normal; opacity: .7; padding: 0 1px; font-weight: 500; }
+.ssCellNone { background: none; cursor: default; }
+.ssCellOpen { background: var(--open); border-color: var(--open-line); color: var(--text); }
+.ssCellOpen small { font-size: .9rem; font-weight: 700; color: var(--open-line); opacity: 1; }
+.ssCellNo { background: var(--taken); border-color: var(--line); color: var(--muted); }
+.ssCellTaken { background: var(--taken); border-color: var(--line); border-top: 4px solid var(--team, #7E8284); color: var(--text); }
+.ssCellMine { background: var(--blue); border-color: var(--blue); color: #fff; }
+.ssCellMine.ssCellGame { background: var(--gold); border-color: var(--gold); color: #1d1600; }
+.ssCellGame { background: rgba(240,200,75,.18); border-color: var(--gold); border-top: 4px solid var(--team, var(--gold)); color: var(--text); }
+.ssCellClosed { background: var(--closed); color: var(--danger); }
+.ssCellGameOnly { background: var(--taken); color: var(--muted); border: 1px dashed var(--line); }
+.ssCellPast { opacity: .45; }
+.ssCellOpenPast { background: var(--taken); }
+.ssKey { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; font-size: .78rem; color: var(--muted); margin: 2px 0 12px; }
+.ssKey span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -2px; margin-right: 5px; border: 1px solid var(--line); }
+.ssKOpen::before { background: var(--open); border-color: var(--open-line) !important; }
+.ssKMine::before { background: var(--blue); }
+.ssKTaken::before { background: var(--taken); border-top: 3px solid #7E8284 !important; }
+.ssKGame::before { background: rgba(240,200,75,.4); border-color: var(--gold) !important; }
+@media (min-width: 760px) { .ssGrid { grid-template-columns: 4.2em repeat(7, minmax(0, 1fr)); gap: 5px; } .ssCell { min-height: 54px; font-size: .85rem; } .ssGT { font-size: .82rem; } }
+@media (max-width: 360px) { .ssGrid { gap: 2px; grid-template-columns: 2.5em repeat(7, minmax(0, 1fr)); } .ssCell { font-size: .62rem; } }
+
+/* Field use over the weeks */
+.ssUse { margin-top: 12px; }
+.ssUseWrap { overflow-x: auto; }
+.ssUse table { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.ssUse th, .ssUse td { padding: 7px 4px; text-align: center; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ssUse thead th { font-size: .75rem; color: var(--muted); border-bottom: 3px solid var(--team, var(--line)); }
+.ssUse tbody th { text-align: left; }
+.ssUseOn { background: var(--mine); }
+.ssUseMe { font-weight: 800; color: var(--blue); }
+.ssUseOpen { color: var(--open-line); font-weight: 700; }
+
 .ssDay { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
 .ssDay h3 { font-size: 1rem; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .ssToday { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue) inset; }
@@ -127,3 +170,24 @@ textarea.ssInput { resize: vertical; }
 .toast { background: var(--navy); color: #fff; padding: 12px 16px; border-radius: 12px; max-width: 520px; opacity: 0; transform: translateY(10px); transition: all .25s; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
 .toastError { background: var(--danger); }
 .toastShow { opacity: 1; transform: none; }
+
+/* Joining with a team code */
+.ssSignIn .ssCodeInput, .ssCodeInput { font-size: 1.6rem; letter-spacing: .25em; text-transform: uppercase; font-weight: 700; text-align: center; }
+.ssSmall { font-size: .85rem; margin: 4px 0 12px; }
+.ssSignIn .ssMuted { color: var(--muted); }
+.ssCodeShow { letter-spacing: .15em; }
+.ssMore { margin-top: 22px; text-align: left; border-top: 1px solid var(--line); padding-top: 12px; }
+.ssMore summary { cursor: pointer; color: var(--blue); font-weight: 600; text-align: center; padding: 8px 0; }
+.ssMore .ssOther { margin-top: 18px; }
+.ssOr { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .85rem; margin: 10px 0; }
+.ssOr::before, .ssOr::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.ssRels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ssRel { min-height: 52px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); font-weight: 700; font-size: 1.05rem; cursor: pointer; }
+.ssRelOn { border-color: var(--blue); background: var(--mine); color: var(--blue); box-shadow: 0 0 0 1px var(--blue) inset; }
+.ssBigCode { font-size: 2.2rem; font-weight: 800; letter-spacing: .22em; text-align: center; padding: 10px; border: 2px dashed var(--blue); border-radius: 14px; margin: 4px 0 10px; color: var(--blue); }
+.ssBtnRow { display: flex; gap: 8px; flex-wrap: wrap; }
+.ssBtnRow .ssBtn { flex: 1; }
+.ssLiveDot { display: inline-flex; align-items: center; gap: 4px; font-size: .72rem; color: var(--open-line); font-weight: 700; }
+.ssLiveDot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--open-line); animation: ssPulse 2s ease-in-out infinite; }
+@keyframes ssPulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .ssLiveDot::before { animation: none; } }

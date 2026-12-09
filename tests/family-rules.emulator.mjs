@@ -69,6 +69,15 @@ await ok('now the family reads the team', assertSucceeds(get(ref(fam, `teams/${A
 await ok('an approved family cannot ask again', assertFails(set(ref(fam, `joinRequests/${A}/famU`), reqRec(CODE, 'pat@example.com'))));
 await ok('the coach cannot let in someone who never asked', assertFails(set(ref(coachA, `access/${A}/nobody`), 'parent')));
 
+// Team Schedule page (Dec 9): a request says who they are to the team,
+// and a coach who asks as a coach can be let in as a coach.
+const asst = google('asstU', 'jo@example.com');
+await ok('a request can say Player, Parent, Family or Coach', assertSucceeds(set(ref(asst, `joinRequests/${A}/asstU`), Object.assign(reqRec(CODE, 'jo@example.com'), { rel: 'coach' }))));
+await ok('any other relationship is refused', assertFails(set(ref(asst, `joinRequests/${A}/asstU/rel`), 'owner')));
+await ok('another team\'s coach cannot make them a coach', assertFails(update(ref(coachB), { [`access/${A}/asstU`]: 'coach', [`joinRequests/${A}/asstU`]: null })));
+await ok('the coach lets an assistant coach in as a coach', assertSucceeds(update(ref(gateA), { [`access/${A}/asstU`]: 'coach', [`joinRequests/${A}/asstU`]: null })));
+await ok('the new coach reads the waiting list', assertSucceeds(get(ref(asst, `joinRequests/${A}`))));
+
 await ok('a second family asks', assertSucceeds(set(ref(fam2, `joinRequests/${A}/fam2`), reqRec(CODE, 'lee@example.com'))));
 await ok('the coach says not now, with a reason', assertSucceeds(set(ref(coachA, `joinRequests/${A}/fam2`), Object.assign(reqRec(CODE, 'lee@example.com'), { st: 'declined', why: 'Wrong team', by: 'Coach A' }))));
 await ok('the coach cannot sneak in extra fields', assertFails(set(ref(coachA, `joinRequests/${A}/fam2/extra`), 'x')));

@@ -3,11 +3,15 @@
 
    The board asked (Dec 8, 2026) for scheduling only: a handful of coaches
    booking practice time on a shared field and talking to each other,
-   usable by anyone, whatever their comfort with apps. So this page has
-   three things and nothing else:
-     Schedule  -- the field's week, day by day. Tap Open to book.
-     My team   -- what you've booked, nights you can't coach, your calendar.
-     Messages  -- answer a swap request, send a note to another coach.
+   usable by anyone, whatever their comfort with apps. Then (Dec 9) the
+   whole team: players and families see the same schedule. So:
+     Schedule  -- the field's week on one row, Monday to Sunday. A coach
+                  taps Open to book. Below it, field use over the weeks.
+     My team   -- the team's calendar. A coach also lets people join,
+                  hands out the team code and marks nights off.
+     Updates   -- the coach's posts to the team and its schedule changes.
+     Messages  -- coaches only: swaps and notes to other coaches.
+   A change anyone makes shows up on everyone's open page (see Live).
 
    It is the same schedule as the Coaches app's Field Time tab (the
    fieldSched/ data, js/field-schedule.js's checks and writes, the same
@@ -15,8 +19,11 @@
    rather email or use the league's spreadsheet lands in the same place
    (js/schedule-intake.js and apps-script/practice-intake/).
 
-   Sign-in: the team's coach code (the same one the Coaches app uses), or
-   Google for board members and invited coaches.
+   Sign-in: a team code from the coach plus an emailed sign-in link or
+   Google, choosing Coach, Player, Parent or Family; the coach lets them
+   in (joinCodes/, joinRequests/, access/, the same records as
+   js/family-join.js). Coaches can still use their team's coach code,
+   and the board signs in with Google.
 
    window.SCHEDULE_CONFIG (optional, set in schedule.html):
      email     -- the address coaches can email practice requests to
@@ -36,6 +43,7 @@
   let who = null;   // {teamId, isCoach, isBoard, name, kind}
   let view = { tab: 'week', monday: null, fieldId: '', actAs: '' };
   let fields = {}, st = null, inbox = {};
+  let joins = [], teamCode = '', posts = {}; // the coach's join requests and team code; the team's updates
 
   const today = () => window.todayIso();
   const parse = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd, 12); };
@@ -48,31 +56,112 @@
   const opts = () => ({ name: who.name || '', isBoard: who.isBoard, teamId: who.teamId });
   // The team this person books for: their own, or the one the board picked.
   const me = () => (who.isBoard && view.actAs && st.teams[view.actAs]) ? view.actAs : (who.isCoach && st && st.teams[who.teamId] ? who.teamId : '');
+  // The team whose times are highlighted: the coach's, or a player's or family's.
+  const myTeam = () => me() || (who.isFamily && st && st.teams[who.teamId] ? who.teamId : '');
 
-  /* ---------- Sign in ---------- */
+  /* ---------- Sign in ----------
+     Players and families join the way SportsYou does it: the coach hands
+     out a six-letter team code, you enter it here, sign in with your email
+     (a link we email you, no password) or Google, say who you are to the
+     team (Coach, Player, Parent or Family), and the team's coach lets you
+     in. Coaches can still use their team's coach code. */
+  const JOIN_KEY = 'lybsScheduleJoin';
+  const CODE_OK = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
+  const RELS = [['coach', 'Coach'], ['player', 'Player'], ['parent', 'Parent'], ['family', 'Family']];
+  const relWord = r => (RELS.find(x => x[0] === r) || [0, 'Family'])[1];
+  const cleanCode = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const pendingCode = () => { try { return localStorage.getItem(JOIN_KEY) || ''; } catch (e) { return ''; } };
+  const keepCode = c => { try { if (c) localStorage.setItem(JOIN_KEY, c); else localStorage.removeItem(JOIN_KEY); } catch (e) {} };
+  let waitTimer = null;
+  function screen(html) { clearTimeout(waitTimer); app.innerHTML = `<main class="ssSignIn"><img src="assets/images/lybs-icon.png" alt="" class="ssCrest" width="72" height="72">${html}</main>`; }
   function signInScreen(msg) {
-    const c = CFG();
-    app.innerHTML = `
-      <main class="ssSignIn">
-        <img src="assets/images/lybs-icon.png" alt="" class="ssCrest" width="72" height="72">
-        <h1>Practice Schedule</h1>
-        <p class="ssLead">Book practice time on LYBS fields and see who has the field.</p>
-        <label class="ssLabel" for="ssCode">Your team’s coach code</label>
-        <input id="ssCode" class="ssInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Coach code">
-        <button class="ssBtn ssBtnBig" data-go-code>Open my schedule</button>
+    screen(`
+        <h1>Team Schedule</h1>
+        <p class="ssLead">Practices, games and team updates for LYBS teams.</p>
+        <label class="ssLabel" for="ssJoin">Team code</label>
+        <input id="ssJoin" class="ssInput ssCodeInput" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="ABC234" value="${esc(pendingCode())}">
+        <p class="ssMuted ssSmall">Your coach gives every player and family this six-letter code.</p>
+        <button class="ssBtn ssBtnBig" data-go-join>Continue</button>
         <p class="ssErr" role="alert">${esc(msg || '')}</p>
-        <button class="ssLink" data-go-google>League board or invited coach? Sign in with Google</button>
-        <div class="ssCard ssOther">
-          <h2>Not an app person?</h2>
-          <p>You can send practice times another way. They land in the same schedule.</p>
-          ${otherWaysHtml(c)}
-        </div>
-      </main>`;
-    const input = app.querySelector('#ssCode');
-    const go = () => tryCode(input.value);
-    app.querySelector('[data-go-code]').addEventListener('click', go);
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+        <button class="ssLink" data-go-account>Already on a team? Sign in</button>
+        <details class="ssMore"><summary>Coaches and the league board</summary>
+          <label class="ssLabel" for="ssCode">Your team’s coach code</label>
+          <input id="ssCode" class="ssInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Coach code">
+          <button class="ssBtn ssWide" data-go-code>Open my team’s schedule</button>
+          <button class="ssLink" data-go-google>League board: sign in with Google</button>
+          <div class="ssOther"><h2>Not an app person?</h2><p>Coaches can send practice times another way. They land in the same schedule.</p>${otherWaysHtml(CFG())}</div>
+        </details>`);
+    const join = app.querySelector('#ssJoin'), code = app.querySelector('#ssCode');
+    const goJoin = () => {
+      const c = cleanCode(join.value);
+      if (!CODE_OK.test(c)) return signInScreen(c ? 'That doesn’t look like a team code. It’s six letters and numbers, like ABC234.' : 'Type your team code.');
+      keepCode(c); accountScreen(c);
+    };
+    app.querySelector('[data-go-join]').addEventListener('click', goJoin);
+    join.addEventListener('keydown', e => { if (e.key === 'Enter') goJoin(); });
+    app.querySelector('[data-go-account]').addEventListener('click', () => { keepCode(''); accountScreen(''); });
+    app.querySelector('[data-go-code]').addEventListener('click', () => tryCode(code.value));
+    code.addEventListener('keydown', e => { if (e.key === 'Enter') tryCode(code.value); });
     app.querySelector('[data-go-google]').addEventListener('click', tryGoogle);
+  }
+  // Step 2: sign in, by an emailed link or Google.
+  function accountScreen(c, msg) {
+    screen(`
+        <h1>${c ? 'Sign in to join' : 'Sign in'}</h1>
+        ${c ? `<p class="ssLead">Team code <b class="ssCodeShow">${esc(c)}</b></p>` : '<p class="ssLead">Use the email you joined your team with.</p>'}
+        <label class="ssLabel" for="ssEmail">Your email</label>
+        <input id="ssEmail" class="ssInput" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+        <button class="ssBtn ssBtnBig" data-email-link>Email me a sign-in link</button>
+        <p class="ssMuted ssSmall">No password. Open the link we send on this phone and you’re in.</p>
+        <p class="ssErr" role="alert">${esc(msg || '')}</p>
+        <div class="ssOr"><span>or</span></div>
+        <button class="ssBtn ssBtnGhost ssWide" data-go-google>Continue with Google</button>
+        <button class="ssLink" data-back>Back</button>`);
+    const email = app.querySelector('#ssEmail');
+    const send = async () => {
+      const e = email.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return accountScreen(c, 'Type your email address.');
+      if (!window.googleAuth || !window.googleAuth.sendEmailLink) return accountScreen(c, 'Email sign-in isn’t available here. Try Google.');
+      const btn = app.querySelector('[data-email-link]'); btn.disabled = true; btn.textContent = 'Sending…';
+      const back = location.origin + location.pathname + (c ? `?join=${c}` : '');
+      try { await window.googleAuth.sendEmailLink(e, back); } catch (err) { return accountScreen(c, 'That didn’t send. Check the address and try again.'); }
+      sentScreen(c, e);
+    };
+    app.querySelector('[data-email-link]').addEventListener('click', send);
+    email.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+    app.querySelector('[data-go-google]').addEventListener('click', tryGoogle);
+    app.querySelector('[data-back]').addEventListener('click', () => signInScreen());
+    email.focus();
+  }
+  function sentScreen(c, email) {
+    screen(`
+        <h1>Check your email</h1>
+        <p class="ssLead">We sent a sign-in link to <b>${esc(email)}</b>. Open it on this phone to finish.</p>
+        <p class="ssMuted ssSmall">Don’t see it in a minute? Look in spam, or send it again.</p>
+        <button class="ssBtn ssBtnGhost ssWide" data-again>Send it again</button>
+        <button class="ssLink" data-back>Use a different email</button>`);
+    app.querySelector('[data-again]').addEventListener('click', async () => { try { await window.googleAuth.sendEmailLink(email, location.origin + location.pathname + (c ? `?join=${c}` : '')); window.showToast('Sent again.', 'info'); } catch (e) { window.showToast('That didn’t send.'); } });
+    app.querySelector('[data-back]').addEventListener('click', () => accountScreen(c));
+  }
+  // The emailed link brings them back here.
+  async function finishEmailLink(typed) {
+    const href = location.href;
+    const fromUrl = cleanCode(new URLSearchParams(location.search).get('join'));
+    if (CODE_OK.test(fromUrl)) keepCode(fromUrl);
+    const email = typed || window.googleAuth.savedEmail();
+    if (!email) {
+      screen(`<h1>One more step</h1><p class="ssLead">Type the email you asked for the link with.</p>
+        <label class="ssLabel" for="ssEmail">Your email</label><input id="ssEmail" class="ssInput" type="email" autocomplete="email">
+        <button class="ssBtn ssBtnBig" data-finish>Sign in</button>`);
+      const go = () => finishEmailLink(app.querySelector('#ssEmail').value.trim());
+      app.querySelector('[data-finish]').addEventListener('click', go);
+      return;
+    }
+    let user;
+    try { user = await window.googleAuth.finishEmailLink(href, email); }
+    catch (e) { return accountScreen(pendingCode(), 'That sign-in link didn’t work. It may be old or already used. Send a new one.'); }
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    await fromAccount(user);
   }
   function otherWaysHtml(c) {
     return `<ul class="ssWays">
@@ -89,7 +178,7 @@
     if (!typed) return signInScreen('Type your coach code.');
     if (!window.crypto || !window.crypto.subtle) return signInScreen('This browser can’t check the code. Try another browser.');
     const match = window.TEAM_REGISTRY.codeHashes[await sha256Hex(typed)];
-    if (!match || match.role !== 'coach') return signInScreen(match ? 'That’s a family code. This page needs the coach code.' : 'That code didn’t work. Check it and try again.');
+    if (!match || match.role !== 'coach') return signInScreen(match ? 'That’s a family code. Families use the team code from the coach.' : 'That coach code didn’t work. Check it and try again.');
     try { await window.signInWithGate(match.teamId, 'coach', typed); } catch (e) { return signInScreen('Couldn’t check that code right now. Check your connection and try again.'); }
     try { localStorage.setItem(SESSION_KEY, JSON.stringify({ kind: 'coach', teamId: match.teamId })); } catch (e) {}
     who = { teamId: match.teamId, isCoach: true, isBoard: false, name: 'Coach', kind: 'coach' };
@@ -99,23 +188,131 @@
     if (!window.googleAuth) return signInScreen('Google sign-in isn’t available here.');
     try {
       const user = await window.googleAuth.signIn();
-      if (user) await fromGoogle(user);
+      if (user) await fromAccount(user);
     } catch (e) { signInScreen('Google sign-in didn’t finish.'); }
   }
-  async function fromGoogle(user) {
+  // Every team on any field, with its name, plus the Coaches app's teams.
+  async function allTeams(token) {
+    const out = {};
+    Object.keys((window.TEAM_REGISTRY && window.TEAM_REGISTRY.teams) || {}).forEach(id => { out[id] = window.TEAM_REGISTRY.teams[id].name || id; });
+    try {
+      const fs = await A.loadFields();
+      const lists = await Promise.all(Object.keys(fs || {}).map(f => window.dbGet(T.path.teams(f), token).catch(() => null)));
+      lists.forEach(l => Object.keys(l || {}).forEach(id => { out[id] = (l[id] && l[id].name) || out[id] || id; }));
+    } catch (e) {}
+    return out;
+  }
+  // Signed in with an account (emailed link or Google): who are they here?
+  async function fromAccount(user) {
     window.__activeAuthMode = 'google';
+    // Remember the sign-in, so someone waiting to be let in comes straight back.
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ kind: 'account' })); } catch (e) {}
+    app.innerHTML = '<div class="ssLoading">Signing you in…</div>';
     const token = await window.googleAuth.getIdToken();
-    const ids = Object.keys((window.TEAM_REGISTRY && window.TEAM_REGISTRY.teams) || {});
+    const teams = await allTeams(token), ids = Object.keys(teams);
     const [isBoard, ...roles] = await Promise.all([window.dbGet(window.boardMemberPath(user.uid), token).catch(() => null)].concat(ids.map(id => window.dbGet(window.accessPath(id, user.uid), token).catch(() => null))));
-    const coachOf = ids.filter((id, i) => roles[i] === 'coach');
-    if (!isBoard && !coachOf.length) { window.googleAuth.signOut(); window.__activeAuthMode = ''; return signInScreen('That Google account isn’t a coach or board member yet. Use your team’s coach code instead.'); }
-    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ kind: 'google' })); } catch (e) {}
-    who = { teamId: coachOf[0] || '', isCoach: !!coachOf.length, isBoard: !!isBoard, name: user.name || '', kind: 'google' };
+    const coachOf = ids.filter((id, i) => roles[i] === 'coach'), famOf = ids.filter((id, i) => roles[i] === 'parent');
+    const code = pendingCode();
+    let joinTeam = '';
+    if (code) {
+      joinTeam = await window.dbGet(`joinCodes/${code}`, token).catch(() => null) || '';
+      if (!joinTeam) { keepCode(''); if (!isBoard && !coachOf.length && !famOf.length) return codeAgainScreen(user, 'That team code didn’t work. Check it with your coach.'); }
+      else if (coachOf.includes(joinTeam) || famOf.includes(joinTeam)) { keepCode(''); joinTeam = ''; }
+    }
+    if (joinTeam) return joinFlow(user, token, joinTeam, code, teams[joinTeam] || joinTeam);
+    if (!isBoard && !coachOf.length && !famOf.length) {
+      // Asked to join already? Show where that stands.
+      const reqs = await Promise.all(ids.map(id => window.dbGet(`joinRequests/${id}/${user.uid}`, token).catch(() => null)));
+      const i = reqs.findIndex(r => r && r.st);
+      if (i >= 0) return reqs[i].st === 'pending' ? waitScreen(user, ids[i], teams[ids[i]], reqs[i]) : declinedScreen(user, teams[ids[i]], reqs[i]);
+      return codeAgainScreen(user, '');
+    }
+    const teamId = coachOf[0] || famOf[0] || '';
+    who = { teamId, isCoach: !!coachOf.length, isFamily: !coachOf.length && !!famOf.length, isBoard: !!isBoard, name: user.name || '', email: user.email || '', uid: user.uid, kind: 'account', teams: coachOf.concat(famOf) };
     start();
   }
+  function codeAgainScreen(user, msg) {
+    screen(`
+        <h1>Enter your team code</h1>
+        <p class="ssLead">You’re signed in as <b>${esc(user.email || user.name || '')}</b>. Type the code your coach gave you to join the team.</p>
+        <label class="ssLabel" for="ssJoin">Team code</label>
+        <input id="ssJoin" class="ssInput ssCodeInput" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="ABC234">
+        <button class="ssBtn ssBtnBig" data-go-join>Continue</button>
+        <p class="ssErr" role="alert">${esc(msg || '')}</p>
+        <button class="ssLink" data-signout>Sign out</button>`);
+    const join = app.querySelector('#ssJoin');
+    const go = () => { const c = cleanCode(join.value); if (!CODE_OK.test(c)) return codeAgainScreen(user, 'It’s six letters and numbers, like ABC234.'); keepCode(c); fromAccount(user); };
+    app.querySelector('[data-go-join]').addEventListener('click', go);
+    join.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    app.querySelector('[data-signout]').addEventListener('click', signOut);
+  }
+  // Step 3: who are you to the team?
+  async function joinFlow(user, token, teamId, code, teamName) {
+    const mine = await window.dbGet(`joinRequests/${teamId}/${user.uid}`, token).catch(() => null);
+    if (mine && mine.st === 'pending') return waitScreen(user, teamId, teamName, mine);
+    if (mine && mine.st === 'declined') return declinedScreen(user, teamName, mine);
+    let rel = '';
+    screen(`
+        <h1>Join ${esc(teamName)}</h1>
+        <p class="ssLead">Signed in as <b>${esc(user.email || '')}</b></p>
+        <p class="ssLabel">I’m on the team as a</p>
+        <div class="ssRels" role="radiogroup">${RELS.map(([k, w]) => `<button class="ssRel" role="radio" aria-checked="false" data-rel="${k}">${w}</button>`).join('')}</div>
+        <label class="ssLabel" for="ssName">Your name</label>
+        <input id="ssName" class="ssInput" autocomplete="name" maxlength="60" value="${esc(user.name && user.name !== user.email ? user.name : '')}">
+        <div data-player-wrap hidden><label class="ssLabel" for="ssPlayer">Player’s first name</label>
+        <input id="ssPlayer" class="ssInput" autocomplete="off" maxlength="60" placeholder="So the coach knows who you’re with"></div>
+        <button class="ssBtn ssBtnBig" data-join-send>Ask to join</button>
+        <p class="ssErr" role="alert"></p>
+        <p class="ssMuted ssSmall">The team’s coach lets you in. Then you’ll see the schedule, the team’s calendar and updates.</p>
+        <button class="ssLink" data-signout>Not you? Sign out</button>`);
+    app.querySelectorAll('[data-rel]').forEach(b => b.addEventListener('click', () => {
+      rel = b.dataset.rel;
+      app.querySelectorAll('[data-rel]').forEach(x => { x.classList.toggle('ssRelOn', x === b); x.setAttribute('aria-checked', x === b); });
+      app.querySelector('[data-player-wrap]').hidden = !(rel === 'parent' || rel === 'family');
+    }));
+    app.querySelector('[data-signout]').addEventListener('click', signOut);
+    app.querySelector('[data-join-send]').addEventListener('click', async e => {
+      const err = app.querySelector('.ssErr'), name = app.querySelector('#ssName').value.trim(), player = app.querySelector('#ssPlayer').value.trim();
+      if (!rel) { err.textContent = 'Tap Coach, Player, Parent or Family.'; return; }
+      if (!name) { err.textContent = 'Type your name so the coach knows who’s asking.'; return; }
+      const rec = { name: name.slice(0, 60), email: String(user.email || '').slice(0, 120), code, st: 'pending', at: Date.now(), rel };
+      if (player && (rel === 'parent' || rel === 'family')) rec.player = player.slice(0, 60);
+      e.target.disabled = true;
+      try { await window.dbPut(`joinRequests/${teamId}/${user.uid}`, rec, token); }
+      catch (x) { e.target.disabled = false; err.textContent = 'That didn’t go through. Check your connection and try again.'; return; }
+      keepCode('');
+      waitScreen(user, teamId, teamName, rec);
+    });
+  }
+  function waitScreen(user, teamId, teamName, rec) {
+    screen(`
+        <h1>Almost in</h1>
+        <p class="ssLead">You asked to join <b>${esc(teamName || teamId)}</b> as a ${esc(relWord(rec.rel).toLowerCase())}. The coach lets you in, and this page opens your team’s schedule as soon as they do.</p>
+        <button class="ssBtn ssBtnBig" data-again>Check again</button>
+        <button class="ssLink" data-signout>Sign out</button>`);
+    app.querySelector('[data-again]').addEventListener('click', () => fromAccount(user));
+    app.querySelector('[data-signout]').addEventListener('click', signOut);
+    // Look every 20 seconds while this screen is up.
+    const look = async () => {
+      if (!app.querySelector('[data-again]')) return;
+      const got = await window.dbGet(window.accessPath(teamId, user.uid)).catch(() => null);
+      if (got) return fromAccount(user);
+      waitTimer = setTimeout(look, 20000);
+    };
+    clearTimeout(waitTimer); waitTimer = setTimeout(look, 20000);
+  }
+  function declinedScreen(user, teamName, rec) {
+    screen(`
+        <h1>Not let in yet</h1>
+        <p class="ssLead">The coach of ${esc(teamName || 'the team')} didn’t let this account in${rec.why ? `: “${esc(rec.why)}”` : '.'} Talk to the coach, or try a different email.</p>
+        <button class="ssBtn ssBtnGhost ssWide" data-signout>Sign out</button>`);
+    app.querySelector('[data-signout]').addEventListener('click', signOut);
+  }
   function signOut() {
+    liveStop();
     try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
-    if (who && who.kind === 'google' && window.googleAuth) window.googleAuth.signOut();
+    if (who && who.kind !== 'coach' && window.googleAuth) window.googleAuth.signOut();
+    else if (!who && window.googleAuth) { try { window.googleAuth.signOut(); } catch (e) {} }
     if (window.signOutOfGate) window.signOutOfGate();
     who = null; st = null; view = { tab: 'week', monday: null, fieldId: '', actAs: '' };
     signInScreen();
@@ -144,13 +341,24 @@
   }
   async function reload() {
     st = await A.loadField(view.fieldId);
-    const m = me();
-    inbox = m ? await A.loadInbox(m) : {};
+    const m = me(), mt = myTeam();
+    const got = await Promise.all([
+      m ? A.loadInbox(m) : {},
+      m ? window.dbGet(`joinRequests/${m}`).catch(() => null) : null,
+      m ? window.dbGet(`joinCodesByTeam/${m}`).catch(() => null) : null,
+      mt ? window.dbGet(`teamFeed/${mt}/posts`).catch(() => null) : null,
+    ]);
+    inbox = got[0] || {};
+    joins = Object.keys(got[1] || {}).map(uid => Object.assign({ uid }, got[1][uid])).filter(r => r.st === 'pending').sort((a, b) => (a.at || 0) - (b.at || 0));
+    teamCode = got[2] || '';
+    posts = got[3] || {};
     if (!view.monday) {
       const s = st.settings, t = today();
       view.monday = T.mondayOf(t < s.seasonStart ? s.seasonStart : (t > s.seasonEnd ? s.seasonEnd : t));
     }
+    if (!view.tab || (view.tab === 'msgs' && !m && !who.isBoard) || ((view.tab === 'mine' || view.tab === 'news') && !mt)) view.tab = 'week';
     draw();
+    liveStart();
   }
 
   function draw() {
@@ -166,37 +374,48 @@
       <header class="ssTop">
         <div class="ssTopRow">
           <img src="assets/images/lybs-icon.png" alt="" width="36" height="36">
-          <div class="ssTopText"><div class="ssTitle">Practice Schedule</div>
-            <div class="ssSub">${m ? `${esc(tname(m))} · ` : (who.isBoard ? 'League board · ' : '')}${esc(fields[view.fieldId] ? fields[view.fieldId].name : '')}</div></div>
+          <div class="ssTopText"><div class="ssTitle">Team Schedule</div>
+            <div class="ssSub">${myTeam() ? `${esc(tname(myTeam()))} · ` : (who.isBoard ? 'League board · ' : '')}${esc(fields[view.fieldId] ? fields[view.fieldId].name : '')} <span class="ssLiveDot" title="Changes show up here as they happen">Live</span></div></div>
           <button class="ssLink ssSignOut" data-signout>Sign out</button>
         </div>
         ${live.length > 1 && (who.isBoard || !m) ? `<div class="ssFields">${live.map(id => `<button class="ssChip ${id === view.fieldId ? 'ssChipOn' : ''}" data-field="${esc(id)}">${esc(fields[id].name)}</button>`).join('')}</div>` : ''}
         ${who.isBoard ? `<label class="ssActAs">Booking for <select data-act-as><option value="">Pick a team</option>${teamIds.map(id => `<option value="${esc(id)}" ${id === view.actAs ? 'selected' : ''}>${esc(tname(id))}</option>`).join('')}</select></label>` : ''}
         <nav class="ssTabs" role="tablist">
-          ${tabBtn('week', 'Schedule')}${m ? tabBtn('mine', 'My team') : ''}${(m || who.isBoard) ? tabBtn('msgs', 'Messages', badge) : ''}
+          ${tabBtn('week', 'Schedule')}${myTeam() ? tabBtn('mine', 'My team', m ? joins.length : 0) : ''}${myTeam() ? tabBtn('news', 'Updates') : ''}${(m || who.isBoard) ? tabBtn('msgs', 'Messages', badge) : ''}
         </nav>
       </header>
-      <main class="ssMain">${view.tab === 'mine' && m ? mineHtml(m) : view.tab === 'msgs' && (m || who.isBoard) ? msgsHtml(m, toAnswer, toOk) : weekHtml(m, toAnswer)}</main>`;
+      <main class="ssMain">${view.tab === 'mine' && myTeam() ? mineHtml(myTeam(), !!m) : view.tab === 'news' && myTeam() ? newsHtml(myTeam(), !!m) : view.tab === 'msgs' && (m || who.isBoard) ? msgsHtml(m, toAnswer, toOk) : weekHtml(m, toAnswer)}</main>`;
     wire();
   }
   function tabBtn(id, label, n) {
     return `<button role="tab" class="ssTab ${view.tab === id ? 'ssTabOn' : ''}" aria-selected="${view.tab === id}" data-tab="${id}">${label}${n ? ` <span class="ssBadge">${n}</span>` : ''}</button>`;
   }
 
-  /* ---------- Schedule: the week, day by day ---------- */
+  /* ---------- Schedule: the whole week on one row ----------
+     Seven columns, Monday to Sunday, one row per start time, so the
+     field's week reads at a glance (and on a phone too). Tap a time to
+     book it, change it or ask for it; tap a day for its details below. */
+  function dayParts(d) {
+    const s = st.settings;
+    const closed = d >= s.seasonStart && d <= s.seasonEnd ? T.closedWhy(s, d) : '';
+    const blocks = closed ? T.blocksFor(Object.assign({}, s, { blackouts: [], closedDays: [] }), d) : T.blocksFor(s, d);
+    const extra = T.flatSlots({ [d]: st.slots[d] || {} }).filter(x => !blocks.some(b => b.start === x.time));
+    return { closed, blocks, extra };
+  }
+  const short = id => T.shortName(st, id);
+  const teamColor = id => (st.teams[id] && st.teams[id].color) || '#7E8284';
   function weekHtml(m, toAnswer) {
-    const s = st.settings, t = today(), days = T.weekDates(view.monday);
-    const cap = Number(s.practicesPerWeek) || 0, mine = m ? T.practiceCount(st.slots, m, view.monday) : 0;
-    const dayCards = days.map(d => {
-      const closed = d >= s.seasonStart && d <= s.seasonEnd ? T.closedWhy(s, d) : '';
-      const blocks = closed ? T.blocksFor(Object.assign({}, s, { blackouts: [], closedDays: [] }), d) : T.blocksFor(s, d);
-      const extra = T.flatSlots({ [d]: st.slots[d] || {} }).filter(x => !blocks.some(b => b.start === x.time));
-      const rows = blocks.map(b => rowHtml(d, b, T.slotAt(st.slots, `${d}/${b.start}`), closed, m, t))
-        .concat(extra.map(x => rowHtml(d, { start: x.time, end: x.time, kinds: [] }, x, '', m, t)));
-      if (!rows.length) return `<div class="ssDayEmpty ${d === t ? 'ssToday' : ''}"><b>${esc(dayShort(d))}</b> · ${d < s.seasonStart || d > s.seasonEnd ? 'Outside the season' : 'No field time'}</div>`;
-      return `<section class="ssDay ${d === t ? 'ssToday' : ''} ${d < t ? 'ssPast' : ''}"><h3>${esc(dayLong(d))}${d === t ? ' <span class="ssNow">Today</span>' : ''}${closed ? ` <span class="ssClosedTag">${esc(closed)}</span>` : ''}</h3>${rows.join('')}</section>`;
-    }).join('');
+    const s = st.settings, t = today(), days = T.weekDates(view.monday), mt = myTeam();
+    const cap = Number(s.practicesPerWeek) || 0, mine = mt ? T.practiceCount(st.slots, mt, view.monday) : 0;
+    const parts = days.map(dayParts);
+    const times = Array.from(new Set(parts.flatMap(p => p.blocks.map(b => b.start).concat(p.extra.map(x => x.time))))).sort();
+    if (!view.day || !days.includes(view.day)) view.day = days.includes(t) ? t : (days.find((d, i) => parts[i].blocks.length) || days[0]);
+    const head = days.map(d => { const x = parse(d); return `<button class="ssGD ${d === t ? 'ssGToday' : ''} ${d === view.day ? 'ssGSel' : ''}" data-day="${d}" aria-label="${esc(dayLong(d))}"><span>${DAY_SHORT[x.getDay()]}</span><b>${x.getDate()}</b></button>`; }).join('');
+    const rows = times.map(time => `<div class="ssGT">${esc(T.shortTime(time))}</div>` + days.map((d, i) => cellHtml(d, time, parts[i], m, t)).join('')).join('');
     const end = T.addDays(view.monday, 6);
+    const dp = parts[days.indexOf(view.day)];
+    const detail = dp.blocks.map(b => rowHtml(view.day, b, T.slotAt(st.slots, `${view.day}/${b.start}`), dp.closed, m, t))
+      .concat(dp.extra.map(x => rowHtml(view.day, { start: x.time, end: x.time, kinds: [] }, x, '', m, t)));
     return `
       ${toAnswer.length ? `<button class="ssAlert" data-tab="msgs">${esc(tname(toAnswer[0][1].from))} asked for one of your times. Tap to answer.</button>` : ''}
       ${who.isBoard && !m ? '<p class="ssHint">Pick a team under “Booking for” to book for them.</p>' : ''}
@@ -205,24 +424,68 @@
         <div class="ssWeekLabel">${esc(dayShort(view.monday).replace(/^\w+ /, ''))} – ${esc(dayShort(end).replace(/^\w+ /, ''))}${view.monday !== T.mondayOf(t) ? ' <button class="ssLink" data-thisweek>This week</button>' : ''}</div>
         <button class="ssArrow" data-week="1" aria-label="Next week">›</button>
       </div>
-      ${m ? `<p class="ssCount">${esc(tname(m))}: ${mine}${cap ? ` of ${cap}` : ''} practice${mine === 1 && !cap ? '' : 's'} this week.</p>` : ''}
-      <div class="ssWeek">${dayCards}</div>
-      <p class="ssHint">Tap <b>Book</b> on an open time. Tap another team’s time to ask for it.</p>`;
+      ${mt ? `<p class="ssCount">${esc(tname(mt))}: ${mine}${cap && m ? ` of ${cap}` : ''} practice${mine === 1 && !(cap && m) ? '' : 's'} this week.</p>` : ''}
+      ${times.length ? `<div class="ssGrid" role="grid"><div class="ssGCorner"></div>${head}${rows}</div>` : '<p class="ssHint">No field time this week.</p>'}
+      <div class="ssKey"><span class="ssKOpen">Open</span>${mt ? '<span class="ssKMine">Your team</span>' : ''}<span class="ssKTaken">Booked</span><span class="ssKGame">Game</span></div>
+      <section class="ssDay" id="ssDayDetail"><h3>${esc(dayLong(view.day))}${view.day === t ? ' <span class="ssNow">Today</span>' : ''}${dp.closed ? ` <span class="ssClosedTag">${esc(dp.closed)}</span>` : ''}</h3>
+        ${detail.length ? detail.join('') : `<p class="ssMuted">${view.day < s.seasonStart || view.day > s.seasonEnd ? 'Outside the season.' : 'No field time this day.'}</p>`}</section>
+      ${usageHtml()}`;
+  }
+  // One square of the week: who has it, or Open.
+  function cellHtml(d, time, p, m, t) {
+    const key = `${d}/${time}`, past = d < t, slot = T.slotAt(st.slots, key), mt = myTeam();
+    const b = p.blocks.find(x => x.start === time);
+    if (slot) {
+      const isMine = mt && T.involves(slot, mt);
+      const game = slot.kind === 'game';
+      const label = game ? `${short(slot.team)}<i>v</i>${esc(slot.oppTeam ? short(slot.oppTeam) : (slot.opp || 'TBD').slice(0, 5))}` : esc(short(slot.team));
+      let act = `data-day="${d}"`;
+      if (!past && m && isMine && !game) act = `data-mine="${esc(key)}"`;
+      else if (!past && m && !isMine && !game && !slot.locked) act = `data-ask="${esc(key)}"`;
+      else if (!past && who.isBoard && !m) act = `data-mine="${esc(key)}"`;
+      const tip = `${tname(slot.team)} ${game ? T.gameLabel(st, slot, slot.team) : 'practice'}, ${dayShort(d)} ${T.fmtTime(time)}`;
+      return `<button class="ssCell ${game ? 'ssCellGame' : 'ssCellTaken'} ${isMine ? 'ssCellMine' : ''} ${past ? 'ssCellPast' : ''}" style="--team:${esc(teamColor(slot.team))}" ${act} aria-label="${esc(tip)}"><span>${label}</span>${!game && slot.mins ? `<small>${slot.mins}m</small>` : ''}</button>`;
+    }
+    if (!b) return '<div class="ssCell ssCellNone" aria-hidden="true"></div>';
+    if (p.closed) return `<button class="ssCell ssCellClosed" data-day="${d}" aria-label="Field closed ${esc(dayShort(d))}"><span>Closed</span></button>`;
+    if (past) return `<div class="ssCell ssCellPast ssCellOpenPast" aria-hidden="true"></div>`;
+    if (!(b.kinds || []).includes('practice')) return `<button class="ssCell ssCellGameOnly" data-day="${d}" aria-label="Kept for games"><span>Games</span></button>`;
+    if (m && T.canBook(st, m, key, 'practice', today()).ok) return `<button class="ssCell ssCellOpen" data-book="${esc(key)}" aria-label="Open ${esc(dayShort(d))} ${esc(T.fmtTime(time))}, tap to book"><span>Open</span><small>+</small></button>`;
+    return `<button class="ssCell ssCellOpen ssCellNo" data-day="${d}" aria-label="Open ${esc(dayShort(d))} ${esc(T.fmtTime(time))}"><span>Open</span></button>`;
+  }
+  // Field use over the next weeks: each team's practices and games, and
+  // how many practice times are still open.
+  function usageHtml() {
+    const s = st.settings, t = today(), teams = Object.keys(st.teams).sort((a, b) => tname(a).localeCompare(tname(b)));
+    const weeks = [];
+    for (let i = 0; i < 6; i++) { const mo = T.addDays(view.monday, 7 * i); if (mo > s.seasonEnd) break; weeks.push(mo); }
+    if (!weeks.length || !teams.length) return '';
+    const rows = weeks.map(mo => {
+      const days = T.weekDates(mo), set = new Set(days);
+      const list = T.flatSlots(st.slots).filter(x => set.has(x.date));
+      let open = 0;
+      days.forEach(d => { if (d < t || d < s.seasonStart || d > s.seasonEnd || T.closedWhy(s, d)) return; T.blocksFor(s, d).forEach(b => { if ((b.kinds || []).includes('practice') && !T.slotAt(st.slots, `${d}/${b.start}`)) open++; }); });
+      const cells = teams.map(id => { const n = list.filter(x => x.team === id || x.oppTeam === id).length; return `<td class="${id === myTeam() ? 'ssUseMe' : ''}">${n || '–'}</td>`; }).join('');
+      return `<tr class="${mo === view.monday ? 'ssUseOn' : ''}"><th scope="row"><button class="ssLink" data-gotoweek="${mo}">${esc(dayShort(mo).replace(/^\w+ /, ''))}</button></th>${cells}<td class="ssUseOpen">${open}</td></tr>`;
+    }).join('');
+    return `<section class="ssCard ssUse"><h2>Field use by week</h2>
+      <p class="ssMuted">Practices and games each team has on ${esc(fields[view.fieldId] ? fields[view.fieldId].name : 'the field')}, and practice times still open.</p>
+      <div class="ssUseWrap"><table><thead><tr><th>Week of</th>${teams.map(id => `<th style="--team:${esc(teamColor(id))}" title="${esc(tname(id))}">${esc(short(id))}</th>`).join('')}<th>Open</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
   }
   function rowHtml(d, b, slot, closed, m, t) {
-    const key = `${d}/${b.start}`, past = d < t;
+    const key = `${d}/${b.start}`, past = d < t, mt = myTeam();
     if (slot) {
       const end = slot.kind === 'practice' && slot.mins ? addMins(b.start, slot.mins) : (b.end !== b.start ? b.end : '');
       const when = end ? range(b.start, end) : T.fmtTime(b.start);
-      const isMine = m && T.involves(slot, m);
-      const color = (st.teams[slot.team] && st.teams[slot.team].color) || '#7E8284';
-      const what = slot.kind === 'game' ? (isMine ? T.gameLabel(st, slot, m) : `Game: ${tname(slot.team)} vs ${T.oppName(st, slot) || 'TBD'}`) : 'Practice';
+      const isMine = mt && T.involves(slot, mt);
+      const color = teamColor(slot.team);
+      const what = slot.kind === 'game' ? (isMine ? T.gameLabel(st, slot, mt) : `Game: ${tname(slot.team)} vs ${T.oppName(st, slot) || 'TBD'}`) : 'Practice';
       const who2 = slot.kind === 'game' ? '' : tname(slot.team);
       let btn = '';
-      if (!past && isMine && slot.kind === 'practice') btn = `<button class="ssBtn ssBtnGhost" data-mine="${esc(key)}">Change</button>`;
+      if (!past && m && isMine && slot.kind === 'practice') btn = `<button class="ssBtn ssBtnGhost" data-mine="${esc(key)}">Change</button>`;
       else if (!past && m && !isMine && slot.kind === 'practice' && !slot.locked) btn = `<button class="ssBtn ssBtnGhost" data-ask="${esc(key)}">Ask</button>`;
       else if (!past && who.isBoard && !m) btn = `<button class="ssBtn ssBtnGhost" data-mine="${esc(key)}">Change</button>`;
-      return `<div class="ssRow ${isMine ? 'ssRowMine' : 'ssRowTaken'}" style="--team:${esc(color)}"><div class="ssWhen">${esc(when)}</div><div class="ssWhat"><b>${esc(isMine && slot.kind === 'practice' ? 'Your practice' : (who2 || what))}</b>${who2 && !(isMine && slot.kind === 'practice') ? ` <span class="ssMuted">${esc(what)}</span>` : ''}${slot.locked ? ' <span class="ssMuted">· league</span>' : ''}</div>${btn}</div>`;
+      return `<div class="ssRow ${isMine ? 'ssRowMine' : 'ssRowTaken'}" style="--team:${esc(color)}"><div class="ssWhen">${esc(when)}</div><div class="ssWhat"><b>${esc(isMine && slot.kind === 'practice' ? `${m ? 'Your' : tname(mt)} practice` : (who2 || what))}</b>${who2 && !(isMine && slot.kind === 'practice') ? ` <span class="ssMuted">${esc(what)}</span>` : ''}${slot.note && isMine ? ` <span class="ssMuted">· ${esc(slot.note)}</span>` : ''}${slot.locked ? ' <span class="ssMuted">· league</span>' : ''}</div>${btn}</div>`;
     }
     const when = b.end !== b.start ? range(b.start, b.end) : T.fmtTime(b.start);
     if (closed) return `<div class="ssRow ssRowClosed"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Field closed</div></div>`;
@@ -242,20 +505,33 @@
     return why.replace(/\.$/, '');
   }
 
-  /* ---------- My team ---------- */
-  function mineHtml(m) {
+  /* ---------- My team ----------
+     A coach: who's waiting to join, the team code to hand out, what's
+     booked, nights off. A player or family: the team's calendar. */
+  function mineHtml(m, coach) {
     const t = today();
     const list = T.flatSlots(st.slots).filter(x => x.date >= t && T.involves(x, m)).sort((a, b) => a.key.localeCompare(b.key));
     const off = (st.unavail || {})[m] || {};
     const offDays = Object.keys(off.days || {}).filter(k => off.days[k]).map(Number);
     return `
+      ${coach && joins.length ? `<section class="ssCard ssCardHot"><h2>Waiting to join</h2>
+        ${joins.map(r => `<div class="ssReq"><div><b>${esc(r.name)}</b> · ${esc(relWord(r.rel))}${r.player ? ` <span class="ssMuted">(${esc(r.player)})</span>` : ''}<div class="ssMuted">${esc(r.email)}</div></div>
+          <div class="ssReqBtns"><button class="ssBtn" data-letin="${esc(r.uid)}">Let in</button><button class="ssBtn ssBtnGhost" data-notnow="${esc(r.uid)}">Not now</button></div></div>`).join('')}
+        <p class="ssMuted">Only let in people you know are on the team.</p></section>` : ''}
       <section class="ssCard">
         <h2>Coming up for ${esc(tname(m))}</h2>
         ${list.length ? list.slice(0, 40).map(x => {
           const end = x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : '';
-          return `<button class="ssListRow" ${x.kind === 'practice' && x.team === m ? `data-mine="${esc(x.key)}"` : 'disabled'}><span class="ssListDay">${esc(dayShort(x.date))}</span><span>${esc(end ? range(x.time, end) : T.fmtTime(x.time))}</span><span class="ssMuted">${esc(x.kind === 'practice' ? 'Practice' : T.gameLabel(st, x, m))}</span></button>`;
-        }).join('') : '<p class="ssMuted">Nothing booked yet. Open the Schedule and tap Book on an open time.</p>'}
+          return `<button class="ssListRow" ${coach && x.kind === 'practice' && x.team === m ? `data-mine="${esc(x.key)}"` : 'disabled'}><span class="ssListDay">${esc(dayShort(x.date))}</span><span>${esc(end ? range(x.time, end) : T.fmtTime(x.time))}</span><span class="ssMuted">${esc(x.kind === 'practice' ? 'Practice' : T.gameLabel(st, x, m))}</span></button>`;
+        }).join('') : `<p class="ssMuted">${coach ? 'Nothing booked yet. Open the Schedule and tap Open on a time to book it.' : 'Nothing on the calendar yet.'}</p>`}
         ${list.length ? '<button class="ssBtn ssBtnGhost ssWide" data-ics>Add these to my phone’s calendar</button>' : ''}
+      </section>
+      ${coach ? `<section class="ssCard">
+        <h2>Team code</h2>
+        ${teamCode ? `<div class="ssBigCode">${esc(teamCode)}</div>
+          <p class="ssMuted">Players and families type this on this page, sign in with their email and say who they are. You let them in here.</p>
+          <div class="ssBtnRow"><button class="ssBtn" data-copyinvite>Copy an invite</button><button class="ssBtn ssBtnGhost" data-newcode>Make a new code</button></div>`
+        : `<p class="ssMuted">Make a code to hand out to your players and families. They use it to join and see the schedule.</p><button class="ssBtn ssWide" data-newcode>Make a team code</button>`}
       </section>
       <section class="ssCard">
         <h2>Nights you can’t coach</h2>
@@ -266,7 +542,22 @@
       <section class="ssCard ssOther">
         <h2>Other ways to send in times</h2>
         ${otherWaysHtml(CFG())}
-      </section>`;
+      </section>` : ''}`;
+  }
+
+  /* ---------- Updates: the coach's posts and the team's schedule changes ---------- */
+  function newsHtml(m, coach) {
+    const list = Object.keys(posts || {}).map(id => Object.assign({ id }, posts[id])).filter(p => p.ok && p.text).sort((a, b) => (b.ok || b.at || 0) - (a.ok || a.at || 0)).slice(0, 30);
+    const changes = Object.values(st.log || {}).filter(l => l && l.team === m).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 15);
+    return `
+      ${coach ? `<section class="ssCard"><h2>Post an update</h2>
+        <textarea id="ssPost" class="ssInput" rows="3" maxlength="500" placeholder="Practice moves to 6 tonight. Bring water."></textarea>
+        <button class="ssBtn ssWide" data-post>Post to the team</button>
+        <p class="ssMuted ssSmall">Everyone on ${esc(tname(m))} sees it here.</p></section>` : ''}
+      <section class="ssCard"><h2>From the coach</h2>
+        ${list.length ? list.map(p => `<div class="ssMsg"><div>${esc(p.text)}</div><div class="ssMuted ssMsgWhen">${esc(p.by || 'Coach')} · ${esc(ago(p.ok || p.at))}</div></div>`).join('') : '<p class="ssMuted">No updates yet.</p>'}</section>
+      <section class="ssCard"><h2>Schedule changes</h2>
+        ${changes.length ? changes.map(l => `<div class="ssMsg"><div>${esc(l.text)}</div><div class="ssMuted ssMsgWhen">${esc(ago(l.at))}</div></div>`).join('') : '<p class="ssMuted">No changes yet.</p>'}</section>`;
   }
 
   /* ---------- Messages ---------- */
@@ -316,7 +607,7 @@
     back.className = 'ssSheetBack';
     back.innerHTML = `<div class="ssSheet" role="dialog" aria-modal="true">${html}</div>`;
     document.body.appendChild(back);
-    const close = () => back.remove();
+    const close = () => { back.remove(); if (live.dirty) liveKick(); };
     back.addEventListener('click', e => { if (e.target === back || e.target.closest('[data-close]')) close(); });
     onWire(back.querySelector('.ssSheet'), close);
     const first = back.querySelector('button:not([data-close]), input, select, textarea');
@@ -430,6 +721,8 @@
     on('[data-field]', async b => { view.fieldId = b.dataset.field; view.monday = null; view.actAs = ''; await reload(); });
     on('[data-week]', b => { view.monday = T.addDays(view.monday, 7 * Number(b.dataset.week)); draw(); });
     on('[data-thisweek]', () => { view.monday = T.mondayOf(today()); draw(); });
+    on('[data-gotoweek]', b => { view.monday = b.dataset.gotoweek; draw(); window.scrollTo(0, 0); });
+    on('[data-day]', b => { view.day = b.dataset.day; draw(); const el = app.querySelector('#ssDayDetail'); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
     on('[data-book]', b => openBook(b.dataset.book));
     on('[data-mine]', b => openMine(b.dataset.mine));
     on('[data-ask]', b => openAsk(b.dataset.ask));
@@ -457,12 +750,52 @@
     }));
     on('[data-ics]', () => {
       // A page that can't start downloads itself (the test copy) hands the file over here.
-      if (window.__ssSaveFile) return window.__ssSaveFile(`${tname(me()).replace(/\W+/g, '-')}-practices.ics`, icsFor(me()));
-      const blob = new Blob([icsFor(me())], { type: 'text/calendar' });
+      const mt = myTeam(), name = `${tname(mt).replace(/\W+/g, '-')}-schedule.ics`;
+      if (window.__ssSaveFile) return window.__ssSaveFile(name, icsFor(mt));
+      const blob = new Blob([icsFor(mt)], { type: 'text/calendar' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = `${tname(me()).replace(/\W+/g, '-')}-practices.ics`;
+      a.href = URL.createObjectURL(blob); a.download = name;
       document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     });
+    on('[data-letin]', b => busy(b, async () => {
+      const m = me(), r = joins.find(x => x.uid === b.dataset.letin); if (!m || !r) return;
+      try { await window.dbUpdate({ [window.accessPath(m, r.uid)]: r.rel === 'coach' ? 'coach' : 'parent', [`joinRequests/${m}/${r.uid}`]: null }); }
+      catch (e) { window.showToast('That didn’t go through. Try again.'); return; }
+      window.showToast(`${r.name} is in.`, 'info'); await reload();
+    }));
+    on('[data-notnow]', b => busy(b, async () => {
+      const m = me(), r = joins.find(x => x.uid === b.dataset.notnow); if (!m || !r) return;
+      const rec = Object.assign({}, r, { st: 'declined', by: String(who.name || 'Coach').slice(0, 60) }); delete rec.uid;
+      try { await window.dbPut(`joinRequests/${m}/${r.uid}`, rec); } catch (e) { window.showToast('That didn’t go through. Try again.'); return; }
+      await reload();
+    }));
+    on('[data-newcode]', b => {
+      const go = () => busy(b, async () => {
+        const m = me(); let fresh = '';
+        for (let i = 0; i < 8 && !fresh; i++) { const c = makeCode(); if (!(await window.dbGet(`joinCodes/${c}`).catch(() => null))) fresh = c; }
+        if (!fresh) { window.showToast('Couldn’t make a code. Try again.'); return; }
+        const u = { [`joinCodes/${fresh}`]: m, [`joinCodesByTeam/${m}`]: fresh };
+        if (teamCode) u[`joinCodes/${teamCode}`] = null;
+        try { await window.dbUpdate(u); } catch (e) { window.showToast('That didn’t save. Try again.'); return; }
+        window.showToast(`Your team code is ${fresh}.`, 'info'); await reload();
+      });
+      if (!teamCode) return go();
+      sheet(`<h2>Make a new code?</h2><p>${esc(teamCode)} stops working. Everyone already on the team stays on.</p><div class="ssBtnRow"><button class="ssBtn" data-do>Make a new code</button><button class="ssBtn ssBtnGhost" data-close>Keep this one</button></div>`,
+        (el, close) => el.querySelector('[data-do]').addEventListener('click', () => { close(); go(); }));
+    });
+    on('[data-copyinvite]', async () => {
+      const text = `Join ${tname(me())} on the LYBS Team Schedule. Open ${location.origin}${location.pathname}, enter team code ${teamCode}, and sign in with your email.`;
+      try { await navigator.clipboard.writeText(text); window.showToast('Invite copied. Paste it in a text or email.', 'info'); }
+      catch (e) { sheet(`<h2>Your invite</h2><textarea class="ssInput" rows="4" readonly>${esc(text)}</textarea><button class="ssBtn ssWide" data-close>Done</button>`, el => { const x = el.querySelector('textarea'); x.focus(); x.select(); }); }
+    });
+    on('[data-post]', b => busy(b, async () => {
+      const m = me(), text = app.querySelector('#ssPost').value.trim();
+      if (!text) { window.showToast('Type the update first.'); return; }
+      const now = Date.now(), by = String(who.name || 'Coach').slice(0, 60);
+      try { await window.dbPut(`teamFeed/${m}/posts/${window.uid('p')}`, { kind: 'shout', text: text.slice(0, 500), by, uid: who.uid || 'coach', at: now, ok: now, okBy: by, photo: false }); }
+      catch (e) { window.showToast('That didn’t post. Try again.'); return; }
+      window.showToast('Posted to the team.', 'info'); await reload();
+    }));
     const actAs = app.querySelector('[data-act-as]');
     if (actAs) actAs.addEventListener('change', async () => { view.actAs = actAs.value; await reload(); });
   }
@@ -474,22 +807,88 @@
     ids.forEach(id => { inbox[id].read = true; });
   }
 
+  function makeCode() {
+    const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = new Uint32Array(6);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(r); else for (let i = 0; i < 6; i++) r[i] = Math.floor(Math.random() * 1e9);
+    return Array.from(r, n => ABC[n % ABC.length]).join('');
+  }
+
+  /* ---------- Live: a change anyone makes shows up for everyone ----------
+     On the real database each open page listens to the field's bookings,
+     swaps and log, the coach's messages and join requests, and the team's
+     updates (Firebase's streaming REST API), and redraws when one changes.
+     A one-minute check and a check when the phone comes back to the page
+     cover a dropped connection. While a pop-up is open or someone is
+     typing, the redraw waits until they're done. */
+  const live = { srcs: [], key: '', poll: null, timer: null, dirty: false, quietUntil: 0 };
+  function livePaths() {
+    const f = view.fieldId, m = me(), mt = myTeam();
+    return [T.path.slots(f), T.path.requests(f), T.path.log(f)].concat(m ? [T.path.inbox(m), `joinRequests/${m}`] : [], mt ? [`teamFeed/${mt}/posts`] : []);
+  }
+  function liveStart() {
+    live.quietUntil = Date.now() + 1500;
+    const key = livePaths().join('|');
+    if (live.key === key) return;
+    liveStop(); live.key = key;
+    live.poll = setInterval(liveKick, 60000);
+    const mock = window.__isMockBackend ? window.__isMockBackend() : true;
+    if (mock || !window.EventSource || !window.firebaseAuthed) return;
+    livePaths().forEach(async p => {
+      try {
+        const es = new EventSource(await window.firebaseAuthed(`${window.FIREBASE_DB_URL}/${p}.json`));
+        let first = true;
+        es.addEventListener('put', () => { if (first) { first = false; return; } liveKick(); });
+        es.addEventListener('patch', liveKick);
+        const redo = () => { es.close(); live.key = ''; setTimeout(() => { if (who && st) liveStart(); }, 3000); };
+        es.addEventListener('auth_revoked', redo);
+        es.addEventListener('cancel', () => es.close());
+        live.srcs.push(es);
+      } catch (e) {}
+    });
+  }
+  function liveStop() {
+    live.srcs.forEach(es => { try { es.close(); } catch (e) {} });
+    live.srcs = []; live.key = ''; clearInterval(live.poll); live.poll = null; clearTimeout(live.timer);
+  }
+  function liveKick() {
+    if (Date.now() < live.quietUntil) return;
+    clearTimeout(live.timer);
+    live.timer = setTimeout(liveRefresh, 400);
+  }
+  async function liveRefresh() {
+    if (!who || !st || !app.querySelector('.ssMain')) return;
+    const typing = document.activeElement && /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName) && (document.activeElement.value || '').trim();
+    if (document.querySelector('.ssSheetBack') || typing) { live.dirty = true; return; }
+    live.dirty = false;
+    const y = window.scrollY || 0;
+    try { await reload(); } catch (e) { return; }
+    window.scrollTo(0, y);
+  }
+  // The test copy (no database) hears another tab's change this way.
+  window.addEventListener('storage', e => { if (e.key === 'lybsBallclubMockDb') liveKick(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') liveKick(); });
+  document.addEventListener('focusout', () => { if (live.dirty) setTimeout(liveKick, 50); });
+
   /* ---------- Start ---------- */
-  window.SimpleSchedule = { start: () => { view = { tab: 'week', monday: null, fieldId: '', actAs: '' }; return boot(); }, reload: () => reload(), _view: () => view, _who: () => who };
+  window.SimpleSchedule = { start: () => { liveStop(); view = { tab: 'week', monday: null, fieldId: '', actAs: '' }; return boot(); }, reload: () => reload(), liveRefresh: () => liveRefresh(), _view: () => view, _who: () => who };
   async function boot() {
     app = document.getElementById('app');
     // The test copy sets who itself (window.__ssTestWho).
-    if (window.__ssTestWho) { who = window.__ssTestWho(); return start(); }
+    if (window.__ssTestWho) { const w = window.__ssTestWho(); if (w) { who = w; return start(); } }
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
     if (saved && saved.kind === 'coach' && saved.teamId && window.hasGateSession && window.hasGateSession()) {
       who = { teamId: saved.teamId, isCoach: true, isBoard: false, name: 'Coach', kind: 'coach' };
       return start();
     }
-    if (saved && saved.kind === 'google' && window.googleAuth) {
-      window.googleAuth.onReady(user => { if (user) fromGoogle(user).catch(() => signInScreen()); else signInScreen(); });
+    if (window.googleAuth && window.googleAuth.isEmailLink && window.googleAuth.isEmailLink(location.href)) return finishEmailLink();
+    const fromUrl = cleanCode(new URLSearchParams(location.search).get('join'));
+    if (CODE_OK.test(fromUrl)) keepCode(fromUrl);
+    if (saved && (saved.kind === 'google' || saved.kind === 'account') && window.googleAuth) {
+      window.googleAuth.onReady(user => { if (user) fromAccount(user).catch(() => signInScreen()); else signInScreen(); });
       return;
     }
+    if (CODE_OK.test(fromUrl)) return accountScreen(fromUrl);
     signInScreen();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

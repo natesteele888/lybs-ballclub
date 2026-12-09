@@ -227,7 +227,7 @@
         ".read": "auth != null && (root.child('boardMembers').child(auth.uid).val() == true || root.child('access').child($teamId).child(auth.uid).val() == 'coach' || auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal'))",
         "$uid": {
           ".read": "auth != null && (auth.uid == $uid || root.child('boardMembers').child(auth.uid).val() == true || root.child('access').child($teamId).child(auth.uid).val() == 'coach' || auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal'))",
-          ".write": "auth != null && ((auth.uid == $uid && auth.token.email_verified == true && root.child('invites').child(auth.token.email.toLowerCase().replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',')).child($teamId).child('role').val() == newData.val()) || (!newData.exists() && (root.child('boardMembers').child(auth.uid).val() == true || (data.val() == 'parent' && (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach')))) || (newData.val() == 'parent' && !data.exists() && root.child('joinRequests').child($teamId).child($uid).child('st').val() == 'pending' && (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach' || root.child('boardMembers').child(auth.uid).val() == true)))",
+          ".write": "auth != null && ((auth.uid == $uid && auth.token.email_verified == true && root.child('invites').child(auth.token.email.toLowerCase().replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',')).child($teamId).child('role').val() == newData.val()) || (!newData.exists() && (root.child('boardMembers').child(auth.uid).val() == true || (data.val() == 'parent' && (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach')))) || ((newData.val() == 'parent' || (newData.val() == 'coach' && root.child('joinRequests').child($teamId).child($uid).child('rel').val() == 'coach')) && !data.exists() && root.child('joinRequests').child($teamId).child($uid).child('st').val() == 'pending' && (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach' || root.child('boardMembers').child(auth.uid).val() == true)))",
           ".validate": "newData.isString() && (newData.val() == 'coach' || newData.val() == 'parent')"
         }
       }
@@ -441,6 +441,9 @@
           },
           "note": {
             ".validate": "newData.isString() && newData.val().length <= 160"
+          },
+          "rel": {
+            ".validate": "newData.isString() && newData.val().matches(/^(coach|player|parent|family)$/)"
           },
           "code": {
             ".validate": "newData.isString() && newData.val().matches(/^[A-Z0-9]{6}$/)"

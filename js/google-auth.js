@@ -23,6 +23,8 @@
    window.googleAuth.hasSession()    -- sync
    window.googleAuth.currentUser()   -- sync, {uid, email, emailVerified, name} or null
    window.googleAuth.getIdToken()    -- async, auto-refreshed by the SDK
+   window.googleAuth.sendEmailLink(email, url), isEmailLink(href),
+     savedEmail(), finishEmailLink(href, email) -- sign in by emailed link.
    window.googleAuth.onReady(fn)     -- fires once with the initial user (or
      null) as soon as Firebase has checked for a persisted session -- this
      is what drives resuming a Google session on page reload, the same
@@ -32,6 +34,7 @@
   let auth = null;
   let readyCallbacks = [];
   let initialUser; // undefined = not yet known, null = known-signed-out
+  const EMAIL_KEY = 'lybsEmailForSignIn';
 
   // The Firebase script comes from a CDN, so with no signal (and no saved
   // copy yet) it may simply not be there. Nothing below should crash on that.
@@ -127,6 +130,28 @@
       if (sdkMissing()) return;
       ensureInit();
       await auth.signOut();
+    },
+    // Sign in with a link sent by email, no password and no Google account
+    // needed (the Practice Schedule's team code sign-up). Firebase marks
+    // the address as checked once the link is opened, which the database
+    // rules ask for before a join request goes in. Needs "Email link" turned
+    // on under Email/Password in the Firebase console.
+    async sendEmailLink(email, url) {
+      ensureInit();
+      await auth.sendSignInLinkToEmail(email, { url, handleCodeInApp: true });
+      try { localStorage.setItem(EMAIL_KEY, email); } catch (e) {}
+    },
+    isEmailLink(href) {
+      if (sdkMissing()) return false;
+      ensureInit();
+      return auth.isSignInWithEmailLink(href);
+    },
+    savedEmail() { try { return localStorage.getItem(EMAIL_KEY) || ''; } catch (e) { return ''; } },
+    async finishEmailLink(href, email) {
+      ensureInit();
+      const result = await auth.signInWithEmailLink(email, href);
+      try { localStorage.removeItem(EMAIL_KEY); } catch (e) {}
+      return toUser(result.user);
     },
   };
 })();
