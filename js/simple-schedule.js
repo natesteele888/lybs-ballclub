@@ -66,6 +66,11 @@
   let fields = {}, st = null, inbox = {}, leagueBox = {};  // leagueBox: notes to the coordinator, for the board
   let joins = [], teamCode = '', posts = {}, roster = []; // the coach's join requests and team code; the team's updates
   let feed = { likes: {}, comments: {}, queue: {}, mine: [] }, boardFeed = null, draft = { text: '', photo: null };
+  // Nathan, Dec 9: the team feed is off until he turns it on (More > Team feed,
+  // board only), so the app starts out as just the scheduling app.
+  let features = {};
+  const FEATURES = 'fieldSched/features';
+  const feedOn = () => !!features.teamFeed;
 
   // On a phone the Schedule opens on one day at a time (a strip of the
   // week's days on top), with a Week button for the whole grid. The
@@ -380,12 +385,13 @@
   }
   async function reload() {
     st = await A.loadField(view.fieldId);
+    features = (await window.dbGet(FEATURES).catch(() => null)) || {};
     const m = me(), mt = myTeam();
     const got = await Promise.all([
       m ? A.loadInbox(m) : {},
       m ? window.dbGet(`joinRequests/${m}`).catch(() => null) : null,
       m ? window.dbGet(`joinCodesByTeam/${m}`).catch(() => null) : null,
-      mt ? window.dbGet(`teamFeed/${mt}/posts`).catch(() => null) : null,
+      mt && feedOn() ? window.dbGet(`teamFeed/${mt}/posts`).catch(() => null) : null,
       who.isBoard ? A.loadInbox(A.LEAGUE_INBOX) : {},
       mt ? window.dbGet(window.teamPath ? window.teamPath(mt, 'roster') : `teams/${mt}/roster`).catch(() => null) : null,
     ]);
@@ -396,12 +402,12 @@
     teamCode = got[2] || '';
     posts = got[3] || {};
     boardFeed = null;
-    if (mt) await loadFeed(mt, !!(m === mt || who.isBoard)); else feed = { likes: {}, comments: {}, queue: {}, mine: [] };
+    if (mt && feedOn()) await loadFeed(mt, !!(m === mt || who.isBoard)); else feed = { likes: {}, comments: {}, queue: {}, mine: [] };
     if (!view.monday) {
       const s = st.settings, t = today();
       view.monday = T.mondayOf(t < s.seasonStart ? s.seasonStart : (t > s.seasonEnd ? s.seasonEnd : t));
     }
-    if (!['home', 'events', 'week', 'chat', 'more'].includes(view.tab)) view.tab = 'home';
+    if (!['home', 'events', 'week', 'chat', 'more'].includes(view.tab) || (view.tab === 'chat' && !chatOn())) view.tab = 'home';
     draw();
     liveStart();
   }
@@ -415,7 +421,7 @@
     const badge = toAnswer.length + toOk.length + unread;
     const live = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
     const teamIds = Object.keys(st.teams);
-    const tabs = `${tabBtn('home', mt ? 'Team' : 'Home', m ? joins.length : 0)}${tabBtn('events', 'Events')}${tabBtn('week', 'Field')}${tabBtn('chat', 'Chat', badge)}${tabBtn('more', 'More')}`;
+    const tabs = `${tabBtn('home', mt ? 'Team' : 'Home', m ? joins.length : 0)}${tabBtn('events', 'Events')}${tabBtn('week', 'Field')}${chatOn() ? tabBtn('chat', 'Chat', badge) : ''}${tabBtn('more', 'More')}`;
     const main = { home: homeHtml, events: eventsHtml, week: weekHtml, chat: chatHtml, more: moreHtml }[view.tab] || homeHtml;
     // No team bar at the top (Nathan, Dec 9: he didn't like it stuck up
     // there while scrolling): the team's name is in the home banner. The
@@ -679,10 +685,10 @@
     const people = roster.length ? `<button class="ssPeople" data-roster><span class="ssFaces">${roster.slice(0, 4).map(r => `<i>${esc(r.number || String(r.name).trim()[0] || '?')}</i>`).join('')}</span>
         <span class="ssPeopleText"><b>${esc(firsts.slice(0, 2).join(', '))}${firsts.length > 2 ? ` and ${firsts.length - 2} other${firsts.length - 2 === 1 ? '' : 's'}` : ''}</b><span>View the roster</span></span><span class="ssChev" aria-hidden="true">›</span></button>`
       : (m ? `<button class="ssPeople" data-roster><span class="ssFaces"><i>+</i></span><span class="ssPeopleText"><b>Invite your team</b><span>Share the team code</span></span><span class="ssChev" aria-hidden="true">›</span></button>` : '');
-    const chips = m ? `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Book a time</button><button class="ssChipBtn" data-roster>Invite</button><button class="ssChipBtn" data-chatgo="team">Post an update</button><button class="ssChipBtn" data-chatgo="coaches">Message coaches</button>`
-      : mt ? `<button class="ssChipBtn ssChipBtnOn" data-ics>Add to my calendar</button><button class="ssChipBtn" data-chatgo="team">Team updates</button><button class="ssChipBtn" data-tab="week">Field</button>`
+    const chips = m ? `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Book a time</button><button class="ssChipBtn" data-roster>Invite</button>${feedOn() ? '<button class="ssChipBtn" data-chatgo="team">Post an update</button>' : ''}<button class="ssChipBtn" data-chatgo="coaches">Message coaches</button>`
+      : mt ? `<button class="ssChipBtn ssChipBtnOn" data-ics>Add to my calendar</button>${feedOn() ? '<button class="ssChipBtn" data-chatgo="team">Team updates</button>' : ''}<button class="ssChipBtn" data-tab="week">Field</button>`
       : `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Field</button><button class="ssChipBtn" data-chatgo="coaches">Notes and swaps</button>`;
-    const post = mt ? Object.keys(posts || {}).map(id => posts[id]).filter(p => p && p.ok && (p.text || p.photo)).sort((a, b) => (b.ok || b.at || 0) - (a.ok || a.at || 0))[0] : null;
+    const post = mt && feedOn() ? Object.keys(posts || {}).map(id => posts[id]).filter(p => p && p.ok && (p.text || p.photo)).sort((a, b) => (b.ok || b.at || 0) - (a.ok || a.at || 0))[0] : null;
     const nextCard = next ? (() => {
       const dt = parse(next.date), when = soonWord(next.date, t);
       return `<button class="ssNext ${next.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'}" ${evAct(next)}>
@@ -712,8 +718,11 @@
   }
 
   /* ---------- Chat: the team's updates, and notes between coaches ---------- */
+  // Families have nothing in Chat but the team feed; coaches and the board keep their messages.
+  const chatOn = () => feedOn() || !!(me() || who.isBoard);
   function chatWhich() {
     const mt = myTeam(), coachSide = !!(me() || who.isBoard);
+    if (!feedOn()) return 'coaches';
     if (who.isBoard && view.chat === 'feeds') return 'feeds';
     if (!mt) return 'coaches';
     if (!coachSide) return 'team';
@@ -724,7 +733,7 @@
     const unread = Object.values(inbox).filter(n => n && !n.read && n.kind !== 'sent').length + toAnswer.length + toOk.length;
     const pill = (id, label, n) => `<button class="ssPill ${which === id ? 'ssPillOn' : ''}" data-chatgo="${id}" aria-pressed="${which === id}">${label}${n ? ` <span class="ssBadge">${n}</span>` : ''}</button>`;
     const waiting = m ? newest(feed.queue).filter(q => q.st === 'pending').length : 0;
-    const seg = mt && (m || who.isBoard) || who.isBoard ? `<div class="ssPills" role="group" aria-label="Show">${mt ? pill('team', 'Team feed', waiting) : ''}${pill('coaches', 'Coaches', unread)}${who.isBoard ? pill('feeds', 'All teams') : ''}</div>` : '';
+    const seg = feedOn() && (mt && (m || who.isBoard) || who.isBoard) ? `<div class="ssPills" role="group" aria-label="Show">${mt ? pill('team', 'Team feed', waiting) : ''}${pill('coaches', 'Coaches', unread)}${who.isBoard ? pill('feeds', 'All teams') : ''}</div>` : '';
     return seg + (which === 'feeds' ? boardFeedHtml() : which === 'team' ? newsHtml(mt, !!m) : msgsHtml(m, toAnswer, toOk));
   }
 
@@ -738,6 +747,7 @@
     cal: '<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM12 12v5M9.5 14.5h5"/>',
     off: '<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>',
     ways: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>',
+    feed: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="M20 15l-5-5L5 20"/>',
     you: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     look: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
   };
@@ -765,6 +775,10 @@
       coach && { id: 'ways', title: 'Other ways in', sub: 'Email or a spreadsheet', html: () => `<section class="ssCard ssOther"><h2>Other ways to send in times</h2>${otherWaysHtml(CFG())}</section>` },
       { id: 'look', title: 'Light or dark', sub: { light: 'Light', dark: 'Dark', auto: 'Match my phone' }[themePick()], html: () => `<section class="ssCard"><h2>Light or dark</h2><p class="ssMuted">Pick how this page looks on this phone.</p>
         <div class="ssLookBtns">${[['light', 'Light', SUN], ['dark', 'Dark', MOON], ['auto', 'Match my phone', MORE_ICONS.look ? `<svg class="ssThemeIcon" viewBox="0 0 24 24" aria-hidden="true">${MORE_ICONS.look}</svg>` : '']].map(([v, l, ic]) => `<button class="ssLookBtn ${themePick() === v ? 'ssLookOn' : ''}" data-theme-set="${v}" aria-pressed="${themePick() === v}">${ic}<span>${l}</span></button>`).join('')}</div></section>` },
+      who.isBoard && { id: 'feed', title: 'Team feed', sub: feedOn() ? 'On' : 'Off', html: () => `<section class="ssCard"><h2>Team feed</h2>
+        <p class="ssMuted">Posts with photos, likes and comments for each team. Coaches OK what families post. While it’s off, this is just the scheduling app.</p>
+        <div class="ssSwitchRow"><span>Team feed for every team</span><button class="ssSwitch ${feedOn() ? 'ssSwitchOn' : ''}" role="switch" aria-checked="${feedOn()}" aria-label="Team feed" data-feedswitch></button></div>
+        <p class="ssMuted ssSmall">${feedOn() ? 'On. Every team sees its feed in Chat.' : 'Off. Nobody sees a feed, and nothing already posted is deleted.'}</p></section>` },
       { id: 'you', title: 'Signed in', sub: who.name || (coach ? 'Coach' : 'Team member'), html: () => `<section class="ssCard"><h2>Signed in</h2><p class="ssMuted">${esc(who.name || (coach ? 'Coach' : 'Team member'))}${mt ? ` · ${esc(tname(mt))}` : (who.isBoard ? ' · League board' : '')}</p><button class="ssBtn ssBtnGhost ssWide" data-signout>Sign out</button></section>` },
     ].filter(Boolean);
     const page = pages.find(x => x.id === view.morePage);
@@ -1311,6 +1325,13 @@
     on('[data-signout]', signOut);
     on('[data-theme-toggle]', () => { try { localStorage.setItem(THEME_KEY, themeNow() === 'dark' ? 'light' : 'dark'); } catch (e) {} applyTheme(); draw(); });
     on('[data-theme-set]', b => { try { if (b.dataset.themeSet === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, b.dataset.themeSet); } catch (e) {} applyTheme(); draw(); });
+    on('[data-feedswitch]', b => busy(b, async () => {
+      if (!who.isBoard) return;
+      const on = !feedOn();
+      try { await window.dbPut(`${FEATURES}/teamFeed`, on ? true : null); } catch (e) { window.showToast('That didn’t save. Try again.'); return; }
+      window.showToast(on ? 'Team feed is on for every team.' : 'Team feed is off.');
+      await reload();
+    }));
     on('[data-morepage]', b => { view.morePage = b.dataset.morepage; draw(); window.scrollTo(0, 0); });
     on('[data-tab]', b => { view.tab = b.dataset.tab; view.morePage = ''; draw(); window.scrollTo(0, 0); if (view.tab === 'chat' && chatWhich() === 'coaches') markRead(); });
     on('[data-chatgo]', b => { view.tab = 'chat'; view.chat = b.dataset.chatgo; draw(); window.scrollTo(0, 0); if (chatWhich() === 'coaches') markRead(); });

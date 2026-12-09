@@ -839,6 +839,12 @@
         ".read": "auth != null && auth.provider != 'anonymous'",
         ".write": "auth != null && root.child('boardMembers').child(auth.uid).val() == true"
       },
+      "features": {
+        ".read": "auth != null && auth.provider != 'anonymous'",
+        ".write": "auth != null && root.child('boardMembers').child(auth.uid).val() == true",
+        "teamFeed": { ".validate": "newData.isBoolean()" },
+        "$other": { ".validate": false }
+      },
       "settings": {
         ".read": "auth != null && auth.provider != 'anonymous'",
         ".write": "auth != null && root.child('boardMembers').child(auth.uid).val() == true"
