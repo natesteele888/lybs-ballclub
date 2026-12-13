@@ -22,6 +22,7 @@
       "scripts/**",
       "tests/**",
       "apps-script/**",
+      "scoring-test/**",
       "**/*.md"
     ],
     "headers": [
