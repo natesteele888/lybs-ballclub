@@ -117,7 +117,7 @@ const RES = {
 const RES_ORDER = ['1B', '2B', '3B', 'HR', 'BB', 'HBP', 'K', 'OUT', 'FC', 'E', 'SAC'];
 
 // ---- Field drawing (one SVG, 300 x 300, home plate at the bottom) ----
-const POS = { P: [150, 214], C: [150, 284], '1B': [207, 196], '2B': [182, 160], SS: [118, 160], '3B': [93, 196], LF: [72, 98], CF: [150, 62], RF: [228, 98] };
+const POS = { P: [150, 214], C: [150, 284], '1B': [218, 198], '2B': [200, 158], SS: [100, 158], '3B': [82, 198], LF: [70, 96], CF: [150, 58], RF: [230, 96] };
 const BASE = [[198, 208], [150, 160], [102, 208]];
 function fieldSvg(o) {
   o = o || {};
@@ -133,7 +133,7 @@ function fieldSvg(o) {
       (on ? `<rect x="${anchor === 'start' ? tx - 3 : anchor === 'end' ? tx - name.length * 6.6 - 5 : tx - name.length * 3.3 - 4}" y="${ty - 12}" width="${name.length * 6.6 + 8}" height="17" rx="5" fill="#fff" opacity=".92"/><text x="${tx}" y="${ty}" text-anchor="${anchor}">${esc(name)}</text>` : '');
   }).join('');
   const labels = o.noPos ? '' : Object.entries(POS).map(([k, [x, y]]) => `<text class="pos" x="${x}" y="${y + 4}" text-anchor="middle">${k}</text>`).join('');
-  const names = (o.names || []).map(n => { const w = n.name.length * 6.4 + 10; return `<rect x="${n.x - w / 2}" y="${n.y - 10}" width="${w}" height="18" rx="6" fill="#fff" stroke="#2E52E8" stroke-width="1"/><text x="${n.x}" y="${n.y + 3}" text-anchor="middle">${esc(n.name)}</text>`; }).join('');
+  const names = (o.names || []).map(n => { const w = n.name.length * 6.2 + 12; return `<rect x="${n.x - w / 2}" y="${n.y - 10}" width="${w}" height="18" rx="6" fill="#fff" stroke="#2E52E8" stroke-width="1"/><text x="${n.x}" y="${n.y + 3}" text-anchor="middle">${esc(n.name)}</text>`; }).join('');
   const mark = o.marker ? `<circle cx="${o.marker.x}" cy="${o.marker.y}" r="10" fill="#F0C84B" stroke="#1a1300" stroke-width="2"/>` : '';
   return `<svg class="field" id="${o.id || ''}" viewBox="0 0 300 300" role="img" aria-label="${esc(o.label || 'Softball field')}">
     <path d="M150,262 L18,130 A187,187 0 0 1 282,130 Z" fill="var(--grass)"/>
@@ -152,10 +152,10 @@ function nearestPos(x, y) {
 }
 
 // ---- Fielding positions, set per inning ----
-const FPOS = [['P', 'Pitcher'], ['C', 'Catcher'], ['1B', 'First'], ['2B', 'Second'], ['3B', 'Third'], ['SS', 'Short'], ['LF', 'Left'], ['CF', 'Center'], ['RF', 'Right'], ['EF', 'Extra fielder'], ['BN', 'Bench']];
+const FPOS = [['P', 'Pitcher'], ['C', 'Catcher'], ['1B', 'First'], ['2B', 'Second'], ['3B', 'Third'], ['SS', 'Shortstop'], ['LF', 'Left'], ['CF', 'Center'], ['RF', 'Right'], ['SF', 'Short fielder'], ['BN', 'Bench']];
 const NINE = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'];
-const EF_SPOTS = [[111, 84], [189, 84], [150, 112], [96, 132], [204, 132]];
-function autoPos(ids, div) { const m = {}; ids.forEach((id, i) => m[id] = i < 9 ? NINE[i] : (div === '8U' ? 'EF' : 'BN')); return m; }
+const SF_SPOTS = [[150, 124], [150, 92], [150, 26]]; // shallow center, just behind 2nd base
+function autoPos(ids, div) { const m = {}; ids.forEach((id, i) => m[id] = i < 9 ? NINE[i] : (div === '8U' ? 'SF' : 'BN')); return m; }
 function posFor(g, inn) {
   if (!g.pos || !g.pos.length) g.pos = [autoPos(g.lineup, g.div)];
   while (g.pos.length < inn) g.pos.push(Object.assign({}, g.pos[g.pos.length - 1]));
@@ -163,13 +163,13 @@ function posFor(g, inn) {
 }
 function posDupes(map) { const seen = {}, d = []; Object.values(map).forEach(v => { if (NINE.includes(v)) { if (seen[v]) d.push(v); seen[v] = 1; } }); return [...new Set(d)]; }
 function posSelect(pid, val, inn) {
-  return `<select class="psel" data-a="setpos" data-p="${pid}" data-i="${inn}" aria-label="Position for ${esc(nameOf(pid))}">${FPOS.map(([k, l]) => `<option value="${k}" ${k === val ? 'selected' : ''}>${k === 'BN' ? 'Bench' : k === 'EF' ? 'Extra' : k} · ${l}</option>`).join('')}</select>`;
+  return `<select class="psel" data-a="setpos" data-p="${pid}" data-i="${inn}" aria-label="Position for ${esc(nameOf(pid))}">${FPOS.map(([k, l]) => `<option value="${k}" ${k === val ? 'selected' : ''}>${k === 'BN' ? 'Bench' : k} · ${l}</option>`).join('')}</select>`;
 }
 function fieldNames(map) {
-  let ef = 0; const out = [];
+  let sf = 0; const out = [];
   Object.entries(map).forEach(([pid, k]) => {
-    let xy = POS[k]; if (k === 'EF') xy = EF_SPOTS[ef++ % EF_SPOTS.length];
-    if (xy) out.push({ x: xy[0], y: xy[1], name: nameOf(pid) });
+    let xy = POS[k]; if (k === 'SF') xy = SF_SPOTS[sf++ % SF_SPOTS.length];
+    if (xy) out.push({ x: xy[0], y: xy[1], name: k + ' ' + nameOf(pid) });
   });
   return out;
 }
@@ -394,7 +394,7 @@ function vPlayer() {
   const by = {}; r.locs.forEach(l => by[l.pos] = (by[l.pos] || 0) + 1);
   const played = {}; S.games.filter(g => g.teamId === ui.statTeam).forEach(g => { const n = g.status === 'final' ? Math.max(g.line.us.length, g.line.them.length) : g.inning; for (let i = 1; i <= n; i++) { const k = posFor(g, i)[r.p.id]; if (k) played[k] = (played[k] || 0) + 1; } });
   app.innerHTML = `<div class="card"><div class="row"><div class="grow"><div class="batter"><span class="num">${esc(r.p.num)}</span>${esc(r.p.name)}</div><div class="muted">${r.pa} trips to the plate</div></div></div>
-    ${Object.keys(played).length ? `<div class="where">${Object.entries(played).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span class="tag">${k === 'BN' ? 'Bench' : k === 'EF' ? 'Extra' : k} ${n} inn</span>`).join('')}</div>` : ''}
+    ${Object.keys(played).length ? `<div class="where">${Object.entries(played).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span class="tag">${k === 'BN' ? 'Bench' : k} ${n} inn</span>`).join('')}</div>` : ''}
     <table style="margin-top:10px"><thead><tr><th>AVG</th><th>OBP</th><th>SLG</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th></tr></thead><tbody><tr><td><b>${f3(r.avg)}</b></td><td>${f3(r.obp)}</td><td>${f3(r.slg)}</td><td>${r.h}</td><td>${r.b2}</td><td>${r.b3}</td><td>${r.hr}</td><td>${r.rbi}</td></tr></tbody></table></div>
     <div class="card"><h2 style="margin-top:0">Where it was fielded</h2>${fieldSvg({ dots: r.locs, label: 'Where her balls in play were fielded' })}
     <div class="where">${Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span class="tag">${k} ${n}</span>`).join('')}</div>
@@ -570,7 +570,7 @@ document.addEventListener('pointerup', e => {
 
 S = load();
 if (!S || !S.teams || !S.games) seed();
-else S.games.forEach(g => { if (!g.pos) g.pos = [autoPos(g.lineup, g.div)]; });
+else S.games.forEach(g => { if (!g.pos) g.pos = [autoPos(g.lineup, g.div)]; g.pos.forEach(m => { for (const k in m) if (m[k] === 'EF') m[k] = 'SF'; }); save(); });
 render();
 }
 </script>
