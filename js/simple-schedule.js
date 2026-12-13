@@ -75,6 +75,21 @@
   let features = {};
   const FEATURES = 'fieldSched/features';
   const feedOn = () => familiesOn() && !!features.teamFeed;
+  // Scores and recaps (js/gc-recaps.js, Nathan Dec 12-13): each team's
+  // GameChanger score widget and GameChanger's game recap stories, which a
+  // board member pastes in. Off for coaches until the board turns it on
+  // (More > Scores and recaps); coaches have nothing new to do.
+  const GC = () => window.GcRecaps;
+  const scoresOn = () => !!GC() && !!features[GC().FEATURE];
+  let gc = {};   // {teamId: {recaps, widget}} for the team on show
+  // The team whose scores show: a coach's or family's own; for the board,
+  // the one it picked on the page (or its own, or the first by name).
+  function gcTeam() {
+    if (!who.isBoard) return myTeam();
+    if (view.gcTeam && st.teams[view.gcTeam]) return view.gcTeam;
+    return myTeam() || Object.keys(st.teams).sort((a, b) => tname(a).localeCompare(tname(b)))[0] || '';
+  }
+  const scoresShown = () => !!GC() && (who.isBoard || (scoresOn() && !!myTeam()));
 
   // On a phone the Schedule opens on one day at a time (a strip of the
   // week's days on top), with a Week button for the whole grid. The
@@ -439,6 +454,8 @@
     posts = got[3] || {};
     boardFeed = null;
     if (mt && feedOn()) await loadFeed(mt, !!(m === mt || who.isBoard)); else feed = { likes: {}, comments: {}, queue: {}, mine: [] };
+    const gt = scoresShown() ? gcTeam() : '';
+    gc = gt ? await GC().load([gt]).catch(() => ({})) : {};
     if (!view.monday) {
       const s = st.settings, t = today();
       view.monday = T.mondayOf(t < s.seasonStart ? s.seasonStart : (t > s.seasonEnd ? s.seasonEnd : t));
@@ -478,6 +495,7 @@
       <main class="ssMain ssMain-${esc(view.tab)}">${main(m, toAnswer, toOk)}</main>
       <nav class="ssTabs ssTabsBottom" aria-label="Sections">${tabs}</nav>`;
     wire();
+    if (GC()) GC().mount(app, gc);
   }
   function tabBtn(id, label, n) {
     return `<button role="tab" class="ssTab ${view.tab === id ? 'ssTabOn' : ''}" aria-selected="${view.tab === id}" data-tab="${id}"><svg class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id === 'week' ? 'field' : id]}</svg><span class="ssTabLabel">${label}${n ? ` <span class="ssBadge">${n}</span>` : ''}</span></button>`;
@@ -755,6 +773,7 @@
       <div class="ssSecHead"><h2>Up next</h2><button class="ssLink" data-tab="events">See all</button></div>
       ${nextCard}
       ${later.length ? `<div class="ssEvList ssLater">${later.map(x => evRow(x, mt, t)).join('')}</div>` : ''}
+      ${mt && scoresOn() ? GC().homeCard(gc[mt], t) : ''}
       ${post ? `<div class="ssSecHead"><h2>On the team feed</h2><button class="ssLink" data-chatgo="team">See the feed</button></div>
         <button class="ssPost" data-chatgo="team"><span>${esc(post.text || 'Posted a photo')}</span><span class="ssMuted ssSmall">${esc(post.by || 'Coach')} · ${esc(ago(post.ok || post.at))}</span></button>` : ''}`;
   }
@@ -833,13 +852,22 @@
     you: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     export: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
     look: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
+    scores: '<path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/>',
   };
+  // Scores and recaps page (js/gc-recaps.js draws it).
+  function scoresHtml() {
+    const id = gcTeam();
+    const teams = Object.keys(st.teams).sort((a, b) => tname(a).localeCompare(tname(b))).map(x => [x, tname(x)]);
+    const games = id ? eventsFor(id).filter(x => x.kind === 'game').map(x => ({ date: x.date, key: x.key, opp: x.team === id ? T.oppName(st, x) : tname(x.team) })) : [];
+    return GC().pageHtml({ teamId: id, teamName: id ? tname(id) : '', teamShort: id ? short(id) : '', teams, data: gc[id], isBoard: !!who.isBoard, on: scoresOn(), games, today: today() });
+  }
   function moreHtml(m) {
     const mt = myTeam(), coach = !!m, off = coach ? ((st.unavail || {})[m] || {}) : {};
     const offDays = Object.keys(off.days || {}).filter(k => off.days[k]).map(Number);
     const team = coach ? (st.teams[m] || {}) : {};
     const pages = [
       who.isBoard && { id: 'export', title: 'GameChanger export', sub: 'Once the schedule is final', hot: true, html: exportHtml },
+      scoresShown() && { id: 'scores', title: 'Scores and recaps', sub: who.isBoard ? (scoresOn() ? 'On for every team' : 'Off for coaches') : 'From GameChanger', html: scoresHtml },
       coach && { id: 'name', title: team.nick ? 'Team name' : 'Name your team', sub: team.nick || 'Not named yet', hot: !team.nick, html: () => teamNameHtml(m) },
       coach && familiesOn() && { id: 'code', title: 'Team code', sub: teamCode || 'None yet', html: () => `<section class="ssCard">
         <h2>Team code</h2>
@@ -1429,6 +1457,63 @@
   }
 
   /* ---------- Wiring ---------- */
+  // Scores and recaps: the board's switch, team picker, widget and recap forms.
+  function wireScores(on) {
+    if (!GC()) return;
+    const val = sel => { const el = app.querySelector(sel); return el ? el.value : ''; };
+    const say = (sel, msg) => { const el = app.querySelector(sel); if (el) el.textContent = msg; };
+    const fresh = async id => { gc = await GC().load([id]).catch(() => gc); draw(); };
+    on('[data-gcswitch]', b => busy(b, async () => {
+      if (!who.isBoard) return;
+      const turn = !scoresOn();
+      try { await window.dbPut(`${FEATURES}/${GC().FEATURE}`, turn ? true : null); } catch (e) { window.showToast('That didn’t save. Try again.'); return; }
+      window.showToast(turn ? 'Scores and recaps are on for every team.' : 'Scores and recaps are off for coaches.');
+      await reload();
+    }));
+    const pick = app.querySelector('[data-gcteam]');
+    if (pick) pick.addEventListener('change', () => { view.gcTeam = pick.value; fresh(pick.value); });
+    on('[data-gcwidget]', b => busy(b, async () => {
+      if (!who.isBoard) return;
+      const id = gcTeam(), code = val('#gcWidgetIn'), bad = GC().snippetProblem(code);
+      if (bad) { say('#gcWidgetErr', bad); return; }
+      try { await GC().saveWidget(id, code, who.name); } catch (e) { say('#gcWidgetErr', 'That didn’t save. Try again.'); return; }
+      window.showToast('Score widget saved.');
+      await fresh(id);
+    }));
+    on('[data-gcwidgetoff]', () => sheet(`<h2>Remove the score widget?</h2><p class="ssMuted">${esc(tname(gcTeam()))}’s scores stop showing here. You can paste it in again any time.</p>
+      <div class="ssSheetBtns"><button class="ssBtn ssBtnDanger" data-do>Remove the widget</button><button class="ssBtn ssBtnGhost" data-close>Keep it</button></div>`, (el, close) => {
+      el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
+        const id = gcTeam();
+        try { await GC().removeWidget(id); } catch (x) { window.showToast('That didn’t save. Try again.'); return; }
+        close(); await fresh(id);
+      }));
+    }));
+    on('[data-gcfill]', b => {
+      const d = app.querySelector('#gcDate'), o = app.querySelector('#gcOpp'), us = app.querySelector('#gcUs');
+      if (d) d.value = b.dataset.gcfill;
+      if (o) o.value = b.dataset.gcopp || '';
+      const form = app.querySelector('#gcForm'); if (form && form.scrollIntoView) form.scrollIntoView({ block: 'start' });
+      if (us) us.focus();
+    });
+    on('[data-gcsave]', b => busy(b, async () => {
+      if (!who.isBoard) return;
+      const id = gcTeam();
+      let rec;
+      try { rec = GC().recapRecord({ date: val('#gcDate'), opp: val('#gcOpp'), us: val('#gcUs'), them: val('#gcThem'), text: val('#gcText') }, who.name, Date.now()); }
+      catch (e) { say('#gcErr', e.message); return; }
+      try { await GC().saveRecap(id, rec); } catch (e) { say('#gcErr', 'That didn’t save. Try again.'); return; }
+      window.showToast('Recap saved.');
+      await fresh(id);
+    }));
+    on('[data-gcdel]', b => sheet(`<h2>Remove this recap?</h2><p class="ssMuted">It comes off ${esc(tname(gcTeam()))}’s page. It stays in GameChanger.</p>
+      <div class="ssSheetBtns"><button class="ssBtn ssBtnDanger" data-do>Remove the recap</button><button class="ssBtn ssBtnGhost" data-close>Keep it</button></div>`, (el, close) => {
+      el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
+        const id = gcTeam();
+        try { await GC().removeRecap(id, b.dataset.gcdel); } catch (x) { window.showToast('That didn’t save. Try again.'); return; }
+        close(); await fresh(id);
+      }));
+    }));
+  }
   function wire() {
     const on = (sel, fn) => app.querySelectorAll(sel).forEach(b => b.addEventListener('click', e => fn(b, e)));
     on('[data-signout]', signOut);
@@ -1441,6 +1526,7 @@
       window.showToast(on ? 'Team feed is on for every team.' : 'Team feed is off.');
       await reload();
     }));
+    wireScores(on);
     const openMore = id => { view.morePage = id; if (id === 'export') { exportData = null; loadExport().then(draw, () => { window.showToast('The schedule didn’t load. Try again.'); }); } draw(); window.scrollTo(0, 0); };
     on('[data-morepage]', b => openMore(b.dataset.morepage));
     on('[data-gomore]', b => { view.tab = 'more'; openMore(b.dataset.gomore); });

@@ -603,3 +603,28 @@ textarea.ssInput { resize: vertical; }
 .ssExpH { font-size: 15px; margin: 16px 0 4px; }
 .ssExpBtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .ssExpBtns .ssBtn { flex: 0 1 auto; }
+
+/* Scores and recaps (js/gc-recaps.js) */
+.ssGcFrame { margin: 8px 0; }
+.ssGcIframe { width: 100%; min-height: 320px; border: 1px solid var(--line); border-radius: 12px; background: #fff; display: block; }
+.ssGcForm { margin-top: 10px; }
+.ssGcForm summary { cursor: pointer; color: var(--blue); font-weight: 600; padding: 6px 0; }
+.ssGcForm textarea, #gcText { font-family: inherit; resize: vertical; }
+.ssGcGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.ssGcGrid .ssLabel .ssInput { margin-top: 6px; font-weight: 400; }
+.ssRowBtn { width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); color: inherit; cursor: pointer; }
+.ssRecap { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 10px 0; }
+.ssRecapTop { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.ssRecapTop > span:last-child { display: flex; flex-direction: column; }
+.ssRecapRes { font-weight: 800; padding: 6px 10px; border-radius: 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ssRecapW { color: #0E7A3A; }
+.ssRecapL { color: #B3261E; }
+.ssRecapT { color: var(--muted); }
+.ssRecapRes.ssRecapW { background: rgba(14,122,58,.12); }
+.ssRecapRes.ssRecapL { background: rgba(179,38,30,.12); }
+.ssRecapRes.ssRecapT { background: var(--line); }
+:root[data-ss-theme="dark"] .ssRecapW { color: #5FD08A; }
+:root[data-ss-theme="dark"] .ssRecapL { color: #FF8A80; }
+.ssRecapText p { margin: 0 0 10px; line-height: 1.5; }
+.ssRecapCopy { font-size: .8rem; color: var(--muted); margin: 6px 0 0; }
+.ssRecapHome b { font-variant-numeric: tabular-nums; }
