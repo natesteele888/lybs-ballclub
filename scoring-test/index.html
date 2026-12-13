@@ -81,6 +81,7 @@ svg.field .pos{font:600 10px Inter,sans-serif;fill:light-dark(#2b3a2b,#d8f0d8)}
 .lu .ord{width:26px;font:600 15px Oswald,sans-serif;color:var(--ink2)}
 .lu.off .nm{text-decoration:line-through;color:var(--ink2)}
 .lu .btn{min-width:44px;padding:0;font-size:18px}
+.psel{width:auto;max-width:120px;min-height:40px;padding:0 6px;font-size:16px}
 label.f{display:block;font:600 13px Inter,sans-serif;color:var(--ink2);margin:10px 0 4px}
 input,select{width:100%;min-height:44px;font:16px Inter,sans-serif;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
@@ -132,6 +133,7 @@ function fieldSvg(o) {
       (on ? `<rect x="${anchor === 'start' ? tx - 3 : anchor === 'end' ? tx - name.length * 6.6 - 5 : tx - name.length * 3.3 - 4}" y="${ty - 12}" width="${name.length * 6.6 + 8}" height="17" rx="5" fill="#fff" opacity=".92"/><text x="${tx}" y="${ty}" text-anchor="${anchor}">${esc(name)}</text>` : '');
   }).join('');
   const labels = o.noPos ? '' : Object.entries(POS).map(([k, [x, y]]) => `<text class="pos" x="${x}" y="${y + 4}" text-anchor="middle">${k}</text>`).join('');
+  const names = (o.names || []).map(n => { const w = n.name.length * 6.4 + 10; return `<rect x="${n.x - w / 2}" y="${n.y - 10}" width="${w}" height="18" rx="6" fill="#fff" stroke="#2E52E8" stroke-width="1"/><text x="${n.x}" y="${n.y + 3}" text-anchor="middle">${esc(n.name)}</text>`; }).join('');
   const mark = o.marker ? `<circle cx="${o.marker.x}" cy="${o.marker.y}" r="10" fill="#F0C84B" stroke="#1a1300" stroke-width="2"/>` : '';
   return `<svg class="field" id="${o.id || ''}" viewBox="0 0 300 300" role="img" aria-label="${esc(o.label || 'Softball field')}">
     <path d="M150,262 L18,130 A187,187 0 0 1 282,130 Z" fill="var(--grass)"/>
@@ -141,12 +143,35 @@ function fieldSvg(o) {
     <circle cx="150" cy="210" r="9" fill="var(--dirt)"/>
     <polygon points="144,258 156,258 156,264 150,270 144,264" fill="#fff"/>
     ${o.runners ? '' : BASE.map(([x, y]) => `<rect x="${x - 6}" y="${y - 6}" width="12" height="12" transform="rotate(45 ${x} ${y})" fill="#fff"/>`).join('')}
-    ${labels}${dots}${runners}${mark}</svg>`;
+    ${labels}${dots}${runners}${names}${mark}</svg>`;
 }
 function nearestPos(x, y) {
   let best = null, bd = 1e9;
   for (const [k, [px, py]] of Object.entries(POS)) { const d = (px - x) ** 2 + (py - y) ** 2; if (d < bd) { bd = d; best = k; } }
   return best;
+}
+
+// ---- Fielding positions, set per inning ----
+const FPOS = [['P', 'Pitcher'], ['C', 'Catcher'], ['1B', 'First'], ['2B', 'Second'], ['3B', 'Third'], ['SS', 'Short'], ['LF', 'Left'], ['CF', 'Center'], ['RF', 'Right'], ['EF', 'Extra fielder'], ['BN', 'Bench']];
+const NINE = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'];
+const EF_SPOTS = [[111, 84], [189, 84], [150, 112], [96, 132], [204, 132]];
+function autoPos(ids, div) { const m = {}; ids.forEach((id, i) => m[id] = i < 9 ? NINE[i] : (div === '8U' ? 'EF' : 'BN')); return m; }
+function posFor(g, inn) {
+  if (!g.pos || !g.pos.length) g.pos = [autoPos(g.lineup, g.div)];
+  while (g.pos.length < inn) g.pos.push(Object.assign({}, g.pos[g.pos.length - 1]));
+  return g.pos[inn - 1];
+}
+function posDupes(map) { const seen = {}, d = []; Object.values(map).forEach(v => { if (NINE.includes(v)) { if (seen[v]) d.push(v); seen[v] = 1; } }); return [...new Set(d)]; }
+function posSelect(pid, val, inn) {
+  return `<select class="psel" data-a="setpos" data-p="${pid}" data-i="${inn}" aria-label="Position for ${esc(nameOf(pid))}">${FPOS.map(([k, l]) => `<option value="${k}" ${k === val ? 'selected' : ''}>${k === 'BN' ? 'Bench' : k === 'EF' ? 'Extra' : k} · ${l}</option>`).join('')}</select>`;
+}
+function fieldNames(map) {
+  let ef = 0; const out = [];
+  Object.entries(map).forEach(([pid, k]) => {
+    let xy = POS[k]; if (k === 'EF') xy = EF_SPOTS[ef++ % EF_SPOTS.length];
+    if (xy) out.push({ x: xy[0], y: xy[1], name: nameOf(pid) });
+  });
+  return out;
 }
 
 // ---- Store ----
@@ -192,7 +217,9 @@ function seed() {
         addRuns(g, Math.floor(rnd() * 3)); endHalf(g);
       }
     }
-    finish(g); g.undo = []; return g;
+    finish(g); g.undo = [];
+    for (let i = 2; i <= 6; i++) { const m = posFor(g, i), ids = Object.keys(m), a = ids[i % ids.length], b = ids[(i + 3) % ids.length]; [m[a], m[b]] = [m[b], m[a]]; }
+    return g;
   };
   S.games.push(sim('sb10-blue', 'Hillcrest 10U', false, ago(9)), sim('sb10-blue', 'Lakeside 10U', true, ago(4)));
   S.games.forEach(g => g.undo = []);
@@ -204,7 +231,8 @@ function newGame(o) {
   const t = S.teams[o.teamId];
   const g = { id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), div: t.div, teamId: t.id, opp: o.opp || 'Opponent', home: !!o.home,
     date: o.date || today(), innings: o.innings, lineup: o.lineup, status: 'live', line: { us: [], them: [] },
-    inning: 1, top: true, bi: 0, batted: 0, outs: 0, bases: [null, null, null], plays: [], undo: [] };
+    inning: 1, top: true, bi: 0, batted: 0, outs: 0, bases: [null, null, null], plays: [], undo: [],
+    pos: [o.pos || autoPos(o.lineup, t.div)] };
   startHalf(g); return g;
 }
 const usBatting = g => g.home ? !g.top : g.top;
@@ -223,7 +251,7 @@ function finish(g) {
 }
 function nextBatter(g) { g.bi = (g.bi + 1) % g.lineup.length; g.batted++; }
 function snap(g) { const c = Object.assign({}, g); delete c.undo; g.undo.push(JSON.stringify(c)); if (g.undo.length > 80) g.undo.shift(); }
-function undo(g) { const s = g.undo.pop(); if (!s) return false; const u = g.undo; Object.keys(g).forEach(k => delete g[k]); Object.assign(g, JSON.parse(s), { undo: u }); return true; }
+function undo(g) { const s = g.undo.pop(); if (!s) return false; const u = g.undo, pos = g.pos; Object.keys(g).forEach(k => delete g[k]); Object.assign(g, JSON.parse(s), { undo: u }, pos ? { pos } : {}); return true; } // position changes aren't plays, so Undo keeps them
 
 // Where runners go by default for each result; the coach can change any of it.
 function startPlay(g, res) {
@@ -364,7 +392,9 @@ function vPlayer() {
   const r = stats(ui.statTeam).find(x => x.p.id === ui.player);
   header(r.p.name, 'home');
   const by = {}; r.locs.forEach(l => by[l.pos] = (by[l.pos] || 0) + 1);
+  const played = {}; S.games.filter(g => g.teamId === ui.statTeam).forEach(g => { const n = g.status === 'final' ? Math.max(g.line.us.length, g.line.them.length) : g.inning; for (let i = 1; i <= n; i++) { const k = posFor(g, i)[r.p.id]; if (k) played[k] = (played[k] || 0) + 1; } });
   app.innerHTML = `<div class="card"><div class="row"><div class="grow"><div class="batter"><span class="num">${esc(r.p.num)}</span>${esc(r.p.name)}</div><div class="muted">${r.pa} trips to the plate</div></div></div>
+    ${Object.keys(played).length ? `<div class="where">${Object.entries(played).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span class="tag">${k === 'BN' ? 'Bench' : k === 'EF' ? 'Extra' : k} ${n} inn</span>`).join('')}</div>` : ''}
     <table style="margin-top:10px"><thead><tr><th>AVG</th><th>OBP</th><th>SLG</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th></tr></thead><tbody><tr><td><b>${f3(r.avg)}</b></td><td>${f3(r.obp)}</td><td>${f3(r.slg)}</td><td>${r.h}</td><td>${r.b2}</td><td>${r.b3}</td><td>${r.hr}</td><td>${r.rbi}</td></tr></tbody></table></div>
     <div class="card"><h2 style="margin-top:0">Where it was fielded</h2>${fieldSvg({ dots: r.locs, label: 'Where her balls in play were fielded' })}
     <div class="where">${Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<span class="tag">${k} ${n}</span>`).join('')}</div>
@@ -381,15 +411,15 @@ function vSetup() {
     <label class="f">Where</label><div class="chips">${[[true, 'Home (bat second)'], [false, 'Away (bat first)']].map(([v, l]) => `<button class="chip ${s.home === v ? 'on' : ''}" data-a="setHome" data-v="${v}">${l}</button>`).join('')}</div>
     <label class="f">Innings</label><div class="step"><button class="btn" data-a="inn" data-v="-1" aria-label="Fewer innings">−</button><b>${s.innings}</b><button class="btn" data-a="inn" data-v="1" aria-label="More innings">+</button></div>
   </div>
-  <h2>Batting order</h2><p class="muted">${ui.div === '8U' ? 'Everybody bats. Use the arrows to set the order.' : 'Use the arrows to set the order. Tap a name to sit her out.'}</p>
-  <div class="card" style="padding:4px 12px">${s.order.map((id, i) => { const off = s.out.includes(id); const p = t.players.find(x => x.id === id); return `<div class="lu ${off ? 'off' : ''}"><span class="ord">${off ? '–' : s.order.filter(x => !s.out.includes(x)).indexOf(id) + 1}</span><span class="num">${esc(p.num)}</span><span class="nm grow" ${ui.div === '10U' ? `data-a="sit" data-v="${id}" role="button" tabindex="0" style="cursor:pointer"` : ''}>${esc(p.name)}</span><button class="btn ghost" data-a="mv" data-v="${i}" data-d="-1" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>▲</button><button class="btn ghost" data-a="mv" data-v="${i}" data-d="1" aria-label="Move down" ${i === s.order.length - 1 ? 'disabled' : ''}>▼</button></div>`; }).join('')}</div>`;
+  <h2>Batting order and positions</h2><p class="muted">${ui.div === '8U' ? 'Everybody bats. Arrows set the order; the box is her spot in the field to start.' : 'Arrows set the order; the box is her spot in the field to start. Tap a name to sit her out.'}</p>${posDupes(Object.fromEntries(s.order.filter(id => !s.out.includes(id)).map(id => [id, s.pos[id]]))).length ? `<p class="err">Two girls are at ${posDupes(Object.fromEntries(s.order.filter(id => !s.out.includes(id)).map(id => [id, s.pos[id]]))).join(', ')}.</p>` : ''}
+  <div class="card" style="padding:4px 12px">${s.order.map((id, i) => { const off = s.out.includes(id); const p = t.players.find(x => x.id === id); return `<div class="lu ${off ? 'off' : ''}"><span class="ord">${off ? '–' : s.order.filter(x => !s.out.includes(x)).indexOf(id) + 1}</span><span class="num">${esc(p.num)}</span><span class="nm grow" ${ui.div === '10U' ? `data-a="sit" data-v="${id}" role="button" tabindex="0" style="cursor:pointer"` : ''}>${esc(p.name)}</span>${off ? '' : posSelect(id, s.pos[id], 0)}<button class="btn ghost" data-a="mv" data-v="${i}" data-d="-1" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>▲</button><button class="btn ghost" data-a="mv" data-v="${i}" data-d="1" aria-label="Move down" ${i === s.order.length - 1 ? 'disabled' : ''}>▼</button></div>`; }).join('')}</div>`;
   bar.innerHTML = `<div class="bar"><div class="row"><button class="btn pri wide" data-a="start">Start game</button></div></div>`;
 }
 function vGame() {
   const g = game(); if (!g) { ui.view = 'home'; return render(); }
   const team = S.teams[g.teamId];
   header(team.name + (g.home ? ' vs ' : ' at ') + g.opp, 'home');
-  let h = `<div class="card" style="padding:8px 10px">${lineScore(g)}</div>`;
+  let h = `<div class="card" style="padding:8px 10px">${lineScore(g)}<button class="btn ghost wide" data-a="field" style="margin-top:6px">Positions${g.status === 'live' ? ' this inning' : ''}</button></div>`;
   if (g.status === 'final') {
     h += `<div class="card"><div class="half">Final: ${esc(team.name)} ${total(g.line.us)}, ${esc(g.opp)} ${total(g.line.them)}</div>${g.div === '10U' ? `<p class="note">${g.plays.length} plays scored. They're counted in the Stats tab.</p>` : ''}</div>`;
     app.innerHTML = h;
@@ -417,12 +447,23 @@ function vGame() {
       <div class="card" style="margin-top:12px">${runStep}</div>`;
     bar.innerHTML = `<div class="bar"><div class="row"><button class="btn" data-a="undo" ${g.undo.length ? '' : 'disabled'}>Undo</button><button class="btn grow" data-a="endhalf">End inning early</button><button class="btn" data-a="final">${ui.arm === 'final' ? 'Tap again' : 'End game'}</button></div></div>`;
   } else {
-    h += `<div class="card">${halfLbl}${outs}<p class="muted">Just their runs this inning.</p>${runStep}
+    h += `<div class="card">${halfLbl}${outs}<p class="muted">Just their runs this inning.</p>${runStep}${fieldSvg({ names: fieldNames(posFor(g, g.inning)), noPos: true, label: 'Who is playing where' })}
       ${g.div === '10U' ? `<button class="btn wide" data-a="oppout" style="margin-top:12px">Add an out (${g.outs} of 3)</button>` : ''}</div>`;
     bar.innerHTML = `<div class="bar"><div class="row"><button class="btn" data-a="undo" ${g.undo.length ? '' : 'disabled'}>Undo</button><button class="btn gold grow" data-a="endhalf">End inning</button><button class="btn" data-a="final">${ui.arm === 'final' ? 'Tap again' : 'End game'}</button></div></div>`;
   }
   if (g.inning > g.innings && g.top) h += `<p class="note">That's ${g.innings} innings. Tap End game, or keep going for extra innings.</p>`;
   app.innerHTML = h;
+}
+function vField() {
+  const g = game(); header('Positions', 'game');
+  const n = Math.max(g.innings, g.inning), inn = Math.min(ui.finn || g.inning, n), m = posFor(g, inn);
+  const d = posDupes(m), bench = g.lineup.filter(id => m[id] === 'BN');
+  app.innerHTML = `<div class="chips" style="margin-bottom:12px">${Array.from({ length: n }, (_, i) => `<button class="chip ${i + 1 === inn ? 'on' : ''}" data-a="finn" data-v="${i + 1}">Inning ${i + 1}</button>`).join('')}</div>
+    <div class="card">${fieldSvg({ names: fieldNames(m), noPos: true, label: 'Who is playing where in inning ' + inn })}${bench.length ? `<p class="note" style="text-align:center">Bench: ${bench.map(id => esc(nameOf(id))).join(', ')}</p>` : ''}</div>
+    ${d.length ? `<p class="err">Two girls are at ${d.join(', ')}.</p>` : ''}
+    <div class="card" style="padding:4px 12px">${g.lineup.map(id => `<div class="lu"><span class="num">${esc(numOf(id))}</span><span class="nm grow">${esc(nameOf(id))}</span>${posSelect(id, m[id], inn)}</div>`).join('')}</div>
+    <p class="note">A new inning starts with the last inning's spots, so you only change who moved.</p>`;
+  bar.innerHTML = `<div class="bar"><div class="row"><button class="btn pri wide" data-a="game">Done</button></div></div>`;
 }
 function vPlay(g, h) {
   const p = ui.play, d = RES[p.res], who = nameOf(curBatter(g));
@@ -447,7 +488,7 @@ function vPlay(g, h) {
 }
 function render() {
   try {
-    if (ui.view === 'home') vHome(); else if (ui.view === 'setup') vSetup(); else if (ui.view === 'player') vPlayer(); else vGame();
+    if (ui.view === 'home') vHome(); else if (ui.view === 'setup') vSetup(); else if (ui.view === 'player') vPlayer(); else if (ui.view === 'field') vField(); else vGame();
   } catch (e) { app.innerHTML = `<p class="err">Something broke on this screen. <button class="btn" data-a="home">Back to games</button></p>`; console.error(e); }
   document.querySelectorAll('.toast').forEach(t => t.remove());
   if (ui.toast) document.body.insertAdjacentHTML('beforeend', `<div class="toast" role="status">${esc(ui.toast)}</div>`);
@@ -467,16 +508,19 @@ document.addEventListener('click', e => {
     case 'div': ui.div = v; ui.sub = 'games'; return render();
     case 'sub': ui.sub = v; return render();
     case 'open': ui.gid = v; ui.play = null; return go('game');
+    case 'game': return go('game');
+    case 'field': ui.finn = g.status === 'live' ? g.inning : 1; return go('field');
+    case 'finn': ui.finn = Number(v); return render();
     case 'player': ui.player = v; return go('player');
     case 'reset': if (ui.arm === 'reset') { ui.arm = null; seed(); toast('Sample data reset'); } else ui.arm = 'reset'; return render();
-    case 'new': { const t = Object.values(S.teams).find(x => x.div === ui.div); ui.setup = { teamId: t.id, opp: '', home: true, innings: ui.div === '8U' ? 4 : 6, order: t.players.map(p => p.id), out: [] }; return go('setup'); }
+    case 'new': { const t = Object.values(S.teams).find(x => x.div === ui.div); ui.setup = { teamId: t.id, opp: '', home: true, innings: ui.div === '8U' ? 4 : 6, order: t.players.map(p => p.id), out: [] }; ui.setup.pos = autoPos(ui.setup.order, ui.div); return go('setup'); }
     case 'setHome': ui.setup.home = v === 'true'; return render();
     case 'inn': ui.setup.innings = Math.max(1, Math.min(9, ui.setup.innings + Number(v))); return render();
     case 'mv': { const i = Number(v), j = i + Number(el.dataset.d), o = ui.setup.order; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; return render(); }
     case 'sit': { const o = ui.setup.out, i = o.indexOf(v); if (i >= 0) o.splice(i, 1); else if (ui.setup.order.length - o.length > 1) o.push(v); return render(); }
     case 'start': {
       const s = ui.setup, lineup = s.order.filter(id => !s.out.includes(id));
-      const g2 = newGame({ teamId: s.teamId, opp: (s.opp || '').trim() || 'Opponent', home: s.home, innings: s.innings, lineup });
+      const g2 = newGame({ teamId: s.teamId, opp: (s.opp || '').trim() || 'Opponent', home: s.home, innings: s.innings, lineup, pos: Object.fromEntries(lineup.map(id => [id, s.pos[id]])) });
       S.games.push(g2); save(); ui.gid = g2.id; return go('game');
     }
     case 'batted': snap(g); nextBatter(g); save(); return render();
@@ -505,7 +549,13 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.dataset.a === 'statTeam') { ui.statTeam = el.value; render(); }
-  if (el.dataset.a === 'setTeam') { readSetupInputs(); const t = S.teams[el.value]; Object.assign(ui.setup, { teamId: t.id, order: t.players.map(p => p.id), out: [] }); render(); }
+  if (el.dataset.a === 'setpos') {
+    const inn = Number(el.dataset.i);
+    if (inn === 0) { readSetupInputs(); ui.setup.pos[el.dataset.p] = el.value; }
+    else { const g = game(); posFor(g, inn)[el.dataset.p] = el.value; save(); }
+    render();
+  }
+  if (el.dataset.a === 'setTeam') { readSetupInputs(); const t = S.teams[el.value]; Object.assign(ui.setup, { teamId: t.id, order: t.players.map(p => p.id), out: [] }); ui.setup.pos = autoPos(ui.setup.order, ui.div); render(); }
 });
 // Tap on the field to mark where the ball was fielded.
 document.addEventListener('pointerup', e => {
@@ -520,6 +570,7 @@ document.addEventListener('pointerup', e => {
 
 S = load();
 if (!S || !S.teams || !S.games) seed();
+else S.games.forEach(g => { if (!g.pos) g.pos = [autoPos(g.lineup, g.div)]; });
 render();
 }
 </script>
