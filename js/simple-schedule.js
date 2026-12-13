@@ -670,7 +670,7 @@
 
   /* ---------- Events: practices and games as a list ----------
      The team's (or, with "All teams", every team's on the field), with
-     the time each ends. Practices have a blue bar, games a gold one. */
+     the time each ends. Practices have a blue bar, games a navy one. */
   function eventsFor(team) {
     return T.flatSlots(st.slots).filter(x => !team || T.involves(x, team))
       .map(x => Object.assign({}, x, { end: x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : '' }));

@@ -5,12 +5,15 @@
   --blue: #2E52E8; --blue-deep: #1A2CBD; --navy: #090D32;
   --bg: #F3F5FA; --card: #FFFFFF; --line: #DDE2EE; --text: #0B1030; --muted: #5B6482;
   --open: #E9F7EE; --open-line: #3FA463; --mine: #E8EDFF; --taken: #F6F7FB; --closed: #FBECEC; --danger: #C0392B;
-  --gold: #F0C84B;
+  /* Accent is the light blue of the helmet feather in the LYBS logo
+     (assets/images/lybs-primary.png); games use the logo's navy so they
+     stand apart from blue practices. No yellow: it isn't in the logo. */
+  --gold: #2E52E8; --accent: #2E52E8; --game: #090D32; --on-game: #FFFFFF; --game-wash: rgba(9,13,50,.08);
   color-scheme: light;
 }
 :root[data-ss-theme="dark"] { color-scheme: dark; }
 @media all {
-  :root[data-ss-theme="dark"] { --bg: #05071C; --card: #0F1538; --line: rgba(180,187,191,.18); --text: #F3F5FA; --muted: #9AA3C2;
+  :root[data-ss-theme="dark"] { --game: #F3F5FA; --on-game: #090D32; --game-wash: rgba(243,245,250,.10); --bg: #05071C; --card: #0F1538; --line: rgba(180,187,191,.18); --text: #F3F5FA; --muted: #9AA3C2;
     --open: rgba(95,217,137,.12); --open-line: #5fd989; --mine: rgba(46,82,232,.25); --taken: rgba(255,255,255,.04); --closed: rgba(255,138,138,.12); --danger: #ff8a8a; }
 }
 * { box-sizing: border-box; }
@@ -64,7 +67,7 @@ textarea.ssInput { resize: vertical; }
 
 /* Main */
 .ssMain { max-width: 1100px; margin: 0 auto; padding: 14px 14px 60px; padding-bottom: max(60px, env(safe-area-inset-bottom)); }
-.ssAlert { display: block; width: 100%; text-align: left; background: #FFF6D6; color: #4A3700; border: 1.5px solid var(--gold); border-radius: 12px; padding: 12px 14px; font-weight: 600; margin-bottom: 12px; cursor: pointer; }
+.ssAlert { display: block; width: 100%; text-align: left; background: #E8EDFF; color: #1A2CBD; border: 1.5px solid var(--accent); border-radius: 12px; padding: 12px 14px; font-weight: 600; margin-bottom: 12px; cursor: pointer; }
 .ssWeekNav { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .ssArrow { width: 48px; height: 48px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); font-size: 1.6rem; line-height: 1; cursor: pointer; }
 .ssWeekLabel { flex: 1; text-align: center; font-weight: 700; font-size: 1.1rem; }
@@ -92,8 +95,8 @@ textarea.ssInput { resize: vertical; }
 .ssCellNo { background: var(--taken); border-color: var(--line); color: var(--muted); }
 .ssCellTaken { background: var(--taken); border-color: var(--line); border-top: 4px solid var(--team, #7E8284); color: var(--text); }
 .ssCellMine { background: var(--blue); border-color: var(--blue); color: #fff; }
-.ssCellMine.ssCellGame { background: var(--gold); border-color: var(--gold); color: #1d1600; }
-.ssCellGame { background: rgba(240,200,75,.18); border-color: var(--gold); border-top: 4px solid var(--team, var(--gold)); color: var(--text); }
+.ssCellMine.ssCellGame { background: var(--game); border-color: var(--game); color: var(--on-game); }
+.ssCellGame { background: var(--game-wash); border-color: var(--game); border-top: 4px solid var(--team, var(--game)); color: var(--text); }
 .ssCellClosed { background: var(--closed); color: var(--danger); }
 .ssCellGameOnly { background: var(--taken); color: var(--muted); border: 1px dashed var(--line); }
 .ssCellPast { opacity: .45; }
@@ -103,7 +106,7 @@ textarea.ssInput { resize: vertical; }
 .ssKOpen::before { background: var(--open); border-color: var(--open-line) !important; }
 .ssKMine::before { background: var(--blue); }
 .ssKTaken::before { background: var(--taken); border-top: 3px solid #7E8284 !important; }
-.ssKGame::before { background: rgba(240,200,75,.4); border-color: var(--gold) !important; }
+.ssKGame::before { background: var(--game-wash); border-color: var(--game) !important; }
 @container ss (min-width: 760px) { .ssGrid { grid-template-columns: 4.2em repeat(7, minmax(0, 1fr)); gap: 5px; } .ssCell { min-height: 54px; font-size: .85rem; } .ssGT { font-size: .82rem; } }
 @container ss (max-width: 360px) { .ssGrid { gap: 2px; grid-template-columns: 2.5em repeat(7, minmax(0, 1fr)); } .ssCell { font-size: .62rem; } }
 
@@ -224,13 +227,13 @@ textarea.ssInput { resize: vertical; }
 .ssDots { display: flex; gap: 3px; height: 7px; font-style: normal; }
 .ssDots em { width: 7px; height: 7px; border-radius: 50%; display: block; }
 .ssDotMine { background: var(--blue); }
-.ssDotGame { background: var(--gold); }
+.ssDotGame { background: var(--game); }
 .ssDotOpen { background: var(--open-line); }
 .ssSDSel .ssDotMine { background: #fff; }
 .ssKeyStrip span::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 0; margin-right: 5px; vertical-align: 1px; }
 .ssKDOpen::before { background: var(--open-line); }
 .ssKDMine::before { background: var(--blue); }
-.ssKDGame::before { background: var(--gold); }
+.ssKDGame::before { background: var(--game); }
 .ssDStep { width: 40px; height: 40px; flex: none; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); font-size: 1.4rem; line-height: 1; cursor: pointer; align-items: center; justify-content: center; color: var(--text); }
 
 @container ss (max-width: 640px) {
@@ -290,7 +293,7 @@ textarea.ssInput { resize: vertical; }
 /* ---------- Team-app look (Dec 9): Team home, Events, Chat, More ----------
    A team page like the team apps families already know: a banner with the
    crest, the team's name, the roster, what's up next. Practices carry a
-   blue bar and games a gold one, everywhere. */
+   blue bar and games a navy one, everywhere. */
 .ssMain-home, .ssMain-events, .ssMain-chat, .ssMain-more { max-width: 720px; }
 .ssSecHead { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 2px 8px; }
 .ssSecHead h2 { margin: 0; font-size: 1.15rem; }
@@ -339,7 +342,7 @@ textarea.ssInput { resize: vertical; }
 .ssEvDate b { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
 .ssEvDate em { font-style: normal; font-size: .68rem; font-weight: 800; color: var(--blue); text-transform: uppercase; letter-spacing: .03em; }
 .ssEvBody { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding-left: 12px; border-left: 4px solid var(--blue); }
-.ssEvGame .ssEvBody { border-left-color: var(--gold); }
+.ssEvGame .ssEvBody { border-left-color: var(--game); }
 .ssEvTop { display: flex; align-items: baseline; gap: 8px; justify-content: space-between; }
 .ssEvTitle { font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; }
 .ssEvTime { flex: none; font-size: .88rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
@@ -388,11 +391,11 @@ textarea.ssInput { resize: vertical; }
    js/field-photos.js and js/field-directions.js, the same as the family
    side; their rules are copied here from css/styles.css, which this page
    doesn't load. ---------- */
-:root { --text2: var(--muted); --card-border: var(--line); --status-green: #147a3c; --status-red: #9a2b2b; --gold-fill: #F2C94C; --on-gold: #1a1300;
-  --gold-text: #8a6500; --team-primary: var(--blue); --overlay-rgb: 20, 24, 48; --fieldWash: rgba(255,255,255,.28); --font-label: inherit; --font-body: inherit;
+:root { --text2: var(--muted); --card-border: var(--line); --status-green: #147a3c; --status-red: #9a2b2b; --gold-fill: #2E52E8; --on-gold: #FFFFFF;
+  --gold-text: #1A2CBD; --team-primary: var(--blue); --overlay-rgb: 20, 24, 48; --fieldWash: rgba(255,255,255,.28); --font-label: inherit; --font-body: inherit;
   --radius-pill: 999px; --bg-elevated: var(--card); }
 @media all {
-  :root[data-ss-theme="dark"] { --status-green: #5fd989; --status-red: #ff8a8a; --gold-text: #F0C84B; --overlay-rgb: 255, 255, 255; --fieldWash: rgba(6,12,20,.42); }
+  :root[data-ss-theme="dark"] { --status-green: #5fd989; --status-red: #ff8a8a; --gold-text: #9DB0FF; --overlay-rgb: 255, 255, 255; --fieldWash: rgba(6,12,20,.42); }
 }
 .btn { background: var(--blue); color: #fff; border: 1px solid transparent; border-radius: 10px; padding: 8px 14px; font-weight: 600; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; white-space: nowrap; }
 .btn:disabled { opacity: .45; cursor: default; }
@@ -417,9 +420,9 @@ textarea.ssInput { resize: vertical; }
 .rsvpChipOn { border-color: var(--team-primary); background: var(--team-primary); color: #fff; }
 .rsvpChipIn { border-color: var(--status-green); background: rgba(95, 217, 137, 0.18); color: var(--status-green); }
 .rsvpChipOut { border-color: var(--status-red); background: rgba(255, 138, 138, 0.16); color: var(--status-red); }
-.rsvpChipRide { border-color: var(--gold-text); background: rgba(240, 200, 75, 0.18); color: var(--gold-text); }
+.rsvpChipRide { border-color: var(--gold-text); background: rgba(46, 82, 232, 0.18); color: var(--gold-text); }
 .rsvpCount { font: 500 12px/1.3 var(--font-body); color: var(--text2); background: none; border: 0; padding: 4px 2px; min-height: 28px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; text-align: left; }
-.rsvpRideBadge { display: inline-block; padding: 2px 7px; border-radius: 8px; background: rgba(240, 200, 75, 0.2); color: var(--gold-text); font-weight: 700; text-decoration: none; }
+.rsvpRideBadge { display: inline-block; padding: 2px 7px; border-radius: 8px; background: rgba(46, 82, 232, 0.2); color: var(--gold-text); font-weight: 700; text-decoration: none; }
 .rsvpList { display: grid; gap: 8px; }
 .rsvpListHead { font: 700 12px/1 var(--font-label); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
 .rsvpListHead span { color: var(--text2); margin-left: 4px; }
@@ -502,7 +505,7 @@ textarea.ssInput { resize: vertical; }
 /* The event sheet itself */
 .ssEvSheet .ssSheetTop { align-items: center; }
 .ssKind { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--mine); color: var(--blue); }
-.ssEvSheet.ssEvGame .ssKind { background: rgba(240,200,75,.22); color: var(--gold-text); }
+.ssEvSheet.ssEvGame .ssKind { background: var(--game-wash); color: var(--game); }
 .ssEvH { font-size: 1.35rem; margin: 10px 0 12px; }
 .ssFacts { display: grid; gap: 10px; margin-bottom: 14px; }
 .ssFact { display: flex; gap: 12px; align-items: flex-start; }
