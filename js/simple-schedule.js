@@ -483,7 +483,11 @@
     const extras = (live.length > 1 && (who.isBoard || !mt)) || who.isBoard;
     // The Schedule screen fills the phone, so the tabs sit at the bottom.
     app.classList.toggle('ssFill', slim && view.tab === 'week');
+    // Brand strip with the knight helmet and the app's name (Nathan,
+    // Dec 15: "it needs a header bar with the knight helmet and the app
+    // title at the top strip"). Not sticky: it scrolls away with the page.
     app.innerHTML = `
+      <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30"></span><b>LYBS Practice Schedule</b></div>
       <header class="ssTop ${extras ? '' : 'ssTopBare'}">
         ${live.length > 1 && (who.isBoard || !mt) ? `<label class="ssFieldSel"><span class="ssSr">Field</span><select data-fieldsel aria-label="Field">${live.map(id => `<option value="${esc(id)}" ${id === view.fieldId ? 'selected' : ''}>${esc(fields[id].name)}</option>`).join('')}</select></label>` : ''}
         <nav class="ssTabs ssTabsTop" role="tablist">${tabs}</nav>

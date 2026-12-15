@@ -679,3 +679,14 @@ button.ssMoCell:active { background: var(--bg); }
 #app.ssFill .ssWk { display: flex; flex-direction: column; }
 #app.ssFill .ssWkRow { flex: 1; }
 #app.ssFill > .ssTabsBottom { margin-top: auto; }
+
+/* Brand strip: knight helmet and the app's name, navy, above everything. */
+.ssBrand { display: flex; align-items: center; gap: 10px; background: var(--navy); color: #fff; padding: 8px 14px; padding-top: max(8px, env(safe-area-inset-top)); flex: none; }
+.ssBrand b { font-size: 1.02rem; font-weight: 800; letter-spacing: .01em; }
+.ssBrandMark { width: 36px; height: 36px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 0 0 2px #8FB4FF; }
+.ssBrandMark img { width: 30px; height: 30px; object-fit: contain; }
+.ssBrand ~ .ssTop { padding-top: 10px; }
+@container ss (max-width: 640px) {
+  .ssBrand ~ .ssTop { padding-top: 8px; }
+  .ssBrand ~ .ssMain { padding-top: 12px; }
+}
