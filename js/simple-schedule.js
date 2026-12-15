@@ -38,6 +38,59 @@
   const FS = window.FieldSchedule, A = FS.api, T = FS._test;
   const esc = s => window.escapeHtml(s == null ? '' : String(s));
   const CFG = () => window.SCHEDULE_CONFIG || {};
+
+  /* ---------- Save to your phone ----------
+     A small bar at the bottom offering to add the schedule to the home
+     screen (Nathan, Dec 15: "the pop up at the bottom to save app to your
+     phone"). Android Chrome gives an Install prompt we can open from a
+     button; an iPhone has none, so it says how (Share, then Add to Home
+     Screen). It shows only once signed in, never inside the installed
+     app, tucks itself away after a while, and "Not now" hides it for two
+     weeks on that phone. */
+  const INSTALL_HIDE_KEY = 'lybsScheduleInstallHide';
+  const INSTALL_HIDE_MS = 14 * 24 * 3600 * 1000;
+  let installEvt = null, installShown = false;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; installNudge(); });
+  window.addEventListener('appinstalled', () => { installEvt = null; installHide(true); });
+  const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let installReady = false;
+  function installNudge(ready) {
+    if (ready !== undefined) installReady = ready;
+    if (!installReady || installShown || standalone()) return;
+    let hidden = 0; try { hidden = +localStorage.getItem(INSTALL_HIDE_KEY) || 0; } catch (e) {}
+    if (hidden && Date.now() - hidden < INSTALL_HIDE_MS) return;
+    const ios = !installEvt && isIos();
+    if (!installEvt && !ios) return;
+    installShown = true;
+    const bar = document.createElement('div');
+    bar.className = 'ssInstall';
+    bar.setAttribute('role', 'dialog');
+    bar.setAttribute('aria-label', 'Save this app to your phone');
+    bar.innerHTML = `<span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30"></span>
+      <div class="ssInstallText"><b>Save this app to your phone</b><span>${ios ? 'Tap Share, then Add to Home Screen.' : 'One tap, and it opens like any other app.'}</span></div>
+      ${ios ? '' : '<button class="ssBtn ssInstallGo" data-install-go>Save</button>'}
+      <button class="ssInstallX" data-install-x aria-label="Not now">×</button>`;
+    document.body.appendChild(bar);
+    requestAnimationFrame(() => bar.classList.add('ssInstallOn'));
+    bar.querySelector('[data-install-x]').onclick = () => installHide(true);
+    const go = bar.querySelector('[data-install-go]');
+    if (go) go.onclick = async () => {
+      const evt = installEvt; if (!evt) return installHide(false);
+      installEvt = null;
+      try { evt.prompt(); const r = await evt.userChoice; installHide(r && r.outcome === 'dismissed'); } catch (e) { installHide(false); }
+    };
+    // Don't sit over the week for long: tuck away after 20 seconds
+    // (it comes back next visit unless they said Not now).
+    setTimeout(() => installHide(false), 20000);
+  }
+  function installHide(remember) {
+    if (remember) { try { localStorage.setItem(INSTALL_HIDE_KEY, String(Date.now())); } catch (e) {} }
+    const bar = document.querySelector('.ssInstall');
+    if (!bar) return;
+    bar.classList.remove('ssInstallOn');
+    setTimeout(() => bar.remove(), 300);
+  }
   // Nathan, Dec 9: start with just the coaches. GameChanger is the families'
   // app, so team codes, rosters, family sign-ins and the team feed stay off
   // until SCHEDULE_CONFIG.families is set to true.
@@ -122,7 +175,7 @@
   const pendingCode = () => { try { return localStorage.getItem(JOIN_KEY) || ''; } catch (e) { return ''; } };
   const keepCode = c => { try { if (c) localStorage.setItem(JOIN_KEY, c); else localStorage.removeItem(JOIN_KEY); } catch (e) {} };
   let waitTimer = null;
-  function screen(html) { clearTimeout(waitTimer); app.classList.remove('ssFill'); app.innerHTML = `<main class="ssSignIn"><img src="assets/images/lybs-icon.png" alt="" class="ssCrest" width="72" height="72">${html}</main>`; }
+  function screen(html) { clearTimeout(waitTimer); installReady = false; app.classList.remove('ssFill'); app.innerHTML = `<main class="ssSignIn"><img src="assets/images/lybs-icon.png" alt="" class="ssCrest" width="72" height="72">${html}</main>`; }
   function signInScreen(msg) {
     if (!familiesOn()) return coachSignIn(msg);
     screen(`
@@ -495,6 +548,7 @@
       <main class="ssMain ssMain-${esc(view.tab)}">${main(m, toAnswer, toOk)}</main>
       <nav class="ssTabs ssTabsBottom" aria-label="Sections">${tabs}</nav>`;
     wire();
+    installNudge(true);
   }
   function tabBtn(id, label, n) {
     return `<button role="tab" class="ssTab ${view.tab === id ? 'ssTabOn' : ''}" aria-selected="${view.tab === id}" data-tab="${id}"><svg class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id === 'week' ? 'field' : id]}</svg><span class="ssTabLabel">${label}${n ? ` <span class="ssBadge">${n}</span>` : ''}</span></button>`;

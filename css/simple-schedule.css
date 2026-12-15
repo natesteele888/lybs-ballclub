@@ -690,3 +690,13 @@ button.ssMoCell:active { background: var(--bg); }
   .ssBrand ~ .ssTop { padding-top: 8px; }
   .ssBrand ~ .ssMain { padding-top: 12px; }
 }
+
+/* Save to your phone: a bar at the bottom, above the phone's tabs. */
+.ssInstall { position: fixed; left: 12px; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 20; max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 10px; background: var(--navy); color: #fff; border-radius: 14px; padding: 10px 10px 10px 12px; box-shadow: 0 8px 24px rgba(9,13,50,.3); transform: translateY(140%); opacity: 0; transition: transform .25s, opacity .25s; }
+.ssInstallOn { transform: none; opacity: 1; }
+.ssInstallText { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.ssInstallText b { font-size: .95rem; }
+.ssInstallText span { font-size: .8rem; opacity: .85; }
+.ssInstallGo { background: #fff; color: var(--navy); border: 0; font-weight: 800; padding: 8px 14px; border-radius: 10px; min-height: 0; }
+.ssInstallX { background: transparent; border: 0; color: #fff; font-size: 1.5rem; line-height: 1; width: 32px; height: 32px; cursor: pointer; opacity: .8; }
+@media (max-width: 640px) { .ssInstall { bottom: calc(70px + env(safe-area-inset-bottom)); } }
