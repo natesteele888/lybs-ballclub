@@ -122,7 +122,7 @@
   const pendingCode = () => { try { return localStorage.getItem(JOIN_KEY) || ''; } catch (e) { return ''; } };
   const keepCode = c => { try { if (c) localStorage.setItem(JOIN_KEY, c); else localStorage.removeItem(JOIN_KEY); } catch (e) {} };
   let waitTimer = null;
-  function screen(html) { clearTimeout(waitTimer); app.innerHTML = `<main class="ssSignIn"><img src="assets/images/lybs-icon.png" alt="" class="ssCrest" width="72" height="72">${html}</main>`; }
+  function screen(html) { clearTimeout(waitTimer); app.classList.remove('ssFill'); app.innerHTML = `<main class="ssSignIn"><img src="assets/images/lybs-icon.png" alt="" class="ssCrest" width="72" height="72">${html}</main>`; }
   function signInScreen(msg) {
     if (!familiesOn()) return coachSignIn(msg);
     screen(`
@@ -481,6 +481,8 @@
     // team's field; the field chips are for the board and someone with
     // no team yet.
     const extras = (live.length > 1 && (who.isBoard || !mt)) || who.isBoard;
+    // The Schedule screen fills the phone, so the tabs sit at the bottom.
+    app.classList.toggle('ssFill', slim && view.tab === 'week');
     app.innerHTML = `
       <header class="ssTop ${extras ? '' : 'ssTopBare'}">
         ${live.length > 1 && (who.isBoard || !mt) ? `<label class="ssFieldSel"><span class="ssSr">Field</span><select data-fieldsel aria-label="Field">${live.map(id => `<option value="${esc(id)}" ${id === view.fieldId ? 'selected' : ''}>${esc(fields[id].name)}</option>`).join('')}</select></label>` : ''}
@@ -537,11 +539,20 @@
     for (let i = 0; i < lead; i++) cells += '<span class="ssMoCell ssMoOut"></span>';
     for (let i = 1; i <= n; i++) {
       const d = `${view.month}-${String(i).padStart(2, '0')}`, x = dayLook(d, m);
-      const dots = x.list.slice(0, 4).map(e => `<i class="${e.kind === 'game' ? 'ssMoG' : 'ssMoP'}"></i>`).join('');
-      const tap = x.inSeason && (x.p.blocks.length || x.list.length);
-      const dim = !x.list.length && (!x.inSeason || !x.p.blocks.length || x.p.closed);
-      const say = `${dayLong(d)}${x.list.length ? `, ${x.list.length} booked` : ''}${x.open ? `, ${x.open} open` : ''}${x.p.closed && x.inSeason ? ', closed' : ''}`;
-      cells += `<${tap ? `button data-wkday="${d}"` : 'span'} class="ssMoCell ${d === t ? 'ssMoToday' : ''} ${x.past ? 'ssMoPast' : ''} ${dim ? 'ssMoDim' : ''}" aria-label="${esc(say)}"><b>${i}</b><span class="ssMoDots">${dots}</span>${x.open ? `<em>${x.open} open</em>` : ''}</${tap ? 'button' : 'span'}>`;
+      // Like a phone calendar (Nathan, Dec 15): a small bar per booked
+      // time with its start and team, two at most, then "+n more". A
+      // coach sees their own team by name and anyone else's as Booked.
+      const all = T.flatSlots({ [d]: st.slots[d] || {} }).sort((a, b) => (m ? (T.involves(b, m) - T.involves(a, m)) : 0) || a.time.localeCompare(b.time));
+      const bar = e => {
+        const game = e.kind === 'game', own = !m || T.involves(e, m), opp = e.oppTeam ? short(e.oppTeam) : (e.opp || 'TBD');
+        const who2 = !own ? 'Booked' : game ? (m ? `${e.team === m ? 'vs' : '@'} ${e.team === m ? opp : short(e.team)}` : `${short(e.team)} v ${opp}`) : (m ? 'Practice' : short(e.team));
+        return `<i class="ssMoBar ${!own ? 'ssMoX' : game ? 'ssMoG' : 'ssMoP'}"><b>${esc(T.shortTime(e.time).replace(/p$/, ''))}</b>${esc(who2)}</i>`;
+      };
+      const dots = all.slice(0, 2).map(bar).join('') + (all.length > 2 ? `<i class="ssMoMore">+${all.length - 2} more</i>` : '');
+      const tap = x.inSeason && (x.p.blocks.length || all.length);
+      const dim = !all.length && (!x.inSeason || !x.p.blocks.length || x.p.closed);
+      const say = `${dayLong(d)}${all.length ? `, ${all.length} booked` : ''}${x.open ? `, ${x.open} open` : ''}${x.p.closed && x.inSeason ? ', closed' : ''}`;
+      cells += `<${tap ? `button data-wkday="${d}"` : 'span'} class="ssMoCell ${d === t ? 'ssMoToday' : ''} ${x.past ? 'ssMoPast' : ''} ${dim ? 'ssMoDim' : ''}" aria-label="${esc(say)}"><b>${i}</b><span class="ssMoBars">${dots}</span>${x.open ? `<em>${x.open} open</em>` : ''}</${tap ? 'button' : 'span'}>`;
     }
     return `<div class="ssWkNav">
         <button class="ssArrow" data-wkmonth="-1" aria-label="Previous month">‹</button>
@@ -549,7 +560,7 @@
         <button class="ssArrow" data-wkmonth="1" aria-label="Next month">›</button>
         ${wkToggle('month')}
       </div>
-      <div class="ssMo">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(w => `<span class="ssMoDow">${w}</span>`).join('')}${cells}</div>`;
+      <div class="ssMo" style="--weeks:${Math.ceil((lead + n) / 7)}">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(w => `<span class="ssMoDow">${w}</span>`).join('')}${cells}</div>`;
   }
   function slimWeekHtml(m) {
     if (!view.wkMode) { try { view.wkMode = localStorage.getItem('lybsScheduleWkMode') === 'month' ? 'month' : 'week'; } catch (e) { view.wkMode = 'week'; } }
