@@ -515,7 +515,45 @@
      free practice times. Everything else is one tap away in the day's
      sheet: the open times to book, other teams' times to ask about, and
      the weekly limit. No key, no totals, no helper text. */
+  // Week | Month (Nathan, Dec 15: "I need the month view as well"). The
+  // month is a small calendar: per day, a dot per booked time (feather
+  // blue practices, navy games) and how many spots are open; tap a day
+  // for the same sheet as the week.
+  const ymOf = d => d.slice(0, 7);
+  const ymAdd = (ym, n) => { const x = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5)) - 1 + n, 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; };
+  function dayLook(d, m) {
+    const s = st.settings, t = today(), p = dayParts(d), past = d < t, inSeason = d >= s.seasonStart && d <= s.seasonEnd;
+    const list = T.flatSlots({ [d]: st.slots[d] || {} }).filter(e => !m || T.involves(e, m)).sort((a, b) => a.time.localeCompare(b.time));
+    const open = inSeason && !past && !p.closed ? p.blocks.filter(b => (b.kinds || []).includes('practice') && !T.slotAt(st.slots, `${d}/${b.start}`)).length : 0;
+    return { p, past, inSeason, list, open };
+  }
+  const wkToggle = mode => `<div class="ssWkSeg" role="group" aria-label="Show"><button data-wkmode="week" class="${mode === 'week' ? 'ssWkSegOn' : ''}" aria-pressed="${mode === 'week'}">Week</button><button data-wkmode="month" class="${mode === 'month' ? 'ssWkSegOn' : ''}" aria-pressed="${mode === 'month'}">Month</button></div>`;
+  function slimMonthHtml(m) {
+    const t = today();
+    if (!view.month) view.month = ymOf(view.monday);
+    const first = parse(`${view.month}-01`), lead = (first.getDay() + 6) % 7;
+    const n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    let cells = '';
+    for (let i = 0; i < lead; i++) cells += '<span class="ssMoCell ssMoOut"></span>';
+    for (let i = 1; i <= n; i++) {
+      const d = `${view.month}-${String(i).padStart(2, '0')}`, x = dayLook(d, m);
+      const dots = x.list.slice(0, 4).map(e => `<i class="${e.kind === 'game' ? 'ssMoG' : 'ssMoP'}"></i>`).join('');
+      const tap = x.inSeason && (x.p.blocks.length || x.list.length);
+      const dim = !x.list.length && (!x.inSeason || !x.p.blocks.length || x.p.closed);
+      const say = `${dayLong(d)}${x.list.length ? `, ${x.list.length} booked` : ''}${x.open ? `, ${x.open} open` : ''}${x.p.closed && x.inSeason ? ', closed' : ''}`;
+      cells += `<${tap ? `button data-wkday="${d}"` : 'span'} class="ssMoCell ${d === t ? 'ssMoToday' : ''} ${x.past ? 'ssMoPast' : ''} ${dim ? 'ssMoDim' : ''}" aria-label="${esc(say)}"><b>${i}</b><span class="ssMoDots">${dots}</span>${x.open ? `<em>${x.open} open</em>` : ''}</${tap ? 'button' : 'span'}>`;
+    }
+    return `<div class="ssWkNav">
+        <button class="ssArrow" data-wkmonth="-1" aria-label="Previous month">‹</button>
+        <div class="ssWkLabel">${esc(MONTHS_LONG[first.getMonth()])}${view.month !== ymOf(t) ? ' <button class="ssLink" data-wktoday>Today</button>' : ''}</div>
+        <button class="ssArrow" data-wkmonth="1" aria-label="Next month">›</button>
+        ${wkToggle('month')}
+      </div>
+      <div class="ssMo">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(w => `<span class="ssMoDow">${w}</span>`).join('')}${cells}</div>`;
+  }
   function slimWeekHtml(m) {
+    if (!view.wkMode) { try { view.wkMode = localStorage.getItem('lybsScheduleWkMode') === 'month' ? 'month' : 'week'; } catch (e) { view.wkMode = 'week'; } }
+    if (view.wkMode === 'month') return slimMonthHtml(m);
     const s = st.settings, t = today(), days = T.weekDates(view.monday), end = T.addDays(view.monday, 6);
     const rows = days.map(d => {
       const x = parse(d), p = dayParts(d), past = d < t, inSeason = d >= s.seasonStart && d <= s.seasonEnd;
@@ -540,6 +578,7 @@
         <button class="ssArrow" data-week="-1" aria-label="Previous week">‹</button>
         <div class="ssWkLabel">${esc(MONTHS[parse(view.monday).getMonth()])} ${parse(view.monday).getDate()} – ${parse(end).getMonth() !== parse(view.monday).getMonth() ? esc(MONTHS[parse(end).getMonth()]) + ' ' : ''}${parse(end).getDate()}${view.monday !== T.mondayOf(t) ? ' <button class="ssLink" data-thisweek>Today</button>' : ''}</div>
         <button class="ssArrow" data-week="1" aria-label="Next week">›</button>
+        ${wkToggle('week')}
       </div>
       <div class="ssWk">${rows}</div>`;
   }
@@ -1526,6 +1565,14 @@
     on('[data-field]', async b => { view.fieldId = b.dataset.field; view.monday = null; view.actAs = ''; await reload(); });
     app.querySelectorAll('[data-fieldsel]').forEach(sel => sel.addEventListener('change', async () => { view.fieldId = sel.value; view.monday = null; view.actAs = ''; await reload(); }));
     on('[data-wkday]', b => openWeekDay(b.dataset.wkday));
+    on('[data-wkmode]', b => {
+      const to = b.dataset.wkmode;
+      if (to === 'month') view.month = ymOf(view.monday >= T.mondayOf(today()) && ymOf(today()) === ymOf(view.monday) ? today() : view.monday);
+      else if (view.month && ymOf(view.monday) !== view.month && ymOf(T.addDays(view.monday, 6)) !== view.month) view.monday = T.mondayOf(view.month === ymOf(today()) ? today() : `${view.month}-01`);
+      view.wkMode = to; try { localStorage.setItem('lybsScheduleWkMode', to); } catch (e) {} draw();
+    });
+    on('[data-wkmonth]', b => { view.month = ymAdd(view.month, Number(b.dataset.wkmonth)); draw(); });
+    on('[data-wktoday]', () => { view.month = ymOf(today()); draw(); });
     on('[data-week]', b => { view.monday = T.addDays(view.monday, 7 * Number(b.dataset.week)); draw(); });
     on('[data-thisweek]', () => { view.monday = T.mondayOf(today()); draw(); });
     on('[data-spday]', b => { const d = b.dataset.spday; view.day = d; view.monday = T.mondayOf(d); draw(); const g = app.querySelector('.ssWeekNav'); if (g && g.scrollIntoView) g.scrollIntoView({ block: 'start' }); });
