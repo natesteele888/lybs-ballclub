@@ -508,7 +508,7 @@
     const reqs = Object.entries(st.requests || {});
     const toAnswer = m ? reqs.filter(([, r]) => r && r.st === 'pending' && r.to === m) : [];
     const toOk = who.isBoard ? reqs.filter(([, r]) => r && r.st === 'agreed') : [];
-    const unread = Object.values(inbox).filter(n => n && !n.read && n.kind !== 'sent').length + (who.isBoard ? Object.values(leagueBox).filter(n => n && !n.read).length : 0);
+    const unread = Object.values(inbox).filter(n => n && !n.read && n.kind !== 'sent').length + (who.isBoard ? Object.values(leagueBox).filter(n => n && !n.read && n.kind !== 'sent').length : 0);
     const badge = toAnswer.length + toOk.length + unread;
     const live = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
     const teamIds = Object.keys(st.teams);
@@ -1308,6 +1308,78 @@
   }
 
   /* ---------- Messages ---------- */
+  /* ---------- Board messages (Nathan, Dec 15) ----------
+     "as league board, if all fields are doing this, you should be able to
+     message: teams, teams using a field, divisions or programs". In the app
+     only: the note lands in each picked team's Requests. No texts, no email. */
+  let boardDir = null, boardDirBusy = false;
+  const BM_MODES = [['team', 'Teams'], ['field', 'A field'], ['division', 'A division'], ['program', 'A program']];
+  async function loadBoardDir() {
+    const ids = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
+    const states = await Promise.all(ids.map(id => id === view.fieldId ? st : A.loadField(id)));
+    const byId = {};
+    ids.forEach((fid, i) => Object.entries((states[i] || {}).teams || {}).forEach(([tid, t]) => {
+      t = t || {};
+      const x = byId[tid] || (byId[tid] = { id: tid, name: t.name || tid, division: '', fields: [], program: '' });
+      x.fields.push(fid);
+      if (!x.division && t.division) x.division = t.division;
+    }));
+    const teams = Object.values(byId);
+    teams.forEach(t => {
+      const sport = (fields[t.fields[0]] || {}).sport || '';
+      t.program = /softball/i.test(t.division) ? 'Softball' : /baseball|t-?ball|minors|majors|rookies/i.test(t.division) ? 'Baseball' : sport || 'Other';
+      if (!t.division) t.division = 'No division';
+    });
+    teams.sort((a, b) => a.program.localeCompare(b.program) || a.division.localeCompare(b.division, undefined, { numeric: true }) || a.name.localeCompare(b.name));
+    boardDir = { fieldIds: ids, teams };
+  }
+  function bmGroups() {
+    // The choices for the picked mode: [key, label, team ids].
+    const ts = boardDir ? boardDir.teams : [], mode = view.bmMode || 'team';
+    const group = keyOf => { const out = []; ts.forEach(t => { const k = keyOf(t); let g = out.find(x => x[0] === k); if (!g) out.push(g = [k, k, []]); g[2].push(t.id); }); return out; };
+    if (mode === 'team') return ts.map(t => [t.id, t.name, [t.id]]);
+    if (mode === 'field') return (boardDir ? boardDir.fieldIds : []).map(fid => [fid, (fields[fid] || {}).name || fid, ts.filter(t => t.fields.includes(fid)).map(t => t.id)]).filter(g => g[2].length);
+    return group(t => mode === 'division' ? t.division : t.program);
+  }
+  function bmTargets() {
+    const pick = view.bmPick || [], ids = [];
+    bmGroups().forEach(([k, , tids]) => { if (pick.includes(k)) tids.forEach(id => { if (!ids.includes(id)) ids.push(id); }); });
+    return ids;
+  }
+  function bmTeam(id) { return (boardDir ? boardDir.teams : []).find(t => t.id === id) || { id, name: id, fields: [view.fieldId] }; }
+  function boardMsgHtml() {
+    if (!boardDir) {
+      if (!boardDirBusy) { boardDirBusy = true; loadBoardDir().then(() => { boardDirBusy = false; draw(); }, () => { boardDirBusy = false; boardDir = { fieldIds: [], teams: [] }; draw(); }); }
+      return '<section class="ssCard ssBm"><h2>Message coaches</h2><p class="ssMuted">Getting every field’s teams…</p></section>';
+    }
+    const mode = view.bmMode || 'team', pick = view.bmPick || [], groups = bmGroups(), to = bmTargets();
+    const pl = n => `${n} team${n === 1 ? '' : 's'}`;
+    const chip = ([k, label, tids]) => `<button class="ssBmChip ${pick.includes(k) ? 'ssBmChipOn' : ''}" data-bmpick="${esc(k)}" aria-pressed="${pick.includes(k)}">${esc(label)}${mode === 'team' ? '' : ` <span class="ssBmN">${tids.length}</span>`}</button>`;
+    let chips;
+    if (mode === 'team') {
+      const divs = []; boardDir.teams.forEach(t => { if (!divs.includes(t.division)) divs.push(t.division); });
+      chips = divs.map(d => `<p class="ssBmDiv">${esc(d)}</p><div class="ssBmChips">${groups.filter(g => bmTeam(g[0]).division === d).map(chip).join('')}</div>`).join('');
+    } else chips = `<div class="ssBmChips">${groups.map(chip).join('')}</div>`;
+    const names = to.map(id => bmTeam(id).name);
+    const sent = Object.values(leagueBox).filter(n => n && n.kind === 'sent').sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 5);
+    return `<section class="ssCard ssBm"><h2>Message coaches</h2>
+      <p class="ssMuted ssSmall">It shows in their Requests. No texts or emails go out.</p>
+      <div class="ssPills ssPillsWrap" role="group" aria-label="Send to">${BM_MODES.map(([id, label]) => `<button class="ssPill ${mode === id ? 'ssPillOn' : ''}" data-bmmode="${id}" aria-pressed="${mode === id}">${label}</button>`).join('')}</div>
+      ${groups.length ? chips : '<p class="ssMuted">No teams set up yet.</p>'}
+      <p class="ssBmTo">${to.length ? `Goes to ${pl(to.length)}: ${esc(names.slice(0, 6).join(', '))}${names.length > 6 ? ` and ${names.length - 6} more` : ''}.` : 'Pick who it goes to.'}</p>
+      <label class="ssLabel" for="ssBmText">Message</label>
+      <textarea id="ssBmText" class="ssInput" rows="3" maxlength="200" placeholder="Fields are closed tonight because of rain. Practices pick back up tomorrow.">${esc(view.bmText || '')}</textarea>
+      <button class="ssBtn ssWide" data-bmsend ${to.length ? '' : 'disabled'}>${to.length ? `Send to ${pl(to.length)}` : 'Send'}</button>
+      ${sent.length ? `<h3 class="ssExpH">Sent</h3>${sent.map(n => `<div class="ssMsg"><div>${esc(n.text)}</div><div class="ssMuted ssMsgWhen">${esc(ago(n.at))}</div></div>`).join('')}` : ''}
+    </section>`;
+  }
+  function bmLabel(to) {
+    const pick = view.bmPick || [], mode = view.bmMode || 'team';
+    const named = mode === 'field' ? pick.map(k => (fields[k] || {}).name || k) : mode === 'team' ? to.map(id => bmTeam(id).name) : pick.slice();
+    const list = named.length > 3 ? `${named.slice(0, 3).join(', ')} and ${named.length - 3} more` : named.join(', ');
+    return mode === 'field' ? `teams on ${list}` : list;
+  }
+
   function msgsHtml(m, toAnswer, toOk) {
     const s = st.settings;
     const when = key => { const sl = T.slotAt(st.slots, key); return key ? T.fmtKey(key, s, sl) : ''; };
@@ -1326,7 +1398,7 @@
     const items = Object.entries(inbox).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 30);
     const others = Object.keys(st.teams).filter(id => id !== m);
     const coord = coordName();
-    const toBoard = who.isBoard ? Object.entries(leagueBox).filter(([, n]) => n).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 30) : [];
+    const toBoard = who.isBoard ? Object.entries(leagueBox).filter(([, n]) => n && n.kind !== 'sent').sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 30) : [];
     return `
       ${toOk.length ? `<section class="ssCard ssCardHot"><h2>Waiting for your OK</h2><p class="ssMuted">Both coaches said yes. Nothing moves until you OK it.</p>
         ${toOk.map(([rid, r]) => trade(`<b>${esc(tname(r.from))}</b> and <b>${esc(tname(r.to))}</b> agreed to a change`,
@@ -1349,18 +1421,19 @@
           `<button class="ssBtn ssBtnGhost" data-withdraw="${esc(rid)}">Cancel</button>`)).join('')}
         ${waitingOk.map(([, r]) => trade(`Change request from <b>${esc(tname(r.from))}</b>`,
           [['You give', r.want, false], r.give && ['You get', r.give, true]], r.note, 'You said yes. The coordinator OKs it next.', '')).join('')}</section>` : ''}
-      <section class="ssCard">
+      ${who.isBoard ? boardMsgHtml() : ''}
+      ${m || !who.isBoard ? `<section class="ssCard">
         <h2>Send a note</h2>
         <label class="ssLabel" for="ssTo">To</label>
         <select id="ssTo" class="ssInput"><option value="*">Every coach on ${esc(fields[view.fieldId].name)}</option>${m ? `<option value="${A.LEAGUE_INBOX}">${esc(coord)}</option>` : ''}${others.map(id => `<option value="${esc(id)}">${esc(tname(id))}</option>`).join('')}</select>
         <label class="ssLabel" for="ssNote">Message</label>
         <textarea id="ssNote" class="ssInput" rows="3" maxlength="200" placeholder="Running 10 minutes late Tuesday, we’ll be off by 7:10."></textarea>
         <button class="ssBtn ssWide" data-send>Send</button>
-      </section>
+      </section>` : ''}
       ${who.isBoard ? `<section class="ssCard"><h2>Notes to the coordinator</h2>
         ${toBoard.length ? toBoard.map(([, n]) => `<div class="ssMsg ${n.read ? '' : 'ssMsgNew'}"><div>${esc(n.text)}</div><div class="ssMuted ssMsgWhen">${esc(ago(n.at))}</div></div>`).join('') : '<p class="ssMuted">No notes yet.</p>'}</section>` : ''}
       ${m ? `<section class="ssCard"><h2>Messages</h2>
-        ${items.length ? items.map(([id, n]) => `<div class="ssMsg ${n.read || n.kind === 'sent' ? '' : 'ssMsgNew'}"><div>${esc(n.text)}</div><div class="ssMuted ssMsgWhen">${esc(ago(n.at))}</div></div>`).join('') : '<p class="ssMuted">No messages yet.</p>'}</section>` : ''}`;
+        ${items.length ? items.map(([id, n]) => `<div class="ssMsg ${n.read || n.kind === 'sent' ? '' : 'ssMsgNew'}${n.from === A.LEAGUE_INBOX ? ' ssMsgBoard' : ''}"><div>${esc(n.text)}</div><div class="ssMuted ssMsgWhen">${esc(ago(n.at))}</div></div>`).join('') : '<p class="ssMuted">No messages yet.</p>'}</section>` : ''}`;
   }
   function ago(at) {
     if (!at) return '';
@@ -1685,6 +1758,21 @@
       const rec = Object.assign({}, (st.unavail || {})[m] || {}, { days: Object.keys(days).length ? days : null, confirmed: true });
       if (!rec.days) delete rec.days;
       try { await A.saveOff(m, rec); window.showToast('Saved.', 'info'); } catch (e) { window.showToast('That didn’t save.'); return; }
+      await reload();
+    }));
+    on('[data-bmmode]', b => { if (view.bmMode !== b.dataset.bmmode) { view.bmMode = b.dataset.bmmode; view.bmPick = []; } draw(); });
+    on('[data-bmpick]', b => { const k = b.dataset.bmpick, p = (view.bmPick || []).slice(), i = p.indexOf(k); if (i < 0) p.push(k); else p.splice(i, 1); view.bmPick = p; draw(); });
+    const bmText = app.querySelector('#ssBmText'); if (bmText) bmText.addEventListener('input', () => { view.bmText = bmText.value; });
+    on('[data-bmsend]', b => busy(b, async () => {
+      const text = (view.bmText || '').trim(), to = bmTargets();
+      if (!to.length) { window.showToast('Pick who it goes to first.'); return; }
+      if (!text) { window.showToast('Type a message first.'); return; }
+      const now = Date.now(), u = {};
+      to.forEach(id => { u[T.path.inboxItem(id, window.uid('n'))] = { text: `League board: ${text}`.slice(0, 240), from: A.LEAGUE_INBOX, field: bmTeam(id).fields[0] || view.fieldId, kind: 'board', at: now }; });
+      u[T.path.inboxItem(A.LEAGUE_INBOX, window.uid('n'))] = { text: `To ${bmLabel(to)}: ${text}`.slice(0, 240), from: A.LEAGUE_INBOX, field: view.fieldId, kind: 'sent', at: now, read: true };
+      try { await window.dbUpdate(u); } catch (e) { window.showToast('That didn’t send. Try again.'); return; }
+      window.showToast(`Sent to ${to.length} team${to.length === 1 ? '' : 's'}.`, 'info');
+      view.bmText = ''; view.bmPick = [];
       await reload();
     }));
     on('[data-send]', b => busy(b, async () => {
