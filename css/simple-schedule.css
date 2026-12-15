@@ -660,3 +660,9 @@ button.ssCoCell:active { transform: scale(.97); }
 :root[data-ss-theme="dark"] .ssCoHot, :root[data-ss-theme="dark"] .ssCoWarn { background: rgba(46,82,232,.18) !important; color: #9DB0FF; }
 :root[data-ss-theme="dark"] .ssCoHot b, :root[data-ss-theme="dark"] .ssCoHot span { color: #9DB0FF !important; }
 :root[data-ss-theme="dark"] .ssCoRMine { background: rgba(46,82,232,.12); }
+
+/* The field picker: one dropdown, not a wall of chips (Nathan, Dec 15). */
+.ssFieldSel { display: block; max-width: 1100px; margin: 0 auto 8px; position: relative; }
+.ssFieldSel select { width: 100%; appearance: none; -webkit-appearance: none; font: inherit; font-weight: 600; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 40px 10px 14px; cursor: pointer; }
+.ssFieldSel::after { content: ''; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.ssSr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

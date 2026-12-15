@@ -49,7 +49,9 @@
   // Light or dark: the person's own pick, kept on this phone, or the phone's setting.
   const THEME_KEY = 'lybsScheduleTheme';
   const darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  const themePick = () => { try { const t = localStorage.getItem(THEME_KEY); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; } };
+  // Light unless the person picks otherwise in More (Nathan, Dec 9 and 15:
+  // light mode, not the phone's setting).
+  const themePick = () => { try { const t = localStorage.getItem(THEME_KEY); return t === 'dark' || t === 'auto' ? t : 'light'; } catch (e) { return 'light'; } };
   const themeNow = () => { const t = themePick(); return t === 'auto' ? (darkMq && darkMq.matches ? 'dark' : 'light') : t; };
   function applyTheme() {
     const t = themeNow();
@@ -460,9 +462,11 @@
     // A coach sees three tabs (Nathan, Dec 15: like the Sponsors app's
     // Callouts): Schedule, a month calendar of their field, Requests and
     // More. The team page and events list return when families are on.
-    const coachCal = !!m && !familiesOn();
-    if (coachCal && !['cal', 'chat', 'more'].includes(view.tab)) view.tab = 'cal';
-    const tabs = coachCal ? `${tabBtn('cal', 'Schedule')}${tabBtn('chat', 'Requests', badge)}${tabBtn('more', 'More')}`
+    // The board too (Dec 15: calendar first): Schedule, the week grid, Requests, More.
+    const coachCal = !familiesOn() && (!!m || who.isBoard);
+    const calTabs = m ? ['cal', 'chat', 'more'] : ['cal', 'week', 'chat', 'more'];
+    if (coachCal && !calTabs.includes(view.tab)) view.tab = 'cal';
+    const tabs = coachCal ? `${tabBtn('cal', 'Schedule')}${m ? '' : tabBtn('week', 'Week')}${tabBtn('chat', 'Requests', badge)}${tabBtn('more', 'More')}`
       : `${tabBtn('home', mt ? 'Team' : 'Home', m ? joins.length : 0)}${tabBtn('events', 'Events')}${tabBtn('week', 'Field')}${chatOn() ? tabBtn('chat', 'Requests', badge) : ''}${tabBtn('more', 'More')}`;
     const main = { home: homeHtml, events: eventsHtml, week: weekHtml, cal: calHtml, chat: chatHtml, more: moreHtml }[view.tab] || homeHtml;
     // No team bar at the top (Nathan, Dec 9: he didn't like it stuck up
@@ -478,7 +482,7 @@
     const extras = (live.length > 1 && (who.isBoard || !mt)) || who.isBoard;
     app.innerHTML = `
       <header class="ssTop ${extras ? '' : 'ssTopBare'}">
-        ${live.length > 1 && (who.isBoard || !mt) ? `<div class="ssFields">${live.map(id => `<button class="ssChip ${id === view.fieldId ? 'ssChipOn' : ''}" data-field="${esc(id)}">${esc(fields[id].name)}</button>`).join('')}</div>` : ''}
+        ${live.length > 1 && (who.isBoard || !mt) ? `<label class="ssFieldSel"><span class="ssSr">Field</span><select data-fieldsel aria-label="Field">${live.map(id => `<option value="${esc(id)}" ${id === view.fieldId ? 'selected' : ''}>${esc(fields[id].name)}</option>`).join('')}</select></label>` : ''}
         <nav class="ssTabs ssTabsTop" role="tablist">${tabs}</nav>
       </header>
       <main class="ssMain ssMain-${esc(view.tab)}">${main(m, toAnswer, toOk)}</main>
@@ -569,27 +573,31 @@
   function dayInfo(d, m) {
     const s = st.settings, t = today(), p = dayParts(d);
     const inSeason = d >= s.seasonStart && d <= s.seasonEnd;
-    const mine = T.flatSlots({ [d]: st.slots[d] || {} }).filter(x => T.involves(x, m)).sort((a, b) => a.time.localeCompare(b.time));
+    const mine = T.flatSlots({ [d]: st.slots[d] || {} }).filter(x => !m || T.involves(x, m)).sort((a, b) => a.time.localeCompare(b.time));
     let open = 0, canMove = 0;
     if (inSeason && !p.closed && d >= t) p.blocks.forEach(b => {
       const key = `${d}/${b.start}`;
       if (!(b.kinds || []).includes('practice') || T.slotAt(st.slots, key)) return;
-      if (T.canBook(st, m, key, 'practice', t).ok) open++; else if (movable(m, key).length) canMove++;
+      if (!m || T.canBook(st, m, key, 'practice', t).ok) open++; else if (movable(m, key).length) canMove++;
     });
     return { p, inSeason, mine, open, canMove };
   }
-  function calHtml(m, toAnswer) {
+  function calHtml(m, toAnswer, toOk) {
     const s = st.settings, t = today(), cap = Number(s.practicesPerWeek) || 0;
     const wk = T.mondayOf(seasonDay(t)), booked = T.practiceCount(st.slots, m, wk);
     const asked = Object.values(st.requests || {}).filter(r => r && r.st === 'pending' && r.from === m).length;
-    const waiting = toAnswer.length + asked;
-    const mode = view.cal === 'list' ? 'list' : 'cal';
-    const counts = `<div class="ssCoSum">
+    const waiting = m ? toAnswer.length + asked : (toOk || []).length;
+    const mode = m && view.cal === 'list' ? 'list' : 'cal';
+    const weekSlots = T.flatSlots(st.slots).filter(x => T.weekDates(wk).includes(x.date));
+    const counts = !m ? `<div class="ssCoSum">
+      <div><b>${weekSlots.filter(x => x.kind === 'practice').length}</b><span>Practices this week</span></div>
+      <div><b>${weekSlots.filter(x => x.kind === 'game').length}</b><span>Games this week</span></div>
+      <button class="ssCoNeed ${waiting ? 'ssCoHot' : ''}" data-chatgo="coaches"><b>${waiting}</b><span>Waiting for your OK</span></button></div>` : `<div class="ssCoSum">
       <div class="ssCoDone"><b>${booked}${cap ? `<small>/${cap}</small>` : ''}</b><span>Practices this week</span></div>
       <div class="ssCoUp"><b>${cap ? Math.max(0, cap - booked) : '–'}</b><span>Left to book this week</span></div>
       <button class="ssCoNeed ${waiting ? 'ssCoHot' : ''}" data-chatgo="coaches"><b>${waiting}</b><span>Requests waiting</span></button></div>`;
-    const toggle = `<div class="ssCoView" role="group" aria-label="Show"><button data-calmode="cal" class="${mode === 'cal' ? 'ssCoOn' : ''}" aria-pressed="${mode === 'cal'}">Calendar</button><button data-calmode="list" class="${mode === 'list' ? 'ssCoOn' : ''}" aria-pressed="${mode === 'list'}">List</button></div>`;
-    const place = `<p class="ssCoPlace">${esc(tname(m))} · ${esc(fields[view.fieldId] ? fields[view.fieldId].name : 'Field')}</p>`;
+    const toggle = !m ? '' : `<div class="ssCoView" role="group" aria-label="Show"><button data-calmode="cal" class="${mode === 'cal' ? 'ssCoOn' : ''}" aria-pressed="${mode === 'cal'}">Calendar</button><button data-calmode="list" class="${mode === 'list' ? 'ssCoOn' : ''}" aria-pressed="${mode === 'list'}">List</button></div>`;
+    const place = m ? `<p class="ssCoPlace">${esc(tname(m))} · ${esc(fields[view.fieldId] ? fields[view.fieldId].name : 'Field')}</p>` : '';
     const alert = toAnswer.length ? `<button class="ssAlert" data-chatgo="coaches">${esc(tname(toAnswer[0][1].from))} asked for one of your times. Tap to answer.</button>` : '';
     if (mode === 'list') {
       const up = eventsFor(m).filter(x => x.date >= t);
@@ -607,18 +615,18 @@
       const d = `${mo}-${String(n).padStart(2, '0')}`, x = dayInfo(d, m), past = d < t;
       const off = !x.inSeason || !!x.p.closed || (!x.p.blocks.length && !x.mine.length);
       const chips = x.mine.slice(0, 2).map(e => e.kind === 'game'
-        ? `<span class="ssCoChip ssCoGame">${esc(T.shortTime(e.time))} ${e.team === m ? 'vs' : '@'} ${esc(e.team === m ? (e.oppTeam ? short(e.oppTeam) : (e.opp || 'TBD').slice(0, 8)) : short(e.team))}</span>`
-        : `<span class="ssCoChip ssCoPrac">${esc(T.shortTime(e.time))} Practice</span>`).join('')
+        ? `<span class="ssCoChip ssCoGame">${esc(T.shortTime(e.time))} ${!m ? `${esc(short(e.team))} v ${esc(e.oppTeam ? short(e.oppTeam) : (e.opp || 'TBD').slice(0, 8))}` : `${e.team === m ? 'vs' : '@'} ${esc(e.team === m ? (e.oppTeam ? short(e.oppTeam) : (e.opp || 'TBD').slice(0, 8)) : short(e.team))}`}</span>`
+        : `<span class="ssCoChip ssCoPrac">${esc(T.shortTime(e.time))} ${m ? 'Practice' : esc(short(e.team))}</span>`).join('')
         + (x.mine.length > 2 ? `<span class="ssCoMore">+${x.mine.length - 2}</span>` : '')
         + (!past && x.open ? `<span class="ssCoChip ssCoOpen">${x.open} open</span>` : (!past && x.canMove ? '<span class="ssCoChip ssCoOpen">Move here</span>' : ''));
-      const say = `${dayLong(d)}: ${!x.inSeason ? 'outside the season' : x.p.closed ? x.p.closed : [x.mine.length ? `${x.mine.length} for your team` : '', past ? 'past' : `${x.open} open`].filter(Boolean).join(', ')}`;
+      const say = `${dayLong(d)}: ${!x.inSeason ? 'outside the season' : x.p.closed ? x.p.closed : [x.mine.length ? `${x.mine.length} ${m ? 'for your team' : 'booked'}` : '', past ? 'past' : `${x.open} open`].filter(Boolean).join(', ')}`;
       const tap = x.inSeason && (x.p.blocks.length || x.mine.length);
       cells += `<${tap ? 'button' : 'div'} class="ssCoCell ${off ? 'ssCoOff' : 'ssCoSlot'} ${past ? 'ssCoPast' : ''} ${d === t ? 'ssCoToday' : ''}" ${tap ? `data-calday="${d}"` : ''} aria-label="${esc(say)}"><span class="ssCoD">${n}</span>${x.p.closed && x.inSeason ? '<span class="ssCoWhy">Closed</span>' : chips}</${tap ? 'button' : 'div'}>`;
     }
     const lo = monthOf(s.seasonStart), hi = monthOf(s.seasonEnd);
     return `${place}${counts}${alert}${toggle}
       <div class="ssCoHead"><button class="ssArrow" data-calmonth="-1" aria-label="Previous month" ${mo <= lo ? 'disabled' : ''}>‹</button><h2>${esc(MONTHS_LONG[first.getMonth()])} ${first.getFullYear()}</h2><button class="ssArrow" data-calmonth="1" aria-label="Next month" ${mo >= hi ? 'disabled' : ''}>›</button></div>
-      <div class="ssCoKey"><span><i class="ssCoKGame"></i>Game</span><span><i class="ssCoKPrac"></i>Your practice</span><span><i class="ssCoKOpen"></i>Open</span><span><i class="ssCoKOff"></i>Not available</span></div>
+      <div class="ssCoKey"><span><i class="ssCoKGame"></i>Game</span><span><i class="ssCoKPrac"></i>${m ? 'Your practice' : 'Practice'}</span><span><i class="ssCoKOpen"></i>Open</span><span><i class="ssCoKOff"></i>Not available</span></div>
       <div class="ssCoCal">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(w => `<div class="ssCoDow">${w}</div>`).join('')}${cells}</div>`;
   }
   // The day's sheet: every time on the field that day, the coach's own
@@ -631,14 +639,16 @@
     const rows = times.map(({ b, slot }) => {
       const key = `${d}/${b.start}`, when = slot && slot.kind === 'practice' && slot.mins ? range(b.start, addMins(b.start, slot.mins)) : (b.end !== b.start ? range(b.start, b.end) : T.fmtTime(b.start));
       if (slot) {
-        const mineIt = T.involves(slot, m), game = slot.kind === 'game';
-        const what = game ? (mineIt ? T.gameLabel(st, slot, m) : `${tname(slot.team)} vs ${T.oppName(st, slot) || 'TBD'}`) : (mineIt ? 'Your practice' : `${tname(slot.team)} practice`);
-        const btn = mineIt ? `<button class="ssBtn ssBtnGhost" data-ev="${esc(key)}">Open</button>`
+        const mineIt = !!m && T.involves(slot, m), game = slot.kind === 'game';
+        const what = game ? (mineIt && m ? T.gameLabel(st, slot, m) : `${tname(slot.team)} vs ${T.oppName(st, slot) || 'TBD'}`) : (mineIt && m ? 'Your practice' : `${tname(slot.team)} practice`);
+        const btn = !m ? (game ? `<button class="ssBtn ssBtnGhost" data-ev="${esc(key)}">Open</button>` : (!past ? `<button class="ssBtn ssBtnGhost" data-mine="${esc(key)}">Change</button>` : ''))
+          : mineIt ? `<button class="ssBtn ssBtnGhost" data-ev="${esc(key)}">Open</button>`
           : (!past && !game && !slot.locked ? `<button class="ssBtn ssBtnGhost" data-ask="${esc(key)}">Request a change</button>` : '');
         return `<div class="ssCoRow ${game ? 'ssCoRGame' : mineIt ? 'ssCoRMine' : 'ssCoRTaken'}"><div><b>${esc(when)}</b><span>${esc(what)}${slot.note && mineIt ? ` · ${esc(slot.note)}` : ''}</span></div>${btn}</div>`;
       }
       if (x.p.closed || past) return `<div class="ssCoRow ssCoROff"><div><b>${esc(when)}</b><span>${x.p.closed ? 'Field closed' : 'Open (past)'}</span></div></div>`;
       if (!(b.kinds || []).includes('practice')) return `<div class="ssCoRow ssCoROff"><div><b>${esc(when)}</b><span>Kept for games</span></div></div>`;
+      if (!m) return `<div class="ssCoRow ssCoROpen"><div><b>${esc(when)}</b><span>Open</span></div><div class="ssCoBtns"><button class="ssBtn" data-book="${esc(key)}">Book for a team</button></div></div>`;
       const check = T.canBook(st, m, key, 'practice', t), mv = movable(m, key);
       if (!check.ok && !warn) warn = check.why;
       const btns = (check.ok ? `<button class="ssBtn" data-book="${esc(key)}">Book this slot</button>` : '') + (mv.length ? `<button class="ssBtn ${check.ok ? 'ssBtnGhost' : ''}" data-move="${esc(key)}">Move my practice here</button>` : '');
@@ -650,7 +660,7 @@
       <div class="ssCoRows">${rows || '<p class="ssMuted">No field time this day.</p>'}</div>`,
     (el, close) => {
       const go = (sel, fn) => el.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => { const v = b.getAttribute(sel.slice(1, -1)); close(); fn(v); }));
-      go('[data-book]', openBook); go('[data-ask]', openAsk); go('[data-ev]', openEvent); go('[data-move]', openMove);
+      go('[data-book]', openBook); go('[data-ask]', openAsk); go('[data-ev]', openEvent); go('[data-move]', openMove); go('[data-mine]', openMine);
     });
   }
   // Move one of the coach's practices that week to an open time: cancel
@@ -1589,6 +1599,7 @@
     on('[data-evpast]', b => { view.evPast = b.dataset.evpast === '1'; draw(); });
     on('[data-roster]', () => openRoster());
     on('[data-field]', async b => { view.fieldId = b.dataset.field; view.monday = null; view.actAs = ''; await reload(); });
+    app.querySelectorAll('[data-fieldsel]').forEach(sel => sel.addEventListener('change', async () => { view.fieldId = sel.value; view.monday = null; view.actAs = ''; await reload(); }));
     on('[data-week]', b => { view.monday = T.addDays(view.monday, 7 * Number(b.dataset.week)); draw(); });
     on('[data-thisweek]', () => { view.monday = T.mondayOf(today()); draw(); });
     on('[data-spday]', b => { const d = b.dataset.spday; view.day = d; view.monday = T.mondayOf(d); draw(); const g = app.querySelector('.ssWeekNav'); if (g && g.scrollIntoView) g.scrollIntoView({ block: 'start' }); });
