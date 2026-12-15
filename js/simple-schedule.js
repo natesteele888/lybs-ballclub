@@ -469,7 +469,7 @@
     if (slim && !['week', 'chat', 'more'].includes(view.tab)) view.tab = 'week';
     const tabs = slim ? `${tabBtn('week', 'Schedule')}${tabBtn('chat', 'Requests', badge)}${tabBtn('more', 'More')}`
       : `${tabBtn('home', mt ? 'Team' : 'Home', m ? joins.length : 0)}${tabBtn('events', 'Events')}${tabBtn('week', 'Field')}${chatOn() ? tabBtn('chat', 'Requests', badge) : ''}${tabBtn('more', 'More')}`;
-    const main = { home: homeHtml, events: eventsHtml, week: weekHtml, chat: chatHtml, more: moreHtml }[view.tab] || homeHtml;
+    const main = { home: homeHtml, events: eventsHtml, week: slim ? slimWeekHtml : weekHtml, chat: chatHtml, more: moreHtml }[view.tab] || homeHtml;
     // No team bar at the top (Nathan, Dec 9: he didn't like it stuck up
     // there while scrolling): the team's name is in the home banner. The
     // header keeps only the board's field and team pickers, and the tabs
@@ -507,6 +507,57 @@
   }
   const short = id => T.shortName(st, id);
   const teamColor = id => (st.teams[id] && st.teams[id].color) || '#7E8284';
+  /* ---------- The Schedule screen, one phone screen (Nathan, Dec 15) ----------
+     "its way too busy you shouldn't scroll down through 3 sections." So
+     the screen is the week and nothing else: week arrows, then seven day
+     rows. Each row shows the times that matter to the person (a coach:
+     their own team; the board: every team) and "Open + n" for the field's
+     free practice times. Everything else is one tap away in the day's
+     sheet: the open times to book, other teams' times to ask about, and
+     the weekly limit. No key, no totals, no helper text. */
+  function slimWeekHtml(m) {
+    const s = st.settings, t = today(), days = T.weekDates(view.monday), end = T.addDays(view.monday, 6);
+    const rows = days.map(d => {
+      const x = parse(d), p = dayParts(d), past = d < t, inSeason = d >= s.seasonStart && d <= s.seasonEnd;
+      const list = T.flatSlots({ [d]: st.slots[d] || {} }).filter(e => !m || T.involves(e, m)).sort((a, b) => a.time.localeCompare(b.time));
+      const open = inSeason && !past && !p.closed ? p.blocks.filter(b => (b.kinds || []).includes('practice') && !T.slotAt(st.slots, `${d}/${b.start}`)).length : 0;
+      const chips = list.map(e => {
+        const game = e.kind === 'game', opp = e.oppTeam ? short(e.oppTeam) : (e.opp || 'TBD');
+        const text = game ? (m ? `Game ${e.team === m ? 'vs' : '@'} ${e.team === m ? opp : short(e.team)}` : `${short(e.team)} v ${opp}`) : (m ? 'Practice' : short(e.team));
+        const act = m ? `data-ev="${esc(e.key)}"` : (game ? `data-ev="${esc(e.key)}"` : (past ? `data-ev="${esc(e.key)}"` : `data-mine="${esc(e.key)}"`));
+        return `<button class="ssWkChip ${game ? 'ssWkGame' : (m ? 'ssWkMine' : 'ssWkPrac')}" ${act}><b>${esc(T.shortTime(e.time))}</b> ${esc(text)}</button>`;
+      }).join('');
+      const tail = p.closed && inSeason ? `<span class="ssWkNote">${esc(p.closed)}</span>`
+        : !inSeason ? (list.length ? '' : '<span class="ssWkNote">No field time</span>')
+        : open ? `<button class="ssWkOpen" data-wkday="${d}">Open + ${open}</button>`
+        : (!list.length && !past && p.blocks.length ? '<span class="ssWkNote">Full</span>' : '');
+      const tap = inSeason && (p.blocks.length || list.length);
+      return `<div class="ssWkRow ${d === t ? 'ssWkToday' : ''} ${past ? 'ssWkPast' : ''} ${!list.length && (!inSeason || !p.blocks.length || p.closed) ? 'ssWkDim' : ''}">
+        <${tap ? `button data-wkday="${d}"` : 'div'} class="ssWkDay" aria-label="${esc(dayLong(d))}"><span>${DAY_SHORT[x.getDay()]}</span><b>${x.getDate()}</b></${tap ? 'button' : 'div'}>
+        <div class="ssWkItems">${chips}${tail}</div></div>`;
+    }).join('');
+    return `<div class="ssWkNav">
+        <button class="ssArrow" data-week="-1" aria-label="Previous week">‹</button>
+        <div class="ssWkLabel">${esc(MONTHS[parse(view.monday).getMonth()])} ${parse(view.monday).getDate()} – ${parse(end).getMonth() !== parse(view.monday).getMonth() ? esc(MONTHS[parse(end).getMonth()]) + ' ' : ''}${parse(end).getDate()}${view.monday !== T.mondayOf(t) ? ' <button class="ssLink" data-thisweek>Today</button>' : ''}</div>
+        <button class="ssArrow" data-week="1" aria-label="Next week">›</button>
+      </div>
+      <div class="ssWk">${rows}</div>`;
+  }
+  // The day's sheet: every time on the field that day, with its button.
+  function openWeekDay(d) {
+    const m = me(), t = today(), p = dayParts(d), cap = Number(st.settings.practicesPerWeek) || 0;
+    const n = m ? T.practiceCount(st.slots, m, T.mondayOf(d)) : 0;
+    const rows = p.blocks.map(b => rowHtml(d, b, T.slotAt(st.slots, `${d}/${b.start}`), p.closed, m, t))
+      .concat(p.extra.map(e => rowHtml(d, { start: e.time, end: e.time, kinds: [] }, e, '', m, t))).join('');
+    sheet(`<div class="ssSheetTop"><h2>${esc(dayLong(d))}</h2><button class="ssX" data-close aria-label="Close">×</button></div>
+      <p class="ssMuted">${esc(fields[view.fieldId] ? fields[view.fieldId].name : '')}${m && cap ? ` · ${esc(tname(m))}: ${n} of ${cap} practices that week` : ''}</p>
+      ${p.closed ? `<p class="ssWkWarn">${esc(p.closed)}</p>` : ''}
+      <div class="ssWkRows">${rows || '<p class="ssMuted">No field time this day.</p>'}</div>`,
+    (el, close) => {
+      const go = (attr, fn) => el.querySelectorAll(`[${attr}]`).forEach(b => b.addEventListener('click', () => { const v = b.getAttribute(attr); close(); fn(v); }));
+      go('data-book', openBook); go('data-ask', openAsk); go('data-ev', openEvent); go('data-mine', openMine);
+    });
+  }
   function weekHtml(m, toAnswer) {
     const s = st.settings, t = today(), days = T.weekDates(view.monday), mt = myTeam();
     const cap = Number(s.practicesPerWeek) || 0, mine = mt ? T.practiceCount(st.slots, mt, view.monday) : 0;
@@ -858,6 +909,7 @@
     const offDays = Object.keys(off.days || {}).filter(k => off.days[k]).map(Number);
     const team = coach ? (st.teams[m] || {}) : {};
     const pages = [
+      who.isBoard && !familiesOn() && { id: 'use', title: 'Field use by week', sub: 'Each team’s times, six weeks out', html: () => usageHtml() || '<p class="ssMuted">No teams on this field yet.</p>' },
       who.isBoard && { id: 'export', title: 'GameChanger export', sub: 'Once the schedule is final', hot: true, html: exportHtml },
       coach && { id: 'name', title: team.nick ? 'Team name' : 'Name your team', sub: team.nick || 'Not named yet', hot: !team.nick, html: () => teamNameHtml(m) },
       coach && familiesOn() && { id: 'code', title: 'Team code', sub: teamCode || 'None yet', html: () => `<section class="ssCard">
@@ -1473,6 +1525,7 @@
     on('[data-roster]', () => openRoster());
     on('[data-field]', async b => { view.fieldId = b.dataset.field; view.monday = null; view.actAs = ''; await reload(); });
     app.querySelectorAll('[data-fieldsel]').forEach(sel => sel.addEventListener('change', async () => { view.fieldId = sel.value; view.monday = null; view.actAs = ''; await reload(); }));
+    on('[data-wkday]', b => openWeekDay(b.dataset.wkday));
     on('[data-week]', b => { view.monday = T.addDays(view.monday, 7 * Number(b.dataset.week)); draw(); });
     on('[data-thisweek]', () => { view.monday = T.mondayOf(today()); draw(); });
     on('[data-spday]', b => { const d = b.dataset.spday; view.day = d; view.monday = T.mondayOf(d); draw(); const g = app.querySelector('.ssWeekNav'); if (g && g.scrollIntoView) g.scrollIntoView({ block: 'start' }); });

@@ -615,3 +615,32 @@ textarea.ssInput { resize: vertical; }
 .ssGOpen0 { color: var(--muted); font-weight: 500; }
 .ssSDOpenN { display: block; font-style: normal; font-size: 10px; font-weight: 700; color: var(--gold-text, #1A2CBD); }
 .ssOpenTotal { color: var(--gold-text, #1A2CBD); }
+
+/* ---------- The Schedule screen: the week and nothing else (Dec 15) ---------- */
+.ssWkNav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 8px; }
+.ssWkLabel { font-weight: 700; font-size: 17px; text-align: center; flex: 1; }
+.ssWkLabel .ssLink { font-size: 13px; margin-left: 6px; }
+.ssWk { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.ssWkRow { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 6px 10px 6px 0; border-top: 1px solid var(--line); }
+.ssWkRow:first-child { border-top: 0; }
+.ssWkDay { flex: none; width: 52px; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; background: none; font: inherit; color: var(--text); cursor: pointer; padding: 0; border-left: 4px solid transparent; }
+div.ssWkDay { cursor: default; }
+.ssWkDay span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+.ssWkDay b { font-size: 19px; line-height: 1.1; }
+.ssWkToday .ssWkDay { border-left-color: var(--accent); }
+.ssWkToday .ssWkDay span, .ssWkToday .ssWkDay b { color: var(--accent); }
+.ssWkItems { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ssWkChip, .ssWkOpen { border: 0; font: inherit; font-size: 13px; line-height: 1.2; padding: 7px 10px; border-radius: 9px; cursor: pointer; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.ssWkChip b { font-weight: 700; }
+.ssWkMine { background: var(--accent); color: #fff; }
+.ssWkPrac { background: #E8EDFF; color: #1A2CBD; }
+.ssWkGame { background: var(--game); color: var(--on-game); }
+.ssWkOpen { background: transparent; border: 1.5px dashed var(--accent); color: var(--gold-text, #1A2CBD); font-weight: 700; }
+.ssWkNote { font-size: 13px; color: var(--muted); }
+.ssWkPast .ssWkChip, .ssWkPast .ssWkDay { opacity: .5; }
+.ssWkDim { background: var(--bg); }
+.ssWkDim .ssWkDay b { color: var(--muted); }
+.ssWkWarn { background: #E8EDFF; color: #1A2CBD; border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+.ssWkRows { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+:root[data-ss-theme="dark"] .ssWkPrac, :root[data-ss-theme="dark"] .ssWkWarn { background: rgba(46,82,232,.18); color: #9DB0FF; }
+.ssMain-week .ssWk, .ssMain-week .ssWkNav { max-width: 640px; margin-left: auto; margin-right: auto; }
