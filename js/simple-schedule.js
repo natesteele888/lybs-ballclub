@@ -55,9 +55,64 @@
   const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let installReady = false;
+  /* ---------- First-time walk-through (Nathan, Dec 15) ----------
+     "at start up the first time, I need a walk through wizard to show how
+     to use the app". A few short steps after sign-in, one set for coaches
+     and one for the board. Skip or finish, and it never shows again on this
+     phone; More > How it works plays it again. */
+  const TOUR_KEY = 'lybsScheduleTourDone';
+  let tourChecked = false, tourAt = -1;
+  function tourSteps() {
+    if (who && who.isBoard) return [
+      { tab: 'week', title: 'Welcome to the LYBS Practice Schedule', text: 'Every field’s practices and games in one place. Here’s the board’s side in four quick steps.' },
+      { tab: 'week', title: 'Schedule: each field’s week', text: 'Pick a field at the top to see every team’s times on it. Tap a time to book it for a team or change it. Switch to Month to see the whole month.' },
+      { tab: 'chat', title: 'Requests: swaps and messages', text: 'When two coaches agree to swap a time, you OK it here. Use Message coaches to reach every team, a program, a division, a field’s teams or one team.' },
+      { tab: 'more', title: 'More: the board’s tools', text: 'Field use by week, the GameChanger export and your settings live here. Tap How it works to see this walk-through again.' }
+    ];
+    return [
+      { tab: 'week', title: 'Welcome to the LYBS Practice Schedule', text: 'Book your team’s practice times on your field. Here’s how it works in four quick steps.' },
+      { tab: 'week', title: 'Schedule: book a practice', text: 'This is your field’s week. Tap an Open + time to book it for your team. Use the arrows to change weeks, or Month to see the whole month.' },
+      { tab: 'chat', title: 'Requests: swaps and notes', text: 'Ask another coach to swap a time, answer their asks and read notes from the league board. The league OKs every swap before times move.' },
+      { tab: 'more', title: 'More: your team’s settings', text: 'Set the nights you can’t coach, add your schedule to your phone’s calendar, or use the league spreadsheet. Tap How it works to see this again.' }
+    ];
+  }
+  function tourKey() { return TOUR_KEY + (who && who.isBoard ? 'Board' : 'Coach'); }
+  function tourMaybe() {
+    if (tourChecked || !who || !(who.isCoach || who.isBoard)) return;
+    tourChecked = true;
+    let done = ''; try { done = localStorage.getItem(tourKey()) || ''; } catch (e) {}
+    if (!done) tourShow(0);
+  }
+  function tourEnd() {
+    try { localStorage.setItem(tourKey(), String(Date.now())); } catch (e) {}
+    tourAt = -1;
+    const el = document.querySelector('.ssTour'); if (el) el.remove();
+    view.tab = 'week'; view.morePage = ''; draw(); window.scrollTo(0, 0);
+  }
+  function tourShow(i) {
+    const steps = tourSteps(), step = steps[i];
+    if (!step) return tourEnd();
+    tourAt = i;
+    installHide(false);
+    if (view.tab !== step.tab) { view.tab = step.tab; view.morePage = ''; draw(); window.scrollTo(0, 0); }
+    let el = document.querySelector('.ssTour');
+    if (!el) { el = document.createElement('div'); el.className = 'ssSheetBack ssTour'; document.body.appendChild(el); }
+    const last = i === steps.length - 1;
+    el.innerHTML = `<div class="ssSheet ssTourCard" role="dialog" aria-modal="true" aria-labelledby="ssTourH">
+      <div class="ssTourTop"><span class="ssTourDots" aria-label="Step ${i + 1} of ${steps.length}">${steps.map((x, n) => `<i class="${n === i ? 'ssTourDotOn' : ''}"></i>`).join('')}</span>${last ? '' : '<button class="ssLink" data-tour-skip>Skip</button>'}</div>
+      <h2 id="ssTourH">${esc(step.title)}</h2>
+      <p class="ssTourText">${esc(step.text)}</p>
+      <div class="ssTourBtns">${i ? '<button class="ssBtn ssBtnGhost" data-tour-back>Back</button>' : ''}<button class="ssBtn" data-tour-next>${last ? 'Got it' : 'Next'}</button></div>
+    </div>`;
+    el.querySelector('[data-tour-next]').addEventListener('click', () => tourShow(i + 1));
+    const back = el.querySelector('[data-tour-back]'); if (back) back.addEventListener('click', () => tourShow(i - 1));
+    const skip = el.querySelector('[data-tour-skip]'); if (skip) skip.addEventListener('click', tourEnd);
+    el.querySelector('[data-tour-next]').focus();
+  }
+
   function installNudge(ready) {
     if (ready !== undefined) installReady = ready;
-    if (!installReady || installShown || standalone()) return;
+    if (!installReady || installShown || standalone() || tourAt >= 0) return;
     let hidden = 0; try { hidden = +localStorage.getItem(INSTALL_HIDE_KEY) || 0; } catch (e) {}
     if (hidden && Date.now() - hidden < INSTALL_HIDE_MS) return;
     const ios = !installEvt && isIos();
@@ -449,7 +504,7 @@
     if (who && who.kind !== 'coach' && window.googleAuth) window.googleAuth.signOut();
     else if (!who && window.googleAuth) { try { window.googleAuth.signOut(); } catch (e) {} }
     if (window.signOutOfGate) window.signOutOfGate();
-    who = null; st = null; view = { tab: 'home', monday: null, fieldId: '', actAs: '' };
+    who = null; st = null; tourChecked = false; view = { tab: 'home', monday: null, fieldId: '', actAs: '' };
     signInScreen();
   }
 
@@ -549,6 +604,7 @@
       <nav class="ssTabs ssTabsBottom" aria-label="Sections">${tabs}</nav>`;
     wire();
     installNudge(true);
+    tourMaybe();
   }
   function tabBtn(id, label, n) {
     return `<button role="tab" class="ssTab ${view.tab === id ? 'ssTabOn' : ''}" aria-selected="${view.tab === id}" data-tab="${id}"><svg class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id === 'week' ? 'field' : id]}</svg><span class="ssTabLabel">${label}${n ? ` <span class="ssBadge">${n}</span>` : ''}</span></button>`;
@@ -1010,6 +1066,7 @@
     feed: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="M20 15l-5-5L5 20"/>',
     you: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     export: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    tour: '<circle cx="12" cy="12" r="8"/><path d="M10 9.5a2.2 2.2 0 1 1 3 2c-.7.3-1 .8-1 1.5M12 16.5v.5"/>',
     look: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
   };
   function moreHtml(m) {
@@ -1036,6 +1093,7 @@
         <button class="ssBtn ssWide" data-saveoff>Save</button>
       </section>` },
       coach && { id: 'ways', title: 'Other ways in', sub: 'The league spreadsheet', html: () => `<section class="ssCard ssOther"><h2>Other ways to send in times</h2>${otherWaysHtml(CFG())}</section>` },
+      { id: 'tour', title: 'How it works', sub: 'See the walk-through', html: () => `<section class="ssCard"><h2>How it works</h2><p class="ssMuted">A quick walk-through of the Schedule, Requests and More.</p><button class="ssBtn ssWide" data-tour-start>Show me</button></section>` },
       { id: 'look', title: 'Light or dark', sub: { light: 'Light', dark: 'Dark', auto: 'Match my phone' }[themePick()], html: () => `<section class="ssCard"><h2>Light or dark</h2><p class="ssMuted">Pick how this page looks on this phone.</p>
         <div class="ssLookBtns">${[['light', 'Light', SUN], ['dark', 'Dark', MOON], ['auto', 'Match my phone', MORE_ICONS.look ? `<svg class="ssThemeIcon" viewBox="0 0 24 24" aria-hidden="true">${MORE_ICONS.look}</svg>` : '']].map(([v, l, ic]) => `<button class="ssLookBtn ${themePick() === v ? 'ssLookOn' : ''}" data-theme-set="${v}" aria-pressed="${themePick() === v}">${ic}<span>${l}</span></button>`).join('')}</div></section>` },
       who.isBoard && familiesOn() && { id: 'feed', title: 'Team feed', sub: feedOn() ? 'On' : 'Off', html: () => `<section class="ssCard"><h2>Team feed</h2>
@@ -1759,6 +1817,7 @@
       try { await A.saveOff(m, rec); window.showToast('Saved.', 'info'); } catch (e) { window.showToast('That didn’t save.'); return; }
       await reload();
     }));
+    on('[data-tour-start]', () => tourShow(0));
     on('[data-bmdrop]', b => { view.bmPick = (view.bmPick || []).filter(k => k !== b.dataset.bmdrop); draw(); });
     const bmTo = app.querySelector('#ssBmTo'); if (bmTo) bmTo.addEventListener('change', () => { const k = bmTo.value; if (k && !(view.bmPick || []).includes(k)) { view.bmPick = (view.bmPick || []).concat(k); draw(); } });
     const bmText = app.querySelector('#ssBmText'); if (bmText) bmText.addEventListener('input', () => { view.bmText = bmText.value; });
@@ -1907,7 +1966,7 @@
   document.addEventListener('focusout', () => { if (live.dirty) setTimeout(liveKick, 50); });
 
   /* ---------- Start ---------- */
-  window.SimpleSchedule = { start: () => { liveStop(); view = { tab: 'home', monday: null, fieldId: '', actAs: '' }; return boot(); }, reload: () => reload(), liveRefresh: () => liveRefresh(), _view: () => view, _who: () => who };
+  window.SimpleSchedule = { start: () => { liveStop(); tourChecked = false; view = { tab: 'home', monday: null, fieldId: '', actAs: '' }; return boot(); }, reload: () => reload(), liveRefresh: () => liveRefresh(), _view: () => view, _who: () => who };
   async function boot() {
     app = document.getElementById('app');
     // The test copy sets who itself (window.__ssTestWho).

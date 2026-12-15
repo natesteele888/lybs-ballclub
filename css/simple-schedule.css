@@ -709,3 +709,14 @@ button.ssMoCell:active { background: var(--bg); }
 
 .ssBmTo { margin: 8px 0 4px; font-weight: 600; }
 .ssMsgBoard { border-left: 3px solid #8FB4FF; padding-left: 10px; }
+
+/* First-time walk-through (Dec 15). */
+.ssTour { z-index: 40; }
+.ssTourCard h2 { margin: 10px 0 8px; font-size: 20px; }
+.ssTourText { margin: 0 0 18px; font-size: 16px; line-height: 1.45; }
+.ssTourTop { display: flex; align-items: center; justify-content: space-between; min-height: 32px; }
+.ssTourDots { display: flex; gap: 6px; }
+.ssTourDots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.ssTourDots i.ssTourDotOn { width: 22px; border-radius: 4px; background: #8FB4FF; }
+.ssTourBtns { display: flex; gap: 10px; }
+.ssTourBtns .ssBtn { flex: 1; }
