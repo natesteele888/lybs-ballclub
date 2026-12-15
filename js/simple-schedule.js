@@ -296,9 +296,9 @@
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     await fromAccount(user);
   }
+  // No email way in (Nathan, Dec 15: "i dont want an email option").
   function otherWaysHtml(c) {
     return `<ul class="ssWays">
-      <li><b>Email</b> ${c.email ? `<a href="mailto:${esc(c.email)}?subject=Practice">${esc(c.email)}</a>` : 'the league'} with your team and the times, like <i>“10U Blue: Tuesdays at 5:30 for 90 minutes. Can’t do Fridays.”</i> You get an email back saying what got booked.</li>
       <li><b>Spreadsheet</b> ${c.sheetUrl ? `<a href="${esc(c.sheetUrl)}" target="_blank" rel="noopener">League practice sheet</a>:` : 'The league practice sheet:'} add a row with your team, the day or date, the start time and how long. The Status column says what got booked.</li>
       <li><b>Computer</b> This same page works in any web browser.</li>
     </ul>`;
@@ -1035,7 +1035,7 @@
         <div class="ssDays">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button class="ssDayBtn ${offDays.includes(d) ? 'ssDayOff' : ''}" data-offday="${d}" aria-pressed="${offDays.includes(d)}">${DAY_SHORT[d]}</button>`).join('')}</div>
         <button class="ssBtn ssWide" data-saveoff>Save</button>
       </section>` },
-      coach && { id: 'ways', title: 'Other ways in', sub: 'Email or a spreadsheet', html: () => `<section class="ssCard ssOther"><h2>Other ways to send in times</h2>${otherWaysHtml(CFG())}</section>` },
+      coach && { id: 'ways', title: 'Other ways in', sub: 'The league spreadsheet', html: () => `<section class="ssCard ssOther"><h2>Other ways to send in times</h2>${otherWaysHtml(CFG())}</section>` },
       { id: 'look', title: 'Light or dark', sub: { light: 'Light', dark: 'Dark', auto: 'Match my phone' }[themePick()], html: () => `<section class="ssCard"><h2>Light or dark</h2><p class="ssMuted">Pick how this page looks on this phone.</p>
         <div class="ssLookBtns">${[['light', 'Light', SUN], ['dark', 'Dark', MOON], ['auto', 'Match my phone', MORE_ICONS.look ? `<svg class="ssThemeIcon" viewBox="0 0 24 24" aria-hidden="true">${MORE_ICONS.look}</svg>` : '']].map(([v, l, ic]) => `<button class="ssLookBtn ${themePick() === v ? 'ssLookOn' : ''}" data-theme-set="${v}" aria-pressed="${themePick() === v}">${ic}<span>${l}</span></button>`).join('')}</div></section>` },
       who.isBoard && familiesOn() && { id: 'feed', title: 'Team feed', sub: feedOn() ? 'On' : 'Off', html: () => `<section class="ssCard"><h2>Team feed</h2>
@@ -1363,7 +1363,7 @@
     const chips = pick.map(k => { const o = bmFind(k); return o ? `<button class="ssBmChip ssBmChipOn" data-bmdrop="${esc(k)}" aria-label="Take off ${esc(o[1])}">${esc(o[1])} <span aria-hidden="true">×</span></button>` : ''; }).join('');
     const sent = Object.values(leagueBox).filter(n => n && n.kind === 'sent').sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 5);
     return `<section class="ssCard ssBm"><h2>Message coaches</h2>
-      <p class="ssMuted ssSmall">It shows in their Requests. No texts or emails go out.</p>
+      <p class="ssMuted ssSmall">It shows in their Requests in this app.</p>
       <label class="ssLabel" for="ssBmTo">To</label>
       <select id="ssBmTo" class="ssInput"><option value="">${pick.length ? 'Add more…' : 'Pick who it goes to…'}</option>${opts.map(([g, list]) => `<optgroup label="${esc(g)}">${list.filter(o => !pick.includes(o[0])).map(([k, label, tids]) => `<option value="${esc(k)}">${esc(label)}${k.startsWith('t:') ? '' : ` · ${pl(tids.length)}`}</option>`).join('')}</optgroup>`).join('')}</select>
       ${chips ? `<div class="ssBmChips">${chips}</div>` : ''}
