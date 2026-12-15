@@ -706,6 +706,6 @@ button.ssMoCell:active { background: var(--bg); }
 .ssBmChip { border: 0; border-radius: 999px; padding: 8px 14px; min-height: 38px; font: inherit; font-weight: 600; background: var(--taken); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
 .ssBmChipOn { background: #0B1F5C; color: #fff; box-shadow: inset 0 0 0 2px #8FB4FF; }
 .ssBmN { display: inline-block; min-width: 20px; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: rgba(143,180,255,.25); font-size: 12px; line-height: 20px; text-align: center; }
-.ssBmDiv { margin: 10px 0 0; font-size: 13px; font-weight: 700; color: var(--muted); }
+
 .ssBmTo { margin: 8px 0 4px; font-weight: 600; }
 .ssMsgBoard { border-left: 3px solid #8FB4FF; padding-left: 10px; }

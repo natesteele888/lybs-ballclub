@@ -1313,7 +1313,6 @@
      message: teams, teams using a field, divisions or programs". In the app
      only: the note lands in each picked team's Requests. No texts, no email. */
   let boardDir = null, boardDirBusy = false;
-  const BM_MODES = [['team', 'Teams'], ['field', 'A field'], ['division', 'A division'], ['program', 'A program']];
   async function loadBoardDir() {
     const ids = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
     const states = await Promise.all(ids.map(id => id === view.fieldId ? st : A.loadField(id)));
@@ -1333,17 +1332,23 @@
     teams.sort((a, b) => a.program.localeCompare(b.program) || a.division.localeCompare(b.division, undefined, { numeric: true }) || a.name.localeCompare(b.name));
     boardDir = { fieldIds: ids, teams };
   }
-  function bmGroups() {
-    // The choices for the picked mode: [key, label, team ids].
-    const ts = boardDir ? boardDir.teams : [], mode = view.bmMode || 'team';
-    const group = keyOf => { const out = []; ts.forEach(t => { const k = keyOf(t); let g = out.find(x => x[0] === k); if (!g) out.push(g = [k, k, []]); g[2].push(t.id); }); return out; };
-    if (mode === 'team') return ts.map(t => [t.id, t.name, [t.id]]);
-    if (mode === 'field') return (boardDir ? boardDir.fieldIds : []).map(fid => [fid, (fields[fid] || {}).name || fid, ts.filter(t => t.fields.includes(fid)).map(t => t.id)]).filter(g => g[2].length);
-    return group(t => mode === 'division' ? t.division : t.program);
+  // Who a board message can go to, as one short dropdown (Nathan, Dec 15:
+  // a wall of every team's chip "isn't going to work"). Each choice is
+  // [key, label, team ids]; picks show as small chips that can be taken off.
+  function bmOptions() {
+    const ts = boardDir ? boardDir.teams : [], groups = [];
+    const by = keyOf => { const out = []; ts.forEach(t => { const k = keyOf(t); let g = out.find(x => x[1] === k); if (!g) out.push(g = ['', k, []]); g[2].push(t.id); }); return out; };
+    groups.push(['Everyone', [['all', 'Every team in the league', ts.map(t => t.id)]]]);
+    groups.push(['Programs', by(t => t.program).map(g => ['p:' + g[1], 'All ' + g[1].toLowerCase(), g[2]])]);
+    groups.push(['Divisions', by(t => t.division).map(g => ['d:' + g[1], g[1], g[2]])]);
+    groups.push(['Fields', (boardDir ? boardDir.fieldIds : []).map(fid => ['f:' + fid, 'Teams on ' + ((fields[fid] || {}).name || fid), ts.filter(t => t.fields.includes(fid)).map(t => t.id)]).filter(g => g[2].length)]);
+    groups.push(['One team', ts.map(t => ['t:' + t.id, t.name + (t.division && t.division !== 'No division' ? ` (${t.division})` : ''), [t.id]])]);
+    return groups.filter(g => g[1].length);
   }
+  function bmFind(key) { for (const [, opts] of bmOptions()) { const o = opts.find(x => x[0] === key); if (o) return o; } return null; }
   function bmTargets() {
-    const pick = view.bmPick || [], ids = [];
-    bmGroups().forEach(([k, , tids]) => { if (pick.includes(k)) tids.forEach(id => { if (!ids.includes(id)) ids.push(id); }); });
+    const ids = [];
+    (view.bmPick || []).forEach(k => { const o = bmFind(k); if (o) o[2].forEach(id => { if (!ids.includes(id)) ids.push(id); }); });
     return ids;
   }
   function bmTeam(id) { return (boardDir ? boardDir.teams : []).find(t => t.id === id) || { id, name: id, fields: [view.fieldId] }; }
@@ -1352,21 +1357,17 @@
       if (!boardDirBusy) { boardDirBusy = true; loadBoardDir().then(() => { boardDirBusy = false; draw(); }, () => { boardDirBusy = false; boardDir = { fieldIds: [], teams: [] }; draw(); }); }
       return '<section class="ssCard ssBm"><h2>Message coaches</h2><p class="ssMuted">Getting every field’s teams…</p></section>';
     }
-    const mode = view.bmMode || 'team', pick = view.bmPick || [], groups = bmGroups(), to = bmTargets();
+    const pick = view.bmPick || [], to = bmTargets(), opts = bmOptions();
     const pl = n => `${n} team${n === 1 ? '' : 's'}`;
-    const chip = ([k, label, tids]) => `<button class="ssBmChip ${pick.includes(k) ? 'ssBmChipOn' : ''}" data-bmpick="${esc(k)}" aria-pressed="${pick.includes(k)}">${esc(label)}${mode === 'team' ? '' : ` <span class="ssBmN">${tids.length}</span>`}</button>`;
-    let chips;
-    if (mode === 'team') {
-      const divs = []; boardDir.teams.forEach(t => { if (!divs.includes(t.division)) divs.push(t.division); });
-      chips = divs.map(d => `<p class="ssBmDiv">${esc(d)}</p><div class="ssBmChips">${groups.filter(g => bmTeam(g[0]).division === d).map(chip).join('')}</div>`).join('');
-    } else chips = `<div class="ssBmChips">${groups.map(chip).join('')}</div>`;
     const names = to.map(id => bmTeam(id).name);
+    const chips = pick.map(k => { const o = bmFind(k); return o ? `<button class="ssBmChip ssBmChipOn" data-bmdrop="${esc(k)}" aria-label="Take off ${esc(o[1])}">${esc(o[1])} <span aria-hidden="true">×</span></button>` : ''; }).join('');
     const sent = Object.values(leagueBox).filter(n => n && n.kind === 'sent').sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 5);
     return `<section class="ssCard ssBm"><h2>Message coaches</h2>
       <p class="ssMuted ssSmall">It shows in their Requests. No texts or emails go out.</p>
-      <div class="ssPills ssPillsWrap" role="group" aria-label="Send to">${BM_MODES.map(([id, label]) => `<button class="ssPill ${mode === id ? 'ssPillOn' : ''}" data-bmmode="${id}" aria-pressed="${mode === id}">${label}</button>`).join('')}</div>
-      ${groups.length ? chips : '<p class="ssMuted">No teams set up yet.</p>'}
-      <p class="ssBmTo">${to.length ? `Goes to ${pl(to.length)}: ${esc(names.slice(0, 6).join(', '))}${names.length > 6 ? ` and ${names.length - 6} more` : ''}.` : 'Pick who it goes to.'}</p>
+      <label class="ssLabel" for="ssBmTo">To</label>
+      <select id="ssBmTo" class="ssInput"><option value="">${pick.length ? 'Add more…' : 'Pick who it goes to…'}</option>${opts.map(([g, list]) => `<optgroup label="${esc(g)}">${list.filter(o => !pick.includes(o[0])).map(([k, label, tids]) => `<option value="${esc(k)}">${esc(label)}${k.startsWith('t:') ? '' : ` · ${pl(tids.length)}`}</option>`).join('')}</optgroup>`).join('')}</select>
+      ${chips ? `<div class="ssBmChips">${chips}</div>` : ''}
+      ${to.length ? `<p class="ssBmTo">Goes to ${pl(to.length)}: ${esc(names.slice(0, 5).join(', '))}${names.length > 5 ? ` and ${names.length - 5} more` : ''}.</p>` : ''}
       <label class="ssLabel" for="ssBmText">Message</label>
       <textarea id="ssBmText" class="ssInput" rows="3" maxlength="200" placeholder="Fields are closed tonight because of rain. Practices pick back up tomorrow.">${esc(view.bmText || '')}</textarea>
       <button class="ssBtn ssWide" data-bmsend ${to.length ? '' : 'disabled'}>${to.length ? `Send to ${pl(to.length)}` : 'Send'}</button>
@@ -1374,10 +1375,8 @@
     </section>`;
   }
   function bmLabel(to) {
-    const pick = view.bmPick || [], mode = view.bmMode || 'team';
-    const named = mode === 'field' ? pick.map(k => (fields[k] || {}).name || k) : mode === 'team' ? to.map(id => bmTeam(id).name) : pick.slice();
-    const list = named.length > 3 ? `${named.slice(0, 3).join(', ')} and ${named.length - 3} more` : named.join(', ');
-    return mode === 'field' ? `teams on ${list}` : list;
+    const named = (view.bmPick || []).map(k => { const o = bmFind(k); return o ? (k === 'all' ? 'every team' : o[1].replace(/^Teams on/, 'teams on').replace(/^All /, 'all ')) : ''; }).filter(Boolean);
+    return named.length > 3 ? `${named.slice(0, 3).join(', ')} and ${named.length - 3} more` : named.join(', ');
   }
 
   function msgsHtml(m, toAnswer, toOk) {
@@ -1760,8 +1759,8 @@
       try { await A.saveOff(m, rec); window.showToast('Saved.', 'info'); } catch (e) { window.showToast('That didn’t save.'); return; }
       await reload();
     }));
-    on('[data-bmmode]', b => { if (view.bmMode !== b.dataset.bmmode) { view.bmMode = b.dataset.bmmode; view.bmPick = []; } draw(); });
-    on('[data-bmpick]', b => { const k = b.dataset.bmpick, p = (view.bmPick || []).slice(), i = p.indexOf(k); if (i < 0) p.push(k); else p.splice(i, 1); view.bmPick = p; draw(); });
+    on('[data-bmdrop]', b => { view.bmPick = (view.bmPick || []).filter(k => k !== b.dataset.bmdrop); draw(); });
+    const bmTo = app.querySelector('#ssBmTo'); if (bmTo) bmTo.addEventListener('change', () => { const k = bmTo.value; if (k && !(view.bmPick || []).includes(k)) { view.bmPick = (view.bmPick || []).concat(k); draw(); } });
     const bmText = app.querySelector('#ssBmText'); if (bmText) bmText.addEventListener('input', () => { view.bmText = bmText.value; });
     on('[data-bmsend]', b => busy(b, async () => {
       const text = (view.bmText || '').trim(), to = bmTargets();
