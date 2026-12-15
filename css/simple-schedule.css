@@ -603,3 +603,60 @@ textarea.ssInput { resize: vertical; }
 .ssExpH { font-size: 15px; margin: 16px 0 4px; }
 .ssExpBtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .ssExpBtns .ssBtn { flex: 0 1 auto; }
+
+/* ---------- A coach's calendar (Dec 15, like the Sponsors app's Callouts) ---------- */
+.ssCoPlace { margin: 4px 2px 10px; font-size: 14px; font-weight: 600; color: var(--muted, #5b6170); }
+.ssCoSum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.ssCoSum > div, .ssCoSum > button { background: var(--card, #fff); border: 1px solid var(--line, #e3e6ee); border-radius: 14px; padding: 10px 8px; text-align: left; font: inherit; color: inherit; }
+.ssCoSum b { display: block; font-size: 24px; line-height: 1.1; font-weight: 700; }
+.ssCoSum b small { font-size: 14px; font-weight: 600; color: var(--muted, #5b6170); margin-left: 1px; }
+.ssCoSum span { display: block; font-size: 12px; color: var(--muted, #5b6170); margin-top: 3px; line-height: 1.25; }
+.ssCoSum > button { cursor: pointer; }
+.ssCoHot { border-color: var(--accent) !important; background: #E8EDFF !important; }
+.ssCoHot b, .ssCoHot span { color: #1A2CBD !important; }
+.ssCoView { display: flex; background: var(--line, #e9ecf3); border-radius: 12px; padding: 3px; margin: 0 0 12px; }
+.ssCoView button { flex: 1; border: 0; background: transparent; padding: 8px; border-radius: 9px; font: inherit; font-weight: 600; color: var(--muted, #5b6170); cursor: pointer; }
+.ssCoView button.ssCoOn { background: var(--card, #fff); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.ssCoHead { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 8px; }
+.ssCoHead h2 { margin: 0; font-size: 18px; }
+.ssCoHead .ssArrow[disabled] { opacity: .3; }
+.ssCoKey { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted, #5b6170); margin-bottom: 8px; }
+.ssCoKey span { display: inline-flex; align-items: center; gap: 5px; }
+.ssCoKey i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.ssCoKGame { background: var(--game); }
+.ssCoKPrac { background: var(--accent); }
+.ssCoKOpen { border: 1.5px dashed var(--accent); }
+.ssCoKOff { background: var(--line, #e3e6ee); }
+.ssCoCal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.ssCoDow { font-size: 11px; font-weight: 600; text-align: center; color: var(--muted, #5b6170); padding: 2px 0; }
+.ssCoCell { min-height: 72px; border-radius: 10px; padding: 4px 3px; display: flex; flex-direction: column; gap: 2px; align-items: stretch; text-align: left; font: inherit; color: inherit; border: 1px solid var(--line, #e3e6ee); background: var(--card, #fff); overflow: hidden; }
+button.ssCoCell { cursor: pointer; }
+button.ssCoCell:active { transform: scale(.97); }
+.ssCoOut { border: 0; background: transparent; }
+.ssCoOff { background: var(--line, #eef0f5); opacity: .55; }
+.ssCoPast { opacity: .55; }
+.ssCoToday { border: 2px solid var(--accent); }
+.ssCoD { font-size: 12px; font-weight: 700; padding-left: 2px; }
+.ssCoWhy { font-size: 10px; color: var(--muted, #5b6170); }
+.ssCoChip { display: block; font-size: 10px; line-height: 1.2; font-weight: 600; border-radius: 5px; padding: 2px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ssCoGame { background: var(--game); color: var(--on-game); }
+.ssCoPrac { background: var(--accent); color: #fff; }
+.ssCoOpen { border: 1px dashed var(--accent); color: var(--gold-text, #1A2CBD); background: transparent; }
+.ssCoMore { font-size: 10px; color: var(--muted, #5b6170); padding-left: 2px; }
+.ssCoWarn { background: #E8EDFF; color: #1A2CBD; border-radius: 10px; padding: 8px 10px; font-size: 14px; margin: 6px 0 10px; }
+.ssCoRows { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.ssCoRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line, #e3e6ee); }
+.ssCoRow > div:first-child { min-width: 0; }
+.ssCoRow b { display: block; font-size: 15px; }
+.ssCoRow span { display: block; font-size: 13px; color: var(--muted, #5b6170); }
+.ssCoRGame { border-left: 5px solid var(--game); }
+.ssCoRMine { border-left: 5px solid var(--accent); background: #F3F6FF; }
+.ssCoRTaken { background: var(--line, #f2f4f8); }
+.ssCoROpen { border: 1.5px dashed var(--accent); }
+.ssCoROff { opacity: .55; }
+.ssCoBtns { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+.ssCoBtns .ssBtn, .ssCoRow > .ssBtn { white-space: nowrap; padding: 8px 12px; font-size: 14px; }
+.ssCoPick { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+:root[data-ss-theme="dark"] .ssCoHot, :root[data-ss-theme="dark"] .ssCoWarn { background: rgba(46,82,232,.18) !important; color: #9DB0FF; }
+:root[data-ss-theme="dark"] .ssCoHot b, :root[data-ss-theme="dark"] .ssCoHot span { color: #9DB0FF !important; }
+:root[data-ss-theme="dark"] .ssCoRMine { background: rgba(46,82,232,.12); }
