@@ -886,3 +886,4 @@ body:has(#app.ssDesk) .ssSheet { border-radius: 18px; max-width: 560px; }
 .ssGdDay input[type="time"] { grid-column: 1 / -1; width: 100%; font: inherit; font-size: .9rem; padding: 4px 6px; border: 1px solid #DDE1EC; border-radius: 6px; background: #fff; color: inherit; opacity: .45; }
 .ssGdDayOn { border-color: #1F2A55; background: #EEF1F8; }
 .ssGdDayOn input[type="time"] { opacity: 1; }
+#app.ssDesk .ssGdDays { grid-template-columns: repeat(7, minmax(0, 1fr)); }
