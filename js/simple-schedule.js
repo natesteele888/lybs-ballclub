@@ -67,13 +67,13 @@
       { tab: 'week', title: 'Welcome to the LYBS Practice Schedule', text: 'Every field’s practices and games in one place. Here’s the board’s side in four quick steps.' },
       { tab: 'week', title: 'Schedule: each field’s week', text: 'Pick a field at the top to see every team’s times on it. Tap a time to book it for a team or change it. Switch to Month to see the whole month.' },
       { tab: 'chat', title: 'Requests: swaps and messages', text: 'When a coach books an open time, asks to change one or swaps with another coach, it shows here. You don’t need to OK anything. Use Message coaches to reach every team, a program, a division, a field’s teams or one team.' },
-      { tab: 'more', title: 'More: the board’s tools', text: 'Field use by week, the GameChanger export and your settings live here. Tap How it works to see this walk-through again.' }
+      { tab: 'more', title: 'More: the board’s tools', text: 'Turn on Board phone alerts here to hear about bookings and change requests. Field use by week, the GameChanger export and your settings are here too. Tap How it works to see this walk-through again.' }
     ];
     return [
       { tab: 'week', title: 'Welcome to the LYBS Practice Schedule', text: 'Book your team’s practice times on your field. Here’s how it works in four quick steps.' },
       { tab: 'week', title: 'Schedule: book a practice', text: 'This is your field’s week. Tap an Open + time to book it for your team. Use the arrows to change weeks, or Month to see the whole month.' },
       { tab: 'chat', title: 'Requests: swaps and notes', text: 'Ask another coach to swap a time, answer their asks and read notes from the league board. When the other coach says yes, the times move right away.' },
-      { tab: 'more', title: 'More: your team’s settings', text: 'Set the nights you can’t coach, add your schedule to your phone’s calendar, or use the league spreadsheet. Tap How it works to see this again.' }
+      { tab: 'more', title: 'More: your team’s settings', text: `Set the nights you can’t coach${CFG().sheetUrl ? ', add your schedule to your phone’s calendar, or use the league spreadsheet' : ' and add your schedule to your phone’s calendar'}. Tap How it works to see this again.` }
     ];
   }
   function tourKey() { return TOUR_KEY + (who && who.isBoard ? 'Board' : 'Coach'); }
@@ -247,7 +247,7 @@
           <input id="ssCode" class="ssInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Coach code">
           <button class="ssBtn ssWide" data-go-code>Open my team’s schedule</button>
           <button class="ssLink" data-go-google>League board: sign in with Google</button>
-          <div class="ssOther"><h2>Not an app person?</h2><p>Coaches can send practice times another way. They land in the same schedule.</p>${otherWaysHtml(CFG())}</div>
+          ${otherWaysBlock()}
         </details>`);
     const join = app.querySelector('#ssJoin'), code = app.querySelector('#ssCode');
     const goJoin = () => {
@@ -277,7 +277,7 @@
           <input id="ssCode" class="ssInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Coach code">
           <button class="ssBtn ssWide" data-go-code>Open my team’s schedule</button>
         </details>
-        <div class="ssOther"><h2>Not an app person?</h2><p>Coaches can send practice times another way. They land in the same schedule.</p>${otherWaysHtml(CFG())}</div>`);
+        ${otherWaysBlock()}`);
     const code = app.querySelector('#ssCode');
     app.querySelector('[data-go-account]').addEventListener('click', () => accountScreen(''));
     app.querySelector('[data-go-code]').addEventListener('click', () => tryCode(code.value));
@@ -312,7 +312,7 @@
       if (!window.googleAuth || !window.googleAuth.sendEmailLink) return accountScreen(c, 'Email sign-in isn’t available here. Try Google.');
       const btn = app.querySelector('[data-email-link]'); btn.disabled = true; btn.textContent = 'Sending…';
       const back = location.origin + location.pathname + (c ? `?join=${c}` : '');
-      try { await window.googleAuth.sendEmailLink(e, back); } catch (err) { return accountScreen(c, 'That didn’t send. Check the address and try again.'); }
+      try { await window.googleAuth.sendEmailLink(e, back); } catch (err) { return accountScreen(c, err && err.code === 'auth/operation-not-allowed' ? 'Email sign-in isn’t turned on yet. Use Continue with Google for now.' : 'That didn’t send. Check the address and try again.'); }
       sentScreen(c, e);
     };
     app.querySelector('[data-email-link]').addEventListener('click', send);
@@ -352,6 +352,11 @@
     await fromAccount(user);
   }
   // No email way in (Nathan, Dec 15: "i dont want an email option").
+  // The spreadsheet way shows only once the league Sheet is shared and its
+  // link is in SCHEDULE_CONFIG.sheetUrl; until then there's nothing to send.
+  function otherWaysBlock() {
+    return CFG().sheetUrl ? `<div class="ssOther"><h2>Not an app person?</h2><p>Coaches can send practice times another way. They land in the same schedule.</p>${otherWaysHtml(CFG())}</div>` : '';
+  }
   function otherWaysHtml(c) {
     return `<ul class="ssWays">
       <li><b>Spreadsheet</b> ${c.sheetUrl ? `<a href="${esc(c.sheetUrl)}" target="_blank" rel="noopener">League practice sheet</a>:` : 'The league practice sheet:'} add a row with your team, the day or date, the start time and how long. The Status column says what got booked.</li>
@@ -380,15 +385,37 @@
     } catch (e) { signInScreen('Google sign-in didn’t finish.'); }
   }
   // Every team on any field, with its name, plus the Coaches app's teams.
+  // The teams on the fields, by id: what the board's Add a coach picks from.
+  let fieldTeams = {};
   async function allTeams(token) {
-    const out = {};
+    const out = {}, onFields = {};
     Object.keys((window.TEAM_REGISTRY && window.TEAM_REGISTRY.teams) || {}).forEach(id => { out[id] = window.TEAM_REGISTRY.teams[id].name || id; });
     try {
       const fs = await A.loadFields();
       const lists = await Promise.all(Object.keys(fs || {}).map(f => window.dbGet(T.path.teams(f), token).catch(() => null)));
-      lists.forEach(l => Object.keys(l || {}).forEach(id => { out[id] = (l[id] && l[id].name) || out[id] || id; }));
+      lists.forEach(l => Object.keys(l || {}).forEach(id => { out[id] = (l[id] && l[id].name) || out[id] || id; onFields[id] = out[id]; }));
     } catch (e) {}
+    fieldTeams = onFields;
     return out;
+  }
+  // A coach the board added by email (Add a coach, or the full Coaches
+  // app's invites) gets their team the first time they sign in here with
+  // that email. Same invites/{emailKey}/{teamId|board} records and rules
+  // as js/access-control.js's redeemInvites, which this page doesn't load.
+  const emailKey = e => String(e || '').trim().toLowerCase().replace(/\./g, ',');
+  async function redeemInvites(user, ids, token) {
+    if (!user || !user.uid || !user.email) return;
+    const key = emailKey(user.email), list = ids.concat('board');
+    const got = await Promise.all(list.map(id => window.dbGet(window.invitePath(key, id), token).catch(() => null)));
+    for (let i = 0; i < list.length; i++) {
+      const inv = got[i], id = list[i];
+      if (!inv || !inv.role) continue;
+      try {
+        if (id === 'board') await window.dbPut(window.boardMemberPath(user.uid), true, token);
+        else await window.dbPut(window.accessPath(id, user.uid), inv.role, token);
+      } catch (e) { continue; } // left in place, tried again next sign-in
+      window.dbUpdate({ [window.invitePath(key, id)]: null, [window.inviteByTeamPath(id, key)]: null }, token).catch(() => {});
+    }
   }
   // Signed in with an account (emailed link or Google): who are they here?
   async function fromAccount(user) {
@@ -398,6 +425,7 @@
     app.innerHTML = '<div class="ssLoading">Signing you in…</div>';
     const token = await window.googleAuth.getIdToken();
     const teams = await allTeams(token), ids = Object.keys(teams);
+    await redeemInvites(user, ids, token);
     const [isBoard, ...roles] = await Promise.all([window.dbGet(window.boardMemberPath(user.uid), token).catch(() => null)].concat(ids.map(id => window.dbGet(window.accessPath(id, user.uid), token).catch(() => null))));
     const coachOf = ids.filter((id, i) => roles[i] === 'coach'), famOf = familiesOn() ? ids.filter((id, i) => roles[i] === 'parent') : [];
     if (!familiesOn()) { keepCode(''); if (!isBoard && !coachOf.length) return coachesOnlyScreen(user); }
@@ -1060,6 +1088,7 @@
     name: '<path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4"/>',
     code: '<path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v-3h2v-2h2l1.1-1.1A4 4 0 0 1 15 7z"/><circle cx="16" cy="10" r="1"/>',
     alerts: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 20a2 2 0 0 0 4 0"/>',
+    coaches: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M18 8v6M15 11h6"/>',
     balerts: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 20a2 2 0 0 0 4 0"/><path d="M19 4l2-2M5 4L3 2"/>',
     cal: '<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM12 12v5M9.5 14.5h5"/>',
     off: '<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>',
@@ -1076,6 +1105,7 @@
     const team = coach ? (st.teams[m] || {}) : {};
     const pages = [
       who.isBoard && !familiesOn() && { id: 'use', title: 'Field use by week', sub: 'Each team’s times, six weeks out', html: () => usageHtml() || '<p class="ssMuted">No teams on this field yet.</p>' },
+      who.isBoard && { id: 'coaches', title: 'Add a coach', sub: 'Let a coach in by email', html: coachInviteHtml },
       who.isBoard && { id: 'export', title: 'GameChanger export', sub: 'Once the schedule is final', hot: true, html: exportHtml },
       coach && { id: 'name', title: team.nick ? 'Team name' : 'Name your team', sub: team.nick || 'Not named yet', hot: !team.nick, html: () => teamNameHtml(m) },
       coach && familiesOn() && { id: 'code', title: 'Team code', sub: teamCode || 'None yet', html: () => `<section class="ssCard">
@@ -1094,7 +1124,7 @@
         <div class="ssDays">${[1, 2, 3, 4, 5, 6, 0].map(d => `<button class="ssDayBtn ${offDays.includes(d) ? 'ssDayOff' : ''}" data-offday="${d}" aria-pressed="${offDays.includes(d)}">${DAY_SHORT[d]}</button>`).join('')}</div>
         <button class="ssBtn ssWide" data-saveoff>Save</button>
       </section>` },
-      coach && { id: 'ways', title: 'Other ways in', sub: 'The league spreadsheet', html: () => `<section class="ssCard ssOther"><h2>Other ways to send in times</h2>${otherWaysHtml(CFG())}</section>` },
+      coach && CFG().sheetUrl && { id: 'ways', title: 'Other ways in', sub: 'The league spreadsheet', html: () => `<section class="ssCard ssOther"><h2>Other ways to send in times</h2>${otherWaysHtml(CFG())}</section>` },
       { id: 'tour', title: 'How it works', sub: 'See the walk-through', html: () => `<section class="ssCard"><h2>How it works</h2><p class="ssMuted">A quick walk-through of the Schedule, Requests and More.</p><button class="ssBtn ssWide" data-tour-start>Show me</button></section>` },
       { id: 'look', title: 'Light or dark', sub: { light: 'Light', dark: 'Dark', auto: 'Match my phone' }[themePick()], html: () => `<section class="ssCard"><h2>Light or dark</h2><p class="ssMuted">Pick how this page looks on this phone.</p>
         <div class="ssLookBtns">${[['light', 'Light', SUN], ['dark', 'Dark', MOON], ['auto', 'Match my phone', MORE_ICONS.look ? `<svg class="ssThemeIcon" viewBox="0 0 24 24" aria-hidden="true">${MORE_ICONS.look}</svg>` : '']].map(([v, l, ic]) => `<button class="ssLookBtn ${themePick() === v ? 'ssLookOn' : ''}" data-theme-set="${v}" aria-pressed="${themePick() === v}">${ic}<span>${l}</span></button>`).join('')}</div></section>` },
@@ -1522,6 +1552,39 @@
     const first = back.querySelector('button:not([data-close]), input, select, textarea');
     if (first) first.focus();
   }
+  // The board lets a coach in: their email and team. They sign in here
+  // with that email (link or Google) and land on their team.
+  function coachInviteHtml() {
+    const teams = Object.assign({}, fieldTeams);
+    Object.keys(st.teams || {}).forEach(id => { if (!teams[id]) teams[id] = tname(id); });
+    const ids = Object.keys(teams).sort((a, b) => String(teams[a]).localeCompare(String(teams[b])));
+    if (!ids.length) return '<section class="ssCard"><h2>Add a coach</h2><p class="ssMuted">No teams on the fields yet. Add teams to a field first.</p></section>';
+    return `<section class="ssCard"><h2>Add a coach</h2>
+      <p class="ssMuted">Type the coach’s email and pick their team. When they sign in here with that email, by the emailed link or Google, they’re in. Nothing is sent to them, so tell them yourself.</p>
+      <label class="ssLabel" for="ssInvTeam">Team</label>
+      <select id="ssInvTeam" class="ssInput"><option value="">Pick a team</option>${ids.map(id => `<option value="${esc(id)}">${esc(teams[id])}</option>`).join('')}</select>
+      <label class="ssLabel" for="ssInvEmail">Coach’s email</label>
+      <input id="ssInvEmail" class="ssInput" type="email" autocomplete="off" inputmode="email" maxlength="120" placeholder="coach@example.com">
+      <button class="ssBtn ssWide" data-sendinvite>Add coach</button>
+      <h3 class="ssSubH">Waiting to sign in</h3>
+      <div data-invites data-teams="${esc(ids.join(' '))}"><p class="ssMuted ssSmall">Looking…</p></div></section>`;
+  }
+  async function loadInvites(box) {
+    const ids = (box.dataset.teams || '').split(' ').filter(Boolean);
+    const lists = await Promise.all(ids.map(id => window.dbGet(window.inviteByTeamPath(id)).catch(() => null)));
+    const rows = [];
+    lists.forEach((l, i) => Object.keys(l || {}).forEach(k => { const v = l[k]; if (v && v.role === 'coach') rows.push({ team: ids[i], key: k, email: v.email || k.replace(/,/g, '.'), at: v.createdAt || 0 }); }));
+    rows.sort((a, b) => b.at - a.at);
+    box.innerHTML = rows.length
+      ? `<ul class="ssInvList">${rows.map(r => `<li><span><b>${esc(r.email)}</b> · ${esc(fieldTeams[r.team] || tname(r.team))}</span><button class="ssLink" data-uninvite="${esc(r.team + '|' + r.key)}">Remove</button></li>`).join('')}</ul>`
+      : '<p class="ssMuted ssSmall">Nobody waiting. Coaches drop off this list once they sign in.</p>';
+    box.querySelectorAll('[data-uninvite]').forEach(b => b.addEventListener('click', () => busy(b, async () => {
+      const [team, key] = b.dataset.uninvite.split('|');
+      try { await window.dbUpdate({ [window.invitePath(key, team)]: null, [window.inviteByTeamPath(team, key)]: null }); }
+      catch (e) { window.showToast('That didn’t save.'); return; }
+      loadInvites(box);
+    })));
+  }
   function busy(btn, fn) {
     if (btn.disabled) return;
     const label = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…';
@@ -1821,6 +1884,20 @@
       await reload();
     }));
     on('[data-tour-start]', () => tourShow(0));
+    on('[data-sendinvite]', b => busy(b, async () => {
+      const team = (app.querySelector('#ssInvTeam') || {}).value || '';
+      const email = ((app.querySelector('#ssInvEmail') || {}).value || '').trim();
+      if (!team) { window.showToast('Pick the coach’s team.'); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) { window.showToast('That email doesn’t look right.'); return; }
+      const key = emailKey(email);
+      const invite = { teamId: team, role: 'coach', email, invitedByName: who.name || who.email || '', createdAt: Date.now() };
+      try { await window.dbUpdate({ [window.invitePath(key, team)]: invite, [window.inviteByTeamPath(team, key)]: invite }); }
+      catch (e) { window.showToast('That didn’t save.'); return; }
+      window.showToast(`Added. When ${email} signs in here, they’re a coach of ${fieldTeams[team] || tname(team)}.`, 'info');
+      const em = app.querySelector('#ssInvEmail'); if (em) em.value = '';
+      const box = app.querySelector('[data-invites]'); if (box) loadInvites(box);
+    }));
+    { const box = app.querySelector('[data-invites]'); if (box) loadInvites(box); }
     on('[data-bmdrop]', b => { view.bmPick = (view.bmPick || []).filter(k => k !== b.dataset.bmdrop); draw(); });
     const bmTo = app.querySelector('#ssBmTo'); if (bmTo) bmTo.addEventListener('change', () => { const k = bmTo.value; if (k && !(view.bmPick || []).includes(k)) { view.bmPick = (view.bmPick || []).concat(k); draw(); } });
     const bmText = app.querySelector('#ssBmText'); if (bmText) bmText.addEventListener('input', () => { view.bmText = bmText.value; });

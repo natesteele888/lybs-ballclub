@@ -40,11 +40,14 @@ jobs:
       # same as standings.yml's own run of this -- redundant but harmless,
       # and one less thing to keep in sync between the two workflows.
       - name: Scrape standings (for this job's own team-id list)
+        id: standings
         env:
           FIREBASE_DB_URL: ${{ secrets.FIREBASE_DB_URL }}
           FIREBASE_DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
         run: node scripts/scrape-standings.mjs
       - name: Scrape and push team details
+        # Off-season the division pages are gone; the step above says so.
+        if: steps.standings.outputs.season_over != 'true'
         env:
           FIREBASE_DB_URL: ${{ secrets.FIREBASE_DB_URL }}
           FIREBASE_DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}

@@ -41,7 +41,7 @@
    ============================================================ */
 const KNOWN_DIVISION_IDS = ['33694', '33695', '33696'];
 
-import { writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir, appendFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -157,7 +157,7 @@ function parseTodayGames(html) {
 async function fetchDivision(divisionId) {
   const baseUrl = `https://www.macleague.org/division/${divisionId}`;
   const baseRes = await fetch(baseUrl, { headers: { 'User-Agent': USER_AGENT } });
-  if (!baseRes.ok) throw new Error(`Fetch failed for division ${divisionId}: HTTP ${baseRes.status}`);
+  if (!baseRes.ok) throw Object.assign(new Error(`Fetch failed for division ${divisionId}: HTTP ${baseRes.status}`), { status: baseRes.status });
   const baseHtml = await baseRes.text();
   const nameMatch = baseHtml.match(/<h1>\s*(?:<[^>]+>\s*)*([^<\n]+?)\s*(?:<|$)/);
   const { found: todayFound, games: todayGames } = parseTodayGames(baseHtml);
@@ -186,15 +186,28 @@ async function fetchDivision(divisionId) {
 async function main() {
   const divisionIds = process.argv.slice(2).length ? process.argv.slice(2) : KNOWN_DIVISION_IDS;
 
-  const divisions = {};
+  const divisions = {}, gone = [];
   for (let i = 0; i < divisionIds.length; i++) {
     const id = divisionIds[i];
     console.log(`Fetching division ${id}...`);
-    divisions[id] = await fetchDivision(id);
+    try { divisions[id] = await fetchDivision(id); }
+    catch (err) {
+      // A division page that's gone (404) means the MAC League closed out
+      // that season. Not an error: keep the last mirrored standings and
+      // stop, instead of failing (and emailing) every half hour all winter.
+      if (err && err.status === 404) { gone.push(id); console.log(`  -> page gone (season over?)`); continue; }
+      throw err;
+    }
     console.log(`  -> ${divisions[id].name}: ${divisions[id].rows.length} teams`);
     if (i < divisionIds.length - 1) {
       await new Promise(r => setTimeout(r, CRAWL_DELAY_MS)); // respect robots.txt Crawl-delay: 5
     }
+  }
+
+  if (gone.length) {
+    console.log(`::warning::MAC League division page(s) ${gone.join(', ')} are gone, so the season looks over. Kept the last mirrored standings; nothing was written. Next season, put the new division ids in KNOWN_DIVISION_IDS (scripts/scrape-standings.mjs) and js/team-registry.js.`);
+    if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, 'season_over=true\n');
+    return;
   }
 
   // Deduped union of every division's own teamDirectory -- see that

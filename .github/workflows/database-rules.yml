@@ -44,6 +44,7 @@ jobs:
           node tests/card-photos.test.js
           node tests/field-schedule.test.js
       - name: Save the rules that are live now
+        id: live
         env:
           FIREBASE_DB_URL: ${{ secrets.FIREBASE_DB_URL }}
           FIREBASE_DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
@@ -52,19 +53,24 @@ jobs:
           # (a bare "test -n A && test -n B" doesn't stop a -e script, so a missing secret used to
           # surface as curl's "No host part in the URL")
           if [ -z "$FIREBASE_DB_URL" ] || [ -z "$FIREBASE_DB_SECRET" ]; then
-            echo "::error::The FIREBASE_DB_URL and FIREBASE_DB_SECRET Actions secrets aren't set, so the rules can't go live. Nothing was changed."
-            exit 1
+            # Rules go live from the Firebase CLI until these are set; that's fine,
+            # so warn and stop here instead of failing (and emailing) every push.
+            echo "::warning::The FIREBASE_DB_URL and FIREBASE_DB_SECRET Actions secrets aren't set, so this job didn't put the rules live. Nothing was changed. Deploy them with the Firebase CLI."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           curl -fsS "$FIREBASE_DB_URL/.settings/rules.json?auth=$FIREBASE_DB_SECRET" -o rules-before.json
       - uses: actions/upload-artifact@v4
+        if: steps.live.outputs.skip != 'true'
         with:
           name: rules-before
           path: rules-before.json
           retention-days: 90
       - name: Stop if the live rules were changed outside this repo
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.overwrite) }}
+        if: ${{ steps.live.outputs.skip != 'true' && !(github.event_name == 'workflow_dispatch' && inputs.overwrite) }}
         run: node scripts/rules-known.cjs rules-before.json
       - name: Put the new rules live
+        if: steps.live.outputs.skip != 'true'
         env:
           FIREBASE_DB_URL: ${{ secrets.FIREBASE_DB_URL }}
           FIREBASE_DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}

@@ -237,6 +237,27 @@ await ok('only known pills', assertFails(set(ref(board, `${R}/amenities/${F}/poo
 await ok('a pill is yes or no', assertFails(set(ref(board, `${R}/amenities/${F}/snack`), 'yes')));
 await ok('a pin is two numbers in range', assertFails(set(ref(board, `${R}/amenities/${F}/pin`), { lat: 142, lng: -71 })));
 
+// Add a coach (js/simple-schedule.js): the board invites by email, the
+// coach's first sign-in with that email turns it into coach rights.
+{
+  const key = 'newcoach@example,com', inv = { teamId: C, role: 'coach', email: 'newcoach@example.com', invitedByName: 'Board', createdAt: 1 };
+  const fresh = as('freshU', { email: 'newcoach@example.com', email_verified: true });
+  const unverified = as('unverU', { email: 'newcoach@example.com', email_verified: false });
+  const stranger = as('strangerU', { email: 'someone@example.com', email_verified: true });
+  await ok('a coach cannot invite another coach', assertFails(update(ref(coachC), { [`invites/${key}/${C}`]: inv, [`invitesByTeam/${C}/${key}`]: inv })));
+  await ok('the board adds a coach by email', assertSucceeds(update(ref(board), { [`invites/${key}/${C}`]: inv, [`invitesByTeam/${C}/${key}`]: inv })));
+  await ok('the board sees who is waiting', assertSucceeds(get(ref(board, `invitesByTeam/${C}`))));
+  await ok('someone else cannot read the invite', assertFails(get(ref(stranger, `invites/${key}/${C}`))));
+  await ok('someone else cannot claim it', assertFails(set(ref(stranger, `access/${C}/strangerU`), 'coach')));
+  await ok('an unverified email cannot claim it', assertFails(set(ref(unverified, `access/${C}/unverU`), 'coach')));
+  await ok('the invited coach reads their invite', assertSucceeds(get(ref(fresh, `invites/${key}/${C}`))));
+  await ok('the invited coach cannot take another team', assertFails(set(ref(fresh, `access/${B}/freshU`), 'coach')));
+  await ok('the invited coach claims coach rights', assertSucceeds(set(ref(fresh, `access/${C}/freshU`), 'coach')));
+  await ok('the coach clears the used invite', assertSucceeds(update(ref(fresh), { [`invites/${key}/${C}`]: null, [`invitesByTeam/${C}/${key}`]: null })));
+  await ok('and can now book for their team', assertSucceeds(set(ref(fresh, slot('2099-05-13/1730')), { team: C, kind: 'practice', at })));
+  await ok('the board removes an invite', assertSucceeds(update(ref(board), { [`invites/x@example,com/${C}`]: inv, [`invitesByTeam/${C}/x@example,com`]: inv }).then(() => update(ref(board), { [`invites/x@example,com/${C}`]: null, [`invitesByTeam/${C}/x@example,com`]: null }))));
+}
+
 console.log(`\n${n} checks passed`);
 await env.cleanup();
 process.exit(0);

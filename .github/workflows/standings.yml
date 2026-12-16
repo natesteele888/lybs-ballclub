@@ -45,11 +45,14 @@ jobs:
         with:
           node-version: '20'
       - name: Scrape and push standings
+        id: standings
         env:
           FIREBASE_DB_URL: ${{ secrets.FIREBASE_DB_URL }}
           FIREBASE_DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
         run: node scripts/scrape-standings.mjs
       - name: Scrape and push Pitch Smart data
+        # Off-season the division pages are gone; the step above says so.
+        if: steps.standings.outputs.season_over != 'true'
         env:
           FIREBASE_DB_URL: ${{ secrets.FIREBASE_DB_URL }}
           FIREBASE_DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
