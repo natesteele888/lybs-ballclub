@@ -66,13 +66,13 @@
     if (who && who.isBoard) return [
       { tab: 'week', title: 'Welcome to the LYBS Practice Schedule', text: 'Every field’s practices and games in one place. Here’s the board’s side in four quick steps.' },
       { tab: 'week', title: 'Schedule: each field’s week', text: 'Pick a field at the top to see every team’s times on it. Tap a time to book it for a team or change it. Switch to Month to see the whole month.' },
-      { tab: 'chat', title: 'Requests: swaps and messages', text: 'When two coaches agree to swap a time, you OK it here. Use Message coaches to reach every team, a program, a division, a field’s teams or one team.' },
+      { tab: 'chat', title: 'Requests: swaps and messages', text: 'When a coach books an open time, asks to change one or swaps with another coach, it shows here. You don’t need to OK anything. Use Message coaches to reach every team, a program, a division, a field’s teams or one team.' },
       { tab: 'more', title: 'More: the board’s tools', text: 'Field use by week, the GameChanger export and your settings live here. Tap How it works to see this walk-through again.' }
     ];
     return [
       { tab: 'week', title: 'Welcome to the LYBS Practice Schedule', text: 'Book your team’s practice times on your field. Here’s how it works in four quick steps.' },
       { tab: 'week', title: 'Schedule: book a practice', text: 'This is your field’s week. Tap an Open + time to book it for your team. Use the arrows to change weeks, or Month to see the whole month.' },
-      { tab: 'chat', title: 'Requests: swaps and notes', text: 'Ask another coach to swap a time, answer their asks and read notes from the league board. The league OKs every swap before times move.' },
+      { tab: 'chat', title: 'Requests: swaps and notes', text: 'Ask another coach to swap a time, answer their asks and read notes from the league board. When the other coach says yes, the times move right away.' },
       { tab: 'more', title: 'More: your team’s settings', text: 'Set the nights you can’t coach, add your schedule to your phone’s calendar, or use the league spreadsheet. Tap How it works to see this again.' }
     ];
   }
@@ -1060,6 +1060,7 @@
     name: '<path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4"/>',
     code: '<path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v-3h2v-2h2l1.1-1.1A4 4 0 0 1 15 7z"/><circle cx="16" cy="10" r="1"/>',
     alerts: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 20a2 2 0 0 0 4 0"/>',
+    balerts: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 20a2 2 0 0 0 4 0"/><path d="M19 4l2-2M5 4L3 2"/>',
     cal: '<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM12 12v5M9.5 14.5h5"/>',
     off: '<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>',
     ways: '<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>',
@@ -1084,6 +1085,7 @@
           <div class="ssBtnRow"><button class="ssBtn" data-copyinvite>Copy an invite</button><button class="ssBtn ssBtnGhost" data-newcode>Make a new code</button></div>`
         : `<p class="ssMuted">Make a code to hand out to your players and families. They use it to join and see the schedule.</p><button class="ssBtn ssWide" data-newcode>Make a team code</button>`}
       </section>` },
+      who.isBoard && window.ScheduleAlerts && { id: 'balerts', title: 'Board phone alerts', sub: 'Bookings and change requests', hot: window.ScheduleAlerts.state(A.LEAGUE_INBOX) === 'off', html: () => alertsHtml(A.LEAGUE_INBOX, true, true) },
       mt && window.ScheduleAlerts && { id: 'alerts', title: 'Phone alerts', sub: 'Changes and messages', html: () => alertsHtml(mt, coach) },
       mt && { id: 'cal', title: 'Phone calendar', sub: 'Add the schedule', html: () => `<section class="ssCard"><h2>Phone calendar</h2><p class="ssMuted">Put ${esc(tname(mt))}’s practices and games on your phone’s calendar.</p><button class="ssBtn ssBtnGhost ssWide" data-ics>Add to my phone’s calendar</button></section>` },
       coach && { id: 'off', title: 'Nights off', sub: offDays.length ? offDays.sort((x, y) => ((x + 6) % 7) - ((y + 6) % 7)).map(d => DAY_SHORT[d]).join(', ') : 'None set', html: () => `<section class="ssCard">
@@ -1130,19 +1132,20 @@
   }
 
   // Phone alerts (js/schedule-alerts.js).
-  function alertsHtml(m, coach) {
+  function alertsHtml(m, coach, board) {
     const SA = window.ScheduleAlerts; if (!SA) return '';
     const s = SA.state(m);
-    const what = coach ? 'another coach sends a change request or a note, someone asks to join, or your team’s schedule changes' : 'the coach posts an update or the team’s schedule changes';
+    const on = board ? ' data-alerts-on="board"' : ' data-alerts-on';
+    const what = board ? 'a coach books an open time, asks another coach to change a practice, swaps a time or sends the board a note. You don’t need to OK anything' : coach ? 'another coach sends a change request or a note, someone asks to join, or your team’s schedule changes' : 'the coach posts an update or the team’s schedule changes';
     const body = {
       on: `<p class="ssMuted">This phone gets a buzz when ${esc(what)}.</p><button class="ssBtn ssBtnGhost ssWide" data-alerts-off>Turn off alerts</button>`,
-      off: `<p class="ssMuted">Get a buzz on this phone when ${esc(what)}.</p><button class="ssBtn ssWide" data-alerts-on>Turn on alerts</button>`,
+      off: `<p class="ssMuted">Get a buzz on this phone when ${esc(what)}.</p><button class="ssBtn ssWide" ${on}>Turn on alerts</button>`,
       blocked: '<p class="ssMuted">This phone has alerts blocked for this page. Allow notifications for this site in your browser’s settings, then come back here.</p>',
       iphone: '<p class="ssMuted">On an iPhone, tap Share, then Add to Home Screen. Open the Team Schedule from your home screen and turn alerts on there.</p>',
       unsupported: '<p class="ssMuted">This browser can’t show alerts. Chrome on Android works, and so does an iPhone once the page is on its home screen.</p>',
       soon: '<p class="ssMuted">Phone alerts are coming soon.</p>',
     }[s] || '';
-    return `<section class="ssCard ssAlerts"><h2>${s === 'on' ? 'Phone alerts are on' : 'Phone alerts'}</h2>${body}</section>`;
+    return `<section class="ssCard ssAlerts"><h2>${s === 'on' ? (board ? 'Board phone alerts are on' : 'Phone alerts are on') : (board ? 'Board phone alerts' : 'Phone alerts')}</h2>${body}</section>`;
   }
 
   /* ---------- Team feed ----------
@@ -1470,7 +1473,7 @@
           </div>
           ${r.note ? `<p class="ssTradeNote">“${esc(r.note)}”</p>` : ''}
           <div class="ssReqBtns"><button class="ssBtn" data-accept="${esc(rid)}">Say yes</button><button class="ssBtn ssBtnGhost" data-decline="${esc(rid)}">No thanks</button></div></div>`).join('')}
-        <p class="ssMuted ssSmall">The league coordinator OKs it, then the times move.</p></section>` : ''}
+        <p class="ssMuted ssSmall">Say yes and the times move right away. The league board gets told.</p></section>` : ''}
       ${asked.length || waitingOk.length ? `<section class="ssCard"><h2>Waiting</h2>
         ${asked.map(([rid, r]) => trade(`Your change request to <b>${esc(tname(r.to))}</b>`,
           [r.give && ['You give', r.give, false], ['You get', r.want, true]], r.note,
@@ -1487,8 +1490,8 @@
         <textarea id="ssNote" class="ssInput" rows="3" maxlength="200" placeholder="Running 10 minutes late Tuesday, we’ll be off by 7:10."></textarea>
         <button class="ssBtn ssWide" data-send>Send</button>
       </section>` : ''}
-      ${who.isBoard ? `<section class="ssCard"><h2>Notes to the coordinator</h2>
-        ${toBoard.length ? toBoard.map(([, n]) => `<div class="ssMsg ${n.read ? '' : 'ssMsgNew'}"><div>${esc(n.text)}</div><div class="ssMuted ssMsgWhen">${esc(ago(n.at))}</div></div>`).join('') : '<p class="ssMuted">No notes yet.</p>'}</section>` : ''}
+      ${who.isBoard ? `<section class="ssCard"><h2>Bookings, swaps and notes</h2>
+        ${toBoard.length ? toBoard.map(([, n]) => `<div class="ssMsg ${n.read ? '' : 'ssMsgNew'}"><div>${esc(n.text)}</div><div class="ssMuted ssMsgWhen">${esc(ago(n.at))}</div></div>`).join('') : '<p class="ssMuted">Nothing yet. Coach bookings, change requests and notes show here.</p>'}</section>` : ''}
       ${m ? `<section class="ssCard"><h2>Messages</h2>
         ${items.length ? items.map(([id, n]) => `<div class="ssMsg ${n.read || n.kind === 'sent' ? '' : 'ssMsgNew'}${n.from === A.LEAGUE_INBOX ? ' ssMsgBoard' : ''}"><div>${esc(n.text)}</div><div class="ssMuted ssMsgWhen">${esc(ago(n.at))}</div></div>`).join('') : '<p class="ssMuted">No messages yet.</p>'}</section>` : ''}`;
   }
@@ -1696,7 +1699,7 @@
     sheet(`
       <h2>Change request to ${esc(tname(slot.team))}</h2>
       <p class="ssBig">${esc(dayLong(d))}<br>${esc(T.fmtTime(t))}</p>
-      <p class="ssMuted">They get your request in Messages. If they say yes, the league coordinator OKs it and the time moves to you.</p>
+      <p class="ssMuted">They get your request in Messages. If they say yes, the time moves to you right away, and the league board gets told.</p>
       ${mineUp.length ? `<label class="ssLabel" for="ssGive">Offer one of your times in return? <span class="ssMuted">(optional)</span></label>
       <select id="ssGive" class="ssInput"><option value="">Nothing in return, just ask</option>${mineUp.map(x => `<option value="${esc(x.key)}">${esc(T.fmtKey(x.key, st.settings, x))}</option>`).join('')}</select>` : ''}
       <label class="ssLabel" for="ssWhy">Note <span class="ssMuted">(optional)</span></label>
@@ -1863,7 +1866,7 @@
     wireFeed(on);
     on('[data-alerts-on]', b => busy(b, async () => {
       let r;
-      try { r = await window.ScheduleAlerts.turnOn(myTeam(), me() ? 'coach' : 'family'); } catch (e) { r = { ok: false }; }
+      try { r = b.dataset.alertsOn === 'board' ? await window.ScheduleAlerts.turnOn(A.LEAGUE_INBOX, 'coach') : await window.ScheduleAlerts.turnOn(myTeam(), me() ? 'coach' : 'family'); } catch (e) { r = { ok: false }; }
       if (r.ok) window.showToast('Alerts are on for this phone.', 'info');
       else if (r.why === 'blocked') window.showToast('This phone said no to alerts. You can allow them in the browser’s settings.');
       else if (r.why !== 'no') window.showToast('Alerts didn’t turn on. Try again in a minute.');

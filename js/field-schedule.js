@@ -73,9 +73,10 @@
                                    only accept a game whose teams both point at it here, so a
                                    team can't be in two games on one night, on any field.
      requests/{fieldId}/{rid}      {from, to, want, give, note, st, at, by, answeredAt}
-                                   st: pending -> agreed (the other coach said yes)
-                                   -> accepted (the coordinator OK'd and the blocks moved);
-                                   or declined / cancelled
+                                   st: pending -> accepted (the other coach said yes and the
+                                   blocks moved; the board is told in inbox/_league), or
+                                   declined / cancelled. 'agreed' (waiting on a coordinator's OK)
+                                   is only left over from before Dec 16.
      inbox/{teamId}/{nid}          {text, from, field, kind, at, read}
      log/{fieldId}/{id}            {text, team, at}
      photos/{fieldId}              a JPEG data URL of the field, no people (js/field-photos.js)
@@ -499,6 +500,7 @@
     if (slots[d]) delete slots[d][t];
     return canBook(Object.assign({}, state, { slots }), team, key, kind, '0000-00-00', mins, oppTeam);
   }
+  function fieldName(fieldId) { const f = (fieldsCache || {})[fieldId]; return (f && f.name) || fieldId; }
   function teamName(state, id) { return (state.teams[id] && state.teams[id].name) || id || 'Unknown team'; }
 
   // The one atomic update that answers "yes" to a request: the wanted
@@ -954,7 +956,7 @@
     }
     if (incoming.length || outgoing.length || myAgreed.length) {
       html += `<div class="detailCard fsReqCard"><div class="sectionLabel">Requests</div>
-        ${incoming.length ? '<p class="helpText">A yes goes to the coordinator, who OKs it before anything moves.</p>' : ''}
+        ${incoming.length ? '<p class="helpText">Say yes and the times move right away. The league board gets told.</p>' : ''}
         ${incoming.map(([rid, r]) => `<div class="fsReq">
           <div><b>${esc(teamName(state, r.from))}</b> ${r.give ? `wants to swap their <b>${esc(fmtKey(r.give, s, slotAt(state.slots, r.give)))}</b> for your <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>` : `asks for your <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>`}${r.why && SWAP_WHY[r.why] ? `<div class="helpText">Why: ${esc(SWAP_WHY[r.why])}</div>` : ''}${r.note ? `<div class="helpText">“${esc(r.note)}”</div>` : ''}</div>
           <div class="fsReqBtns"><button class="btn btnSmall" data-accept="${esc(rid)}">${r.give ? 'Yes, swap' : 'Yes, give it'}</button><button class="btn btnSmall btnGhost" data-decline="${esc(rid)}">No thanks</button></div>
@@ -1581,6 +1583,8 @@
     extra[path.logItem(fieldId, newId('l'))] = { text: msg, team, at: now };
     if (opts.isBoard && team !== opts.teamId) extra[path.inboxItem(team, newId('n'))] = { text: `The league booked ${fmtKey(key, state.settings)} for you.`, from: team, field: fieldId, kind: 'board', at: now };
     if (rec.oppTeam) extra[path.inboxItem(rec.oppTeam, newId('n'))] = { text: `${teamName(state, team)} booked a home game against you: ${fmtKey(key, state.settings)}.`, from: team, field: fieldId, kind: 'game', at: now };
+    // The board hears about every coach booking (Nathan, Dec 16: coordinators get a buzz, no OK needed).
+    if (!opts.isBoard) extra[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${msg.slice(0, -1)} on ${fieldName(fieldId)}.`.slice(0, 240), from: team, field: fieldId, kind: 'book', at: now };
     await window.dbUpdate(extra).catch(() => {});
     window.showToast(`Booked: ${fmtKey(key, state.settings, rec)}`, 'info');
     return true;
@@ -1633,22 +1637,16 @@
       [path.request(fieldId, rid)]: req,
       [path.inboxItem(slot.team, newId('n'))]: { text: text.slice(0, 240), from: me, field: fieldId, kind: 'request', at: now },
     };
+    // The board hears about it too, just so they know.
+    if (!opts.isBoard) u[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${teamName(state, me)} asked ${teamName(state, slot.team)} ${give ? 'to swap' : 'for'} ${fmtKey(key, state.settings)} on ${fieldName(fieldId)}.`.slice(0, 240), from: me, field: fieldId, kind: 'ask', at: now };
     try { await window.dbUpdate(u); } catch (e) { return false; }
     window.showToast(`Sent to ${teamName(state, slot.team)}.`, 'info');
   }
-  // The asked coach's yes: it goes to the coordinator, nothing moves yet.
-  // (The board, acting as a team, OKs it in the same tap.)
+  // The asked coach's yes moves the times right away; the board just hears
+  // about it (Nathan, Dec 16: "I don't think the coordinators need to approve them").
   async function accept(rid, opts, done) {
     const fieldId = view.fieldId, state = await loadField(fieldId), req = state.requests[rid];
     if (!req || req.st !== 'pending') { window.showToast('That request was already answered.'); done(); return; }
-    if (!opts.isBoard) {
-      const now = nowStamp(), what = req.give ? `the swap of your ${fmtKey(req.give, state.settings)} for their ${fmtKey(req.want, state.settings)}` : fmtKey(req.want, state.settings);
-      const u = { [path.request(fieldId, rid) + '/st']: 'agreed', [path.request(fieldId, rid) + '/answeredAt']: now };
-      u[path.inboxItem(req.from, newId('n'))] = { text: `${teamName(state, req.to)} said yes to ${what}. It moves once the coordinator OKs it.`, from: req.to, field: fieldId, kind: 'answer', at: now };
-      try { await window.dbUpdate(u); } catch (e) { return; }
-      window.showToast('Sent to the coordinator. It moves once they OK it.', 'info');
-      done(); return;
-    }
     return approve(rid, opts, done, true);
   }
   async function approve(rid, opts, done, fromPending) {
@@ -1659,6 +1657,10 @@
       window.showToast(res.error);
       await window.dbUpdate({ [path.request(fieldId, rid) + '/st']: 'declined', [path.request(fieldId, rid) + '/answeredAt']: nowStamp() }).catch(() => {});
       done(); return;
+    }
+    if (!opts.isBoard) {
+      const said = Object.keys(res.updates).filter(k => k.indexOf('/log/') >= 0).map(k => res.updates[k].text)[0] || '';
+      res.updates[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${said.slice(0, -1)} on ${fieldName(fieldId)}.`.slice(0, 240), from: req.to, field: fieldId, kind: 'swap', at: nowStamp() };
     }
     try { await window.dbUpdate(res.updates); } catch (e) { return; }
     window.showToast('Done. Both teams can see the change.', 'info');

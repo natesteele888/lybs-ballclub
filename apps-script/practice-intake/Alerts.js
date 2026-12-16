@@ -11,6 +11,8 @@
                families get
      families  the team's schedule changes (fieldSched/log) and the
                coach's updates (teamFeed/{teamId}/posts)
+     board     phones saved under schedPush/_league: every coach booking,
+               change request, swap and note to the board (fieldSched/inbox/_league)
 
    Several changes for one team in one look make one alert ("10U Blue:
    3 updates"), so booking a whole season doesn't buzz a phone nine times.
@@ -62,6 +64,7 @@ async function sendAlerts_() {
     const log = (await window.dbGet(`fieldSched/log/${f}`)) || {};
     Object.keys(log).forEach(id => logs.push(log[id]));
   }
+  names._league = 'LYBS board'; // the board's phones: coach bookings, change requests, swaps and notes
   const data = { names, logs, inbox: {}, posts: {}, joins: {} };
   for (const t of teamIds) {
     data.inbox[t] = (await window.dbGet(`fieldSched/inbox/${t}`)) || {};
