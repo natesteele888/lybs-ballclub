@@ -749,7 +749,7 @@ button.ssMoCell:active { background: var(--bg); }
 #app.ssDesk .ssBrand { padding: 12px 28px; }
 #app.ssDesk .ssBrand b { font-size: 1.1rem; }
 #app.ssDesk .ssTabsTop, #app.ssDesk .ssTabsBottom { display: none; }
-.ssDeskGrid { flex: 1; display: grid; grid-template-columns: 216px minmax(0, 1fr) 300px; gap: 24px; width: 100%; max-width: 1560px; margin: 0 auto; padding: 22px 28px 36px; box-sizing: border-box; align-items: start; }
+.ssDeskGrid { flex: 1; display: grid; grid-template-columns: 240px minmax(0, 1fr) 300px; gap: 24px; width: 100%; max-width: 1560px; margin: 0 auto; padding: 22px 28px 36px; box-sizing: border-box; align-items: start; }
 .ssDeskGrid.ssDeskNoPanel { grid-template-columns: 216px minmax(0, 1fr); }
 .ssSide, .ssPanel { position: sticky; top: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .ssSide .ssFieldSel { margin: 0; }
@@ -6534,7 +6534,7 @@ window.TEAM_REGISTRY = {
     if (past) return `<div class="ssRow ssRowPast"><div class="ssWhen">${esc(when)}</div><div class="ssWhat ssMuted">Open</div></div>`;
     const practiceOK = (b.kinds || []).includes('practice');
     if (!practiceOK) return `<div class="ssRow ssRowGameOnly"><div class="ssWhen">${esc(when)}</div><div class="ssWhat ssMuted">Kept for games</div></div>`;
-    if (!m && who.isBoard) return `<div class="ssRow ssRowOpen"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open</div><button class="ssBtn" data-book="${esc(key)}">Book for a team</button></div>`;
+    if (!m && who.isBoard) return `<div class="ssRow ssRowOpen"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open</div><button class="ssBtn" data-book="${esc(key)}">${deskOn ? 'Book' : 'Book for a team'}</button></div>`;
     if (!m) return `<div class="ssRow ssRowOpen"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open</div></div>`;
     const check = T.canBook(st, m, key, 'practice', today());
     if (!check.ok) return `<div class="ssRow ssRowOpen ssRowNo"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open <span class="ssMuted">· ${esc(shortWhy(check.why))}</span></div></div>`;

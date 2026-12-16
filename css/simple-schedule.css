@@ -737,7 +737,7 @@ button.ssMoCell:active { background: var(--bg); }
 #app.ssDesk .ssBrand { padding: 12px 28px; }
 #app.ssDesk .ssBrand b { font-size: 1.1rem; }
 #app.ssDesk .ssTabsTop, #app.ssDesk .ssTabsBottom { display: none; }
-.ssDeskGrid { flex: 1; display: grid; grid-template-columns: 216px minmax(0, 1fr) 300px; gap: 24px; width: 100%; max-width: 1560px; margin: 0 auto; padding: 22px 28px 36px; box-sizing: border-box; align-items: start; }
+.ssDeskGrid { flex: 1; display: grid; grid-template-columns: 240px minmax(0, 1fr) 300px; gap: 24px; width: 100%; max-width: 1560px; margin: 0 auto; padding: 22px 28px 36px; box-sizing: border-box; align-items: start; }
 .ssDeskGrid.ssDeskNoPanel { grid-template-columns: 216px minmax(0, 1fr); }
 .ssSide, .ssPanel { position: sticky; top: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .ssSide .ssFieldSel { margin: 0; }
