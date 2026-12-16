@@ -1295,6 +1295,89 @@
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
 
+  /* ---------- Game days (board) ----------
+     Nathan, Dec 16: each division's usual game nights, from the league
+     website's Programs pages, kept for games so practices go around them.
+     Before games start those times are practice times; the real dates come
+     from the league later, so every night and time here can be changed. */
+  const SITE_GAMES = {
+    'fitz-softball': { says: ['8U Softball (Farm): two games a week, any day. Usually 6:00 PM on weekdays, 9:00 AM or 5:00 PM on weekends.', '10U Softball (Minors): two to three a week. Tuesday 6:00 PM, Thursday 6:00 PM or Saturday 12:00 PM.'], hold: { 2: '1800', 4: '1800', 6: '1200' } },
+    'marshall-upper': { says: ['12U Softball (Majors): two to three a week. Monday 6:00 PM, Wednesday 6:00 PM or Saturday 2:00 PM.', '16U Softball (Seniors): Saturday and/or Sunday at 4:00 or 6:00 PM, often doubleheaders. Fridays too after the first week of June.'], hold: { 1: '1800', 3: '1800', 6: '1400', 0: '1600' } },
+    'marshall-lower': { says: ['12U Baseball (Majors): 12 games, two to three a week. Weekday games at 5:45 PM; the coaches set weekend times.'], hold: { 1: '1745', 3: '1745' } },
+    mcnally: { says: ['10U Baseball (Minors): 12 games, two to three a week. Weekday games at 5:45 PM; the coaches set weekend times.'], hold: { 2: '1745', 4: '1745' } },
+    'fitz-baseball': { says: ['8U Baseball (Rookies): 16 games, two a week. Weekday games at 5:45 PM; weekends at 3:00 or 6:00 PM.'], hold: { 1: '1745', 3: '1745', 6: '1500' } },
+    'passios-tball-1': { says: ['Coed T-Ball: two practices or games a week, Monday to Thursday between 5:00 and 7:30 PM, about 45 minutes each. No weekends.'], hold: {} },
+    'passios-tball-2': { says: ['Coed T-Ball: two practices or games a week, Monday to Thursday between 5:00 and 7:30 PM, about 45 minutes each. No weekends.'], hold: {} },
+  };
+  const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+  const hm = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(2));
+  const hhmm = n => String(Math.floor(n / 60)).padStart(2, '0') + String(n % 60).padStart(2, '0');
+  let gdData = null;
+  async function loadGameDays() {
+    const ids = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
+    const states = await Promise.all(ids.map(id => id === view.fieldId ? st : A.loadField(id)));
+    gdData = { ids, states: {} }; ids.forEach((id, i) => { gdData.states[id] = states[i]; });
+  }
+  // The held times a field has now, by weekday ({} if none yet).
+  function heldNow(settings) {
+    const out = {};
+    Object.keys(settings.blocks || {}).forEach(d => ((settings.blocks || {})[d] || []).forEach(b => { if (b && b.kind === 'held' && !out[d]) out[d] = b.start; }));
+    return out;
+  }
+  // Put the held times into a field's weekly blocks: a held time takes the
+  // block it falls in (or a new 90-minute one) and remembers what it
+  // replaced, so changing the nights later puts the old times back.
+  function applyHolds(blocks, holds) {
+    const out = {};
+    for (let d = 0; d < 7; d++) {
+      let list = [];
+      ((blocks || {})[d] || []).forEach(b => {
+        if (!b) return;
+        if (b.kind !== 'held') { list.push(Object.assign({}, b)); return; }
+        if (b.was) list.push(Object.assign({}, b.was));
+        (b.cut || []).forEach(c => list.push(Object.assign({}, c)));
+      });
+      const t = holds[d];
+      if (t) {
+        const inside = list.find(b => b.start <= t && t < b.end);
+        const end = inside && hm(inside.end) - hm(t) >= 60 ? inside.end : hhmm(Math.min(hm(t) + 90, 23 * 60 + 59));
+        const held = { start: t, end, kind: 'held' };
+        if (inside) held.was = Object.assign({}, inside);
+        const cut = list.filter(b => b !== inside && b.start < end && t < b.end);
+        if (cut.length) held.cut = cut.map(b => Object.assign({}, b));
+        list = list.filter(b => b !== inside && !cut.includes(b)).concat(held);
+      }
+      list.sort((a, b) => a.start.localeCompare(b.start));
+      if (list.length) out[d] = list;
+    }
+    return out;
+  }
+  function gameDaysHtml() {
+    if (!gdData) return '<section class="ssCard"><h2>Game days</h2><p class="ssMuted">Getting every field…</p></section>';
+    const card = id => {
+      const state = gdData.states[id], s = state.settings, site = SITE_GAMES[id] || { says: [], hold: {} };
+      const now = heldNow(s), saved = Object.keys(now).length > 0, pick = saved ? now : site.hold;
+      const gs = s.gameStart ? dayShort(s.gameStart) : '';
+      return `<section class="ssCard ssGd" data-gdfield="${esc(id)}">
+        <h3>${esc(fields[id].name)} ${saved ? '<span class="ssGdOn">Game nights kept</span>' : ''}</h3>
+        ${site.says.length ? `<p class="ssGdSays"><b>League website:</b> ${site.says.map(esc).join('<br>')}</p>` : ''}
+        <div class="ssGdDays">${DAY_ORDER.map(d => `<label class="ssGdDay ${pick[d] ? 'ssGdDayOn' : ''}"><input type="checkbox" data-gdday="${d}" ${pick[d] ? 'checked' : ''}><b>${DAY_SHORT[d]}</b><input type="time" data-gdtime="${d}" value="${pick[d] ? `${pick[d].slice(0, 2)}:${pick[d].slice(2)}` : '18:00'}" aria-label="${DAY_SHORT[d]} game time"></label>`).join('')}</div>
+        <p class="ssMuted ssSmall">${saved ? 'These times are kept for games' : 'Ticked nights are the website’s usual game times. Save to keep them for games'}${gs ? ` from ${esc(gs)}` : ' once games start'}. Before that, coaches can book them for practice.</p>
+        <div class="ssExpBtns"><button class="ssBtn" data-gdsave="${esc(id)}">${saved ? 'Save changes' : 'Keep these for games'}</button>${saved ? `<button class="ssBtn ssBtnGhost" data-gdclear="${esc(id)}">Stop keeping game nights</button>` : ''}</div>
+      </section>`;
+    };
+    return `<section class="ssCard"><h2>Game days</h2><p class="ssMuted">Each division’s usual game nights, from the league website’s Programs pages. Keep them for games and practices fill in around them. The real game dates come later, so change any night or time here.</p></section>${gdData.ids.map(card).join('')}`;
+  }
+  async function saveGameDays(id, holds) {
+    const state = gdData.states[id], settings = Object.assign({}, state.settings, { blocks: applyHolds(state.settings.blocks, holds) });
+    delete settings.placeholder;
+    try { await window.dbPut(T.path.settings(id), settings); }
+    catch (e) { window.showToast('That didn’t save. Try again.'); return false; }
+    state.settings = Object.assign({}, state.settings, { blocks: settings.blocks });
+    if (id === view.fieldId) await reload(); else draw();
+    return true;
+  }
+
   /* ---------- More: the team's settings ---------- */
   // Nathan, Dec 9: not every setting open and stacked; a tile for each
   // ("bento cards"), and a tap opens that one on its own page.
@@ -1310,6 +1393,7 @@
     feed: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="M20 15l-5-5L5 20"/>',
     you: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     export: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    gamedays: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="2.4"/>',
     tour: '<circle cx="12" cy="12" r="8"/><path d="M10 9.5a2.2 2.2 0 1 1 3 2c-.7.3-1 .8-1 1.5M12 16.5v.5"/>',
     look: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
   };
@@ -1321,6 +1405,7 @@
       who.isBoard && !familiesOn() && { id: 'use', title: 'Field use by week', sub: 'Each team’s times, six weeks out', html: () => usageHtml() || '<p class="ssMuted">No teams on this field yet.</p>' },
       who.isBoard && { id: 'coaches', title: 'Add a coach', sub: 'Let a coach in by email', html: coachInviteHtml },
       who.isBoard && { id: 'export', title: 'GameChanger export', sub: 'Once the schedule is final', hot: true, html: exportHtml },
+      who.isBoard && { id: 'gamedays', title: 'Game days', sub: 'Keep each division’s game nights', html: gameDaysHtml },
       coach && { id: 'name', title: team.nick ? 'Team name' : 'Name your team', sub: team.nick || 'Not named yet', hot: !team.nick, html: () => teamNameHtml(m) },
       coach && familiesOn() && { id: 'code', title: 'Team code', sub: teamCode || 'None yet', html: () => `<section class="ssCard">
         <h2>Team code</h2>
@@ -2030,11 +2115,20 @@
       window.showToast(on ? 'Team feed is on for every team.' : 'Team feed is off.');
       await reload();
     }));
-    const openMore = id => { view.morePage = id; if (id === 'export') { exportData = null; loadExport().then(draw, () => { window.showToast('The schedule didn’t load. Try again.'); }); } draw(); window.scrollTo(0, 0); };
+    const openMore = id => { view.morePage = id; if (id === 'export') { exportData = null; loadExport().then(draw, () => { window.showToast('The schedule didn’t load. Try again.'); }); } if (id === 'gamedays') { gdData = null; loadGameDays().then(draw, () => { window.showToast('The fields didn’t load. Try again.'); }); } draw(); window.scrollTo(0, 0); };
     on('[data-morepage]', b => openMore(b.dataset.morepage));
     on('[data-gomore]', b => { view.tab = 'more'; openMore(b.dataset.gomore); });
     const expName = id => id ? (exportData.teams.find(t => t.id === id) || {}).name || id : 'all-teams';
     on('[data-gcgames]', b => { const id = b.dataset.gcgames, r = exportData.rows; saveCsv(`gamechanger-games-${expName(id)}.csv`, T.gamesCsv(id ? T.forTeam(r, id).games : r.games)); });
+    on('[data-gdsave]', async b => {
+      const id = b.dataset.gdsave, card = app.querySelector(`[data-gdfield="${id}"]`), holds = {};
+      card.querySelectorAll('[data-gdday]').forEach(c => { const d = c.dataset.gdday, t = T.toHHMM(card.querySelector(`[data-gdtime="${d}"]`).value); if (c.checked && t) holds[d] = t; });
+      b.disabled = true;
+      if (await saveGameDays(id, holds)) window.showToast(Object.keys(holds).length ? `Kept ${Object.keys(holds).length} game ${Object.keys(holds).length === 1 ? 'night' : 'nights'} on ${fields[id].name}.` : `No game nights kept on ${fields[id].name}.`, 'info');
+      else b.disabled = false;
+    });
+    on('[data-gdclear]', async b => { const id = b.dataset.gdclear; b.disabled = true; if (await saveGameDays(id, {})) window.showToast(`${fields[id].name} has no game nights kept now.`, 'info'); });
+    app.querySelectorAll('[data-gdday]').forEach(c => c.addEventListener('change', () => c.closest('.ssGdDay').classList.toggle('ssGdDayOn', c.checked)));
     on('[data-gcsynced]', async b => {
       const rows = JSON.stringify(gcLines(exportData.rows));
       b.disabled = true;

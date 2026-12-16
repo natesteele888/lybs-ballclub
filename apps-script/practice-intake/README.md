@@ -43,6 +43,7 @@ read.
 | --- | --- |
 | Request a practice | Your team, Day or date, Start time, Minutes, Note, Status, Done at |
 | Coaches | Team, Coach name, Email, Email me messages (Yes or No). A row whose Team is "Softball coordinator" gets coaches' notes to the coordinator by email. |
+| One tab per field (the open-times grid, `Grid.js`) | A row per day, a column per start time. Green Open cells have a dropdown of the field's teams; picking one books it within seconds through the app's own checks. Booked times show the team; games show in navy. The app's changes show within a minute (every-minute timer). Anything else typed in is put back, with a note to change or cancel in the app. |
 | Schedule | The whole season on every field, rewritten every ten minutes; for reading only (the league's hard copy) |
 
 Coaches' names and email addresses live only in the Sheet. Never copy
@@ -58,8 +59,8 @@ them into this repository, which is public.
    Extensions > Apps Script inside the Sheet: anyone who can edit a Sheet
    can change the script inside it, and this script runs with info@'s
    mail and the league database. Never share this script with anyone.
-   Add `Code.js`, `Shared.js` and `Alerts.js` from this folder (as
-   `Code.gs`, `Shared.gs` and `Alerts.gs`), and replace `appsscript.json`
+   Add `Code.js`, `Shared.js`, `Alerts.js` and `Grid.js` from this folder (as
+   `Code.gs`, `Shared.gs`, `Alerts.gs` and `Grid.gs`), and replace `appsscript.json`
    (Project Settings > Show "appsscript.json").
 3. Project Settings > Script properties:
    - `SHEET_ID`: the Sheet's id, the long string between `/d/` and

@@ -875,3 +875,14 @@ body:has(#app.ssDesk) .ssSheet { border-radius: 18px; max-width: 560px; }
 .ssGcAdd .ssGcTag { background: rgba(26, 127, 75, .12); color: #1A7F4B; }
 .ssGcMove .ssGcTag { background: rgba(43, 108, 176, .12); color: #2B6CB0; }
 .ssGcGone .ssGcTag { background: rgba(197, 48, 48, .12); color: #C53030; }
+
+/* Game days (board): each division's usual game nights, kept for games. */
+.ssGd h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; font-size: 1.05rem; }
+.ssGdOn { font-size: .75rem; font-weight: 700; color: #fff; background: #1F2A55; border-radius: 999px; padding: 3px 10px; }
+.ssGdSays { font-size: .88rem; line-height: 1.45; background: #F4F7FC; border-left: 3px solid #4A6FA5; border-radius: 6px; padding: 8px 10px; margin: 0 0 10px; }
+.ssGdDays { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin: 4px 0 6px; }
+.ssGdDay { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 8px; padding: 8px 10px; border: 1.5px solid var(--line, #DDE1EC); border-radius: 10px; background: #fff; cursor: pointer; }
+.ssGdDay b { font-size: .95rem; }
+.ssGdDay input[type="time"] { grid-column: 1 / -1; width: 100%; font: inherit; font-size: .9rem; padding: 4px 6px; border: 1px solid #DDE1EC; border-radius: 6px; background: #fff; color: inherit; opacity: .45; }
+.ssGdDayOn { border-color: #1F2A55; background: #EEF1F8; }
+.ssGdDayOn input[type="time"] { opacity: 1; }

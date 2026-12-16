@@ -109,9 +109,10 @@ window.window = window;
                                    only accept a game whose teams both point at it here, so a
                                    team can't be in two games on one night, on any field.
      requests/{fieldId}/{rid}      {from, to, want, give, note, st, at, by, answeredAt}
-                                   st: pending -> agreed (the other coach said yes)
-                                   -> accepted (the coordinator OK'd and the blocks moved);
-                                   or declined / cancelled
+                                   st: pending -> accepted (the other coach said yes and the
+                                   blocks moved; the board is told in inbox/_league), or
+                                   declined / cancelled. 'agreed' (waiting on a coordinator's OK)
+                                   is only left over from before Dec 16.
      inbox/{teamId}/{nid}          {text, from, field, kind, at, read}
      log/{fieldId}/{id}            {text, team, at}
      photos/{fieldId}              a JPEG data URL of the field, no people (js/field-photos.js)
@@ -262,6 +263,9 @@ window.window = window;
   // What a block can hold on a date: ['practice', 'game'], one of them, or none.
   function blockKinds(s, date, b) {
     const k = b.kind || 'any', out = [];
+    // 'held': the league keeps this time for games once games start (the
+    // division's usual game nights, Dec 16); before that it's a practice time.
+    if (k === 'held') return inGameWindow(s, date) ? ['game'] : (practiceLengths(s, date, b).length ? ['practice'] : []);
     if (k !== 'game' && practiceLengths(s, date, b).length) out.push('practice');
     if (k !== 'practice' && inGameWindow(s, date) && (!s.gameEarliest || b.start >= s.gameEarliest)) out.push('game');
     return out;
@@ -535,6 +539,7 @@ window.window = window;
     if (slots[d]) delete slots[d][t];
     return canBook(Object.assign({}, state, { slots }), team, key, kind, '0000-00-00', mins, oppTeam);
   }
+  function fieldName(fieldId) { const f = (fieldsCache || {})[fieldId]; return (f && f.name) || fieldId; }
   function teamName(state, id) { return (state.teams[id] && state.teams[id].name) || id || 'Unknown team'; }
 
   // The one atomic update that answers "yes" to a request: the wanted
@@ -990,7 +995,7 @@ window.window = window;
     }
     if (incoming.length || outgoing.length || myAgreed.length) {
       html += `<div class="detailCard fsReqCard"><div class="sectionLabel">Requests</div>
-        ${incoming.length ? '<p class="helpText">A yes goes to the coordinator, who OKs it before anything moves.</p>' : ''}
+        ${incoming.length ? '<p class="helpText">Say yes and the times move right away. The league board gets told.</p>' : ''}
         ${incoming.map(([rid, r]) => `<div class="fsReq">
           <div><b>${esc(teamName(state, r.from))}</b> ${r.give ? `wants to swap their <b>${esc(fmtKey(r.give, s, slotAt(state.slots, r.give)))}</b> for your <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>` : `asks for your <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>`}${r.why && SWAP_WHY[r.why] ? `<div class="helpText">Why: ${esc(SWAP_WHY[r.why])}</div>` : ''}${r.note ? `<div class="helpText">“${esc(r.note)}”</div>` : ''}</div>
           <div class="fsReqBtns"><button class="btn btnSmall" data-accept="${esc(rid)}">${r.give ? 'Yes, swap' : 'Yes, give it'}</button><button class="btn btnSmall btnGhost" data-decline="${esc(rid)}">No thanks</button></div>
@@ -1617,6 +1622,8 @@ window.window = window;
     extra[path.logItem(fieldId, newId('l'))] = { text: msg, team, at: now };
     if (opts.isBoard && team !== opts.teamId) extra[path.inboxItem(team, newId('n'))] = { text: `The league booked ${fmtKey(key, state.settings)} for you.`, from: team, field: fieldId, kind: 'board', at: now };
     if (rec.oppTeam) extra[path.inboxItem(rec.oppTeam, newId('n'))] = { text: `${teamName(state, team)} booked a home game against you: ${fmtKey(key, state.settings)}.`, from: team, field: fieldId, kind: 'game', at: now };
+    // The board hears about every coach booking (Nathan, Dec 16: coordinators get a buzz, no OK needed).
+    if (!opts.isBoard) extra[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${msg.slice(0, -1)} on ${fieldName(fieldId)}.`.slice(0, 240), from: team, field: fieldId, kind: 'book', at: now };
     await window.dbUpdate(extra).catch(() => {});
     window.showToast(`Booked: ${fmtKey(key, state.settings, rec)}`, 'info');
     return true;
@@ -1669,22 +1676,16 @@ window.window = window;
       [path.request(fieldId, rid)]: req,
       [path.inboxItem(slot.team, newId('n'))]: { text: text.slice(0, 240), from: me, field: fieldId, kind: 'request', at: now },
     };
+    // The board hears about it too, just so they know.
+    if (!opts.isBoard) u[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${teamName(state, me)} asked ${teamName(state, slot.team)} ${give ? 'to swap' : 'for'} ${fmtKey(key, state.settings)} on ${fieldName(fieldId)}.`.slice(0, 240), from: me, field: fieldId, kind: 'ask', at: now };
     try { await window.dbUpdate(u); } catch (e) { return false; }
     window.showToast(`Sent to ${teamName(state, slot.team)}.`, 'info');
   }
-  // The asked coach's yes: it goes to the coordinator, nothing moves yet.
-  // (The board, acting as a team, OKs it in the same tap.)
+  // The asked coach's yes moves the times right away; the board just hears
+  // about it (Nathan, Dec 16: "I don't think the coordinators need to approve them").
   async function accept(rid, opts, done) {
     const fieldId = view.fieldId, state = await loadField(fieldId), req = state.requests[rid];
     if (!req || req.st !== 'pending') { window.showToast('That request was already answered.'); done(); return; }
-    if (!opts.isBoard) {
-      const now = nowStamp(), what = req.give ? `the swap of your ${fmtKey(req.give, state.settings)} for their ${fmtKey(req.want, state.settings)}` : fmtKey(req.want, state.settings);
-      const u = { [path.request(fieldId, rid) + '/st']: 'agreed', [path.request(fieldId, rid) + '/answeredAt']: now };
-      u[path.inboxItem(req.from, newId('n'))] = { text: `${teamName(state, req.to)} said yes to ${what}. It moves once the coordinator OKs it.`, from: req.to, field: fieldId, kind: 'answer', at: now };
-      try { await window.dbUpdate(u); } catch (e) { return; }
-      window.showToast('Sent to the coordinator. It moves once they OK it.', 'info');
-      done(); return;
-    }
     return approve(rid, opts, done, true);
   }
   async function approve(rid, opts, done, fromPending) {
@@ -1695,6 +1696,10 @@ window.window = window;
       window.showToast(res.error);
       await window.dbUpdate({ [path.request(fieldId, rid) + '/st']: 'declined', [path.request(fieldId, rid) + '/answeredAt']: nowStamp() }).catch(() => {});
       done(); return;
+    }
+    if (!opts.isBoard) {
+      const said = Object.keys(res.updates).filter(k => k.indexOf('/log/') >= 0).map(k => res.updates[k].text)[0] || '';
+      res.updates[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${said.slice(0, -1)} on ${fieldName(fieldId)}.`.slice(0, 240), from: req.to, field: fieldId, kind: 'swap', at: nowStamp() };
     }
     try { await window.dbUpdate(res.updates); } catch (e) { return; }
     window.showToast('Done. Both teams can see the change.', 'info');
@@ -1958,6 +1963,8 @@ window.window = window;
      status(sum)                            -> one line for the sheet's Status cell
      handleEmail(teamId, text, opts)        -> {field, sum, text}: cancels, books, writes the answer
      handleSheetRow(row, opts)              -> {field, team, status}
+     grid(state, dates, today)              -> {cols, rows}: the Sheet's open-times grid for one field
+     claimCell(field, date, start, team)    -> {ok, team, why}: book a cell a coach claimed in the Sheet
    ============================================================ */
 (function (root) {
   const FS = () => root.FieldSchedule;
@@ -2189,5 +2196,56 @@ window.window = window;
     return { field: f, team: teamId, status: status(summary(state, planned, teamId, today)) };
   }
 
-  root.ScheduleIntake = { handleEmail, handleSheetRow, loadAll, fieldForTeam, findTeam, rowsFromSheet, rowsFromEmail, cancelsFromEmail, plan, summary, reply, status, cleanWhen };
+  /* ---------- The open-times grid ----------
+     Nathan, Dec 16: coaches "have no clue what's available", so the
+     league Sheet shows each field like the calendar: a row per day, a
+     column per start time, and every cell says what's there. A coach
+     claims a green "Open" cell by picking their team in it. The Apps
+     Script writes this grid into the Sheet and books a claimed cell with
+     claimCell; the test copy draws the same grid. */
+  function grid(state, dates, today) {
+    const t = T(), s = state.settings, slots = state.slots || {};
+    const times = new Set();
+    dates.forEach(d => {
+      t.blocksFor(s, d, true).forEach(b => times.add(b.start));
+      Object.keys(slots[d] || {}).forEach(x => { if (slots[d][x]) times.add(x); });
+    });
+    const cols = Array.from(times).sort();
+    const rows = dates.map(d => {
+      const closed = t.closedWhy(s, d), blocks = t.blocksFor(s, d);
+      const inSeason = !(s.seasonStart && d < s.seasonStart) && !(s.seasonEnd && d > s.seasonEnd);
+      const cells = cols.map(c => {
+        const slot = t.slotAt(slots, `${d}/${c}`), b = blocks.find(x => x.start === c);
+        if (slot && slot.kind === 'game') return { kind: 'game', text: `Game: ${teamName(state, slot.team)} vs ${(slot.oppTeam && teamName(state, slot.oppTeam)) || slot.opp || 'TBD'}` };
+        if (slot) return { kind: 'practice', text: teamName(state, slot.team), team: slot.team };
+        if (!b) return { kind: 'none', text: '' };
+        if (d < today) return { kind: 'past', text: '' };
+        if (!(b.kinds || []).includes('practice')) return { kind: 'kept', text: 'Kept for games' };
+        return { kind: 'open', text: 'Open', start: b.start, end: b.end };
+      });
+      return { date: d, closed: inSeason ? closed : '', cells };
+    });
+    return { cols, rows };
+  }
+  // A coach picked their team in an open cell. Same checks as the page.
+  async function claimCell(fieldId, date, start, teamWord, opts) {
+    opts = opts || {};
+    const A = FS().api, state = await A.loadField(fieldId), today = root.todayIso();
+    const team = findTeam(state, teamWord);
+    if (!team) return { ok: false, why: `No team called “${teamWord}” plays on this field.` };
+    const key = `${date}/${start}`, check = T().canBook(state, team, key, 'practice', today);
+    if (!check.ok) return { ok: false, team, why: check.why };
+    const b = T().blocksFor(state.settings, date).find(x => x.start === start);
+    const lens = b ? T().practiceLengths(state.settings, date, b) : [];
+    const mins = check.mins || (lens.length ? lens[lens.length - 1] : 60);
+    let why = '';
+    const keep = root.showToast;
+    root.showToast = m => { why = why || m; };
+    let ok = false;
+    try { ok = await A.book(fieldId, key, team, mins, '', { name: opts.label || 'league spreadsheet', isBoard: false, teamId: team }); }
+    finally { root.showToast = keep; }
+    return ok ? { ok: true, team, mins, text: T().fmtKey(key, state.settings, { mins }) } : { ok: false, team, why: why || 'That time didn’t book. Try again.' };
+  }
+
+  root.ScheduleIntake = { grid, claimCell, handleEmail, handleSheetRow, loadAll, fieldForTeam, findTeam, rowsFromSheet, rowsFromEmail, cancelsFromEmail, plan, summary, reply, status, cleanWhen };
 })(typeof window !== 'undefined' ? window : this);

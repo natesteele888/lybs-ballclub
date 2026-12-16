@@ -71,20 +71,27 @@ const UrlFetchApp = {
 /* ---------- The spreadsheet ---------- */
 const tabs = {};
 function Range(sh, r, c, nr, nc) {
-  return {
+  // Formatting calls (colors, merges, dropdowns) do nothing here and chain.
+  const base = {
     getDisplayValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => String(((sh.rows[r - 1 + i] || [])[c - 1 + j]) ?? ''))),
     setValues(v) { v.forEach((row, i) => row.forEach((x, j) => { sh.rows[r - 1 + i] = sh.rows[r - 1 + i] || []; sh.rows[r - 1 + i][c - 1 + j] = x; })); return this; },
     setValue(x) { return this.setValues([[x]]); },
     clearContent() { for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) if (sh.rows[r - 1 + i]) sh.rows[r - 1 + i][c - 1 + j] = ''; return this; },
     setFontWeight() { return this; },
+    getRow: () => r, getColumn: () => c, getNumRows: () => nr, getNumColumns: () => nc, getSheet: () => sh,
+    setNote(t) { (sh.notes = sh.notes || {})[`${r},${c}`] = t; return this; },
   };
+  const range = new Proxy(base, { get: (o, k) => (k in o ? o[k] : () => range) });
+  return range;
 }
 function Sheet(name) {
   const sh = { name, rows: [] };
-  Object.assign(sh, { getLastRow: () => { let n = sh.rows.length; while (n && !(sh.rows[n - 1] || []).some(x => x !== '' && x != null)) n--; return n; }, getRange: (r, c, nr = 1, nc = 1) => Range(sh, r, c, nr, nc), setFrozenRows() {} });
+  Object.assign(sh, { getLastRow: () => { let n = sh.rows.length; while (n && !(sh.rows[n - 1] || []).some(x => x !== '' && x != null)) n--; return n; }, getRange: (r, c, nr = 1, nc = 1) => Range(sh, r, c, nr, nc), setFrozenRows() {},
+    getMaxRows: () => Math.max(1000, sh.rows.length), getMaxColumns: () => 26, getSheetId: () => 'id-' + name, setFrozenColumns() {}, setColumnWidth() {}, setColumnWidths() {}, insertRowsAfter() {}, insertColumnsAfter() {} });
   return sh;
 }
-const SpreadsheetApp = { openById: id => { assert.strictEqual(id, 'sheet-123', 'opens the Sheet by its id'); return ({ getSheetByName: n => tabs[n] || null, insertSheet: n => (tabs[n] = Sheet(n)) }); } };
+const validation = new Proxy({}, { get: () => () => validation });
+const SpreadsheetApp = { newDataValidation: () => validation, openById: id => { assert.strictEqual(id, 'sheet-123', 'opens the Sheet by its id'); return ({ getSheetByName: n => tabs[n] || null, insertSheet: n => (tabs[n] = Sheet(n)) }); } };
 
 /* ---------- Gmail ---------- */
 const sent = [], labels = {};
@@ -103,26 +110,29 @@ const GmailApp = {
 };
 
 /* ---------- Run it ---------- */
-const triggers = [];
+const triggers = [], cache = {};
 const props = { SHEET_ID: 'sheet-123', FIREBASE_DB_URL: 'https://test-db.firebaseio.com', PRACTICE_ADDRESS: 'practice@example.org', SCHEDULE_LINK: 'https://schedule.example.org' };
 const ctx = vm.createContext({
   console, Date, Promise, JSON, Math, Object, Array, String, Number, Set, Map, RegExp, Error, encodeURIComponent, decodeURIComponent,
-  UrlFetchApp, SpreadsheetApp, GmailApp,
-  ScriptApp: { getOAuthToken: () => 'tok', getProjectTriggers: () => triggers, deleteTrigger() {}, newTrigger: h => ({ timeBased: () => ({ everyMinutes: n => ({ create: () => triggers.push({ h, n, getHandlerFunction: () => h }) }) }) }) },
+  UrlFetchApp, SpreadsheetApp, GmailApp, ContentService: { createTextOutput: t => ({ text: t }) },
+  ScriptApp: { getOAuthToken: () => 'tok', getProjectTriggers: () => triggers, deleteTrigger() {}, newTrigger: h => ({ timeBased: () => ({ everyMinutes: n => ({ create: () => triggers.push({ h, n, getHandlerFunction: () => h }) }) }),
+    forSpreadsheet: id => ({ onEdit: () => ({ create: () => { assert.strictEqual(id, 'sheet-123'); triggers.push({ h, n: 'edit', getHandlerFunction: () => h }); } }) }) }) },
+  CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; } }) },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = String(v); } }) },
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
   Session: { getScriptTimeZone: () => Intl.DateTimeFormat().resolvedOptions().timeZone, getEffectiveUser: () => ({ getEmail: () => 'league@example.org' }) },
-  Utilities: { getUuid: () => require('crypto').randomUUID(), formatDate: (d, tz, f) => f === 'yyyy-MM-dd' ? iso(d) : d.toISOString() },
+  Utilities: { DigestAlgorithm: { MD5: 'md5' }, computeDigest: (a, t) => [...require('crypto').createHash('md5').update(t).digest()], base64Encode: b => Buffer.from(b).toString('base64'), getUuid: () => require('crypto').randomUUID(), formatDate: (d, tz, f) => f === 'yyyy-MM-dd' ? iso(d) : d.toISOString() },
 });
 ctx.globalThis = ctx;
 vm.runInContext(fs.readFileSync(path.join(dir, 'Shared.js'), 'utf8'), ctx, { filename: 'Shared.js' });
 vm.runInContext(fs.readFileSync(path.join(dir, 'Code.js'), 'utf8'), ctx, { filename: 'Code.js' });
 vm.runInContext(fs.readFileSync(path.join(dir, 'Alerts.js'), 'utf8'), ctx, { filename: 'Alerts.js' });
+vm.runInContext(fs.readFileSync(path.join(dir, 'Grid.js'), 'utf8'), ctx, { filename: 'Grid.js' });
 
 (async () => {
   ctx.setUp();
   assert.deepStrictEqual(tabs['Request a practice'].rows[0].slice(0, 2), ['Your team', 'Day or date']);
-  assert.deepStrictEqual(triggers.map(t => t.h + ':' + t.n), ['run:10', 'alerts:5'], 'a ten-minute trigger and a five-minute alerts trigger');
+  assert.deepStrictEqual(triggers.map(t => t.h + ':' + t.n), ['run:10', 'alerts:5', 'onGridEdit:edit', 'gridTick:1'], 'ten-minute requests, five-minute alerts, the grid on every edit and every minute');
   assert(labels['Practice schedule/Done'] && labels['Practice schedule/For the coordinator'], 'labels made');
 
   tabs.Coaches.rows.push(['10U Red', 'Pat Sample', 'red@example.com', 'No'], ['8u gold', 'Sam Sample', 'gold@example.com', 'Yes'], ['Softball coordinator', 'Casey Sample', 'coord@example.com', 'Yes']);
@@ -227,6 +237,35 @@ vm.runInContext(fs.readFileSync(path.join(dir, 'Alerts.js'), 'utf8'), ctx, { fil
   pushes.length = 0;
   await ctx.alerts();
   assert.strictEqual(pushes.length, 0, 'the next look sends nothing new');
+
+  /* ---------- The open-times grid (Grid.js) ---------- */
+  await ctx.gridTick();
+  const grid = tabs['Test Field'];
+  assert(grid, 'a tab named for the field');
+  assert.deepStrictEqual(grid.rows[1].slice(0, 4), ['Date', 'Day', '9:00 AM', '10:30 AM'], 'columns are the start times');
+  assert(grid.rows.some(r => /^Week of /.test(r[0])), 'weeks are marked');
+  const gmap = JSON.parse(props['GRID_id-Test Field']);
+  const satRow = Object.keys(gmap.d).find(k => gmap.d[k] === iso(satNext)), col0900 = Object.keys(gmap.c).find(k => gmap.c[k] === '0900'), col1030 = Object.keys(gmap.c).find(k => gmap.c[k] === '1030');
+  assert.strictEqual(grid.rows[satRow - 1][col0900 - 1], '10U Green', 'a booked cell shows the team');
+  assert.strictEqual(grid.rows[satRow - 1][col1030 - 1], 'Open', 'an empty time shows Open');
+  const edit = (row, col, oldValue, value) => ({ range: Range(grid, Number(row), Number(col), 1, 1), oldValue, value });
+  grid.rows[satRow - 1][col1030 - 1] = '8U Gold';
+  await ctx.onGridEdit(edit(satRow, col1030, 'Open', '8U Gold'));
+  assert.strictEqual(db.fieldSched.slots[F][iso(satNext)]['1030'].team, 'gold-a', 'picking a team in an Open cell books it');
+  assert.strictEqual(grid.rows[satRow - 1][col1030 - 1], '8U Gold', 'and the grid shows it');
+  grid.rows[satRow - 1][col0900 - 1] = '';
+  await ctx.onGridEdit(edit(satRow, col0900, '10U Green', undefined));
+  assert.strictEqual(db.fieldSched.slots[F][iso(satNext)]['0900'].team, 'green-a', 'clearing a booked cell cancels nothing');
+  assert.strictEqual(grid.rows[satRow - 1][col0900 - 1], '10U Green', 'the cell is put back');
+  assert(/use the app/.test(grid.notes[`${satRow},${col0900}`]), 'with a note to change it in the app');
+  const tueRow = Object.keys(gmap.d).find(k => gmap.d[k] === iso(tueNext)), col1730 = Object.keys(gmap.c).find(k => gmap.c[k] === '1730');
+  (db.fieldSched.slots[F][iso(tueNext)] = db.fieldSched.slots[F][iso(tueNext)] || {})['1730'] = { team: 'red-a', kind: 'practice', mins: 60 };
+  await ctx.gridTick();
+  assert.strictEqual(grid.rows[tueRow - 1][col1730 - 1], '10U Red', 'a time booked in the app shows on the next tick');
+  db.fieldSched.slots[F][iso(tueNext)]['1730'] = null;
+  await ctx.gridTick();
+  assert.strictEqual(grid.rows[tueRow - 1][col1730 - 1], 'Open', 'a time cancelled in the app shows Open on the next tick');
+  assert.strictEqual((await ctx.doPost()).text, 'ok', 'the app can ask for a refresh');
 
   console.log('practice-intake: all checks passed');
 })().catch(e => { console.error(e); process.exit(1); });

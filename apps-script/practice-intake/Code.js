@@ -13,6 +13,11 @@
       "Tuesdays at 5:30 for 90 minutes, can't do Fridays, cancel 4/10".
       The script books what fits and replies with what it did.
 
+   3. The open times grid (Grid.js): a tab for each field that looks like
+      the calendar, a row per day and a column per start time. A coach
+      picks their team in a green Open cell and it's booked within
+      seconds; the app's changes show there within a minute.
+
    It also keeps a "Schedule" tab with the whole season, for people
    who'd rather look at a spreadsheet, and can email a coach the notes
    other coaches send their team ("Email me messages" on the Coaches tab).
@@ -72,9 +77,13 @@ function setUp() {
   stopIt();
   ScriptApp.newTrigger('run').timeBased().everyMinutes(10).create();
   ScriptApp.newTrigger('alerts').timeBased().everyMinutes(5).create(); // phone alerts, Alerts.js
+  // The open-times grid (Grid.js): a coach's claim books within seconds,
+  // and the app's changes reach the Sheet within a minute.
+  ScriptApp.newTrigger('onGridEdit').forSpreadsheet(prop_('SHEET_ID')).onEdit().create();
+  ScriptApp.newTrigger('gridTick').timeBased().everyMinutes(1).create();
 }
 function stopIt() {
-  ScriptApp.getProjectTriggers().filter(t => ['run', 'alerts'].includes(t.getHandlerFunction())).forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.getProjectTriggers().filter(t => ['run', 'alerts', 'onGridEdit', 'gridTick'].includes(t.getHandlerFunction())).forEach(t => ScriptApp.deleteTrigger(t));
 }
 
 /* ---------- Every ten minutes ---------- */

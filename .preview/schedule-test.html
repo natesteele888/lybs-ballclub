@@ -888,6 +888,17 @@ body:has(#app.ssDesk) .ssSheet { border-radius: 18px; max-width: 560px; }
 .ssGcMove .ssGcTag { background: rgba(43, 108, 176, .12); color: #2B6CB0; }
 .ssGcGone .ssGcTag { background: rgba(197, 48, 48, .12); color: #C53030; }
 
+/* Game days (board): each division's usual game nights, kept for games. */
+.ssGd h3 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; font-size: 1.05rem; }
+.ssGdOn { font-size: .75rem; font-weight: 700; color: #fff; background: #1F2A55; border-radius: 999px; padding: 3px 10px; }
+.ssGdSays { font-size: .88rem; line-height: 1.45; background: #F4F7FC; border-left: 3px solid #4A6FA5; border-radius: 6px; padding: 8px 10px; margin: 0 0 10px; }
+.ssGdDays { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin: 4px 0 6px; }
+.ssGdDay { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 8px; padding: 8px 10px; border: 1.5px solid var(--line, #DDE1EC); border-radius: 10px; background: #fff; cursor: pointer; }
+.ssGdDay b { font-size: .95rem; }
+.ssGdDay input[type="time"] { grid-column: 1 / -1; width: 100%; font: inherit; font-size: .9rem; padding: 4px 6px; border: 1px solid #DDE1EC; border-radius: 6px; background: #fff; color: inherit; opacity: .45; }
+.ssGdDayOn { border-color: #1F2A55; background: #EEF1F8; }
+.ssGdDayOn input[type="time"] { opacity: 1; }
+
 .tcBar { background: #FFF6D6; color: #3B2D00; border-bottom: 1px solid #E8D48A; padding: 6px 12px; font-size: .85rem; }
 .tcRow { max-width: 1100px; margin: 2px auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .tcBar select, .tcBar button { font-size: .85rem; padding: 6px 10px; border-radius: 8px; border: 1px solid #C9B25C; background: #fff; color: #3B2D00; min-height: 34px; }
@@ -932,6 +943,32 @@ body.tcPhoneOn #toastHost { max-width: 390px; margin: 0 auto; }
 body { margin: 0; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 body > #app { flex: 1; }
 body > #app.ssFill { min-height: 0; }
+/* The league spreadsheet, as coaches would see it */
+.tcGridBack .tcGridSheet { max-width: 1180px !important; width: calc(100vw - 48px); max-height: calc(100vh - 48px); overflow: auto; }
+.tcGridTop { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; }
+.tcGridTop .ssBtn { flex: none; }
+.tcTabOn { border-color: #4A6FA5; background: #E8F0FB; }
+.tcGridWrap { max-height: 62vh; overflow: auto; }
+.tcGrid { min-width: 0; }
+.tcGrid thead th { position: sticky; top: 0; z-index: 1; text-align: center; }
+.tcGrid thead tr:nth-child(2) th { top: 31px; }
+.tcGrid td { text-align: center; white-space: nowrap; min-width: 92px; height: 26px; padding: 3px 6px; }
+.tcGrid .tcGDate { text-align: left; min-width: 40px; color: #202124; background: #fff; }
+.tcGrid th.tcGSays { text-align: left; font-weight: 600; }
+.tcGWeek td { background: #4A6FA5; color: #fff; font-weight: 700; text-align: left; }
+.tcGWeek td.tcN { background: #f8f9fa; color: #5f6368; text-align: center; }
+.tcG-open { background: #DDF4E4; color: #137333; }
+.tcG-open select { width: 100%; border: 0; background: transparent; color: #137333; font: 600 13px Arial, sans-serif; cursor: pointer; }
+.tcG-practice { background: #E3ECFB; color: #1F3A6E; font-weight: 600; }
+.tcG-game { background: #1F2A55; color: #fff; font-weight: 600; }
+.tcG-kept { background: #F1F3F4; color: #5F6368; }
+.tcG-none, .tcG-past { background: #F8F9FA; }
+.tcG-closed { background: #FCE8E6; color: #A50E0E; }
+.tcGTabs { display: flex; gap: 2px; flex-wrap: wrap; background: #f1f3f4; border: 1px solid #c7c7c7; border-top: 0; padding: 4px 6px; border-radius: 0 0 6px 6px; }
+.tcGTabs button { border: 0; background: transparent; padding: 6px 12px; font: 13px Arial, sans-serif; color: #444; cursor: pointer; border-radius: 4px 4px 0 0; }
+.tcGTabs .tcGTabOn { background: #fff; color: #188038; font-weight: 700; box-shadow: inset 0 -2px 0 #188038; }
+.tcGKey { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; margin-top: 8px; }
+.tcGKey span { padding: 3px 8px; border-radius: 4px; }
 
 </style>
 <script>
@@ -1400,6 +1437,96 @@ body > #app.ssFill { min-height: 0; }
       }
     };
   }
+  // A whole spring on every field (Nathan, Dec 16: "show me what a mock up
+  // of the season would look like"). Game nights are the ones the league
+  // website lists for each division, kept for games from late April;
+  // practices fill in around them, with some times still open.
+  function springSeed() {
+    var base = seed(), t0 = Date.now();
+    var HOLDS = { 'fitz-softball': { 2: '1800', 4: '1800', 6: '1200' }, 'marshall-upper': { 1: '1800', 3: '1800', 6: '1400', 0: '1600' },
+      'marshall-lower': { 1: '1745', 3: '1745' }, mcnally: { 2: '1745', 4: '1745' }, 'fitz-baseball': { 1: '1745', 3: '1745', 6: '1500' } };
+    var addM = function (hhmm, n) { var m = Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(2)) + n; return pad(Math.floor(m / 60)) + pad(m % 60); };
+    var D = function (str) { var p = str.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12); };
+    var fs = base.fieldSched, slotsAll = {}, nights = {}, settingsAll = {};
+    Object.keys(fs.fields).forEach(function (id) {
+      var tball = /passios/.test(id), holds = HOLDS[id] || {}, softball = /softball|upper/.test(id), blocks = {};
+      for (var dow = 0; dow < 7; dow++) {
+        var list;
+        if (tball) list = dow >= 1 && dow <= 4 ? [{ start: '1700', end: '1745', kind: 'practice' }, { start: '1745', end: '1830', kind: 'practice' }, { start: '1830', end: '1915', kind: 'practice' }] : [];
+        else if (dow >= 1 && dow <= 5) list = holds[dow] ? [{ start: holds[dow], end: addM(holds[dow], 90), kind: 'held' }] : [{ start: '1730', end: '1900', kind: 'practice' }];
+        else {
+          list = dow === 6 ? [{ start: '0900', end: '1030', kind: 'practice' }, { start: '1030', end: '1200', kind: 'practice' }, { start: '1300', end: '1430', kind: 'practice' }]
+            : [{ start: '1300', end: '1430', kind: 'practice' }, { start: '1430', end: '1600', kind: 'practice' }];
+          if (holds[dow]) {
+            var h = { start: holds[dow], end: addM(holds[dow], 90), kind: 'held' };
+            list = list.filter(function (b) { return b.end <= h.start || b.start >= h.end; }).concat([h]).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+          }
+        }
+        blocks[dow] = list;
+      }
+      var st = {
+        seasonStart: tball ? '2027-04-12' : '2027-04-01', seasonEnd: tball ? '2027-06-03' : '2027-06-20',
+        gameStart: tball ? '2027-06-04' : (softball ? '2027-04-19' : '2027-04-26'), gameEnd: tball ? '2027-06-04' : '2027-06-13',
+        homeGames: tball ? 0 : 8, gameEarliest: '1730', practiceMin: tball ? 45 : 60, practiceMax: tball ? 45 : 90, practiceDoneEarly: '1915', practiceDoneLate: '2000', lateFrom: '2027-05-17',
+        minPractices: 2, practicesPerWeek: 2, planTeams: Object.keys(fs.teams[id]).length, blackouts: ['2027-05-31'], closedDays: [], closedNote: 'Memorial Day', firstPick: '', firstPickUntil: '', blocks: blocks
+      };
+      settingsAll[id] = st;
+      var slots = {}, ids = Object.keys(fs.teams[id]), divs = {};
+      ids.forEach(function (t) { var dv = fs.teams[id][t].division; (divs[dv] = divs[dv] || []).push(t); });
+      var pairs = [];
+      Object.keys(divs).forEach(function (dv) { var l = divs[dv]; for (var i = 0; i < l.length; i++) for (var j = i + 1; j < l.length; j++) pairs.push([l[i], l[j]]); });
+      var pi = 0, flip = false, busy = {};
+      var put = function (k, t, rec) { (slots[k] = slots[k] || {})[t] = Object.assign({ at: t0, by: 'Sample coach' }, rec); };
+      for (var d = D(st.seasonStart); iso(d) <= st.seasonEnd; d = plus(d, 1)) {
+        var k = iso(d);
+        if (st.blackouts.indexOf(k) >= 0) continue;
+        var games = k >= st.gameStart && k <= st.gameEnd;
+        st.blocks[d.getDay()].forEach(function (b) {
+          if (b.kind !== 'held' || !games || !pairs.length) return;
+          var pr = pairs[pi % pairs.length]; pi++; if (pi % pairs.length === 0) flip = !flip;
+          var home = flip ? pr[1] : pr[0], away = flip ? pr[0] : pr[1];
+          put(k, b.start, { team: home, kind: 'game', oppTeam: away });
+          nights[k] = nights[k] || {}; nights[k][home] = { f: id, t: b.start }; nights[k][away] = { f: id, t: b.start };
+          (busy[k] = busy[k] || {})[home] = (busy[k][away] = true);
+        });
+      }
+      // Practices: two a week each before games, one a week after. A few
+      // times stay open for the green "open" cells.
+      for (var m = D(st.seasonStart); iso(m) <= st.seasonEnd; m = plus(m, 7)) {
+        var mon = plus(m, -((m.getDay() + 6) % 7)), wk = iso(mon), free = [];
+        for (var i = 0; i < 7; i++) {
+          var dd = plus(mon, i), kk = iso(dd);
+          if (kk < st.seasonStart || kk > st.seasonEnd || st.blackouts.indexOf(kk) >= 0) continue;
+          st.blocks[dd.getDay()].forEach(function (b) { if ((b.kind === 'practice' || (b.kind === 'held' && kk < st.gameStart)) && !(slots[kk] && slots[kk][b.start])) free.push([kk, b]); });
+        }
+        var each = wk < st.gameStart ? 2 : 1, fi = 0;
+        for (var n = 0; n < each; n++) ids.forEach(function (t) {
+          for (var tries = 0; tries < free.length; tries++) {
+            var f = free[(fi + tries) % free.length];
+            if (!f || f.used || (busy[f[0]] && busy[f[0]][t])) continue;
+            f.used = true; fi = (fi + tries + 2) % Math.max(1, free.length);
+            put(f[0], f[1].start, { team: t, kind: 'practice', mins: Number(st.practiceMax) });
+            (busy[f[0]] = busy[f[0]] || {})[t] = true;
+            break;
+          }
+        });
+      }
+      slotsAll[id] = slots;
+    });
+    fs.settings = settingsAll; fs.slots = slotsAll; fs.nights = nights;
+    fs.requests = {}; fs.log = {}; fs.inbox = {};
+    return base;
+  }
+  window.__ssTestSpring = async function () {
+    try { localStorage.setItem(MOCK_KEY, JSON.stringify(springSeed())); localStorage.setItem('ssTestSeedV', SEED_V); } catch (e) {}
+    await window.SimpleSchedule.start();
+    var v = window.SimpleSchedule._view();
+    v.tab = 'week'; v.monday = '2027-04-26'; v.day = '2027-04-27'; v.month = '2027-04';
+    await window.SimpleSchedule.reload();
+    v.monday = '2027-04-26'; v.day = '2027-04-27'; v.month = '2027-04';
+    await window.SimpleSchedule.reload();
+    window.showToast('A whole spring on every field: game nights from the league website, practices around them. Start over goes back to the sample.', 'info');
+  };
   window.__ssTestSeed = function (force) {
     var have = null;
     try { have = localStorage.getItem('ssTestSeedV'); } catch (e) {}
@@ -1447,7 +1574,7 @@ body > #app.ssFill { min-height: 0; }
     bar.innerHTML = '<div class="tcRow"><b>Test copy</b> · made-up teams · nothing is sent anywhere</div>' +
       '<div class="tcRow"><label>Try it as <select data-tc-role>' + Object.keys(ROLES).map(function (k) { return '<option value="' + k + '"' + (k === role() ? ' selected' : '') + '>' + ROLES[k].label + '</option>'; }).join('') + '</select></label>' +
       '<label class="tcFam"><input type="checkbox" data-tc-fam' + (FAM ? ' checked' : '') + '> Family side (off for now)</label>' +
-      '<button data-tc-phone></button><button data-tc-other>Spreadsheet</button><button data-tc-live>Another coach books</button><button data-tc-reset>Start over</button></div>' +
+      '<button data-tc-phone></button><button data-tc-other>Spreadsheet</button><button data-tc-live>Another coach books</button><button data-tc-spring>Spring season mock-up</button><button data-tc-reset>Start over</button></div>' +
       (FAM ? '<div class="tcRow tcHint">Team code to try: <b>BXK7QA</b> (10U Blue)</div>' : '');
     document.body.insertBefore(bar, document.body.firstChild);
     bar.querySelector('[data-tc-role]').addEventListener('change', function (e) { try { localStorage.setItem('ssTestRole', e.target.value); } catch (x) {} window.SimpleSchedule.start(); });
@@ -1466,6 +1593,7 @@ body > #app.ssFill { min-height: 0; }
     phoneBtn.addEventListener('click', function () { setPhone(!document.body.classList.contains('tcPhoneOn')); });
     bar.querySelector('[data-tc-other]').addEventListener('click', openOther);
     bar.querySelector('[data-tc-live]').addEventListener('click', liveDemo);
+    bar.querySelector('[data-tc-spring]').addEventListener('click', function () { window.__ssTestSpring(); });
   }
 
   // Someone else books a time, the way another coach's phone would. The
@@ -1504,20 +1632,75 @@ body > #app.ssFill { min-height: 0; }
   function sheetRows() { try { return JSON.parse(localStorage.getItem('ssTestSheet') || '[]'); } catch (e) { return []; } }
   function saveSheetRows(r) { try { localStorage.setItem('ssTestSheet', JSON.stringify(r)); } catch (e) {} }
 
+  // The league Sheet, the way coaches would see it (Nathan, Dec 16):
+  // each field as a calendar grid, open times in green, and a coach books
+  // one by picking their team in the cell. The old row-by-row list stays
+  // as the second tab.
   function openOther() {
-    var I = window.ScheduleIntake;
     var back = document.createElement('div');
-    back.className = 'ssSheetBack';
-    back.innerHTML = '<div class="ssSheet tcOther"><h2>Send in practice times by spreadsheet</h2>' +
-      '<p class="ssMuted">Coaches who don’t want the app can add a row to the league’s spreadsheet. It lands in this same schedule. Try it here with the sample teams.</p>' +
-      '<div data-tc-pane="sheet">' +
+    back.className = 'ssSheetBack tcGridBack';
+    back.innerHTML = '<div class="ssSheet tcOther tcGridSheet" role="dialog" aria-label="The league spreadsheet">' +
+      '<div class="tcGridTop"><div><h2>The league spreadsheet</h2><p class="ssMuted">Same schedule as the app. Pick your team in a green Open cell to book it. In the real Sheet it books within a few seconds, and changes made in the app show up within a minute.</p></div><button class="ssBtn ssBtnGhost" data-close>Back to the app</button></div>' +
+      '<div class="tcTabs"><button class="tcTab tcTabOn" data-tc-pane-go="grid">Open times</button><button class="tcTab" data-tc-pane-go="sheet">Request by row</button></div>' +
+      '<div data-tc-pane="grid"><p class="ssMuted">Loading the fields…</p></div>' +
+      '<div data-tc-pane="sheet" hidden>' +
       '<div class="tcSheetWrap"><table class="tcSheet"><thead><tr><th></th><th>Your team</th><th>Day or date</th><th>Start time</th><th>Minutes</th><th>Note</th><th>Status (filled in for you)</th></tr></thead><tbody data-tc-rows></tbody></table></div>' +
-      '<p class="ssMuted">A weekday (Tue, Saturdays) books every week. A date (4/10) books that one day. The league’s sheet checks new rows every few minutes.</p></div>' +
-      '<div class="ssSheetBtns"><button class="ssBtn ssBtnGhost" data-close>Done</button></div></div>';
+      '<p class="ssMuted">For a weekly time: a weekday (Tue, Saturdays) books every week. A date (4/10) books that one day.</p></div></div>';
     document.body.appendChild(back);
     var close = function () { back.remove(); window.SimpleSchedule.reload(); };
-    back.addEventListener('click', function (e) { if (e.target === back || e.target.closest('[data-close]')) close(); });
+    back.addEventListener('click', function (e) {
+      if (e.target === back || e.target.closest('[data-close]')) return close();
+      var go = e.target.closest('[data-tc-pane-go]');
+      if (go) {
+        back.querySelectorAll('[data-tc-pane-go]').forEach(function (b) { b.classList.toggle('tcTabOn', b === go); });
+        back.querySelectorAll('[data-tc-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-tc-pane') !== go.getAttribute('data-tc-pane-go'); });
+      }
+      var f = e.target.closest('[data-tc-gfield]');
+      if (f) { gridField = f.getAttribute('data-tc-gfield'); drawGrid(back); }
+    });
+    back.addEventListener('change', async function (e) {
+      var sel = e.target.closest('select[data-tc-cell]');
+      if (!sel || sel.value === 'Open') return;
+      var parts = sel.getAttribute('data-tc-cell').split('|');
+      sel.disabled = true;
+      var r = await window.ScheduleIntake.claimCell(parts[0], parts[1], parts[2], sel.value, { label: 'league spreadsheet' });
+      await drawGrid(back);
+      window.showToast(r.ok ? (sel.value + ' booked ' + r.text + '. The app shows it now.') : ('Not booked: ' + r.why), r.ok ? 'info' : undefined);
+    });
+    drawGrid(back);
     drawSheet(back);
+  }
+  var gridField = '';
+  async function drawGrid(back) {
+    var FS = window.FieldSchedule, T = FS._test, A = FS.api, I = window.ScheduleIntake, esc = window.escapeHtml;
+    var fields = await A.loadFields(), ids = Object.keys(fields).filter(function (id) { return fields[id].live; })
+      .sort(function (a, b) { return (fields[a].order || 99) - (fields[b].order || 99); });
+    if (!gridField || ids.indexOf(gridField) < 0) gridField = ids.indexOf('fitz-softball') >= 0 ? 'fitz-softball' : ids[0];
+    var st = await A.loadField(gridField), t = window.todayIso(), s = st.settings;
+    var from = T.mondayOf(s.seasonStart && s.seasonStart > t ? s.seasonStart : t), dates = [];
+    for (var i = 0; i < 42; i++) { var d = T.addDays(from, i); if (s.seasonEnd && d > s.seasonEnd) break; dates.push(d); }
+    var g = I.grid(st, dates, t);
+    var teams = Object.keys(st.teams || {}).map(function (id) { return st.teams[id].name || id; }).sort();
+    var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var span = g.cols.length + 2, week = '', rows = '', n = 2;
+    g.rows.forEach(function (r) {
+      var mon = T.mondayOf(r.date);
+      if (mon !== week) { week = mon; n++; var p = mon.split('-').map(Number); rows += '<tr class="tcGWeek"><td class="tcN">' + n + '</td><td colspan="' + span + '">Week of ' + MON[p[1] - 1] + ' ' + p[2] + '</td></tr>'; }
+      var q = r.date.split('-').map(Number), dow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(q[0], q[1] - 1, q[2], 12).getDay()];
+      n++;
+      rows += '<tr><td class="tcN">' + n + '</td><td class="tcGDate">' + q[1] + '/' + q[2] + '</td><td class="tcGDate">' + dow + '</td>' +
+        (r.closed ? '<td class="tcG-closed" colspan="' + g.cols.length + '">' + esc(r.closed) + '</td>' :
+        r.cells.map(function (c, j) {
+          if (c.kind !== 'open') return '<td class="tcG-' + c.kind + '">' + esc(c.text) + '</td>';
+          return '<td class="tcG-open"><select data-tc-cell="' + esc(gridField + '|' + r.date + '|' + g.cols[j]) + '" aria-label="' + esc(q[1] + '/' + q[2] + ' ' + T.fmtTime(g.cols[j])) + '"><option>Open</option>' + teams.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></td>';
+        }).join('')) + '</tr>';
+    });
+    var pane = back.querySelector('[data-tc-pane="grid"]');
+    pane.innerHTML = '<div class="tcSheetWrap tcGridWrap"><table class="tcSheet tcGrid"><thead>' +
+      '<tr><th class="tcN">1</th><th colspan="' + span + '" class="tcGSays">' + esc(fields[gridField].name) + ': pick your team in a green Open cell to book it. To change or cancel a time, use the app.</th></tr>' +
+      '<tr><th class="tcN">2</th><th>Date</th><th>Day</th>' + g.cols.map(function (c) { return '<th>' + T.fmtTime(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="tcGTabs">' + ids.map(function (id) { return '<button class="' + (id === gridField ? 'tcGTabOn' : '') + '" data-tc-gfield="' + esc(id) + '">' + esc(fields[id].name) + '</button>'; }).join('') + '</div>' +
+      '<p class="tcGKey"><span class="tcG-open">Open</span><span class="tcG-practice">Practice</span><span class="tcG-game">Game</span><span class="tcG-kept">Kept for games</span></p>';
   }
   function drawSheet(back) {
     var rows = sheetRows();
@@ -4378,6 +4561,8 @@ window.TEAM_REGISTRY = {
      status(sum)                            -> one line for the sheet's Status cell
      handleEmail(teamId, text, opts)        -> {field, sum, text}: cancels, books, writes the answer
      handleSheetRow(row, opts)              -> {field, team, status}
+     grid(state, dates, today)              -> {cols, rows}: the Sheet's open-times grid for one field
+     claimCell(field, date, start, team)    -> {ok, team, why}: book a cell a coach claimed in the Sheet
    ============================================================ */
 (function (root) {
   const FS = () => root.FieldSchedule;
@@ -4609,7 +4794,58 @@ window.TEAM_REGISTRY = {
     return { field: f, team: teamId, status: status(summary(state, planned, teamId, today)) };
   }
 
-  root.ScheduleIntake = { handleEmail, handleSheetRow, loadAll, fieldForTeam, findTeam, rowsFromSheet, rowsFromEmail, cancelsFromEmail, plan, summary, reply, status, cleanWhen };
+  /* ---------- The open-times grid ----------
+     Nathan, Dec 16: coaches "have no clue what's available", so the
+     league Sheet shows each field like the calendar: a row per day, a
+     column per start time, and every cell says what's there. A coach
+     claims a green "Open" cell by picking their team in it. The Apps
+     Script writes this grid into the Sheet and books a claimed cell with
+     claimCell; the test copy draws the same grid. */
+  function grid(state, dates, today) {
+    const t = T(), s = state.settings, slots = state.slots || {};
+    const times = new Set();
+    dates.forEach(d => {
+      t.blocksFor(s, d, true).forEach(b => times.add(b.start));
+      Object.keys(slots[d] || {}).forEach(x => { if (slots[d][x]) times.add(x); });
+    });
+    const cols = Array.from(times).sort();
+    const rows = dates.map(d => {
+      const closed = t.closedWhy(s, d), blocks = t.blocksFor(s, d);
+      const inSeason = !(s.seasonStart && d < s.seasonStart) && !(s.seasonEnd && d > s.seasonEnd);
+      const cells = cols.map(c => {
+        const slot = t.slotAt(slots, `${d}/${c}`), b = blocks.find(x => x.start === c);
+        if (slot && slot.kind === 'game') return { kind: 'game', text: `Game: ${teamName(state, slot.team)} vs ${(slot.oppTeam && teamName(state, slot.oppTeam)) || slot.opp || 'TBD'}` };
+        if (slot) return { kind: 'practice', text: teamName(state, slot.team), team: slot.team };
+        if (!b) return { kind: 'none', text: '' };
+        if (d < today) return { kind: 'past', text: '' };
+        if (!(b.kinds || []).includes('practice')) return { kind: 'kept', text: 'Kept for games' };
+        return { kind: 'open', text: 'Open', start: b.start, end: b.end };
+      });
+      return { date: d, closed: inSeason ? closed : '', cells };
+    });
+    return { cols, rows };
+  }
+  // A coach picked their team in an open cell. Same checks as the page.
+  async function claimCell(fieldId, date, start, teamWord, opts) {
+    opts = opts || {};
+    const A = FS().api, state = await A.loadField(fieldId), today = root.todayIso();
+    const team = findTeam(state, teamWord);
+    if (!team) return { ok: false, why: `No team called “${teamWord}” plays on this field.` };
+    const key = `${date}/${start}`, check = T().canBook(state, team, key, 'practice', today);
+    if (!check.ok) return { ok: false, team, why: check.why };
+    const b = T().blocksFor(state.settings, date).find(x => x.start === start);
+    const lens = b ? T().practiceLengths(state.settings, date, b) : [];
+    const mins = check.mins || (lens.length ? lens[lens.length - 1] : 60);
+    let why = '';
+    const keep = root.showToast;
+    root.showToast = m => { why = why || m; };
+    let ok = false;
+    try { ok = await A.book(fieldId, key, team, mins, '', { name: opts.label || 'league spreadsheet', isBoard: false, teamId: team }); }
+    finally { root.showToast = keep; }
+    return ok ? { ok: true, team, mins, text: T().fmtKey(key, state.settings, { mins }) } : { ok: false, team, why: why || 'That time didn’t book. Try again.' };
+  }
+
+  root.ScheduleIntake = { grid, claimCell, handleEmail, handleSheetRow, loadAll, fieldForTeam, findTeam, rowsFromSheet, rowsFromEmail, cancelsFromEmail, plan, summary, reply, status, cleanWhen };
 })(typeof window !== 'undefined' ? window : this);
 
 </script>
@@ -6789,6 +7025,89 @@ window.TEAM_REGISTRY = {
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
 
+  /* ---------- Game days (board) ----------
+     Nathan, Dec 16: each division's usual game nights, from the league
+     website's Programs pages, kept for games so practices go around them.
+     Before games start those times are practice times; the real dates come
+     from the league later, so every night and time here can be changed. */
+  const SITE_GAMES = {
+    'fitz-softball': { says: ['8U Softball (Farm): two games a week, any day. Usually 6:00 PM on weekdays, 9:00 AM or 5:00 PM on weekends.', '10U Softball (Minors): two to three a week. Tuesday 6:00 PM, Thursday 6:00 PM or Saturday 12:00 PM.'], hold: { 2: '1800', 4: '1800', 6: '1200' } },
+    'marshall-upper': { says: ['12U Softball (Majors): two to three a week. Monday 6:00 PM, Wednesday 6:00 PM or Saturday 2:00 PM.', '16U Softball (Seniors): Saturday and/or Sunday at 4:00 or 6:00 PM, often doubleheaders. Fridays too after the first week of June.'], hold: { 1: '1800', 3: '1800', 6: '1400', 0: '1600' } },
+    'marshall-lower': { says: ['12U Baseball (Majors): 12 games, two to three a week. Weekday games at 5:45 PM; the coaches set weekend times.'], hold: { 1: '1745', 3: '1745' } },
+    mcnally: { says: ['10U Baseball (Minors): 12 games, two to three a week. Weekday games at 5:45 PM; the coaches set weekend times.'], hold: { 2: '1745', 4: '1745' } },
+    'fitz-baseball': { says: ['8U Baseball (Rookies): 16 games, two a week. Weekday games at 5:45 PM; weekends at 3:00 or 6:00 PM.'], hold: { 1: '1745', 3: '1745', 6: '1500' } },
+    'passios-tball-1': { says: ['Coed T-Ball: two practices or games a week, Monday to Thursday between 5:00 and 7:30 PM, about 45 minutes each. No weekends.'], hold: {} },
+    'passios-tball-2': { says: ['Coed T-Ball: two practices or games a week, Monday to Thursday between 5:00 and 7:30 PM, about 45 minutes each. No weekends.'], hold: {} },
+  };
+  const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+  const hm = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(2));
+  const hhmm = n => String(Math.floor(n / 60)).padStart(2, '0') + String(n % 60).padStart(2, '0');
+  let gdData = null;
+  async function loadGameDays() {
+    const ids = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
+    const states = await Promise.all(ids.map(id => id === view.fieldId ? st : A.loadField(id)));
+    gdData = { ids, states: {} }; ids.forEach((id, i) => { gdData.states[id] = states[i]; });
+  }
+  // The held times a field has now, by weekday ({} if none yet).
+  function heldNow(settings) {
+    const out = {};
+    Object.keys(settings.blocks || {}).forEach(d => ((settings.blocks || {})[d] || []).forEach(b => { if (b && b.kind === 'held' && !out[d]) out[d] = b.start; }));
+    return out;
+  }
+  // Put the held times into a field's weekly blocks: a held time takes the
+  // block it falls in (or a new 90-minute one) and remembers what it
+  // replaced, so changing the nights later puts the old times back.
+  function applyHolds(blocks, holds) {
+    const out = {};
+    for (let d = 0; d < 7; d++) {
+      let list = [];
+      ((blocks || {})[d] || []).forEach(b => {
+        if (!b) return;
+        if (b.kind !== 'held') { list.push(Object.assign({}, b)); return; }
+        if (b.was) list.push(Object.assign({}, b.was));
+        (b.cut || []).forEach(c => list.push(Object.assign({}, c)));
+      });
+      const t = holds[d];
+      if (t) {
+        const inside = list.find(b => b.start <= t && t < b.end);
+        const end = inside && hm(inside.end) - hm(t) >= 60 ? inside.end : hhmm(Math.min(hm(t) + 90, 23 * 60 + 59));
+        const held = { start: t, end, kind: 'held' };
+        if (inside) held.was = Object.assign({}, inside);
+        const cut = list.filter(b => b !== inside && b.start < end && t < b.end);
+        if (cut.length) held.cut = cut.map(b => Object.assign({}, b));
+        list = list.filter(b => b !== inside && !cut.includes(b)).concat(held);
+      }
+      list.sort((a, b) => a.start.localeCompare(b.start));
+      if (list.length) out[d] = list;
+    }
+    return out;
+  }
+  function gameDaysHtml() {
+    if (!gdData) return '<section class="ssCard"><h2>Game days</h2><p class="ssMuted">Getting every field…</p></section>';
+    const card = id => {
+      const state = gdData.states[id], s = state.settings, site = SITE_GAMES[id] || { says: [], hold: {} };
+      const now = heldNow(s), saved = Object.keys(now).length > 0, pick = saved ? now : site.hold;
+      const gs = s.gameStart ? dayShort(s.gameStart) : '';
+      return `<section class="ssCard ssGd" data-gdfield="${esc(id)}">
+        <h3>${esc(fields[id].name)} ${saved ? '<span class="ssGdOn">Game nights kept</span>' : ''}</h3>
+        ${site.says.length ? `<p class="ssGdSays"><b>League website:</b> ${site.says.map(esc).join('<br>')}</p>` : ''}
+        <div class="ssGdDays">${DAY_ORDER.map(d => `<label class="ssGdDay ${pick[d] ? 'ssGdDayOn' : ''}"><input type="checkbox" data-gdday="${d}" ${pick[d] ? 'checked' : ''}><b>${DAY_SHORT[d]}</b><input type="time" data-gdtime="${d}" value="${pick[d] ? `${pick[d].slice(0, 2)}:${pick[d].slice(2)}` : '18:00'}" aria-label="${DAY_SHORT[d]} game time"></label>`).join('')}</div>
+        <p class="ssMuted ssSmall">${saved ? 'These times are kept for games' : 'Ticked nights are the website’s usual game times. Save to keep them for games'}${gs ? ` from ${esc(gs)}` : ' once games start'}. Before that, coaches can book them for practice.</p>
+        <div class="ssExpBtns"><button class="ssBtn" data-gdsave="${esc(id)}">${saved ? 'Save changes' : 'Keep these for games'}</button>${saved ? `<button class="ssBtn ssBtnGhost" data-gdclear="${esc(id)}">Stop keeping game nights</button>` : ''}</div>
+      </section>`;
+    };
+    return `<section class="ssCard"><h2>Game days</h2><p class="ssMuted">Each division’s usual game nights, from the league website’s Programs pages. Keep them for games and practices fill in around them. The real game dates come later, so change any night or time here.</p></section>${gdData.ids.map(card).join('')}`;
+  }
+  async function saveGameDays(id, holds) {
+    const state = gdData.states[id], settings = Object.assign({}, state.settings, { blocks: applyHolds(state.settings.blocks, holds) });
+    delete settings.placeholder;
+    try { await window.dbPut(T.path.settings(id), settings); }
+    catch (e) { window.showToast('That didn’t save. Try again.'); return false; }
+    state.settings = Object.assign({}, state.settings, { blocks: settings.blocks });
+    if (id === view.fieldId) await reload(); else draw();
+    return true;
+  }
+
   /* ---------- More: the team's settings ---------- */
   // Nathan, Dec 9: not every setting open and stacked; a tile for each
   // ("bento cards"), and a tap opens that one on its own page.
@@ -6804,6 +7123,7 @@ window.TEAM_REGISTRY = {
     feed: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="M20 15l-5-5L5 20"/>',
     you: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     export: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    gamedays: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="2.4"/>',
     tour: '<circle cx="12" cy="12" r="8"/><path d="M10 9.5a2.2 2.2 0 1 1 3 2c-.7.3-1 .8-1 1.5M12 16.5v.5"/>',
     look: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
   };
@@ -6815,6 +7135,7 @@ window.TEAM_REGISTRY = {
       who.isBoard && !familiesOn() && { id: 'use', title: 'Field use by week', sub: 'Each team’s times, six weeks out', html: () => usageHtml() || '<p class="ssMuted">No teams on this field yet.</p>' },
       who.isBoard && { id: 'coaches', title: 'Add a coach', sub: 'Let a coach in by email', html: coachInviteHtml },
       who.isBoard && { id: 'export', title: 'GameChanger export', sub: 'Once the schedule is final', hot: true, html: exportHtml },
+      who.isBoard && { id: 'gamedays', title: 'Game days', sub: 'Keep each division’s game nights', html: gameDaysHtml },
       coach && { id: 'name', title: team.nick ? 'Team name' : 'Name your team', sub: team.nick || 'Not named yet', hot: !team.nick, html: () => teamNameHtml(m) },
       coach && familiesOn() && { id: 'code', title: 'Team code', sub: teamCode || 'None yet', html: () => `<section class="ssCard">
         <h2>Team code</h2>
@@ -7524,11 +7845,20 @@ window.TEAM_REGISTRY = {
       window.showToast(on ? 'Team feed is on for every team.' : 'Team feed is off.');
       await reload();
     }));
-    const openMore = id => { view.morePage = id; if (id === 'export') { exportData = null; loadExport().then(draw, () => { window.showToast('The schedule didn’t load. Try again.'); }); } draw(); window.scrollTo(0, 0); };
+    const openMore = id => { view.morePage = id; if (id === 'export') { exportData = null; loadExport().then(draw, () => { window.showToast('The schedule didn’t load. Try again.'); }); } if (id === 'gamedays') { gdData = null; loadGameDays().then(draw, () => { window.showToast('The fields didn’t load. Try again.'); }); } draw(); window.scrollTo(0, 0); };
     on('[data-morepage]', b => openMore(b.dataset.morepage));
     on('[data-gomore]', b => { view.tab = 'more'; openMore(b.dataset.gomore); });
     const expName = id => id ? (exportData.teams.find(t => t.id === id) || {}).name || id : 'all-teams';
     on('[data-gcgames]', b => { const id = b.dataset.gcgames, r = exportData.rows; saveCsv(`gamechanger-games-${expName(id)}.csv`, T.gamesCsv(id ? T.forTeam(r, id).games : r.games)); });
+    on('[data-gdsave]', async b => {
+      const id = b.dataset.gdsave, card = app.querySelector(`[data-gdfield="${id}"]`), holds = {};
+      card.querySelectorAll('[data-gdday]').forEach(c => { const d = c.dataset.gdday, t = T.toHHMM(card.querySelector(`[data-gdtime="${d}"]`).value); if (c.checked && t) holds[d] = t; });
+      b.disabled = true;
+      if (await saveGameDays(id, holds)) window.showToast(Object.keys(holds).length ? `Kept ${Object.keys(holds).length} game ${Object.keys(holds).length === 1 ? 'night' : 'nights'} on ${fields[id].name}.` : `No game nights kept on ${fields[id].name}.`, 'info');
+      else b.disabled = false;
+    });
+    on('[data-gdclear]', async b => { const id = b.dataset.gdclear; b.disabled = true; if (await saveGameDays(id, {})) window.showToast(`${fields[id].name} has no game nights kept now.`, 'info'); });
+    app.querySelectorAll('[data-gdday]').forEach(c => c.addEventListener('change', () => c.closest('.ssGdDay').classList.toggle('ssGdDayOn', c.checked)));
     on('[data-gcsynced]', async b => {
       const rows = JSON.stringify(gcLines(exportData.rows));
       b.disabled = true;
