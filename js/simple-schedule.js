@@ -617,15 +617,38 @@
     // team's field; the field chips are for the board and someone with
     // no team yet.
     const extras = (live.length > 1 && (who.isBoard || !mt)) || who.isBoard;
+    // A computer gets its own layout (Nathan, Dec 16: "a lot of people
+    // who do this on their computer ... big calendar windows ... and side
+    // panels"): the tabs and field picker down the left, the week or month
+    // filling the middle, and the picked day's times on the right. The
+    // phone layout below is untouched.
+    deskOn = slim && wideNow();
+    app.classList.toggle('ssDesk', deskOn);
     // The Schedule screen fills the phone, so the tabs sit at the bottom.
-    app.classList.toggle('ssFill', slim && view.tab === 'week');
+    app.classList.toggle('ssFill', !deskOn && slim && view.tab === 'week');
+    const fieldSel = live.length > 1 && (who.isBoard || !mt) ? `<label class="ssFieldSel"><span class="ssSr">Field</span><select data-fieldsel aria-label="Field">${live.map(id => `<option value="${esc(id)}" ${id === view.fieldId ? 'selected' : ''}>${esc(fields[id].name)}</option>`).join('')}</select></label>` : '';
+    const brand = '<div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30"></span><b>LYBS Practice Schedule</b></div>';
+    if (deskOn) {
+      if (view.tab === 'week') deskDay();
+      const mainHtml = main(m, toAnswer, toOk), panel = view.tab === 'week';
+      app.innerHTML = `${brand}
+        <div class="ssDeskGrid ${panel ? '' : 'ssDeskNoPanel'}">
+          <aside class="ssSide" aria-label="Sections">${fieldSel}<nav class="ssTabs ssTabsSide" role="tablist">${tabs}</nav>${sideHtml(m)}</aside>
+          <main class="ssMain ssMain-${esc(view.tab)}">${mainHtml}</main>
+          ${panel ? `<aside class="ssPanel" aria-label="Day">${dayPanelHtml()}</aside>` : ''}
+        </div>`;
+      wire();
+      installNudge(true);
+      tourMaybe();
+      return;
+    }
     // Brand strip with the knight helmet and the app's name (Nathan,
     // Dec 15: "it needs a header bar with the knight helmet and the app
     // title at the top strip"). Not sticky: it scrolls away with the page.
     app.innerHTML = `
-      <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30"></span><b>LYBS Practice Schedule</b></div>
+      ${brand}
       <header class="ssTop ${extras ? '' : 'ssTopBare'}">
-        ${live.length > 1 && (who.isBoard || !mt) ? `<label class="ssFieldSel"><span class="ssSr">Field</span><select data-fieldsel aria-label="Field">${live.map(id => `<option value="${esc(id)}" ${id === view.fieldId ? 'selected' : ''}>${esc(fields[id].name)}</option>`).join('')}</select></label>` : ''}
+        ${fieldSel}
         <nav class="ssTabs ssTabsTop" role="tablist">${tabs}</nav>
       </header>
       <main class="ssMain ssMain-${esc(view.tab)}">${main(m, toAnswer, toOk)}</main>
@@ -633,6 +656,48 @@
     wire();
     installNudge(true);
     tourMaybe();
+  }
+  /* ---------- Computer layout (Dec 16) ---------- */
+  const wideMq = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
+  const wideNow = () => !!(wideMq && wideMq.matches);
+  let deskOn = false;
+  if (wideMq) {
+    const redraw = () => { if (who && st && app.querySelector('.ssMain')) draw(); };
+    if (wideMq.addEventListener) wideMq.addEventListener('change', redraw); else if (wideMq.addListener) wideMq.addListener(redraw);
+  }
+  function wkModeNow() {
+    if (!view.wkMode) { try { view.wkMode = localStorage.getItem('lybsScheduleWkMode') === 'month' ? 'month' : 'week'; } catch (e) { view.wkMode = 'week'; } }
+    if (view.wkMode === 'month' && !view.month) view.month = ymOf(view.monday);
+    return view.wkMode;
+  }
+  // The day shown in the right panel: the one picked, else today when it's
+  // on screen, else the first day on screen.
+  function deskDay() {
+    const month = wkModeNow() === 'month';
+    const shown = d => d && (month ? ymOf(d) === view.month : T.weekDates(view.monday).includes(d));
+    if (!shown(view.day)) view.day = shown(today()) ? today() : (month ? `${view.month}-01` : view.monday);
+  }
+  function dayPanelHtml() {
+    const d = view.day;
+    return `<div class="ssPanelTop"><button class="ssArrow ssArrowSm" data-pstep="-1" aria-label="Previous day">‹</button><h2>${esc(dayLong(d))}</h2><button class="ssArrow ssArrowSm" data-pstep="1" aria-label="Next day">›</button></div>${dayBodyHtml(d)}`;
+  }
+  // Left side under the tabs: a key, then what's next (a coach: their
+  // team; the board: the whole field), each a click to its details.
+  function sideHtml(m) {
+    const t = today(), cap = Number(st.settings.practicesPerWeek) || 0;
+    const up = [];
+    Object.keys(st.slots || {}).filter(d => d >= t).sort().some(d => {
+      T.flatSlots({ [d]: st.slots[d] || {} }).filter(e => !m || T.involves(e, m)).sort((a, b) => a.time.localeCompare(b.time)).forEach(e => up.push(e));
+      return up.length >= 6;
+    });
+    const line = e => {
+      const game = e.kind === 'game', x = parse(e.date), opp = e.oppTeam ? short(e.oppTeam) : (e.opp || 'TBD');
+      const what = game ? (m ? `Game ${e.team === m ? 'vs' : '@'} ${e.team === m ? opp : short(e.team)}` : `${short(e.team)} v ${opp}`) : (m ? 'Practice' : `${short(e.team)} practice`);
+      return `<li><button class="${game ? 'ssSideG' : ''}" data-ev="${esc(e.key)}">${esc(what)}<small>${DAY_SHORT[x.getDay()]} ${MONTHS[x.getMonth()]} ${x.getDate()} · ${esc(T.shortTime(e.time))}</small></button></li>`;
+    };
+    const count = m && cap ? `<p class="ssSideCount"><b>${T.practiceCount(st.slots, m, T.mondayOf(t))} of ${cap}</b> practices booked this week</p>` : '';
+    return `<div class="ssSideCard"><h3>${m ? esc(tname(m)) : 'Next on this field'}</h3>${count}${up.length ? `<ul class="ssSideList">${up.slice(0, 6).map(line).join('')}</ul>` : '<p class="ssMuted">Nothing booked yet.</p>'}</div>
+      <div class="ssSideCard ssKey"><span><i class="ssKeyP"></i>${m ? 'Your practice' : 'Practice'}</span><span><i class="ssKeyG"></i>Game</span><span><i class="ssKeyO"></i>Open to book</span></div>`;
   }
   function tabBtn(id, label, n) {
     return `<button role="tab" class="ssTab ${view.tab === id ? 'ssTabOn' : ''}" aria-selected="${view.tab === id}" data-tab="${id}"><svg class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id === 'week' ? 'field' : id]}</svg><span class="ssTabLabel">${label}${n ? ` <span class="ssBadge">${n}</span>` : ''}</span></button>`;
@@ -690,11 +755,12 @@
         const who2 = !own ? 'Booked' : game ? (m ? `${e.team === m ? 'vs' : '@'} ${e.team === m ? opp : short(e.team)}` : `${short(e.team)} v ${opp}`) : (m ? 'Practice' : short(e.team));
         return `<i class="ssMoBar ${!own ? 'ssMoX' : game ? 'ssMoG' : 'ssMoP'}"><b>${esc(T.shortTime(e.time).replace(/p$/, ''))}</b>${esc(who2)}</i>`;
       };
-      const dots = all.slice(0, 2).map(bar).join('') + (all.length > 2 ? `<i class="ssMoMore">+${all.length - 2} more</i>` : '');
+      const fit = deskOn ? 4 : 2;
+      const dots = all.slice(0, fit).map(bar).join('') + (all.length > fit ? `<i class="ssMoMore">+${all.length - fit} more</i>` : '');
       const tap = x.inSeason && (x.p.blocks.length || all.length);
       const dim = !all.length && (!x.inSeason || !x.p.blocks.length || x.p.closed);
       const say = `${dayLong(d)}${all.length ? `, ${all.length} booked` : ''}${x.open ? `, ${x.open} open` : ''}${x.p.closed && x.inSeason ? ', closed' : ''}`;
-      cells += `<${tap ? `button data-wkday="${d}"` : 'span'} class="ssMoCell ${d === t ? 'ssMoToday' : ''} ${x.past ? 'ssMoPast' : ''} ${dim ? 'ssMoDim' : ''}" aria-label="${esc(say)}"><b>${i}</b><span class="ssMoBars">${dots}</span>${x.open ? `<em>${x.open} open</em>` : ''}</${tap ? 'button' : 'span'}>`;
+      cells += `<${tap ? `button data-wkday="${d}"` : 'span'} class="ssMoCell ${d === t ? 'ssMoToday' : ''} ${deskOn && d === view.day ? 'ssMoSel' : ''} ${x.past ? 'ssMoPast' : ''} ${dim ? 'ssMoDim' : ''}" aria-label="${esc(say)}"><b>${i}</b><span class="ssMoBars">${dots}</span>${x.open ? `<em>${x.open} open</em>` : ''}</${tap ? 'button' : 'span'}>`;
     }
     return `<div class="ssWkNav">
         <button class="ssArrow" data-wkmonth="-1" aria-label="Previous month">‹</button>
@@ -705,8 +771,7 @@
       <div class="ssMo" style="--weeks:${Math.ceil((lead + n) / 7)}">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(w => `<span class="ssMoDow">${w}</span>`).join('')}${cells}</div>`;
   }
   function slimWeekHtml(m) {
-    if (!view.wkMode) { try { view.wkMode = localStorage.getItem('lybsScheduleWkMode') === 'month' ? 'month' : 'week'; } catch (e) { view.wkMode = 'week'; } }
-    if (view.wkMode === 'month') return slimMonthHtml(m);
+    if (wkModeNow() === 'month') return slimMonthHtml(m);
     const s = st.settings, t = today(), days = T.weekDates(view.monday), end = T.addDays(view.monday, 6);
     const rows = days.map(d => {
       const x = parse(d), p = dayParts(d), past = d < t, inSeason = d >= s.seasonStart && d <= s.seasonEnd;
@@ -723,7 +788,7 @@
         : open ? `<button class="ssWkOpen" data-wkday="${d}">Open + ${open}</button>`
         : (!list.length && !past && p.blocks.length ? '<span class="ssWkNote">Full</span>' : '');
       const tap = inSeason && (p.blocks.length || list.length);
-      return `<div class="ssWkRow ${d === t ? 'ssWkToday' : ''} ${past ? 'ssWkPast' : ''} ${!list.length && (!inSeason || !p.blocks.length || p.closed) ? 'ssWkDim' : ''}">
+      return `<div class="ssWkRow ${d === t ? 'ssWkToday' : ''} ${deskOn && d === view.day ? 'ssWkSel' : ''} ${past ? 'ssWkPast' : ''} ${!list.length && (!inSeason || !p.blocks.length || p.closed) ? 'ssWkDim' : ''}">
         <${tap ? `button data-wkday="${d}"` : 'div'} class="ssWkDay" aria-label="${esc(dayLong(d))}"><span>${DAY_SHORT[x.getDay()]}</span><b>${x.getDate()}</b></${tap ? 'button' : 'div'}>
         <div class="ssWkItems">${chips}${tail}</div></div>`;
     }).join('');
@@ -736,15 +801,17 @@
       <div class="ssWk">${rows}</div>`;
   }
   // The day's sheet: every time on the field that day, with its button.
-  function openWeekDay(d) {
+  function dayBodyHtml(d) {
     const m = me(), t = today(), p = dayParts(d), cap = Number(st.settings.practicesPerWeek) || 0;
     const n = m ? T.practiceCount(st.slots, m, T.mondayOf(d)) : 0;
     const rows = p.blocks.map(b => rowHtml(d, b, T.slotAt(st.slots, `${d}/${b.start}`), p.closed, m, t))
       .concat(p.extra.map(e => rowHtml(d, { start: e.time, end: e.time, kinds: [] }, e, '', m, t))).join('');
-    sheet(`<div class="ssSheetTop"><h2>${esc(dayLong(d))}</h2><button class="ssX" data-close aria-label="Close">×</button></div>
-      <p class="ssMuted">${esc(fields[view.fieldId] ? fields[view.fieldId].name : '')}${m && cap ? ` · ${esc(tname(m))}: ${n} of ${cap} practices that week` : ''}</p>
+    return `<p class="ssMuted">${esc(fields[view.fieldId] ? fields[view.fieldId].name : '')}${m && cap ? ` · ${esc(tname(m))}: ${n} of ${cap} practices that week` : ''}</p>
       ${p.closed ? `<p class="ssWkWarn">${esc(p.closed)}</p>` : ''}
-      <div class="ssWkRows">${rows || '<p class="ssMuted">No field time this day.</p>'}</div>`,
+      <div class="ssWkRows">${rows || '<p class="ssMuted">No field time this day.</p>'}</div>`;
+  }
+  function openWeekDay(d) {
+    sheet(`<div class="ssSheetTop"><h2>${esc(dayLong(d))}</h2><button class="ssX" data-close aria-label="Close">×</button></div>${dayBodyHtml(d)}`,
     (el, close) => {
       const go = (attr, fn) => el.querySelectorAll(`[${attr}]`).forEach(b => b.addEventListener('click', () => { const v = b.getAttribute(attr); close(); fn(v); }));
       go('data-book', openBook); go('data-ask', openAsk); go('data-ev', openEvent); go('data-mine', openMine);
@@ -1829,7 +1896,12 @@
     on('[data-roster]', () => openRoster());
     on('[data-field]', async b => { view.fieldId = b.dataset.field; view.monday = null; view.actAs = ''; await reload(); });
     app.querySelectorAll('[data-fieldsel]').forEach(sel => sel.addEventListener('change', async () => { view.fieldId = sel.value; view.monday = null; view.actAs = ''; await reload(); }));
-    on('[data-wkday]', b => openWeekDay(b.dataset.wkday));
+    on('[data-wkday]', b => { if (deskOn) { view.day = b.dataset.wkday; draw(); } else openWeekDay(b.dataset.wkday); });
+    on('[data-pstep]', b => {
+      view.day = T.addDays(view.day, Number(b.dataset.pstep));
+      if (wkModeNow() === 'month') view.month = ymOf(view.day); else view.monday = T.mondayOf(view.day);
+      draw();
+    });
     on('[data-wkmode]', b => {
       const to = b.dataset.wkmode;
       if (to === 'month') view.month = ymOf(view.monday >= T.mondayOf(today()) && ymOf(today()) === ymOf(view.monday) ? today() : view.monday);
