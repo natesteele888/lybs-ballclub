@@ -856,6 +856,35 @@ body:has(#app.ssDesk) .ssInstall { display: none; }
   .ssDRow { grid-template-columns: 76px minmax(0, 1fr); }
 }
 
+/* Open times: the count is a button, and its list (Nathan, Dec 16) */
+.ssSumOpen { display: flex; flex-direction: column; gap: 2px; width: 100%; margin-top: 10px; padding: 10px 12px; border: 1px dashed rgba(26, 127, 75, .45); background: rgba(26, 127, 75, .06); border-radius: 10px; text-align: left; font: inherit; font-size: 13px; color: var(--text); cursor: pointer; }
+.ssSumOpen b { font-size: 15px; }
+.ssSumGo { color: #1A7F4B; font-weight: 700; font-size: 12.5px; }
+.ssSumOpen:hover { background: rgba(26, 127, 75, .11); }
+.ssSumNums button { display: flex; flex-direction: column; align-items: flex-start; background: rgba(26, 127, 75, .08); border: 1px dashed rgba(26, 127, 75, .45); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 13px; color: #1A7F4B; font-weight: 700; cursor: pointer; text-align: left; }
+.ssSumNums button b { font-size: 24px; font-weight: 800; color: var(--text); line-height: 1.1; }
+.ssOpenList { max-height: 60vh; overflow: auto; margin: 6px -4px 0; padding: 0 4px; }
+.ssOpenList h3 { font-size: 14px; margin: 14px 0 6px; }
+.ssOpenList .ssOpenRow { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border: 1px dashed rgba(26, 127, 75, .45); border-radius: 10px; background: var(--card); font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.ssOpenList .ssOpenRow:hover { background: rgba(26, 127, 75, .06); }
+.ssOpenWhen { display: flex; flex-direction: column; min-width: 0; }
+.ssOpenWhen small { color: var(--muted); font-size: 12.5px; }
+.ssOpenAct { color: #1A7F4B; font-weight: 700; font-size: 13px; white-space: nowrap; }
+.ssOpenList .ssUp { display: grid; gap: 6px; }
+#app.ssDesk .ssDRow.ssDPick { box-shadow: 0 0 0 2px var(--blue) inset; }
+body:has(#app.ssDesk) .ssSheetBack { align-items: center; }
+body:has(#app.ssDesk) .ssSheet { border-radius: 18px; max-width: 560px; }
+.ssOpenList .ssUpDate { background: rgba(26, 127, 75, .12); color: #1A7F4B; }
+
+/* GameChanger: changes since it was last brought up to date */
+.ssGc { background: var(--bg); border-radius: 12px; padding: 4px 14px 14px; margin: 12px 0 6px; }
+.ssGcList { list-style: none; margin: 8px 0 12px; padding: 0; display: grid; gap: 6px; max-height: 340px; overflow: auto; }
+.ssGcRow { display: flex; gap: 10px; align-items: baseline; font-size: 14px; background: var(--card); border-radius: 10px; padding: 8px 10px; }
+.ssGcTag { flex: none; font-size: 11px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; padding: 3px 7px; border-radius: 6px; }
+.ssGcAdd .ssGcTag { background: rgba(26, 127, 75, .12); color: #1A7F4B; }
+.ssGcMove .ssGcTag { background: rgba(43, 108, 176, .12); color: #2B6CB0; }
+.ssGcGone .ssGcTag { background: rgba(197, 48, 48, .12); color: #C53030; }
+
 .tcBar { background: #FFF6D6; color: #3B2D00; border-bottom: 1px solid #E8D48A; padding: 6px 12px; font-size: .85rem; }
 .tcRow { max-width: 1100px; margin: 2px auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .tcBar select, .tcBar button { font-size: .85rem; padding: 6px 10px; border-radius: 8px; border: 1px solid #C9B25C; background: #fff; color: #3B2D00; min-height: 34px; }
@@ -6161,8 +6190,8 @@ window.TEAM_REGISTRY = {
     const label = view.wkMode === 'month' ? 'This week' : (mon === T.mondayOf(t) ? 'This week' : `Week of ${MONTHS[parse(mon).getMonth()]} ${parse(mon).getDate()}`);
     const n = m ? T.practiceCount(st.slots, m, mon) : 0;
     const head = m && cap
-      ? `<p class="ssSumBig"><b>${n}</b> of ${cap} practices booked</p><div class="ssMeter" role="img" aria-label="${n} of ${cap}"><i style="width:${Math.min(100, Math.round(100 * n / cap))}%"></i></div><p class="ssSumSub">${open ? `${open} open ${open === 1 ? 'time' : 'times'} left on the field` : 'No open times left on the field'}</p>`
-      : `<div class="ssSumNums"><span><b>${booked}</b>booked</span><span><b>${open}</b>open</span></div>`;
+      ? `<p class="ssSumBig"><b>${n}</b> of ${cap} practices booked</p><div class="ssMeter" role="img" aria-label="${n} of ${cap}"><i style="width:${Math.min(100, Math.round(100 * n / cap))}%"></i></div>${open ? `<button class="ssSumOpen" data-opens><span><b>${open}</b> open ${open === 1 ? 'time' : 'times'} on this field</span><span class="ssSumGo">See all open times ›</span></button>` : `<button class="ssSumOpen" data-opens><span>No open times left on this field</span><span class="ssSumGo">Open times on other fields ›</span></button>`}`
+      : `<div class="ssSumNums"><span><b>${booked}</b>booked</span><button data-opens><b>${open}</b>open here ›</button></div>`;
     const up = [];
     Object.keys(st.slots || {}).filter(d => d >= t).sort().some(d => {
       T.flatSlots({ [d]: st.slots[d] || {} }).filter(e => !m || T.involves(e, m)).sort((a2, b2) => a2.time.localeCompare(b2.time)).forEach(e => up.push(e));
@@ -6179,6 +6208,46 @@ window.TEAM_REGISTRY = {
   }
   function keyHtml(m) {
     return `<div class="ssDKey" aria-label="Key"><span><i class="ssDKeyP"></i>${m ? 'Your practice' : 'Practice'}</span>${m ? '<span><i class="ssDKeyX"></i>Other team</span>' : ''}<span><i class="ssDKeyG"></i>Game</span><span><i class="ssDKeyO"></i>Open to book</span></div>`;
+  }
+  /* Every open practice time this week, field by field (Nathan, Dec 16:
+     "press it and see those openings, like what times they are, what
+     fields they are"). A coach sees the fields their team plays on. */
+  function openTimesIn(state, days) {
+    const s = state.settings, t = today(), out = [];
+    days.forEach(d => {
+      if (d < t || d < s.seasonStart || d > s.seasonEnd || T.closedWhy(s, d)) return;
+      T.blocksFor(s, d).forEach(b => {
+        if (!(b.kinds || []).includes('practice') || T.slotAt(state.slots, `${d}/${b.start}`)) return;
+        out.push({ date: d, start: b.start, end: b.end });
+      });
+    });
+    return out;
+  }
+  async function openOpens() {
+    const m = me(), t = today(), mon = view.monday || T.mondayOf(t), days = T.weekDates(mon);
+    const ids = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (id => id === view.fieldId ? -1 : 0)(a) - (id => id === view.fieldId ? -1 : 0)(b) || (fields[a].order || 99) - (fields[b].order || 99));
+    let states;
+    try { states = await Promise.all(ids.map(id => id === view.fieldId ? st : A.loadField(id))); }
+    catch (e) { window.showToast('The fields didn’t load. Try again.'); return; }
+    const groups = ids.map((id, i) => ({ id, name: fields[id].name, state: states[i] }))
+      .filter(g => g.state && (!m || (g.state.teams || {})[m]))
+      .map(g => Object.assign(g, { list: openTimesIn(g.state, days) }));
+    const total = groups.reduce((n, g) => n + g.list.length, 0);
+    const wk = mon === T.mondayOf(t) ? 'this week' : `the week of ${MONTHS[parse(mon).getMonth()]} ${parse(mon).getDate()}`;
+    const row = (g, o) => { const x = parse(o.date); return `<li><button class="ssOpenRow" data-opengo="${esc(g.id)}|${esc(o.date)}"><span class="ssUpDate"><small>${DAY_SHORT[x.getDay()]}</small><b>${x.getDate()}</b></span><span class="ssOpenWhen"><b>${esc(o.end !== o.start ? range(o.start, o.end) : T.fmtTime(o.start))}</b><small>${esc(g.name)}</small></span><span class="ssOpenAct">${g.id === view.fieldId ? 'Show' : 'Go there'} ›</span></button></li>`; };
+    sheet(`<h2>Open times ${esc(wk)}</h2>
+      <p class="ssMuted">${total ? `${total} open practice ${total === 1 ? 'time' : 'times'}${m ? ` on the ${groups.length === 1 ? 'field' : 'fields'} ${esc(tname(m))} plays on` : ' across the fields'}. Tap one to see it on its day.` : `Nothing is open ${esc(wk)}${m ? ` on the fields ${esc(tname(m))} plays on` : ''}.`}</p>
+      <div class="ssOpenList">${groups.filter(g => g.list.length).map(g => `<section><h3>${esc(g.name)} <span class="ssMuted">· ${g.list.length} open</span></h3><ul class="ssUp">${g.list.map(o => row(g, o)).join('')}</ul></section>`).join('')}</div>
+      <div class="ssSheetBtns"><button class="ssBtn ssBtnGhost" data-close>Close</button></div>`, (el, close) => {
+      el.querySelectorAll('[data-opengo]').forEach(b => b.addEventListener('click', async () => {
+        const [fid, d] = b.dataset.opengo.split('|');
+        close();
+        view.tab = 'week'; view.day = d; view.monday = T.mondayOf(d); view.month = ymOf(d);
+        if (fid !== view.fieldId) { view.fieldId = fid; view.actAs = ''; await reload(); view.day = d; view.monday = T.mondayOf(d); view.month = ymOf(d); }
+        draw();
+        const row = app.querySelector(`[data-dday="${d}"]`); if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }));
+    });
   }
   function tabBtn(id, label, n) {
     return `<button role="tab" class="ssTab ${view.tab === id ? 'ssTabOn' : ''}" aria-selected="${view.tab === id}" data-tab="${id}"><svg class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id === 'week' ? 'field' : id]}</svg><span class="ssTabLabel">${label}${n ? ` <span class="ssBadge">${n}</span>` : ''}</span></button>`;
@@ -6293,7 +6362,7 @@ window.TEAM_REGISTRY = {
       const cards = inSeason ? p.blocks.map(b => rowHtml(d, b, T.slotAt(st.slots, `${d}/${b.start}`), p.closed, m, t))
         .concat(p.extra.map(e => rowHtml(d, { start: e.time, end: e.time, kinds: [] }, e, '', m, t))) : [];
       const note = !inSeason ? 'No field time this week' : p.closed ? (p.blocks.length ? '' : p.closed) : (!p.blocks.length && !p.extra.length ? 'No field time' : '');
-      return `<section class="ssDRow ${d === t ? 'ssDToday' : ''} ${past ? 'ssDPast' : ''} ${!cards.length ? 'ssDEmpty' : ''}">
+      return `<section data-dday="${d}" class="ssDRow ${d === t ? 'ssDToday' : ''} ${d === view.day ? 'ssDPick' : ''} ${past ? 'ssDPast' : ''} ${!cards.length ? 'ssDEmpty' : ''}">
         <div class="ssDDate"><span>${DAY_SHORT[x.getDay()]}</span><b>${x.getDate()}</b>${d === t ? '<em>Today</em>' : ''}</div>
         <div class="ssDCards">${p.closed && inSeason && p.blocks.length ? `<p class="ssDNote ssDClosed">${esc(p.closed)}</p>` : ''}${cards.join('')}${note ? `<p class="ssDNote">${esc(note)}</p>` : ''}</div>
       </section>`;
@@ -6627,7 +6696,58 @@ window.TEAM_REGISTRY = {
     const seasons = ids.map((id, i) => ({ fieldId: id, field: fields[id], state: states[i] }));
     const teams = [];
     seasons.forEach(({ state }) => Object.keys(state.teams || {}).forEach(id => { if (!teams.some(t => t.id === id)) teams.push({ id, name: (state.teams[id] || {}).name || id }); }));
-    exportData = { rows: T.seasonRows(seasons), teams, fieldNames: seasons.map(x => x.field.name) };
+    const sync = await window.dbGet(GC_SYNC).catch(() => null);
+    let base = null;
+    try { base = sync && sync.rows ? JSON.parse(sync.rows) : null; } catch (e) { base = null; }
+    exportData = { rows: T.seasonRows(seasons), teams, fieldNames: seasons.map(x => x.field.name), sync: sync && base ? { at: sync.at, by: sync.by || '', base } : null };
+  }
+  /* What changed since GameChanger was last brought up to date (Nathan,
+     Dec 16: "it has to be something that it would update the schedule in
+     Game Changer as well"). The board marks the moment GameChanger matched;
+     each game and practice is kept as one line, so adds, moves and cancels
+     since then show here, ready to apply in GameChanger in one sitting. */
+  const GC_SYNC = 'fieldSched/gcSync';
+  const gcPlus = (t, n) => { const m = Math.min(Number(t.slice(0, 2)) * 60 + Number(t.slice(2)) + (Number(n) || 0), 23 * 60 + 59); return String(Math.floor(m / 60)).padStart(2, '0') + String(m % 60).padStart(2, '0'); };
+  function gcLines(r) {
+    const g = r.games.map(x => ({ k: `G|${x.fieldId}|${x.date}|${x.start}|${x.homeId}|${x.awayId}`, kind: 'game', who: `${x.homeName} vs ${x.awayName}`, ids: `${x.homeId}|${x.awayId}`, date: x.date, start: x.start, end: gcPlus(x.start, x.duration), field: x.location }));
+    const p = r.practices.map(x => ({ k: `P|${x.fieldId}|${x.date}|${x.start}|${x.end}|${x.teamId}`, kind: 'practice', who: `${x.team} practice`, ids: x.teamId, date: x.date, start: x.start, end: x.end, field: x.field }));
+    return g.concat(p).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  }
+  function gcChanges(now, base) {
+    const had = new Set(base.map(x => x.k)), has = new Set(now.map(x => x.k));
+    const added = now.filter(x => !had.has(x.k)), gone = base.filter(x => !has.has(x.k)), moved = [];
+    gone.slice().forEach(old => {
+      const i = added.findIndex(x => x.kind === old.kind && x.ids === old.ids);
+      if (i < 0) return;
+      moved.push({ from: old, to: added[i] });
+      added.splice(i, 1); gone.splice(gone.indexOf(old), 1);
+    });
+    return { added, moved, gone };
+  }
+  const gcWhen = x => `${dayShort(x.date)} ${x.end && x.end !== x.start ? range(x.start, x.end) : T.fmtTime(x.start)}`;
+  function gcChangesCsv(c) {
+    const q = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+    const rows = [['change', 'kind', 'who', 'old date', 'old start', 'old end', 'old field', 'new date', 'new start', 'new end', 'new field']];
+    c.added.forEach(x => rows.push(['add', x.kind, x.who, '', '', '', '', x.date, T.fmtTime(x.start), x.end ? T.fmtTime(x.end) : '', x.field]));
+    c.moved.forEach(({ from: a, to: b }) => rows.push(['move', b.kind, b.who, a.date, T.fmtTime(a.start), a.end ? T.fmtTime(a.end) : '', a.field, b.date, T.fmtTime(b.start), b.end ? T.fmtTime(b.end) : '', b.field]));
+    c.gone.forEach(x => rows.push(['cancel', x.kind, x.who, x.date, T.fmtTime(x.start), x.end ? T.fmtTime(x.end) : '', x.field, '', '', '', '']));
+    return rows.map(r => r.map(q).join(',')).join('\r\n') + '\r\n';
+  }
+  function gcChangesHtml() {
+    const now = gcLines(exportData.rows), sync = exportData.sync;
+    if (!sync) return `<h3 class="ssExpH">Keep GameChanger matched</h3>
+      <p class="ssMuted ssSmall">Once GameChanger has this schedule, tap the button below. From then on, every add, move and cancel shows here until GameChanger is brought up to date again.</p>
+      <div class="ssExpBtns"><button class="ssBtn" data-gcsynced>GameChanger matches now</button></div>`;
+    const c = gcChanges(now, sync.base), n = c.added.length + c.moved.length + c.gone.length;
+    const d = new Date(sync.at), since = `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+    const li = (cls, label, text) => `<li class="ssGcRow ${cls}"><span class="ssGcTag">${label}</span><span>${text}</span></li>`;
+    const list = c.moved.map(({ from: a, to: b }) => li('ssGcMove', 'Moved', `<b>${esc(b.who)}</b> ${esc(gcWhen(a))}${a.field !== b.field ? ` at ${esc(a.field)}` : ''} → <b>${esc(gcWhen(b))}</b> at ${esc(b.field)}`))
+      .concat(c.added.map(x => li('ssGcAdd', 'Added', `<b>${esc(x.who)}</b> ${esc(gcWhen(x))} at ${esc(x.field)}`)))
+      .concat(c.gone.map(x => li('ssGcGone', 'Cancelled', `<b>${esc(x.who)}</b> ${esc(gcWhen(x))} at ${esc(x.field)}`)));
+    return `<h3 class="ssExpH">Changes since GameChanger was last updated</h3>
+      <p class="ssMuted ssSmall">Last matched ${esc(since)}${sync.by ? ` by ${esc(sync.by)}` : ''}. ${n ? `${n} ${n === 1 ? 'change' : 'changes'} to make in GameChanger:` : 'Nothing has changed since, so GameChanger is up to date.'}</p>
+      ${n ? `<ul class="ssGcList">${list.join('')}</ul>
+      <div class="ssExpBtns"><button class="ssBtn" data-gcsynced>GameChanger is updated</button><button class="ssBtn ssBtnGhost" data-gcchanges>Download these changes</button></div>` : ''}`;
   }
   function exportHtml() {
     if (!exportData) return '<section class="ssCard"><h2>GameChanger export</h2><p class="ssMuted">Getting every field’s schedule…</p></section>';
@@ -6636,6 +6756,7 @@ window.TEAM_REGISTRY = {
     const part = (id, k) => (id ? T.forTeam(r, id) : r)[k];
     return `<section class="ssCard ssExport"><h2>GameChanger export</h2>
       <p class="ssMuted">When the coaches’ schedule is final, download it here and bring it into GameChanger. It has every swap and change as it stands now: ${pl(r.games.length, 'game')} and ${pl(r.practices.length, 'practice')} on ${esc(exportData.fieldNames.join(', ') || 'no fields')}.</p>
+      <div class="ssGc">${gcChangesHtml()}</div>
       <h3 class="ssExpH">1. Games</h3>
       <p class="ssMuted ssSmall">On web.gc.com, open the Organization’s schedule, then Add Games and Import Teams’ Schedule from Spreadsheet. Org admins only, and every team has to be in the Organization first. Use the All teams file once, so no game goes in twice.</p>
       ${row('data-gcgames', id => part(id, 'games').length > 0)}
@@ -7394,6 +7515,15 @@ window.TEAM_REGISTRY = {
     on('[data-gomore]', b => { view.tab = 'more'; openMore(b.dataset.gomore); });
     const expName = id => id ? (exportData.teams.find(t => t.id === id) || {}).name || id : 'all-teams';
     on('[data-gcgames]', b => { const id = b.dataset.gcgames, r = exportData.rows; saveCsv(`gamechanger-games-${expName(id)}.csv`, T.gamesCsv(id ? T.forTeam(r, id).games : r.games)); });
+    on('[data-gcsynced]', async b => {
+      const rows = JSON.stringify(gcLines(exportData.rows));
+      b.disabled = true;
+      try { await window.dbPut(GC_SYNC, { at: Date.now(), by: (who && who.name) || '', rows }); }
+      catch (e) { b.disabled = false; window.showToast('That didn’t save. Try again.'); return; }
+      exportData.sync = { at: Date.now(), by: (who && who.name) || '', base: JSON.parse(rows) };
+      window.showToast('Marked. New changes will show here.', 'info'); draw();
+    });
+    on('[data-gcchanges]', () => { const c = gcChanges(gcLines(exportData.rows), exportData.sync.base); saveCsv(`gamechanger-changes-${today()}.csv`, gcChangesCsv(c)); });
     on('[data-gcprac]', b => { const id = b.dataset.gcprac, r = exportData.rows; saveCsv(`practices-${expName(id)}.csv`, T.practicesCsv(id ? T.forTeam(r, id).practices : r.practices)); });
     on('[data-tab]', b => { view.tab = b.dataset.tab; view.morePage = ''; draw(); window.scrollTo(0, 0); if (view.tab === 'chat' && chatWhich() === 'coaches') markRead(); });
     on('[data-chatgo]', b => { view.tab = 'chat'; view.chat = b.dataset.chatgo; draw(); window.scrollTo(0, 0); if (chatWhich() === 'coaches') markRead(); });
@@ -7403,6 +7533,7 @@ window.TEAM_REGISTRY = {
     on('[data-field]', async b => { view.fieldId = b.dataset.field; view.monday = null; view.actAs = ''; await reload(); });
     app.querySelectorAll('[data-fieldsel]').forEach(sel => sel.addEventListener('change', async () => { view.fieldId = sel.value; view.monday = null; view.actAs = ''; await reload(); }));
     on('[data-wkday]', b => { if (deskOn) { view.day = b.dataset.wkday; draw(); } else openWeekDay(b.dataset.wkday); });
+    on('[data-opens]', () => openOpens());
     on('[data-pstep]', b => {
       view.day = T.addDays(view.day, Number(b.dataset.pstep));
       if (wkModeNow() === 'month') view.month = ymOf(view.day); else view.monday = T.mondayOf(view.day);

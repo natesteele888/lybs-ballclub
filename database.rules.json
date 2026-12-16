@@ -805,6 +805,11 @@
     },
 
     "fieldSched": {
+      "gcSync": {
+        ".read": "auth != null && root.child('boardMembers').child(auth.uid).val() == true",
+        ".write": "auth != null && root.child('boardMembers').child(auth.uid).val() == true",
+        ".validate": "newData.hasChildren(['at', 'rows']) && newData.child('at').isNumber() && newData.child('rows').isString() && newData.child('rows').val().length <= 2000000 && (!newData.child('by').exists() || (newData.child('by').isString() && newData.child('by').val().length <= 80))"
+      },
       "amenities": {
         ".read": "auth != null && auth.provider != 'anonymous'",
         "$fieldId": {

@@ -258,6 +258,16 @@ await ok('a pin is two numbers in range', assertFails(set(ref(board, `${R}/ameni
   await ok('the board removes an invite', assertSucceeds(update(ref(board), { [`invites/x@example,com/${C}`]: inv, [`invitesByTeam/${C}/x@example,com`]: inv }).then(() => update(ref(board), { [`invites/x@example,com/${C}`]: null, [`invitesByTeam/${C}/x@example,com`]: null }))));
 }
 
+// The board's GameChanger checkpoint (Dec 16): board only, both ways.
+{
+  const mark = { at: 1, by: 'Board', rows: '[]' };
+  await ok('the board marks GameChanger as matched', assertSucceeds(set(ref(board, `${R}/gcSync`), mark)));
+  await ok('the board reads the checkpoint', assertSucceeds(get(ref(board, `${R}/gcSync`))));
+  await ok('a coach cannot read the checkpoint', assertFails(get(ref(coachA, `${R}/gcSync`))));
+  await ok('a coach cannot change the checkpoint', assertFails(set(ref(coachA, `${R}/gcSync`), mark)));
+  await ok('the checkpoint needs a time and its list', assertFails(set(ref(board, `${R}/gcSync`), { by: 'Board' })));
+}
+
 console.log(`\n${n} checks passed`);
 await env.cleanup();
 process.exit(0);
