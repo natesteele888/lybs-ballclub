@@ -778,17 +778,17 @@ button.ssMoCell:active { background: var(--bg); }
 .ssDPast .ssDCards, .ssDPast .ssDDate { opacity: .55; }
 .ssDEmpty { background: var(--bg); min-height: 56px; }
 .ssDEmpty .ssDDate { background: transparent; }
-.ssDCards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; padding: 12px; align-content: start; }
+.ssDCards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; padding: 12px; align-content: start; }
 .ssDNote { grid-column: 1 / -1; margin: 0; align-self: center; color: var(--muted); font-size: 14px; }
 .ssDClosed { color: var(--danger); font-weight: 600; }
 /* Each time on the field as a card: time, what, button. */
-.ssDCards .ssRow { margin: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "when btn" "what btn"; align-items: center; gap: 2px 10px; padding: 10px 12px; border-radius: 10px; }
-.ssDCards .ssWhen { grid-area: when; min-width: 0; font-size: 14px; white-space: nowrap; }
+.ssDCards .ssRow { margin: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "when" "what" "btn"; align-content: start; gap: 2px; padding: 10px 12px 12px; border-radius: 10px; }
+.ssDCards .ssWhen { grid-area: when; min-width: 0; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ssDCards .ssRowTaken { background: #F1F3F8; }
 :root[data-ss-theme="dark"] .ssDCards .ssRowTaken { background: rgba(255,255,255,.05); }
 body:has(#app.ssDesk) .ssInstall { display: none; }
 .ssDCards .ssWhat { grid-area: what; font-size: 14px; line-height: 1.3; min-width: 0; overflow-wrap: anywhere; }
-.ssDCards .ssRow .ssBtn { grid-area: btn; min-height: 36px; padding: 6px 14px; font-size: 14px; border-radius: 9px; }
+.ssDCards .ssRow .ssBtn { grid-area: btn; justify-self: stretch; margin-top: 10px; min-height: 34px; padding: 6px 12px; font-size: 13.5px; border-radius: 8px; }
 .ssDCards .ssRowOpen { border-left: 0; border: 1.5px dashed var(--open-line); }
 
 /* The month: big boxes with up to four times each. */
@@ -840,7 +840,7 @@ body:has(#app.ssDesk) .ssInstall { display: none; }
 @media (max-width: 1240px) {
   .ssDeskGrid { grid-template-columns: 188px minmax(0, 1fr) 260px; gap: 18px; padding: 18px 18px 30px; }
   .ssDeskGrid.ssDeskNoPanel { grid-template-columns: 188px minmax(0, 1fr); }
-  .ssDCards { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .ssDCards { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
   .ssDRow { grid-template-columns: 76px minmax(0, 1fr); }
 }
 
@@ -851,18 +851,21 @@ body:has(#app.ssDesk) .ssInstall { display: none; }
 .ssSumOpen:hover { background: rgba(26, 127, 75, .11); }
 .ssSumNums button { display: flex; flex-direction: column; align-items: flex-start; background: rgba(26, 127, 75, .08); border: 1px dashed rgba(26, 127, 75, .45); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 13px; color: #1A7F4B; font-weight: 700; cursor: pointer; text-align: left; }
 .ssSumNums button b { font-size: 24px; font-weight: 800; color: var(--text); line-height: 1.1; }
-.ssOpenList { max-height: 60vh; overflow: auto; margin: 6px -4px 0; padding: 0 4px; }
-.ssOpenList h3 { font-size: 14px; margin: 14px 0 6px; }
-.ssOpenList .ssOpenRow { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border: 1px dashed rgba(26, 127, 75, .45); border-radius: 10px; background: var(--card); font: inherit; color: var(--text); text-align: left; cursor: pointer; }
-.ssOpenList .ssOpenRow:hover { background: rgba(26, 127, 75, .06); }
-.ssOpenWhen { display: flex; flex-direction: column; min-width: 0; }
-.ssOpenWhen small { color: var(--muted); font-size: 12.5px; }
-.ssOpenAct { color: #1A7F4B; font-weight: 700; font-size: 13px; white-space: nowrap; }
-.ssOpenList .ssUp { display: grid; gap: 6px; }
+.ssOpens { margin-top: 10px; max-height: 420px; overflow: auto; padding-right: 2px; }
+.ssOpens h4 { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); margin: 12px 4px 6px; }
+.ssOpens h4:first-child { margin-top: 2px; }
+.ssOpens h4 span { text-transform: none; letter-spacing: 0; color: #1A7F4B; }
+.ssOpens .ssUp { gap: 4px; }
+.ssOpens .ssUp .ssOpenRow { display: flex; align-items: center; gap: 12px; padding: 6px; border-radius: 10px; }
+.ssOpens .ssUp .ssOpenRow:hover { background: rgba(26, 127, 75, .07); }
+.ssOpens .ssUpDate { background: rgba(26, 127, 75, .12); color: #1A7F4B; border: 1px dashed rgba(26, 127, 75, .5); }
+.ssOpenWhen { display: flex; flex-direction: column; min-width: 0; font-size: 14px; }
+.ssOpenWhen small { color: var(--muted); font-size: 12px; }
+.ssSumOpenOn { border-style: solid !important; }
+.ssSumGo i { font-style: normal; }
 #app.ssDesk .ssDRow.ssDPick { box-shadow: 0 0 0 2px var(--blue) inset; }
 body:has(#app.ssDesk) .ssSheetBack { align-items: center; }
 body:has(#app.ssDesk) .ssSheet { border-radius: 18px; max-width: 560px; }
-.ssOpenList .ssUpDate { background: rgba(26, 127, 75, .12); color: #1A7F4B; }
 
 /* GameChanger: changes since it was last brought up to date */
 .ssGc { background: var(--bg); border-radius: 12px; padding: 4px 14px 14px; margin: 12px 0 6px; }

@@ -255,4 +255,13 @@ assert.ok(T.wetDay({ precip: 70, code: 3 }) && T.wetDay({ precip: 10, code: 95 }
   assert.ok(FS.api.NICK_RE.test('Black Angels') && !FS.api.NICK_RE.test('') && !FS.api.NICK_RE.test('a'.repeat(25)) && !FS.api.NICK_RE.test('<b>'));
 }
 
+// A time held for games (Dec 16): practice before games start, games only after.
+{
+  const s2 = T.mergeSettings({ seasonStart: '2099-04-01', seasonEnd: '2099-06-20', gameStart: '2099-04-20', gameEnd: '2099-06-20', gameEarliest: '1730', practiceMin: 60, practiceMax: 90, practiceDoneEarly: '1915', practiceDoneLate: '2000', lateFrom: '2099-05-17',
+    blocks: { 6: [{ start: '1200', end: '1330', kind: 'held' }], 2: [{ start: '1800', end: '1930', kind: 'held' }] } });
+  deq(T.blocksFor(s2, '2099-04-04').map(b => b.kinds), [['practice']], 'held Saturday noon is a practice time before games start');
+  deq(T.blocksFor(s2, '2099-04-25').map(b => b.kinds), [['game']], 'and kept for games once they start, even before the weekday game hour');
+  deq(T.blocksFor(s2, '2099-04-28').map(b => b.kinds), [['game']], 'held Tuesday 6 PM is for games in season');
+}
+
 console.log('field-schedule: all checks passed');

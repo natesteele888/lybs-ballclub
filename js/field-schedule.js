@@ -227,6 +227,9 @@
   // What a block can hold on a date: ['practice', 'game'], one of them, or none.
   function blockKinds(s, date, b) {
     const k = b.kind || 'any', out = [];
+    // 'held': the league keeps this time for games once games start (the
+    // division's usual game nights, Dec 16); before that it's a practice time.
+    if (k === 'held') return inGameWindow(s, date) ? ['game'] : (practiceLengths(s, date, b).length ? ['practice'] : []);
     if (k !== 'game' && practiceLengths(s, date, b).length) out.push('practice');
     if (k !== 'practice' && inGameWindow(s, date) && (!s.gameEarliest || b.start >= s.gameEarliest)) out.push('game');
     return out;

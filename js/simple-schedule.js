@@ -691,6 +691,7 @@
   // team; the board: the whole field), each a click to its details.
   // The right side: how the week stands, what needs them, what's next.
   function sideHtml(m, waiting) {
+    if (opensCache && opensCache.f !== view.fieldId) { opensCache = null; view.opensOpen = false; }
     const t = today(), cap = Number(st.settings.practicesPerWeek) || 0, s = st.settings;
     const mon = view.monday || T.mondayOf(t), days = T.weekDates(mon);
     let open = 0, booked = 0;
@@ -702,8 +703,8 @@
     const label = view.wkMode === 'month' ? 'This week' : (mon === T.mondayOf(t) ? 'This week' : `Week of ${MONTHS[parse(mon).getMonth()]} ${parse(mon).getDate()}`);
     const n = m ? T.practiceCount(st.slots, m, mon) : 0;
     const head = m && cap
-      ? `<p class="ssSumBig"><b>${n}</b> of ${cap} practices booked</p><div class="ssMeter" role="img" aria-label="${n} of ${cap}"><i style="width:${Math.min(100, Math.round(100 * n / cap))}%"></i></div>${open ? `<button class="ssSumOpen" data-opens><span><b>${open}</b> open ${open === 1 ? 'time' : 'times'} on this field</span><span class="ssSumGo">See all open times ›</span></button>` : `<button class="ssSumOpen" data-opens><span>No open times left on this field</span><span class="ssSumGo">Open times on other fields ›</span></button>`}`
-      : `<div class="ssSumNums"><span><b>${booked}</b>booked</span><button data-opens><b>${open}</b>open here ›</button></div>`;
+      ? `<p class="ssSumBig"><b>${n}</b> of ${cap} practices booked</p><div class="ssMeter" role="img" aria-label="${n} of ${cap}"><i style="width:${Math.min(100, Math.round(100 * n / cap))}%"></i></div><button class="ssSumOpen ${view.opensOpen ? 'ssSumOpenOn' : ''}" data-opens aria-expanded="${!!view.opensOpen}"><span>${open ? `<b>${open}</b> open ${open === 1 ? 'time' : 'times'} on this field` : 'No open times left on this field'}</span><span class="ssSumGo">${view.opensOpen ? 'Hide open times' : (open ? 'See all open times' : 'Open times on other fields')} <i aria-hidden="true">${view.opensOpen ? '▴' : '▾'}</i></span></button>${opensHtml()}`
+      : `<div class="ssSumNums"><span><b>${booked}</b>booked</span><button data-opens aria-expanded="${!!view.opensOpen}" class="${view.opensOpen ? 'ssSumOpenOn' : ''}"><b>${open}</b>open ${view.opensOpen ? '▴' : '▾'}</button></div>${opensHtml()}`;
     const up = [];
     Object.keys(st.slots || {}).filter(d => d >= t).sort().some(d => {
       T.flatSlots({ [d]: st.slots[d] || {} }).filter(e => !m || T.involves(e, m)).sort((a2, b2) => a2.time.localeCompare(b2.time)).forEach(e => up.push(e));
@@ -735,31 +736,38 @@
     });
     return out;
   }
-  async function openOpens() {
+  // Nathan, Dec 16: no pop-up; tap the count and the list opens right
+  // there in the column, tap again and it folds away.
+  let opensCache = null; // { states: {fieldId: state}, at }
+  async function toggleOpens() {
+    view.opensOpen = !view.opensOpen;
+    if (view.opensOpen && !opensCache) {
+      draw();
+      const ids = Object.keys(fields).filter(id => fields[id].live && id !== view.fieldId);
+      try { const got = await Promise.all(ids.map(id => A.loadField(id))); opensCache = { f: view.fieldId, states: {} }; ids.forEach((id, i) => { opensCache.states[id] = got[i]; }); }
+      catch (e) { view.opensOpen = false; window.showToast('The fields didn’t load. Try again.'); }
+    }
+    draw();
+  }
+  function opensHtml() {
+    if (!view.opensOpen) return '';
+    if (!opensCache) return '<div class="ssOpens"><p class="ssMuted">Getting every field’s open times…</p></div>';
     const m = me(), t = today(), mon = view.monday || T.mondayOf(t), days = T.weekDates(mon);
-    const ids = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (id => id === view.fieldId ? -1 : 0)(a) - (id => id === view.fieldId ? -1 : 0)(b) || (fields[a].order || 99) - (fields[b].order || 99));
-    let states;
-    try { states = await Promise.all(ids.map(id => id === view.fieldId ? st : A.loadField(id))); }
-    catch (e) { window.showToast('The fields didn’t load. Try again.'); return; }
-    const groups = ids.map((id, i) => ({ id, name: fields[id].name, state: states[i] }))
+    const order = id => (id === view.fieldId ? -1 : (fields[id].order || 99));
+    const groups = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => order(a) - order(b))
+      .map(id => ({ id, name: fields[id].name, state: id === view.fieldId ? st : opensCache.states[id] }))
       .filter(g => g.state && (!m || (g.state.teams || {})[m]))
-      .map(g => Object.assign(g, { list: openTimesIn(g.state, days) }));
-    const total = groups.reduce((n, g) => n + g.list.length, 0);
-    const wk = mon === T.mondayOf(t) ? 'this week' : `the week of ${MONTHS[parse(mon).getMonth()]} ${parse(mon).getDate()}`;
-    const row = (g, o) => { const x = parse(o.date); return `<li><button class="ssOpenRow" data-opengo="${esc(g.id)}|${esc(o.date)}"><span class="ssUpDate"><small>${DAY_SHORT[x.getDay()]}</small><b>${x.getDate()}</b></span><span class="ssOpenWhen"><b>${esc(o.end !== o.start ? range(o.start, o.end) : T.fmtTime(o.start))}</b><small>${esc(g.name)}</small></span><span class="ssOpenAct">${g.id === view.fieldId ? 'Show' : 'Go there'} ›</span></button></li>`; };
-    sheet(`<h2>Open times ${esc(wk)}</h2>
-      <p class="ssMuted">${total ? `${total} open practice ${total === 1 ? 'time' : 'times'}${m ? ` on the ${groups.length === 1 ? 'field' : 'fields'} ${esc(tname(m))} plays on` : ' across the fields'}. Tap one to see it on its day.` : `Nothing is open ${esc(wk)}${m ? ` on the fields ${esc(tname(m))} plays on` : ''}.`}</p>
-      <div class="ssOpenList">${groups.filter(g => g.list.length).map(g => `<section><h3>${esc(g.name)} <span class="ssMuted">· ${g.list.length} open</span></h3><ul class="ssUp">${g.list.map(o => row(g, o)).join('')}</ul></section>`).join('')}</div>
-      <div class="ssSheetBtns"><button class="ssBtn ssBtnGhost" data-close>Close</button></div>`, (el, close) => {
-      el.querySelectorAll('[data-opengo]').forEach(b => b.addEventListener('click', async () => {
-        const [fid, d] = b.dataset.opengo.split('|');
-        close();
-        view.tab = 'week'; view.day = d; view.monday = T.mondayOf(d); view.month = ymOf(d);
-        if (fid !== view.fieldId) { view.fieldId = fid; view.actAs = ''; await reload(); view.day = d; view.monday = T.mondayOf(d); view.month = ymOf(d); }
-        draw();
-        const row = app.querySelector(`[data-dday="${d}"]`); if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      }));
-    });
+      .map(g => Object.assign(g, { list: openTimesIn(g.state, days) }))
+      .filter(g => g.list.length);
+    if (!groups.length) return `<div class="ssOpens"><p class="ssMuted">Nothing is open this week${m ? ` on the fields ${esc(tname(m))} plays on` : ''}.</p></div>`;
+    const row = (g, o) => { const x = parse(o.date); return `<li><button class="ssOpenRow" data-opengo="${esc(g.id)}|${esc(o.date)}"><span class="ssUpDate"><small>${DAY_SHORT[x.getDay()]}</small><b>${x.getDate()}</b></span><span class="ssOpenWhen"><b>${esc(o.end !== o.start ? range(o.start, o.end) : T.fmtTime(o.start))}</b><small>${esc(g.name)}</small></span></button></li>`; };
+    return `<div class="ssOpens">${groups.map(g => `<h4>${esc(g.name)} <span>${g.list.length} open</span></h4><ul class="ssUp">${g.list.map(o => row(g, o)).join('')}</ul>`).join('')}</div>`;
+  }
+  async function goToOpen(fid, d) {
+    view.tab = 'week'; view.day = d; view.monday = T.mondayOf(d); view.month = ymOf(d);
+    if (fid !== view.fieldId) { view.fieldId = fid; view.actAs = ''; opensCache = null; view.opensOpen = false; await reload(); view.day = d; view.monday = T.mondayOf(d); view.month = ymOf(d); }
+    draw();
+    const r = app.querySelector(`[data-dday="${d}"]`); if (r) r.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
   function tabBtn(id, label, n) {
     return `<button role="tab" class="ssTab ${view.tab === id ? 'ssTabOn' : ''}" aria-selected="${view.tab === id}" data-tab="${id}"><svg class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id === 'week' ? 'field' : id]}</svg><span class="ssTabLabel">${label}${n ? ` <span class="ssBadge">${n}</span>` : ''}</span></button>`;
@@ -2045,7 +2053,8 @@
     on('[data-field]', async b => { view.fieldId = b.dataset.field; view.monday = null; view.actAs = ''; await reload(); });
     app.querySelectorAll('[data-fieldsel]').forEach(sel => sel.addEventListener('change', async () => { view.fieldId = sel.value; view.monday = null; view.actAs = ''; await reload(); }));
     on('[data-wkday]', b => { if (deskOn) { view.day = b.dataset.wkday; draw(); } else openWeekDay(b.dataset.wkday); });
-    on('[data-opens]', () => openOpens());
+    on('[data-opens]', () => toggleOpens());
+    on('[data-opengo]', b => { const [fid, d] = b.dataset.opengo.split('|'); goToOpen(fid, d); });
     on('[data-pstep]', b => {
       view.day = T.addDays(view.day, Number(b.dataset.pstep));
       if (wkModeNow() === 'month') view.month = ymOf(view.day); else view.monday = T.mondayOf(view.day);
