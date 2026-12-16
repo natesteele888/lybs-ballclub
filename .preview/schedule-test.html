@@ -6081,6 +6081,7 @@ window.TEAM_REGISTRY = {
     // panels"): the tabs and field picker down the left, the week or month
     // filling the middle, and the picked day's times on the right. The
     // phone layout below is untouched.
+    watchWidth();
     deskOn = slim && wideNow();
     app.classList.toggle('ssDesk', deskOn);
     // The Schedule screen fills the phone, so the tabs sit at the bottom.
@@ -6125,7 +6126,8 @@ window.TEAM_REGISTRY = {
   {
     const redraw = () => { if (who && st && app.querySelector('.ssMain') && wideNow() !== deskOn) draw(); };
     if (wideMq) { if (wideMq.addEventListener) wideMq.addEventListener('change', redraw); else if (wideMq.addListener) wideMq.addListener(redraw); }
-    if (window.ResizeObserver) new ResizeObserver(redraw).observe(app);
+    const ro = window.ResizeObserver ? new ResizeObserver(redraw) : null;
+    var watchWidth = () => { if (ro && app && app.__ssRo !== ro) { app.__ssRo = ro; try { ro.observe(app); } catch (e) {} } };
   }
   function wkModeNow() {
     if (!view.wkMode) { try { view.wkMode = localStorage.getItem('lybsScheduleWkMode') === 'month' ? 'month' : 'week'; } catch (e) { view.wkMode = 'week'; } }
