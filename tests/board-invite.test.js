@@ -1,6 +1,6 @@
 // Run: node tests/board-invite.test.js
 // Loads the real js/board-invite.js into a fake page and checks the coach
-// link from the Dashboard: a board member who opens it gets one question,
+// link from the Dashboard: an access admin who opens it gets one question,
 // and on yes the same coach invite the board can already write lands at
 // both invite paths; anyone else, a bad link or an unknown team writes
 // nothing; the hash is always cleared. Made-up emails and teams only.
@@ -27,7 +27,9 @@ function page(hash, { board = true, answer = true, updateFails = false } = {}) {
     boardMemberPath: uid => `boardMembers/${uid}`,
     invitePath: (k, t) => `invites/${k}/${t}`,
     inviteByTeamPath: (t, k) => `invitesByTeam/${t}/${k}`,
-    dbGet: async (p, token) => { assert.strictEqual(token, 'tok'); return p === 'boardMembers/u1' && board ? true : null; },
+    dbGet: async (p, token) => { assert.strictEqual(token, 'tok'); return null; },
+    // Only an access admin can add a coach (accessAdmins/, Dec 17).
+    isAccessAdmin: async (email, token) => { assert.strictEqual(token, 'tok'); assert.strictEqual(email, 'boardie@example.com'); return board; },
     dbUpdate: async (u, token) => { assert.strictEqual(token, 'tok'); if (updateFails) throw new Error('offline'); ctx.writes.push(JSON.parse(JSON.stringify(u))); },
     URLSearchParams,
     console: { log() {}, error() {} },
@@ -59,7 +61,7 @@ let n = 0; const t = async (name, f) => { await f(); n++; console.log('ok -', na
     assert.strictEqual(await c.run(), null);
     assert.ok(!c.cleared && !c.writes.length && !c.toasts.length);
   });
-  await t('a board member says yes: coach invite at both paths', async () => {
+  await t('an access admin says yes: coach invite at both paths', async () => {
     const c = page(link({ email: 'New.Coach@example.com', team: 'Majors Black (B)', division: 'Majors', sport: 'Baseball' }));
     assert.strictEqual(await c.run(), 'invited');
     assert.ok(c.cleared, 'hash cleared');
@@ -74,16 +76,16 @@ let n = 0; const t = async (name, f) => { await f(); n++; console.log('ok -', na
       assert.strictEqual(typeof v.createdAt, 'number');
     }
   });
-  await t('a board member says no: nothing written', async () => {
+  await t('an access admin says no: nothing written', async () => {
     const c = page(link({ email: 'x@example.com', team: 'Select' }), { answer: false });
     assert.strictEqual(await c.run(), 'cancelled');
     assert.ok(c.cleared && !c.writes.length);
   });
-  await t('not a board member: not asked, nothing written', async () => {
+  await t('a board member who isn\'t an access admin: not asked, nothing written', async () => {
     const c = page(link({ email: 'x@example.com', team: 'Select' }), { board: false });
     assert.strictEqual(await c.run(), 'not-board');
     assert.ok(c.cleared && !c.asked.length && !c.writes.length);
-    assert.match(c.toasts[0], /Only a Ballclub board member/);
+    assert.match(c.toasts[0], /Only a league access admin/);
   });
   await t('unknown team or bad email: nothing written', async () => {
     let c = page(link({ email: 'x@example.com', team: 'Owls', division: 'Minors' }));

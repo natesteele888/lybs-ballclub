@@ -36,10 +36,13 @@
   async function loadAccessList(teamId) {
     const access = await window.dbGet(window.accessPath(teamId));
     const uids = Object.keys(access || {});
-    const people = await Promise.all(uids.map(uid => window.dbGet(window.personPath(uid))));
+    // people/ (names and emails) is readable only by the person themselves
+    // and the access admins (database.rules.json), so a coach sees a role
+    // without a name for anyone who isn't them.
+    const people = await Promise.all(uids.map(uid => window.dbGet(window.personPath(uid)).catch(() => null)));
     return uids.map((uid, i) => ({
       uid, role: access[uid],
-      name: (people[i] && people[i].name) || 'Unknown',
+      name: (people[i] && people[i].name) || (access[uid] === 'coach' ? 'A coach' : 'A family member'),
       email: people[i] && people[i].email,
     }));
   }
@@ -55,13 +58,13 @@
       let pending = await loadPendingInvites(teamId);
       let inviting = false;
 
-      // database.rules.json only lets a non-board coach remove a 'parent'
-      // grant/invite -- removing another coach's requires a board member.
+      // database.rules.json only lets a coach remove a 'parent' grant/invite --
+      // removing a coach's takes an access admin (accessAdmins/).
       // The revoke/cancel button below only renders when the action would
       // actually be allowed, instead of rendering it for every row and
       // letting the write fail with a generic "couldn't save" toast that
       // doesn't explain why.
-      function canRemove(role) { return opts.isBoard || role === 'parent'; }
+      function canRemove(role) { return opts.isAdmin || role === 'parent'; }
 
       function personRowHtml(person) {
         return `

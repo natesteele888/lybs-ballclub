@@ -427,6 +427,11 @@
     const teams = await allTeams(token), ids = Object.keys(teams);
     await redeemInvites(user, ids, token);
     const [isBoard, ...roles] = await Promise.all([window.dbGet(window.boardMemberPath(user.uid), token).catch(() => null)].concat(ids.map(id => window.dbGet(window.accessPath(id, user.uid), token).catch(() => null))));
+    // Access admins (a short list of board emails) get one tile under More
+    // that opens access.html. Nobody else sees anything about access.
+    const isAdmin = window.isAccessAdmin ? await window.isAccessAdmin(user.email, token) : false;
+    // Name and email for the access page's lists (only access admins can read them).
+    if (user.email) window.dbPut(window.personPath(user.uid), { name: user.name || '', email: user.email }, token).catch(() => {});
     const coachOf = ids.filter((id, i) => roles[i] === 'coach'), famOf = familiesOn() ? ids.filter((id, i) => roles[i] === 'parent') : [];
     if (!familiesOn()) { keepCode(''); if (!isBoard && !coachOf.length) return coachesOnlyScreen(user); }
     const code = pendingCode();
@@ -445,7 +450,7 @@
       return codeAgainScreen(user, '');
     }
     const teamId = coachOf[0] || famOf[0] || '';
-    who = { teamId, isCoach: !!coachOf.length, isFamily: !coachOf.length && !!famOf.length, isBoard: !!isBoard, name: user.name || '', email: user.email || '', uid: user.uid, kind: 'account', teams: coachOf.concat(famOf) };
+    who = { teamId, isCoach: !!coachOf.length, isFamily: !coachOf.length && !!famOf.length, isBoard: !!isBoard, isAdmin: !!isAdmin, name: user.name || '', email: user.email || '', uid: user.uid, kind: 'account', teams: coachOf.concat(famOf) };
     start();
   }
   function codeAgainScreen(user, msg) {
@@ -1088,7 +1093,7 @@
     name: '<path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4"/>',
     code: '<path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v-3h2v-2h2l1.1-1.1A4 4 0 0 1 15 7z"/><circle cx="16" cy="10" r="1"/>',
     alerts: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 20a2 2 0 0 0 4 0"/>',
-    coaches: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M18 8v6M15 11h6"/>',
+    access: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     balerts: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 20a2 2 0 0 0 4 0"/><path d="M19 4l2-2M5 4L3 2"/>',
     cal: '<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM12 12v5M9.5 14.5h5"/>',
     off: '<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>',
@@ -1105,7 +1110,6 @@
     const team = coach ? (st.teams[m] || {}) : {};
     const pages = [
       who.isBoard && !familiesOn() && { id: 'use', title: 'Field use by week', sub: 'Each team’s times, six weeks out', html: () => usageHtml() || '<p class="ssMuted">No teams on this field yet.</p>' },
-      who.isBoard && { id: 'coaches', title: 'Add a coach', sub: 'Let a coach in by email', html: coachInviteHtml },
       who.isBoard && { id: 'export', title: 'GameChanger export', sub: 'Once the schedule is final', hot: true, html: exportHtml },
       coach && { id: 'name', title: team.nick ? 'Team name' : 'Name your team', sub: team.nick || 'Not named yet', hot: !team.nick, html: () => teamNameHtml(m) },
       coach && familiesOn() && { id: 'code', title: 'Team code', sub: teamCode || 'None yet', html: () => `<section class="ssCard">
@@ -1125,6 +1129,10 @@
         <button class="ssBtn ssWide" data-saveoff>Save</button>
       </section>` },
       coach && CFG().sheetUrl && { id: 'ways', title: 'Other ways in', sub: 'The league spreadsheet', html: () => `<section class="ssCard ssOther"><h2>Other ways to send in times</h2>${otherWaysHtml(CFG())}</section>` },
+      // Nathan, Dec 17: settings are just on and off switches; who has
+      // access, people's emails and permissions live on their own page,
+      // for the access admins only (enforced in database.rules.json too).
+      who.isAdmin && { id: 'access', title: 'Access', sub: 'Admins only', html: () => `<section class="ssCard"><h2>Access</h2><p class="ssMuted">Who can sign in, coaches, board members and admins are on their own page, for the league’s access admins only.</p><a class="ssBtn ssWide" href="access.html">Open the access page</a></section>` },
       { id: 'tour', title: 'How it works', sub: 'See the walk-through', html: () => `<section class="ssCard"><h2>How it works</h2><p class="ssMuted">A quick walk-through of the Schedule, Requests and More.</p><button class="ssBtn ssWide" data-tour-start>Show me</button></section>` },
       { id: 'look', title: 'Light or dark', sub: { light: 'Light', dark: 'Dark', auto: 'Match my phone' }[themePick()], html: () => `<section class="ssCard"><h2>Light or dark</h2><p class="ssMuted">Pick how this page looks on this phone.</p>
         <div class="ssLookBtns">${[['light', 'Light', SUN], ['dark', 'Dark', MOON], ['auto', 'Match my phone', MORE_ICONS.look ? `<svg class="ssThemeIcon" viewBox="0 0 24 24" aria-hidden="true">${MORE_ICONS.look}</svg>` : '']].map(([v, l, ic]) => `<button class="ssLookBtn ${themePick() === v ? 'ssLookOn' : ''}" data-theme-set="${v}" aria-pressed="${themePick() === v}">${ic}<span>${l}</span></button>`).join('')}</div></section>` },
@@ -1552,39 +1560,6 @@
     const first = back.querySelector('button:not([data-close]), input, select, textarea');
     if (first) first.focus();
   }
-  // The board lets a coach in: their email and team. They sign in here
-  // with that email (link or Google) and land on their team.
-  function coachInviteHtml() {
-    const teams = Object.assign({}, fieldTeams);
-    Object.keys(st.teams || {}).forEach(id => { if (!teams[id]) teams[id] = tname(id); });
-    const ids = Object.keys(teams).sort((a, b) => String(teams[a]).localeCompare(String(teams[b])));
-    if (!ids.length) return '<section class="ssCard"><h2>Add a coach</h2><p class="ssMuted">No teams on the fields yet. Add teams to a field first.</p></section>';
-    return `<section class="ssCard"><h2>Add a coach</h2>
-      <p class="ssMuted">Type the coach’s email and pick their team. When they sign in here with that email, by the emailed link or Google, they’re in. Nothing is sent to them, so tell them yourself.</p>
-      <label class="ssLabel" for="ssInvTeam">Team</label>
-      <select id="ssInvTeam" class="ssInput"><option value="">Pick a team</option>${ids.map(id => `<option value="${esc(id)}">${esc(teams[id])}</option>`).join('')}</select>
-      <label class="ssLabel" for="ssInvEmail">Coach’s email</label>
-      <input id="ssInvEmail" class="ssInput" type="email" autocomplete="off" inputmode="email" maxlength="120" placeholder="coach@example.com">
-      <button class="ssBtn ssWide" data-sendinvite>Add coach</button>
-      <h3 class="ssSubH">Waiting to sign in</h3>
-      <div data-invites data-teams="${esc(ids.join(' '))}"><p class="ssMuted ssSmall">Looking…</p></div></section>`;
-  }
-  async function loadInvites(box) {
-    const ids = (box.dataset.teams || '').split(' ').filter(Boolean);
-    const lists = await Promise.all(ids.map(id => window.dbGet(window.inviteByTeamPath(id)).catch(() => null)));
-    const rows = [];
-    lists.forEach((l, i) => Object.keys(l || {}).forEach(k => { const v = l[k]; if (v && v.role === 'coach') rows.push({ team: ids[i], key: k, email: v.email || k.replace(/,/g, '.'), at: v.createdAt || 0 }); }));
-    rows.sort((a, b) => b.at - a.at);
-    box.innerHTML = rows.length
-      ? `<ul class="ssInvList">${rows.map(r => `<li><span><b>${esc(r.email)}</b> · ${esc(fieldTeams[r.team] || tname(r.team))}</span><button class="ssLink" data-uninvite="${esc(r.team + '|' + r.key)}">Remove</button></li>`).join('')}</ul>`
-      : '<p class="ssMuted ssSmall">Nobody waiting. Coaches drop off this list once they sign in.</p>';
-    box.querySelectorAll('[data-uninvite]').forEach(b => b.addEventListener('click', () => busy(b, async () => {
-      const [team, key] = b.dataset.uninvite.split('|');
-      try { await window.dbUpdate({ [window.invitePath(key, team)]: null, [window.inviteByTeamPath(team, key)]: null }); }
-      catch (e) { window.showToast('That didn’t save.'); return; }
-      loadInvites(box);
-    })));
-  }
   function busy(btn, fn) {
     if (btn.disabled) return;
     const label = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…';
@@ -1884,20 +1859,6 @@
       await reload();
     }));
     on('[data-tour-start]', () => tourShow(0));
-    on('[data-sendinvite]', b => busy(b, async () => {
-      const team = (app.querySelector('#ssInvTeam') || {}).value || '';
-      const email = ((app.querySelector('#ssInvEmail') || {}).value || '').trim();
-      if (!team) { window.showToast('Pick the coach’s team.'); return; }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) { window.showToast('That email doesn’t look right.'); return; }
-      const key = emailKey(email);
-      const invite = { teamId: team, role: 'coach', email, invitedByName: who.name || who.email || '', createdAt: Date.now() };
-      try { await window.dbUpdate({ [window.invitePath(key, team)]: invite, [window.inviteByTeamPath(team, key)]: invite }); }
-      catch (e) { window.showToast('That didn’t save.'); return; }
-      window.showToast(`Added. When ${email} signs in here, they’re a coach of ${fieldTeams[team] || tname(team)}.`, 'info');
-      const em = app.querySelector('#ssInvEmail'); if (em) em.value = '';
-      const box = app.querySelector('[data-invites]'); if (box) loadInvites(box);
-    }));
-    { const box = app.querySelector('[data-invites]'); if (box) loadInvites(box); }
     on('[data-bmdrop]', b => { view.bmPick = (view.bmPick || []).filter(k => k !== b.dataset.bmdrop); draw(); });
     const bmTo = app.querySelector('#ssBmTo'); if (bmTo) bmTo.addEventListener('change', () => { const k = bmTo.value; if (k && !(view.bmPick || []).includes(k)) { view.bmPick = (view.bmPick || []).concat(k); draw(); } });
     const bmText = app.querySelector('#ssBmText'); if (bmText) bmText.addEventListener('input', () => { view.bmText = bmText.value; });

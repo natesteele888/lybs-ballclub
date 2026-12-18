@@ -367,7 +367,7 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/11.2.0/firebase-auth-compat.min.js"></script>
 <script defer src="js/util.js?v=199"></script>
 <script defer src="js/nav-history.js?v=194"></script>
-<script defer src="js/backend.js?v=210"></script>
+<script defer src="js/backend.js?v=211"></script>
 <script defer src="js/team-registry.js?v=195"></script>
 <script defer src="js/cloud-auth.js?v=209"></script>
 <script defer src="js/google-auth.js?v=210"></script>
@@ -414,7 +414,7 @@
 <script defer src="js/signup.js?v=194"></script>
 <script defer src="js/equipment.js?v=194"></script>
 <script defer src="js/signals.js?v=194"></script>
-<script defer src="js/team-access.js?v=196"></script>
+<script defer src="js/team-access.js?v=197"></script>
 <script defer src="js/coach-notes.js?v=194"></script>
 <script defer src="js/player-benchmarks.js?v=194"></script>
 <script defer src="js/practice-plan.js?v=195"></script>
@@ -437,7 +437,7 @@
 <script defer src="js/game-preview.js?v=208"></script>
 <script defer>
 (function () {
-  let TEAM_ID = null, ROLE = null, SESSION = null, IS_BOARD = false, MY_TEAMS = [];
+  let TEAM_ID = null, ROLE = null, SESSION = null, IS_BOARD = false, IS_ADMIN = false, MY_TEAMS = [];
   // A device can hold both a remembered gate-code session (auth.js's
   // tryResume) and a persisted Google session (access-control.js's
   // googleAuth.onReady) at once, and both resolve asynchronously with no
@@ -661,7 +661,7 @@
   }
   function visibleTabsFor(cat) {
     // Team Access is also the board's place to let families in.
-    return cat.tabs.filter(t => !HIDDEN_TABS.has(t) && (!COACH_ONLY_TABS.has(t) || canEdit() || (t === 'access' && IS_BOARD)) && (!BOARD_ONLY_TABS.has(t) || IS_BOARD) && (!NON_COACH_TABS.has(t) || !canEdit()) && (!FAMILY_OFF_TABS.has(t) || canEdit() || IS_BOARD));
+    return cat.tabs.filter(t => !HIDDEN_TABS.has(t) && (!COACH_ONLY_TABS.has(t) || canEdit() || (t === 'access' && IS_ADMIN)) && (!BOARD_ONLY_TABS.has(t) || IS_BOARD) && (!NON_COACH_TABS.has(t) || !canEdit()) && (!FAMILY_OFF_TABS.has(t) || canEdit() || IS_BOARD));
   }
   // A category with zero visible tabs for this role (Coaching, for a
   // non-coach) shouldn't show a pill at all -- not just skip its sub-row.
@@ -1341,7 +1341,7 @@
     }
     else if (name === 'signals') { const el = loadingEl('tab-signals'); window.Signals.ensureLoaded(TEAM_ID).then(() => window.Signals.render(el, TEAM_ID)); } // coach-only tab, see COACH_ONLY_TABS
     else if (name === 'situations') { const el = loadingEl('tab-situations'); window.Situations.ensureLoaded(IS_BOARD).then(() => window.Situations.render(el)); } // non-coach tab, see NON_COACH_TABS
-    else if (name === 'access') { const el = loadingEl('tab-access'); window.TeamAccess.render(el, TEAM_ID, { inviterName: SESSION.name, isBoard: IS_BOARD }); }
+    else if (name === 'access') { const el = loadingEl('tab-access'); window.TeamAccess.render(el, TEAM_ID, { inviterName: SESSION.name, isAdmin: IS_ADMIN }); }
     else if (name === 'calendar') window.FamilyCalendar.render(document.getElementById('tab-calendar'), TEAM_ID, MY_TEAMS.length ? MY_TEAMS.map(g => g.teamId) : null);
     else if (name === 'catalog') { const el = loadingEl('tab-catalog'); window.PracticeCatalog.ensureLoaded(IS_BOARD).then(() => window.PracticeCatalog.render(el, { teamId: TEAM_ID, canEdit: canEdit() })); }
     else if (name === 'archive') { const el = loadingEl('tab-archive'); window.Archive.ensureLoaded(IS_BOARD).then(() => window.Archive.render(el)); }
@@ -1366,6 +1366,13 @@
   // calendar and the Switch Team button's own visibility below.
   async function applyIdentity(teamId, role, identity, isBoard, allTeams) {
     TEAM_ID = teamId; ROLE = role; SESSION = identity; IS_BOARD = !!isBoard; MY_TEAMS = allTeams || [];
+    // Access admins (Nathan, Dec 17): only the short list of board emails in
+    // accessAdmins/ sees people's emails and changes access (the Access tab
+    // and access.html). A board member alone doesn't; database.rules.json
+    // holds the same line.
+    IS_ADMIN = false;
+    { const g = window.__activeAuthMode === 'google' && window.googleAuth && window.googleAuth.currentUser && window.googleAuth.currentUser();
+      if (g && g.email && window.isAccessAdmin) IS_ADMIN = await window.isAccessAdmin(g.email); }
     // Defensive: the gate-login path (auth.js) never shows the team
     // picker, so it doesn't know to hide it -- but it's conceivable for
     // a device with BOTH a lingering gate session and a multi-team
@@ -1440,7 +1447,7 @@
      same role (driving entry into the app) for their respective sign-in
      paths. -->
 <!-- board-invite.js: a coach link from the Dashboard, handled by access-control.js after a Google sign-in. -->
-<script defer src="js/board-invite.js?v=212"></script>
+<script defer src="js/board-invite.js?v=213"></script>
 <script defer src="js/access-control.js?v=215"></script>
 <!-- public-view.js wires up #publicViewLink/#publicViewBack -- needs
      TEAM_REGISTRY, LeagueInfo, Standings, and LeagueEvents to already

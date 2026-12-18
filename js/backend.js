@@ -127,6 +127,22 @@
   window.personPath = function (uid) {
     return `people/${uid}`;
   };
+  // Access admins (Nathan, Dec 17): the short list of board emails that can
+  // see people's emails and change who has access. Keyed like invites (dots
+  // to commas). Only an admin can add or remove one, never their own; the
+  // first one goes in from the Firebase console (access.html says how).
+  window.accessAdminPath = function (emailKey) {
+    return emailKey ? `accessAdmins/${emailKey}` : 'accessAdmins';
+  };
+  window.accessEmailKey = function (email) {
+    return String(email || '').trim().toLowerCase().replace(/\./g, ',');
+  };
+  // true only for a signed-in account whose email is on that list.
+  window.isAccessAdmin = async function (email, token) {
+    if (!email) return false;
+    try { return (await window.dbGet(window.accessAdminPath(window.accessEmailKey(email)), token)) === true; }
+    catch (e) { return false; }
+  };
   window.invitePath = function (emailKey, teamIdOrBoard) {
     return `invites/${emailKey}/${teamIdOrBoard}`;
   };

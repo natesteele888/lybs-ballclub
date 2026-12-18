@@ -12,13 +12,13 @@
                   &division=<division>&sport=<Baseball|Softball>
 
    After a Google sign-in, this file checks that the account opening the
-   link is a Ballclub board member (boardMembers/{uid}), matches the
+   link is a league access admin (accessAdmins/{emailKey}), matches the
    Dashboard team to a TEAM_REGISTRY team, asks once, and writes the same
    coach invite the board can already write (invites/{emailKey}/{teamId},
    mirrored at invitesByTeam/{teamId}/{emailKey}). The coach gets the team
    on their next Google sign-in, through access-control.js's
-   redeemInvites. No database rule changes: database.rules.json already
-   lets a board member write an invite of any role, and nobody else can.
+   redeemInvites. database.rules.json lets only an access admin write a
+   coach invite.
 
    The email only ever travels in the link's hash, which the browser never
    sends to a server, and the hash is cleared as soon as it is read.
@@ -97,11 +97,11 @@
         say(`${req.team} isn't a Ballclub team yet, so there's no team to add this coach to.`);
         return 'no-team';
       }
-      let isBoard = false;
-      try { isBoard = (await window.dbGet(window.boardMemberPath(user.uid), token)) === true; }
-      catch (e) { isBoard = false; }
-      if (!isBoard) {
-        say(`Only a Ballclub board member can add a coach, and ${user.email || 'this account'} isn't one.`);
+      // Only an access admin (accessAdmins/, Nathan Dec 17) can add a coach;
+      // a board member alone can't. database.rules.json holds the same line.
+      const isAdmin = window.isAccessAdmin ? await window.isAccessAdmin(user.email, token) : false;
+      if (!isAdmin) {
+        say(`Only a league access admin can add a coach, and ${user.email || 'this account'} isn't one.`);
         return 'not-board';
       }
       const name = teams[teamId].shortName || teams[teamId].name || teamId;
