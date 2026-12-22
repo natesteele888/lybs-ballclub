@@ -64,13 +64,13 @@
   let tourChecked = false, tourAt = -1;
   function tourSteps() {
     if (who && who.isBoard) return [
-      { tab: 'week', title: 'Welcome to the LYBS Practice Schedule', text: 'Every field’s practices and games in one place. Here’s the board’s side in four quick steps.' },
+      { tab: 'home', title: 'Welcome to the LYBS Practice Schedule', text: 'Every field’s practices and games in one place. Home shows what’s next and anything waiting on you. Here’s the board’s side in four quick steps.' },
       { tab: 'week', title: 'Schedule: each field’s week', text: 'Pick a field at the top to see every team’s times on it. Tap a time to book it for a team or change it. Switch to Month to see the whole month.' },
       { tab: 'chat', title: 'Requests: swaps and messages', text: 'When a coach books an open time, asks to change one or swaps with another coach, it shows here. You don’t need to OK anything. Use Message coaches to reach every team, a program, a division, a field’s teams or one team.' },
       { tab: 'more', title: 'More: the board’s tools', text: 'Turn on Board phone alerts here to hear about bookings and change requests. Field use by week, the GameChanger export and your settings are here too. Tap How it works to see this walk-through again.' }
     ];
     return [
-      { tab: 'week', title: 'Welcome to the LYBS Practice Schedule', text: 'Book your team’s practice times on your field. Here’s how it works in four quick steps.' },
+      { tab: 'home', title: 'Welcome to the LYBS Practice Schedule', text: 'Home shows the team you’re scheduling for, what’s next and anything waiting on you. Coach more than one team? Switch teams in the box at the top. Here’s how it works in four quick steps.' },
       { tab: 'week', title: 'Schedule: book a practice', text: 'This is your field’s week. Tap an Open + time to book it for your team. Use the arrows to change weeks, or Month to see the whole month.' },
       { tab: 'chat', title: 'Requests: swaps and notes', text: 'Ask another coach to swap a time, answer their asks and read notes from the league board. When the other coach says yes, the times move right away.' },
       { tab: 'more', title: 'More: your team’s settings', text: `Turn on Phone alerts and pick what buzzes your phone: swap asks, times that open up or get booked on your field. Set the nights you can’t coach${CFG().sheetUrl ? ', add your schedule to your phone’s calendar, or use the league spreadsheet' : ' and add your schedule to your phone’s calendar'}. Tap How it works to see this again.` }
@@ -87,7 +87,7 @@
     try { localStorage.setItem(tourKey(), String(Date.now())); } catch (e) {}
     tourAt = -1;
     const el = document.querySelector('.ssTour'); if (el) el.remove();
-    view.tab = 'week'; view.morePage = ''; draw(); window.scrollTo(0, 0);
+    view.tab = 'home'; view.morePage = ''; draw(); window.scrollTo(0, 0);
   }
   function tourShow(i) {
     const steps = tourSteps(), step = steps[i];
@@ -230,8 +230,8 @@
     if (!(ct.length > 1 || (who.isBoard && ct.length))) return '';
     const nm = id => (who.teamNames && who.teamNames[id]) || (st && st.teams[id] && st.teams[id].name) || id;
     const cur = who.isBoard && view.asBoard ? HAT_BOARD : who.teamId;
-    const optsH = ct.map(id => `<option value="${esc(id)}" ${cur === id ? 'selected' : ''}>Coach: ${esc(nm(id))}</option>`).join('')
-      + (who.isBoard ? `<option value="${HAT_BOARD}" ${cur === HAT_BOARD ? 'selected' : ''}>Board view: every team</option>` : '');
+    const optsH = ct.map(id => `<option value="${esc(id)}" ${cur === id ? 'selected' : ''}>${esc(nm(id))}</option>`).join('')
+      + (who.isBoard ? `<option value="${HAT_BOARD}" ${cur === HAT_BOARD ? 'selected' : ''}>Board view</option>` : '');
     return `<label class="ssFieldSel ssHatSel"><span class="ssSr">You’re using the schedule as</span><select data-hat aria-label="You’re using the schedule as">${optsH}</select></label>`;
   }
 
@@ -568,14 +568,18 @@
     try {
       fields = await A.loadFields();
       const live = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
-      if (!view.fieldId || !live.includes(view.fieldId)) {
+      // The fields the coach's team is on (Nathan, Dec 22: "as a coach
+      // ... only see the fields that are relevant to me"): the field
+      // dropdown lists these in coach view, every field in Board view.
+      view.teamFields = [];
+      if (who.teamId) {
+        const teamsOn = await Promise.all(live.map(id => window.dbGet(T.path.teams(id)).catch(() => null)));
+        view.teamFields = live.filter((id, i) => teamsOn[i] && teamsOn[i][who.teamId]);
+      }
+      const coachSide = who.teamId && !(who.isBoard && view.asBoard);
+      if (!view.fieldId || !live.includes(view.fieldId) || (coachSide && view.teamFields.length && !view.teamFields.includes(view.fieldId))) {
         // A coach opens on their own team's field.
-        let home = '';
-        if (who.teamId) {
-          const teamsOn = await Promise.all(live.map(id => window.dbGet(T.path.teams(id)).catch(() => null)));
-          home = live.find((id, i) => teamsOn[i] && teamsOn[i][who.teamId]) || '';
-        }
-        view.fieldId = home || live[0] || 'fitz-softball';
+        view.fieldId = (coachSide && view.teamFields[0]) || live[0] || 'fitz-softball';
       }
       await reload();
       refreshAlerts();
@@ -637,9 +641,12 @@
     // Coaches and the board see three tabs (Nathan, Dec 15): Schedule (the
     // field's week, with its Open + times), Requests and More. The team
     // page and events list come back when families are switched on.
+    // Home is back as the first tab (Nathan, Dec 22: "reinstating the
+    // ... team page or like the home page"): which team you're scheduling
+    // for, what's next and anything waiting on you.
     const slim = !familiesOn() && (!!m || who.isBoard);
-    if (slim && !['week', 'chat', 'more'].includes(view.tab)) view.tab = 'week';
-    const tabs = slim ? `${tabBtn('week', 'Schedule')}${tabBtn('chat', 'Requests', badge)}${tabBtn('more', 'More')}`
+    if (slim && !['home', 'week', 'chat', 'more'].includes(view.tab)) view.tab = 'home';
+    const tabs = slim ? `${tabBtn('home', 'Home')}${tabBtn('week', 'Schedule')}${tabBtn('chat', 'Requests', badge)}${tabBtn('more', 'More')}`
       : `${tabBtn('home', mt ? 'Team' : 'Home', m ? joins.length : 0)}${tabBtn('events', 'Events')}${tabBtn('week', 'Field')}${chatOn() ? tabBtn('chat', 'Requests', badge) : ''}${tabBtn('more', 'More')}`;
     const main = { home: homeHtml, events: eventsHtml, week: slim ? slimWeekHtml : weekHtml, chat: chatHtml, more: moreHtml }[view.tab] || homeHtml;
     // No team bar at the top (Nathan, Dec 9: he didn't like it stuck up
@@ -652,7 +659,16 @@
     // family with a team sees only that
     // team's field; the field chips are for the board and someone with
     // no team yet.
-    const extras = (live.length > 1 && (who.isBoard || !mt)) || who.isBoard || !!hatHtml();
+    // Field dropdown (Nathan, Dec 22): every field for the board, only
+    // the team's own fields for a coach. Team dropdown beside it for
+    // anyone with more than one team, or a board member who coaches.
+    const coachFields = !!m && !view.actAs;
+    const pick = coachFields ? live.filter(id => (view.teamFields || []).includes(id)) : (who.isBoard || !mt ? live : []);
+    if (coachFields && !pick.length && fields[view.fieldId]) pick.push(view.fieldId);
+    const fieldPick = pick.length > 1 ? `<label class="ssFieldSel"><span class="ssSr">Field</span><select data-fieldsel aria-label="Field">${pick.map(id => `<option value="${esc(id)}" ${id === view.fieldId ? 'selected' : ''}>${esc(fields[id].name)}</option>`).join('')}</select></label>`
+      : pick.length === 1 && slim ? `<div class="ssFieldSel ssFieldOne" title="Your team's field">${esc((fields[pick[0]] || {}).name || '')}</div>` : '';
+    const hat = hatHtml();
+    const extras = !!(fieldPick || hat);
     // The Schedule screen fills the phone, so the tabs sit at the bottom.
     app.classList.toggle('ssFill', slim && view.tab === 'week');
     // Brand strip with the knight helmet and the app's name (Nathan,
@@ -661,8 +677,7 @@
     app.innerHTML = `
       <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30"></span><b>LYBS Practice Schedule</b></div>
       <header class="ssTop ${extras ? '' : 'ssTopBare'}">
-        ${hatHtml()}
-        ${live.length > 1 && (who.isBoard || !mt) ? `<label class="ssFieldSel"><span class="ssSr">Field</span><select data-fieldsel aria-label="Field">${live.map(id => `<option value="${esc(id)}" ${id === view.fieldId ? 'selected' : ''}>${esc(fields[id].name)}</option>`).join('')}</select></label>` : ''}
+        ${hat || fieldPick ? `<div class="ssPicks ${hat && fieldPick ? 'ssPicks2' : ''}">${hat}${fieldPick}</div>` : ''}
         <nav class="ssTabs ssTabsTop" role="tablist">${tabs}</nav>
       </header>
       <main class="ssMain ssMain-${esc(view.tab)}">${main(m, toAnswer, toOk)}</main>
@@ -932,7 +947,7 @@
     if (past) return `<div class="ssRow ssRowPast"><div class="ssWhen">${esc(when)}</div><div class="ssWhat ssMuted">Open</div></div>`;
     const practiceOK = (b.kinds || []).includes('practice');
     if (!practiceOK) return `<div class="ssRow ssRowGameOnly"><div class="ssWhen">${esc(when)}</div><div class="ssWhat ssMuted">Kept for games</div></div>`;
-    if (!m && who.isBoard) return `<div class="ssRow ssRowOpen"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open</div><button class="ssBtn" data-book="${esc(key)}">Book for a team</button></div>`;
+    if (!m && who.isBoard) return `<div class="ssRow ssRowOpen"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open</div><button class="ssBtn" data-book="${esc(key)}">Book</button></div>`;
     if (!m) return `<div class="ssRow ssRowOpen"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open</div></div>`;
     const check = T.canBook(st, m, key, 'practice', today());
     if (!check.ok) return `<div class="ssRow ssRowOpen ssRowNo"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open <span class="ssMuted">· ${esc(shortWhy(check.why))}</span></div></div>`;
@@ -1018,18 +1033,32 @@
      The team's banner and crest, its name (the coach's, with the league's
      division under it), the roster, what's up next and anything waiting
      on the coach. The board without a team sees the field's. */
+  // This week's practices against the league's weekly limit, on the home page.
+  function weekCountHtml(m) {
+    const mo = T.mondayOf(today()), days = Array.from({ length: 7 }, (_, i) => { const x = parse(mo); x.setDate(x.getDate() + i); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; });
+    const n = T.flatSlots(st.slots).filter(x => x.kind === 'practice' && x.team === m && days.includes(x.date)).length;
+    const cap = Number(st.settings.practicesPerWeek) || 0;
+    const left = cap ? Math.max(0, cap - n) : 0;
+    return `<button class="ssWeekCount" data-tab="week"><b>${n}${cap ? ` of ${cap}` : ''}</b><span>practice${(cap || n) === 1 ? '' : 's'} booked this week${cap ? (left ? `. You can book ${left} more.` : '. That’s the weekly limit.') : '.'}</span><span class="ssChev" aria-hidden="true">›</span></button>`;
+  }
   function homeHtml(m, toAnswer, toOk) {
     const mt = myTeam(), t = today(), f = fields[view.fieldId] || {};
     const team = mt ? (st.teams[mt] || {}) : null;
     const up = eventsFor(mt).filter(x => x.date >= t);
     const next = up[0], later = up.slice(1, 4);
     const title = mt ? (team.nick || tname(mt)) : (f.name || 'Field schedule');
-    const sub = mt ? [team.nick ? team.division : '', f.name].filter(Boolean).join(' · ') : 'League board';
+    // Coaches only (families off): the team's fields, and the board's
+    // home names the field it's looking at.
+    const slimHome = !familiesOn();
+    const tf = slimHome && mt ? (view.teamFields || []).filter(id => fields[id]).map(id => fields[id].name) : [];
+    const sub = mt ? [team.nick ? team.division : '', tf.length ? tf.join(', ') : f.name].filter(Boolean).join(' · ') : 'League board';
     const firsts = roster.map(r => String(r.name).trim().split(/\s+/)[0]).filter(Boolean);
     const people = roster.length ? `<button class="ssPeople" data-roster><span class="ssFaces">${roster.slice(0, 4).map(r => `<i>${esc(r.number || String(r.name).trim()[0] || '?')}</i>`).join('')}</span>
         <span class="ssPeopleText"><b>${esc(firsts.slice(0, 2).join(', '))}${firsts.length > 2 ? ` and ${firsts.length - 2} other${firsts.length - 2 === 1 ? '' : 's'}` : ''}</b><span>View the roster</span></span><span class="ssChev" aria-hidden="true">›</span></button>`
       : (m && familiesOn() ? `<button class="ssPeople" data-roster><span class="ssFaces"><i>+</i></span><span class="ssPeopleText"><b>Invite your team</b><span>Share the team code</span></span><span class="ssChev" aria-hidden="true">›</span></button>` : '');
-    const chips = m ? `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Book a time</button>${familiesOn() ? '<button class="ssChipBtn" data-roster>Invite</button>' : ''}${feedOn() ? '<button class="ssChipBtn" data-chatgo="team">Post an update</button>' : ''}<button class="ssChipBtn" data-chatgo="coaches">Message coaches</button>`
+    const chips = slimHome ? (m ? `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Book a time</button><button class="ssChipBtn" data-chatgo="coaches">Requests</button><button class="ssChipBtn" data-gomore="alerts">Phone alerts</button>`
+        : `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Field calendar</button><button class="ssChipBtn" data-chatgo="coaches">Requests</button><button class="ssChipBtn" data-gomore="export">GameChanger export</button>`)
+      : m ? `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Book a time</button>${familiesOn() ? '<button class="ssChipBtn" data-roster>Invite</button>' : ''}${feedOn() ? '<button class="ssChipBtn" data-chatgo="team">Post an update</button>' : ''}<button class="ssChipBtn" data-chatgo="coaches">Message coaches</button>`
       : mt ? `<button class="ssChipBtn ssChipBtnOn" data-ics>Add to my calendar</button>${feedOn() ? '<button class="ssChipBtn" data-chatgo="team">Team updates</button>' : ''}<button class="ssChipBtn" data-tab="week">Field</button>`
       : `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Field</button><button class="ssChipBtn" data-chatgo="coaches">Requests</button>${who.isBoard ? '<button class="ssChipBtn" data-gomore="export">GameChanger export</button>' : ''}`;
     const post = mt && feedOn() ? Object.keys(posts || {}).map(id => posts[id]).filter(p => p && p.ok && (p.text || p.photo)).sort((a, b) => (b.ok || b.at || 0) - (a.ok || a.at || 0))[0] : null;
@@ -1047,14 +1076,15 @@
         <div class="ssCrestRing"><img src="assets/images/lybs-icon.png" alt="LYBS"></div>
         <h1 class="ssTeamName">${esc(title)}</h1>
         <p class="ssTeamSub">${esc(sub)}${sub ? ' · ' : ''}<span class="ssLiveDot" title="Changes show up here as they happen">Live</span></p>
-        <div class="ssHeroBtns"><button class="ssPill" data-tab="events">Schedule</button>${mt && familiesOn() ? '<button class="ssPill ssPillOn" data-roster>View roster</button>' : '<button class="ssPill ssPillOn" data-tab="week">Field</button>'}</div>
+        ${slimHome ? (m ? `<p class="ssHeroNote">You’re scheduling for this team${coachTeams().length > 1 ? '. Switch teams in the box at the top' : ''}.</p>` : '') : `<div class="ssHeroBtns"><button class="ssPill" data-tab="events">Schedule</button>${mt && familiesOn() ? '<button class="ssPill ssPillOn" data-roster>View roster</button>' : '<button class="ssPill ssPillOn" data-tab="week">Field</button>'}</div>`}
         ${people}
       </section>
       <div class="ssChipRow">${chips}</div>
       ${m ? joinsHtml() : ''}
       ${toAnswer.length ? `<button class="ssAlert" data-chatgo="coaches">${esc(tname(toAnswer[0][1].from))} asked for one of your times. Tap to answer.</button>` : ''}
       ${toOk.length ? `<button class="ssAlert" data-chatgo="coaches">${toOk.length} change request${toOk.length === 1 ? '' : 's'} waiting for your OK. Tap to see.</button>` : ''}
-      <div class="ssSecHead"><h2>Up next</h2><button class="ssLink" data-tab="events">See all</button></div>
+      ${slimHome && m ? weekCountHtml(m) : ''}
+      <div class="ssSecHead"><h2>Up next${slimHome && !mt && f.name ? ` at ${esc(f.name)}` : ''}</h2><button class="ssLink" data-tab="${slimHome ? 'week' : 'events'}">${slimHome ? 'See the calendar' : 'See all'}</button></div>
       ${nextCard}
       ${later.length ? `<div class="ssEvList ssLater">${later.map(x => evRow(x, mt, t)).join('')}</div>` : ''}
       ${post ? `<div class="ssSecHead"><h2>On the team feed</h2><button class="ssLink" data-chatgo="team">See the feed</button></div>
@@ -1996,7 +2026,7 @@
       const v = hat.value; keepHat(v);
       if (v === HAT_BOARD) { view.asBoard = true; }
       else { view.asBoard = false; if (v !== who.teamId) { who.teamId = v; view.fieldId = ''; } }
-      view.actAs = ''; view.morePage = ''; view.monday = null; view.tab = 'week';
+      view.actAs = ''; view.morePage = ''; view.monday = null;
       await start();
     });
   }

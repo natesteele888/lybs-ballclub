@@ -737,3 +737,22 @@ button.ssMoCell:active { background: var(--bg); }
 .ssWkSwap { border-style: solid; }
 /* Coach of two teams, or a board member who coaches: which hat */
 .ssHatSel select { font-size: 15px; }
+
+/* Team and field dropdowns side by side in the header (Nathan, Dec 22:
+   "the drop down toggle, just like ... the fields"). */
+.ssPicks { display: flex; gap: 8px; max-width: 1100px; margin: 0 auto 8px; }
+.ssPicks .ssFieldSel { flex: 1 1 0; min-width: 0; margin: 0; }
+.ssPicks .ssFieldSel select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.ssPicks2 .ssFieldSel select { font-size: 15px; padding-left: 12px; padding-right: 32px; }
+.ssPicks2 .ssFieldSel::after { right: 13px; }
+.ssFieldOne { font-weight: 600; font-size: 15px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ssFieldOne::after { display: none; }
+@container ss (max-width: 360px) {
+  .ssPicks2 .ssFieldSel select, .ssPicks2 .ssFieldOne { font-size: 14px; padding: 9px 26px 9px 10px; }
+  .ssPicks2 .ssFieldSel::after { right: 10px; width: 7px; height: 7px; }
+}
+/* Home page, coaches-only. */
+.ssHeroNote { color: var(--muted); font-size: .9rem; margin: -6px 0 12px; }
+.ssWeekCount { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 4px 0 14px; cursor: pointer; color: var(--text); font: inherit; }
+.ssWeekCount b { font-size: 1.35rem; font-weight: 800; color: var(--accent); flex: none; }
+.ssWeekCount span:not(.ssChev) { flex: 1; font-size: .95rem; }
