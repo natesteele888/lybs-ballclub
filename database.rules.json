@@ -439,6 +439,15 @@
           "at": {
             ".validate": "newData.isNumber()"
           },
+          "f": {
+            "me": { ".validate": "newData.isBoolean()" },
+            "book": { ".validate": "newData.isBoolean()" },
+            "open": { ".validate": "newData.isBoolean()" },
+            "offer": { ".validate": "newData.isBoolean()" },
+            "swap": { ".validate": "newData.isBoolean()" },
+            "change": { ".validate": "newData.isBoolean()" },
+            "$other": { ".validate": false }
+          },
           "$other": {
             ".validate": false
           }
@@ -908,6 +917,9 @@
               "req": {
                 ".validate": "newData.isString() && newData.val().length <= 40"
               },
+              "swap": {
+                ".validate": "newData.isBoolean() && newData.val() == true && newData.parent().child('kind').val() == 'practice'"
+              },
               "$other": {
                 ".validate": false
               }
@@ -1042,6 +1054,9 @@
             },
             "team": {
               ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "k": {
+              ".validate": "newData.isString() && newData.val().matches(/^(book|open|offer|swap|change)$/)"
             },
             "at": {
               ".validate": "newData.isNumber()"

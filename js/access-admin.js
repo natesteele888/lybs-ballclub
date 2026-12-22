@@ -9,7 +9,13 @@
      - Coaches: add a coach by email to a team, see each team's coaches,
        remove one (access/{teamId}/{uid}, invites/, invitesByTeam/).
      - Board members: add by email, remove (boardMembers/{uid},
-       invites/{emailKey}/board).
+       invites/{emailKey}/board). Nearly every board member coaches too
+       (Nathan, Dec 22), so each board member's row shows the teams they
+       coach and has "Coach of a team" to add one, and each coach's row
+       says Board or has "Add to the board". Both go through the same
+       invites as adding by email: the role starts the next time that
+       person opens the schedule, signed in with that email. The rules
+       let a person write only the role an invite names for them.
      - Access admins: the short list that can open this page
        (accessAdmins/{emailKey}). An admin can add or remove others,
        never their own row, so nobody locks themselves out by a tap.
@@ -112,16 +118,34 @@
   function draw() {
     const d = data, myKey = key(me.email);
     const teamOpts = d.ids.map(id => `<option value="${esc(id)}">${esc(d.teams[id])}</option>`).join('');
+    const boardPend = Object.keys(d.boardInv);
+    const boardSet = new Set(d.board);
+    // The teams a person coaches, and the ones they will once they sign in.
+    const coaching = u => d.ids.filter(id => (d.access[id] || {})[u] === 'coach');
+    const coachingSoon = email => { const k = email ? key(email) : ''; return k ? d.ids.filter(id => ((d.inv[id] || {})[k] || {}).role === 'coach') : []; };
+    const boardSoon = email => !!(email && d.boardInv[key(email)]);
+    const boardRow = u => {
+      const p = person(u), now = coaching(u), soon = coachingSoon(p.email).filter(id => !now.includes(id));
+      const teamsLine = now.map(id => esc(d.teams[id])).concat(soon.map(id => `${esc(d.teams[id])} (once they sign in)`)).join(', ');
+      return `<li class="acRow"><div class="acWho">${who(u)}<div class="ssMuted ssSmall">${teamsLine ? `Coach: ${teamsLine}` : 'Not coaching a team here'}</div></div>
+        <div class="acActs"><button class="ssLink" data-rm-board="${esc(u)}">Remove</button></div>
+        ${p.email ? `<div class="acCoachAdd"><label class="ssSr" for="acB-${esc(u)}">Coach of a team</label><select id="acB-${esc(u)}" class="ssInput" data-board-team="${esc(u)}"><option value="">Coach of a team…</option>${d.ids.filter(id => !now.includes(id) && !soon.includes(id)).map(id => `<option value="${esc(id)}">${esc(d.teams[id])}</option>`).join('')}</select><button class="ssBtn ssBtnGhost" data-board-coach="${esc(u)}">Add</button></div>` : '<div class="ssMuted ssSmall">No email on file yet, so add their team under Coaches with their email.</div>'}
+      </li>`;
+    };
     const teamBlocks = d.ids.map(id => {
       const rows = Object.keys(d.access[id]).sort((a, b) => String(d.access[id][a]).localeCompare(String(d.access[id][b])));
       const pend = Object.keys(d.inv[id]);
       if (!rows.length && !pend.length) return '';
       return `<h3 class="ssSubH">${esc(d.teams[id])}</h3><ul class="acList">
-        ${rows.map(u => `<li><div>${who(u)}<div class="ssMuted ssSmall">${d.access[id][u] === 'coach' ? 'Coach' : 'Family'}</div></div><button class="ssLink" data-rm-access="${esc(id + '|' + u)}">Remove</button></li>`).join('')}
+        ${rows.map(u => {
+          const coach = d.access[id][u] === 'coach', em = person(u).email, onBoard = boardSet.has(u), soon = !onBoard && boardSoon(em);
+          const tag = coach ? (onBoard ? 'Coach · Board member' : soon ? 'Coach · Board member once they sign in' : 'Coach') : 'Family';
+          const add = coach && !onBoard && !soon && em ? `<button class="ssLink" data-coach-board="${esc(u)}">Add to the board</button>` : '';
+          return `<li><div>${who(u)}<div class="ssMuted ssSmall">${tag}</div></div><div class="acActs">${add}<button class="ssLink" data-rm-access="${esc(id + '|' + u)}">Remove</button></div></li>`;
+        }).join('')}
         ${pend.map(k => `<li><div><b>${esc((d.inv[id][k] || {}).email || unkey(k))}</b><div class="ssMuted ssSmall">${(d.inv[id][k] || {}).role === 'coach' ? 'Coach' : 'Family'}, hasn’t signed in yet</div></div><button class="ssLink" data-rm-inv="${esc(id + '|' + k)}">Remove</button></li>`).join('')}
       </ul>`;
     }).join('');
-    const boardPend = Object.keys(d.boardInv);
     app.innerHTML = `<main class="acMain">
       <div class="acTop"><a class="ssLink" href="schedule.html">‹ Schedule</a><span class="ssMuted ssSmall">${esc(me.email)}</span></div>
       <h1 class="ssPageH">Access</h1>
@@ -138,12 +162,14 @@
       </section>
 
       <section class="ssCard"><h2>Board members</h2>
-        <p class="ssMuted">Board members run the schedule. They can’t see this page or change anyone’s access.</p>
+        <p class="ssMuted">Board members run the schedule. They can’t see this page or change anyone’s access. A board member who coaches gets a team too, and picks Coach or Board view at the top of the schedule.</p>
         <label class="ssLabel" for="acBoard">Board member’s email</label>
         <input id="acBoard" class="ssInput" type="email" autocomplete="off" inputmode="email" maxlength="120" placeholder="name@example.com">
+        <label class="ssLabel" for="acBoardTeam">Also coaches <span class="ssMuted">(optional)</span></label>
+        <select id="acBoardTeam" class="ssInput"><option value="">No team</option>${teamOpts}</select>
         <button class="ssBtn ssWide" data-add-board>Add board member</button>
         <ul class="acList">
-          ${d.board.map(u => `<li><div>${who(u)}</div><button class="ssLink" data-rm-board="${esc(u)}">Remove</button></li>`).join('')}
+          ${d.board.map(boardRow).join('')}
           ${boardPend.map(k => `<li><div><b>${esc((d.boardInv[k] || {}).email || unkey(k))}</b><div class="ssMuted ssSmall">Hasn’t signed in yet</div></div><button class="ssLink" data-rm-inv="${esc('board|' + k)}">Remove</button></li>`).join('')}
         </ul>
         ${!d.board.length && !boardPend.length ? '<p class="ssMuted ssSmall">No board members yet.</p>' : ''}
@@ -185,11 +211,31 @@
       await load();
     }));
     on('[data-add-board]', b => busy(b, async () => {
-      const email = val('acBoard');
+      const email = val('acBoard'), team = val('acBoardTeam');
       if (!EMAIL_OK(email)) return window.showToast('That email doesn’t look right.');
-      if (!(await ask(`Make ${email} a board member? They can run the schedule, but not change anyone’s access.`))) return;
+      const also = team ? ` and a coach of ${d.teams[team] || team}` : '';
+      if (!(await ask(`Make ${email} a board member${also}? They can run the schedule, but not change anyone’s access.`))) return;
       await invite('board', email, 'board');
-      window.showToast(`Added. ${email} is on the board once they sign in.`, 'info');
+      if (team) await invite(team, email, 'coach');
+      window.showToast(`Added. ${email} is on the board${also} once they sign in.`, 'info');
+      await load();
+    }));
+    // A board member who coaches: give them a team.
+    on('[data-board-coach]', b => busy(b, async () => {
+      const uid = b.dataset.boardCoach, p = person(uid), sel = app.querySelector(`[data-board-team="${uid}"]`), team = sel ? sel.value : '';
+      if (!team) return window.showToast('Pick their team.');
+      if (!EMAIL_OK(p.email)) return window.showToast('There’s no email on file for them.');
+      await invite(team, p.email, 'coach');
+      window.showToast(`Added. ${p.name || p.email} coaches ${d.teams[team] || team} the next time they open the schedule.`, 'info');
+      await load();
+    }));
+    // A coach who's on the board too.
+    on('[data-coach-board]', b => busy(b, async () => {
+      const uid = b.dataset.coachBoard, p = person(uid);
+      if (!EMAIL_OK(p.email)) return window.showToast('There’s no email on file for them.');
+      if (!(await ask(`Add ${p.name || p.email} to the board? They can run the schedule, but not change anyone’s access.`))) return;
+      await invite('board', p.email, 'board');
+      window.showToast(`Added. ${p.name || p.email} is on the board the next time they open the schedule.`, 'info');
       await load();
     }));
     on('[data-add-admin]', b => busy(b, async () => {

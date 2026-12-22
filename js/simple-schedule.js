@@ -73,7 +73,7 @@
       { tab: 'week', title: 'Welcome to the LYBS Practice Schedule', text: 'Book your team’s practice times on your field. Here’s how it works in four quick steps.' },
       { tab: 'week', title: 'Schedule: book a practice', text: 'This is your field’s week. Tap an Open + time to book it for your team. Use the arrows to change weeks, or Month to see the whole month.' },
       { tab: 'chat', title: 'Requests: swaps and notes', text: 'Ask another coach to swap a time, answer their asks and read notes from the league board. When the other coach says yes, the times move right away.' },
-      { tab: 'more', title: 'More: your team’s settings', text: `Set the nights you can’t coach${CFG().sheetUrl ? ', add your schedule to your phone’s calendar, or use the league spreadsheet' : ' and add your schedule to your phone’s calendar'}. Tap How it works to see this again.` }
+      { tab: 'more', title: 'More: your team’s settings', text: `Turn on Phone alerts and pick what buzzes your phone: swap asks, times that open up or get booked on your field. Set the nights you can’t coach${CFG().sheetUrl ? ', add your schedule to your phone’s calendar, or use the league spreadsheet' : ' and add your schedule to your phone’s calendar'}. Tap How it works to see this again.` }
     ];
   }
   function tourKey() { return TOUR_KEY + (who && who.isBoard ? 'Board' : 'Coach'); }
@@ -212,9 +212,28 @@
   const tname = id => (st && st.teams[id] && st.teams[id].name) || id || 'Unknown team';
   const opts = () => ({ name: who.name || '', isBoard: who.isBoard, teamId: who.teamId });
   // The team this person books for: their own, or the one the board picked.
-  const me = () => (who.isBoard && view.actAs && st.teams[view.actAs]) ? view.actAs : (who.isCoach && st && st.teams[who.teamId] ? who.teamId : '');
+  // A board member who also coaches (Nathan, Dec 22: "Nearly all board
+  // members are also coaches") picks Board view at the top to run every
+  // team's times; otherwise they book as their own team.
+  const me = () => (who.isBoard && view.actAs && st.teams[view.actAs]) ? view.actAs : (who.isCoach && !(who.isBoard && view.asBoard) && st && st.teams[who.teamId] ? who.teamId : '');
   // The team whose times are highlighted: the coach's, or a player's or family's.
   const myTeam = () => me() || (who.isFamily && st && st.teams[who.teamId] ? who.teamId : '');
+  // Which hat a board member who coaches, or a coach of two teams, last
+  // wore on this phone: a team id, or HAT_BOARD for Board view.
+  const HAT_KEY = 'lybsScheduleHat', HAT_BOARD = '_board';
+  const savedHat = () => { try { return localStorage.getItem(HAT_KEY) || ''; } catch (e) { return ''; } };
+  const keepHat = v => { try { if (v) localStorage.setItem(HAT_KEY, v); else localStorage.removeItem(HAT_KEY); } catch (e) {} };
+  const coachTeams = () => (who && who.coachTeams) || (who && who.isCoach && who.teamId ? [who.teamId] : []);
+  // The picker at the top, only for someone with more than one hat.
+  function hatHtml() {
+    const ct = coachTeams();
+    if (!(ct.length > 1 || (who.isBoard && ct.length))) return '';
+    const nm = id => (who.teamNames && who.teamNames[id]) || (st && st.teams[id] && st.teams[id].name) || id;
+    const cur = who.isBoard && view.asBoard ? HAT_BOARD : who.teamId;
+    const optsH = ct.map(id => `<option value="${esc(id)}" ${cur === id ? 'selected' : ''}>Coach: ${esc(nm(id))}</option>`).join('')
+      + (who.isBoard ? `<option value="${HAT_BOARD}" ${cur === HAT_BOARD ? 'selected' : ''}>Board view: every team</option>` : '');
+    return `<label class="ssFieldSel ssHatSel"><span class="ssSr">You’re using the schedule as</span><select data-hat aria-label="You’re using the schedule as">${optsH}</select></label>`;
+  }
 
   /* ---------- Sign in ----------
      Players and families join the way SportsYou does it: the coach hands
@@ -449,8 +468,10 @@
       if (i >= 0) return reqs[i].st === 'pending' ? waitScreen(user, ids[i], teams[ids[i]], reqs[i]) : declinedScreen(user, teams[ids[i]], reqs[i]);
       return codeAgainScreen(user, '');
     }
-    const teamId = coachOf[0] || famOf[0] || '';
-    who = { teamId, isCoach: !!coachOf.length, isFamily: !coachOf.length && !!famOf.length, isBoard: !!isBoard, isAdmin: !!isAdmin, name: user.name || '', email: user.email || '', uid: user.uid, kind: 'account', teams: coachOf.concat(famOf) };
+    const pick = savedHat();
+    const teamId = (pick && coachOf.includes(pick) && pick) || coachOf[0] || famOf[0] || '';
+    who = { teamId, isCoach: !!coachOf.length, isFamily: !coachOf.length && !!famOf.length, isBoard: !!isBoard, isAdmin: !!isAdmin, name: user.name || '', email: user.email || '', uid: user.uid, kind: 'account', teams: coachOf.concat(famOf), coachTeams: coachOf, teamNames: teams };
+    view.asBoard = !!isBoard && (!coachOf.length || pick === HAT_BOARD);
     start();
   }
   function codeAgainScreen(user, msg) {
@@ -537,7 +558,7 @@
     if (who && who.kind !== 'coach' && window.googleAuth) window.googleAuth.signOut();
     else if (!who && window.googleAuth) { try { window.googleAuth.signOut(); } catch (e) {} }
     if (window.signOutOfGate) window.signOutOfGate();
-    who = null; st = null; tourChecked = false; view = { tab: 'home', monday: null, fieldId: '', actAs: '' };
+    who = null; st = null; tourChecked = false; alertsRefreshed = false; view = { tab: 'home', monday: null, fieldId: '', actAs: '' };
     signInScreen();
   }
 
@@ -557,10 +578,20 @@
         view.fieldId = home || live[0] || 'fitz-softball';
       }
       await reload();
+      refreshAlerts();
     } catch (e) {
       app.innerHTML = `<div class="ssLoading">Couldn’t load the schedule. <button class="ssBtn" data-retry>Try again</button></div>`;
       app.querySelector('[data-retry]').addEventListener('click', start);
     }
+  }
+  // Keeps this phone's alert address current (js/schedule-alerts.js), once a visit.
+  let alertsRefreshed = false;
+  function refreshAlerts() {
+    const SA = window.ScheduleAlerts;
+    if (alertsRefreshed || !SA || !SA.refresh || !who) return;
+    alertsRefreshed = true;
+    const ct = coachTeams();
+    SA.refresh(team => team === A.LEAGUE_INBOX ? (who.isBoard ? 'coach' : '') : ct.includes(team) ? 'coach' : (who.teams || []).includes(team) ? 'family' : '').catch(() => {});
   }
   async function reload() {
     st = await A.loadField(view.fieldId);
@@ -621,7 +652,7 @@
     // family with a team sees only that
     // team's field; the field chips are for the board and someone with
     // no team yet.
-    const extras = (live.length > 1 && (who.isBoard || !mt)) || who.isBoard;
+    const extras = (live.length > 1 && (who.isBoard || !mt)) || who.isBoard || !!hatHtml();
     // The Schedule screen fills the phone, so the tabs sit at the bottom.
     app.classList.toggle('ssFill', slim && view.tab === 'week');
     // Brand strip with the knight helmet and the app's name (Nathan,
@@ -630,6 +661,7 @@
     app.innerHTML = `
       <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30"></span><b>LYBS Practice Schedule</b></div>
       <header class="ssTop ${extras ? '' : 'ssTopBare'}">
+        ${hatHtml()}
         ${live.length > 1 && (who.isBoard || !mt) ? `<label class="ssFieldSel"><span class="ssSr">Field</span><select data-fieldsel aria-label="Field">${live.map(id => `<option value="${esc(id)}" ${id === view.fieldId ? 'selected' : ''}>${esc(fields[id].name)}</option>`).join('')}</select></label>` : ''}
         <nav class="ssTabs ssTabsTop" role="tablist">${tabs}</nav>
       </header>
@@ -717,16 +749,18 @@
       const x = parse(d), p = dayParts(d), past = d < t, inSeason = d >= s.seasonStart && d <= s.seasonEnd;
       const list = T.flatSlots({ [d]: st.slots[d] || {} }).filter(e => !m || T.involves(e, m)).sort((a, b) => a.time.localeCompare(b.time));
       const open = inSeason && !past && !p.closed ? p.blocks.filter(b => (b.kinds || []).includes('practice') && !T.slotAt(st.slots, `${d}/${b.start}`)).length : 0;
+      // Other teams' practices up for swap that day: a coach can open the day and ask.
+      const swaps = m && !past ? T.flatSlots({ [d]: st.slots[d] || {} }).filter(e => e.swap && e.kind === 'practice' && e.team !== m && !e.locked).length : 0;
       const chips = list.map(e => {
         const game = e.kind === 'game', opp = e.oppTeam ? short(e.oppTeam) : (e.opp || 'TBD');
-        const text = game ? (m ? `Game ${e.team === m ? 'vs' : '@'} ${e.team === m ? opp : short(e.team)}` : `${short(e.team)} v ${opp}`) : (m ? 'Practice' : short(e.team));
+        const text = game ? (m ? `Game ${e.team === m ? 'vs' : '@'} ${e.team === m ? opp : short(e.team)}` : `${short(e.team)} v ${opp}`) : (m ? (e.swap ? 'Practice · swap?' : 'Practice') : short(e.team));
         const act = m ? `data-ev="${esc(e.key)}"` : (game ? `data-ev="${esc(e.key)}"` : (past ? `data-ev="${esc(e.key)}"` : `data-mine="${esc(e.key)}"`));
         return `<button class="ssWkChip ${game ? 'ssWkGame' : (m ? 'ssWkMine' : 'ssWkPrac')}" ${act}><b>${esc(T.shortTime(e.time))}</b> ${esc(text)}</button>`;
       }).join('');
       const tail = p.closed && inSeason ? `<span class="ssWkNote">${esc(p.closed)}</span>`
         : !inSeason ? (list.length ? '' : '<span class="ssWkNote">No field time</span>')
-        : open ? `<button class="ssWkOpen" data-wkday="${d}">Open + ${open}</button>`
-        : (!list.length && !past && p.blocks.length ? '<span class="ssWkNote">Full</span>' : '');
+        : (open ? `<button class="ssWkOpen" data-wkday="${d}">Open + ${open}</button>` : '') + (swaps ? `<button class="ssWkOpen ssWkSwap" data-wkday="${d}" aria-label="${swaps} up for swap">Swap ${swaps}</button>` : '')
+          || (!list.length && !past && p.blocks.length ? '<span class="ssWkNote">Full</span>' : '');
       const tap = inSeason && (p.blocks.length || list.length);
       return `<div class="ssWkRow ${d === t ? 'ssWkToday' : ''} ${past ? 'ssWkPast' : ''} ${!list.length && (!inSeason || !p.blocks.length || p.closed) ? 'ssWkDim' : ''}">
         <${tap ? `button data-wkday="${d}"` : 'div'} class="ssWkDay" aria-label="${esc(dayLong(d))}"><span>${DAY_SHORT[x.getDay()]}</span><b>${x.getDate()}</b></${tap ? 'button' : 'div'}>
@@ -885,12 +919,13 @@
       const color = teamColor(slot.team);
       const what = slot.kind === 'game' ? (isMine ? T.gameLabel(st, slot, mt) : `Game: ${tname(slot.team)} vs ${T.oppName(st, slot) || 'TBD'}`) : 'Practice';
       const who2 = slot.kind === 'game' ? '' : tname(slot.team);
-      if (m && !isMine) return `<div class="ssRow ssRowTaken"><div class="ssWhen">${esc(when)}</div><div class="ssWhat"><b>${slot.kind === 'game' ? 'Game' : 'Booked'}</b></div>${!past && slot.kind === 'practice' && !slot.locked ? `<button class="ssBtn ssBtnGhost" data-ask="${esc(key)}">Request a change</button>` : ''}</div>`;
+      const up = slot.swap && slot.kind === 'practice' && !past;
+      if (m && !isMine) return `<div class="ssRow ssRowTaken ${up ? 'ssRowSwap' : ''}"><div class="ssWhen">${esc(when)}</div><div class="ssWhat"><b>${slot.kind === 'game' ? 'Game' : 'Booked'}</b>${up ? ' <span class="ssSwapTag">Up for swap</span>' : ''}</div>${!past && slot.kind === 'practice' && !slot.locked ? `<button class="ssBtn ${up ? '' : 'ssBtnGhost'}" data-ask="${esc(key)}">${up ? 'Ask to swap' : 'Request a change'}</button>` : ''}</div>`;
       let btn = '';
       if (isMine) btn = `<button class="ssBtn ssBtnGhost" data-ev="${esc(key)}">Open</button>`;
       else if (!past && m && !isMine && slot.kind === 'practice' && !slot.locked) btn = `<button class="ssBtn ssBtnGhost" data-ask="${esc(key)}">Ask</button>`;
       else if (!past && who.isBoard && !m) btn = `<button class="ssBtn ssBtnGhost" data-mine="${esc(key)}">Change</button>`;
-      return `<div class="ssRow ${isMine ? 'ssRowMine' : 'ssRowTaken'}" style="--team:${esc(color)}"><div class="ssWhen">${esc(when)}</div><div class="ssWhat"><b>${esc(isMine && slot.kind === 'practice' ? `${m ? 'Your' : tname(mt)} practice` : (who2 || what))}</b>${who2 && !(isMine && slot.kind === 'practice') ? ` <span class="ssMuted">${esc(what)}</span>` : ''}${slot.note && isMine ? ` <span class="ssMuted">· ${esc(slot.note)}</span>` : ''}${slot.locked ? ' <span class="ssMuted">· league</span>' : ''}</div>${btn}</div>`;
+      return `<div class="ssRow ${isMine ? 'ssRowMine' : 'ssRowTaken'}" style="--team:${esc(color)}"><div class="ssWhen">${esc(when)}</div><div class="ssWhat"><b>${esc(isMine && slot.kind === 'practice' ? `${m ? 'Your' : tname(mt)} practice` : (who2 || what))}</b>${who2 && !(isMine && slot.kind === 'practice') ? ` <span class="ssMuted">${esc(what)}</span>` : ''}${slot.note && isMine ? ` <span class="ssMuted">· ${esc(slot.note)}</span>` : ''}${slot.locked ? ' <span class="ssMuted">· league</span>' : ''}${up ? ' <span class="ssSwapTag">Up for swap</span>' : ''}</div>${btn}</div>`;
     }
     const when = b.end !== b.start ? range(b.start, b.end) : T.fmtTime(b.start);
     if (closed) return `<div class="ssRow ssRowClosed"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Field closed</div></div>`;
@@ -1120,7 +1155,7 @@
         : `<p class="ssMuted">Make a code to hand out to your players and families. They use it to join and see the schedule.</p><button class="ssBtn ssWide" data-newcode>Make a team code</button>`}
       </section>` },
       who.isBoard && window.ScheduleAlerts && { id: 'balerts', title: 'Board phone alerts', sub: 'Bookings and change requests', hot: window.ScheduleAlerts.state(A.LEAGUE_INBOX) === 'off', html: () => alertsHtml(A.LEAGUE_INBOX, true, true) },
-      mt && window.ScheduleAlerts && { id: 'alerts', title: 'Phone alerts', sub: 'Changes and messages', html: () => alertsHtml(mt, coach) },
+      mt && window.ScheduleAlerts && { id: 'alerts', title: 'Phone alerts', sub: window.ScheduleAlerts.state(mt) === 'on' ? 'On' : (coach ? 'Requests and your field' : 'Changes and messages'), hot: coach && window.ScheduleAlerts.state(mt) === 'off', html: () => alertsHtml(mt, coach) },
       mt && { id: 'cal', title: 'Phone calendar', sub: 'Add the schedule', html: () => `<section class="ssCard"><h2>Phone calendar</h2><p class="ssMuted">Put ${esc(tname(mt))}’s practices and games on your phone’s calendar.</p><button class="ssBtn ssBtnGhost ssWide" data-ics>Add to my phone’s calendar</button></section>` },
       coach && { id: 'off', title: 'Nights off', sub: offDays.length ? offDays.sort((x, y) => ((x + 6) % 7) - ((y + 6) % 7)).map(d => DAY_SHORT[d]).join(', ') : 'None set', html: () => `<section class="ssCard">
         <h2>Nights you can’t coach</h2>
@@ -1169,17 +1204,41 @@
     });
   }
 
-  // Phone alerts (js/schedule-alerts.js).
+  // Phone alerts (js/schedule-alerts.js). A coach picks what they hear
+  // about (Nathan, Dec 22: "All coaches should say whether or not they
+  // want phone notifications for those"); the board card stays as it was.
+  const ALERT_KINDS = [
+    ['me', 'A coach asks your team to switch a time, answers your request or sends you a note'],
+    ['offer', 'A coach on your field offers a practice for a swap'],
+    ['open', 'A time opens up on your field'],
+    ['book', 'Someone books an open time on your field'],
+    ['swap', 'A swap goes through on your field'],
+    ['change', 'Any other change to another team’s times on your field'],
+  ];
+  function alertPicks() {
+    const out = {};
+    app.querySelectorAll('[data-alert-kind]').forEach(x => { out[x.dataset.alertKind] = !!x.checked; });
+    return out;
+  }
   function alertsHtml(m, coach, board) {
     const SA = window.ScheduleAlerts; if (!SA) return '';
-    const s = SA.state(m);
+    const s = SA.state(m), fieldWord = esc(fields[view.fieldId] ? fields[view.fieldId].name : 'your field');
+    const pick = !!(coach && !board && SA.prefs);
     const on = board ? ' data-alerts-on="board"' : ' data-alerts-on';
+    const offBtn = board ? ' data-alerts-off="board"' : ' data-alerts-off';
     const what = board ? 'a coach books an open time, asks another coach to change a practice, swaps a time or sends the board a note. You don’t need to OK anything' : coach ? 'another coach sends a change request or a note, someone asks to join, or your team’s schedule changes' : 'the coach posts an update or the team’s schedule changes';
+    const p = pick ? SA.prefs(m) : null;
+    const kinds = pick ? `<fieldset class="ssKinds"><legend>Buzz this phone when</legend>${ALERT_KINDS.map(([k, label]) => `<label class="ssCheck"><input type="checkbox" data-alert-kind="${k}" ${p[k] ? 'checked' : ''}><span>${esc(label).replace('your field', fieldWord)}</span></label>`).join('')}</fieldset>` : '';
+    const how = isIos()
+      ? '<p class="ssMuted ssSmall">Alerts show as a banner at the top of your screen. To keep a banner up until you swipe it away, open Settings › Notifications › Team Schedule and set Banner Style to Persistent.</p>'
+      : '<p class="ssMuted ssSmall">Alerts show as a banner at the top of your screen. If one only lands in the pull-down list, press and hold it, tap Settings, and turn on Pop on screen.</p>';
     const body = {
-      on: `<p class="ssMuted">This phone gets a buzz when ${esc(what)}.</p><button class="ssBtn ssBtnGhost ssWide" data-alerts-off>Turn off alerts</button>`,
-      off: `<p class="ssMuted">Get a buzz on this phone when ${esc(what)}.</p><button class="ssBtn ssWide" ${on}>Turn on alerts</button>`,
-      blocked: '<p class="ssMuted">This phone has alerts blocked for this page. Allow notifications for this site in your browser’s settings, then come back here.</p>',
-      iphone: '<p class="ssMuted">On an iPhone, tap Share, then Add to Home Screen. Open the Team Schedule from your home screen and turn alerts on there.</p>',
+      on: `<p class="ssMuted">This phone is set to buzz${pick ? '' : ` when ${esc(what)}`}.</p>${kinds}${pick ? '<p class="ssMuted ssSmall">Changes save as you tap.</p>' : ''}${how}<button class="ssBtn ssBtnGhost ssWide"${offBtn}>Turn off alerts</button>`,
+      off: `<p class="ssMuted">${pick ? 'Pick what you want to hear about, then turn alerts on.' : `Get a buzz on this phone when ${esc(what)}.`}</p>${kinds}<button class="ssBtn ssWide"${on}>Turn on alerts</button>`,
+      blocked: '<p class="ssMuted">This phone has alerts blocked for this page. Allow notifications for this site in your phone’s settings, then come back here.</p>',
+      iphone: `<p class="ssMuted">On an iPhone or iPad, alerts only work once this page is on your home screen (iOS 16.4 or newer):</p>
+        <ol class="ssSteps"><li>In Safari, tap the Share button (the square with the arrow).</li><li>Tap Add to Home Screen, then Add.</li><li>Open Team Schedule from your home screen and sign in there. It doesn’t share Safari’s sign-in.</li><li>Come back to More › ${board ? 'Board phone alerts' : 'Phone alerts'} and turn them on.</li></ol>`,
+      iosold: '<p class="ssMuted">Alerts on an iPhone or iPad need iOS 16.4 or newer. Update it in Settings › General › Software Update, then open Team Schedule from your home screen and come back here.</p>',
       unsupported: '<p class="ssMuted">This browser can’t show alerts. Chrome on Android works, and so does an iPhone once the page is on its home screen.</p>',
       soon: '<p class="ssMuted">Phone alerts are coming soon.</p>',
     }[s] || '';
@@ -1620,13 +1679,24 @@
     const slot = T.slotAt(st.slots, key), [d, t] = key.split('/');
     if (!slot) return;
     const end = slot.mins ? addMins(t, slot.mins) : '';
+    const canOffer = !!(A.offerSwap && slot.kind === 'practice' && !slot.locked && d >= today() && (slot.team === me() || (who.isBoard && !me())));
     sheet(`
       <h2>${slot.team === me() ? 'Your practice' : esc(tname(slot.team))}</h2>
       <p class="ssBig">${esc(dayLong(d))}<br>${esc(end ? range(t, end) : T.fmtTime(t))}</p>
       ${slot.note ? `<p class="ssMuted">“${esc(slot.note)}”</p>` : ''}
+      ${canOffer ? (slot.swap
+        ? '<p class="ssMuted">You’re offering this time for a swap. Other coaches on the field see it and can ask to trade one of theirs. It stays yours until you say yes.</p><button class="ssBtn ssBtnGhost ssWide" data-offer="0">Stop offering it for a swap</button>'
+        : '<p class="ssMuted">Can’t make it but want a different time? Offer it for a swap. It stays yours, and other coaches on the field can ask to trade.</p><button class="ssBtn ssBtnGhost ssWide" data-offer="1">Offer this time for a swap</button>') : ''}
       <p class="ssMuted">Need a different time? Cancel this one, then book an open time.</p>
       <div class="ssSheetBtns"><button class="ssBtn ssBtnDanger" data-do>Cancel this practice</button><button class="ssBtn ssBtnGhost" data-close>Keep it</button></div>`,
     (el, close) => {
+      const off = el.querySelector('[data-offer]');
+      if (off) off.addEventListener('click', e => busy(e.target, async () => {
+        const ok = await A.offerSwap(view.fieldId, key, off.dataset.offer === '1', opts());
+        if (ok === false) { window.showToast('That didn’t save. Try again.'); return; }
+        window.showToast(off.dataset.offer === '1' ? 'Offered. Coaches on the field can ask to swap.' : 'Not offered for a swap anymore.', 'info');
+        close(); await reload();
+      }));
       el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
         const ok = await A.release(view.fieldId, key, opts());
         if (ok === false) { window.showToast('That didn’t save. Try again.'); return; }
@@ -1904,15 +1974,31 @@
     wireFeed(on);
     on('[data-alerts-on]', b => busy(b, async () => {
       let r;
-      try { r = b.dataset.alertsOn === 'board' ? await window.ScheduleAlerts.turnOn(A.LEAGUE_INBOX, 'coach') : await window.ScheduleAlerts.turnOn(myTeam(), me() ? 'coach' : 'family'); } catch (e) { r = { ok: false }; }
+      try { r = b.dataset.alertsOn === 'board' ? await window.ScheduleAlerts.turnOn(A.LEAGUE_INBOX, 'coach') : await window.ScheduleAlerts.turnOn(myTeam(), me() ? 'coach' : 'family', me() ? alertPicks() : null); } catch (e) { r = { ok: false }; }
       if (r.ok) window.showToast('Alerts are on for this phone.', 'info');
       else if (r.why === 'blocked') window.showToast('This phone said no to alerts. You can allow them in the browser’s settings.');
       else if (r.why !== 'no') window.showToast('Alerts didn’t turn on. Try again in a minute.');
       draw();
     }));
-    on('[data-alerts-off]', b => busy(b, async () => { await window.ScheduleAlerts.turnOff(); window.showToast('Alerts are off for this phone.', 'info'); draw(); }));
+    on('[data-alerts-off]', b => busy(b, async () => { await window.ScheduleAlerts.turnOff(b.dataset.alertsOff === 'board' ? A.LEAGUE_INBOX : myTeam()); window.showToast('Alerts are off for this phone.', 'info'); draw(); }));
+    // A coach's picks: saved on the phone, and straight to the league's
+    // list when alerts are already on.
+    app.querySelectorAll('[data-alert-kind]').forEach(x => x.addEventListener('change', async () => {
+      const SA = window.ScheduleAlerts, team = myTeam(); if (!SA || !team || !SA.setPrefs) return;
+      const r = await SA.setPrefs(team, 'coach', alertPicks()).catch(() => ({ ok: false }));
+      if (!r.ok) window.showToast('That didn’t save. Try again.');
+      else if (r.saved) window.showToast('Saved.', 'info');
+    }));
     const actAs = app.querySelector('[data-act-as]');
     if (actAs) actAs.addEventListener('change', async () => { view.actAs = actAs.value; await reload(); });
+    const hat = app.querySelector('[data-hat]');
+    if (hat) hat.addEventListener('change', async () => {
+      const v = hat.value; keepHat(v);
+      if (v === HAT_BOARD) { view.asBoard = true; }
+      else { view.asBoard = false; if (v !== who.teamId) { who.teamId = v; view.fieldId = ''; } }
+      view.actAs = ''; view.morePage = ''; view.monday = null; view.tab = 'week';
+      await start();
+    });
   }
   // A new team code (the old one stops working).
   async function newCode() {

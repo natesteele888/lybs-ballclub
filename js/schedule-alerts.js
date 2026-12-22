@@ -1,23 +1,37 @@
 /* ============================================================
    Team Schedule phone alerts (schedule.html).
 
-   A coach or a family taps "Turn on alerts" in My team. The phone says
-   yes, Firebase Cloud Messaging gives it an address (a token), and the
-   page saves it at schedPush/{teamId}/{uid}_{device} = {t, who, at}.
-   who is 'coach' or 'family'. Nobody can read these but the league's
-   own script.
+   A coach taps "Turn on alerts" under More, picks what they want to hear
+   about, and the phone says yes. Firebase Cloud Messaging gives the phone
+   an address (a token), and the page saves it at
+   schedPush/{teamId}/{uid}_{device} = {t, who, at, f}. who is 'coach' or
+   'family'; f is what a coach asked for (Nathan, Dec 22: "All coaches
+   should say whether or not they want phone notifications for those"):
+     me      a coach asks your team to switch, answers you, or sends you a note
+     offer   another coach on your field offers a practice for a swap
+     open    a time opens up on your field
+     book    someone books an open time on your field
+     swap    a swap goes through on your field
+     change  any other change on your field
+   A phone saved before Dec 22 has no f and gets just its own team's news.
+   Nobody can read these but the league's own script.
+
+   One phone can have alerts for more than one place: a board member who
+   also coaches turns on Board phone alerts (schedPush/_league) and their
+   team's alerts, and each is its own record.
 
    The league's Apps Script (apps-script/practice-intake/Alerts.js, run
    as info@ every five minutes) sends the buzz through Firebase Cloud
-   Messaging, which needs no paid Firebase plan:
-     coaches   -- a swap request or note from another coach, someone
-                  asking to join, the team's schedule changes, updates
-     families  -- the coach's updates and the team's schedule changes
-   The words say the team and what changed, never anything about a player.
+   Messaging, which needs no paid Firebase plan. The words say the team
+   and what changed, never anything about a player.
 
    The phone shows it through schedule-sw.js, a small service worker of
    its own (scope ./schedule-alerts/, so it never takes over the Coaches
-   app's sw.js).
+   app's sw.js). It shows every alert as a banner, even with the page open.
+
+   iPhone and iPad: web alerts work from iOS 16.4 on, and only once the
+   page is saved to the home screen (Share > Add to Home Screen) and
+   opened from there. The card says so, step by step.
 
    Needs window.SCHEDULE_CONFIG.push = {vapidKey, senderId, appId} from
    the Firebase console (Project settings > Cloud Messaging, and the web
@@ -25,34 +39,79 @@
    are coming soon and nothing is asked of the phone.
    ============================================================ */
 (function () {
-  const LS = 'lybsScheduleAlerts';     // {teamId, key} on this phone
+  const LS = 'lybsScheduleAlerts';     // {teamId: key} on this phone (before Dec 22: {teamId, key})
   const DEVICE = 'lybsScheduleDevice'; // a random id for this phone
+  const KINDS = ['me', 'offer', 'open', 'book', 'swap', 'change'];
+  // What a coach gets until they change it: everything but "any other change".
+  const DEFAULT_PREFS = { me: true, offer: true, open: true, book: true, swap: true, change: false };
   const cfg = () => ((window.SCHEDULE_CONFIG || {}).push) || {};
   const projectId = () => {
     const m = String(window.FIREBASE_DB_URL || '').match(/^https:\/\/([a-z0-9-]+?)(-default-rtdb)?\.(firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)/);
     return cfg().projectId || (m ? m[1] : '');
   };
-  const local = () => { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } };
+  // This phone's saved alerts, as {teamId: key}. Reads the older one-team shape too.
+  function saved() {
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
+    if (!v || typeof v !== 'object') return {};
+    if (typeof v.teamId === 'string' && typeof v.key === 'string') return v.teamId ? { [v.teamId]: v.key } : {};
+    const out = {};
+    Object.keys(v).forEach(t => { if (typeof v[t] === 'string' && v[t]) out[t] = v[t]; });
+    return out;
+  }
+  function keep(map) { try { if (Object.keys(map).length) localStorage.setItem(LS, JSON.stringify(map)); else localStorage.removeItem(LS); } catch (e) {} }
   function device() {
     let d = '';
     try { d = localStorage.getItem(DEVICE) || ''; } catch (e) {}
     if (!d) { d = Math.random().toString(36).slice(2, 12); try { localStorage.setItem(DEVICE, d); } catch (e) {} }
     return d;
   }
-  const isIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent || '');
+  // An iPad asks for the desktop site and says it's a Mac, so look for touch too.
+  const isIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (/Macintosh/.test(navigator.userAgent || '') && (navigator.maxTouchPoints || 0) > 1);
+  // iOS version from the browser's own words ("OS 17_2" / "Version/17.2"), or 0 if it doesn't say.
+  function iosVersion() {
+    const ua = navigator.userAgent || '';
+    const m = ua.match(/OS (\d+)[_.](\d+)/) || ua.match(/Version\/(\d+)\.(\d+)/);
+    return m ? Number(m[1]) + Number(m[2]) / 100 : 0;
+  }
   const standalone = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   function configured() { const c = cfg(); return !!(c.vapidKey && c.senderId && c.appId && projectId()); }
   function supported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!(window.firebase && window.firebase.messaging); }
 
   // 'soon' (league setup not done), 'iphone' (add to home screen first),
-  // 'unsupported', 'blocked' (the phone said no), 'on' or 'off'.
+  // 'iosold' (iPhone needs iOS 16.4 or newer), 'unsupported',
+  // 'blocked' (the phone said no), 'on' or 'off'.
   function state(teamId) {
     if (!configured()) return 'soon';
-    if (isIos() && !standalone()) return 'iphone';
+    if (isIos()) {
+      const v = iosVersion();
+      if (v && v < 16.04) return 'iosold';
+      if (!standalone()) return 'iphone';
+      if (!supported()) return 'iosold';
+    }
     if (!supported()) return 'unsupported';
     if (Notification.permission === 'denied') return 'blocked';
-    const l = local();
-    return l && l.teamId === teamId && Notification.permission === 'granted' ? 'on' : 'off';
+    return saved()[teamId] && Notification.permission === 'granted' ? 'on' : 'off';
+  }
+
+  // What this phone asked for, for a team (the defaults until it's saved).
+  const PREFS = 'lybsScheduleAlertPrefs'; // {teamId: {me, offer, ...}} kept on the phone, so the card shows them
+  function prefs(teamId) {
+    let all = {};
+    try { all = JSON.parse(localStorage.getItem(PREFS) || '{}') || {}; } catch (e) {}
+    return Object.assign({}, DEFAULT_PREFS, cleanPrefs(all[teamId]));
+  }
+  function cleanPrefs(p) {
+    const out = {};
+    if (p && typeof p === 'object') KINDS.forEach(k => { if (typeof p[k] === 'boolean') out[k] = p[k]; });
+    return out;
+  }
+  function keepPrefs(teamId, p) {
+    let all = {};
+    try { all = JSON.parse(localStorage.getItem(PREFS) || '{}') || {}; } catch (e) {}
+    all[teamId] = Object.assign({}, DEFAULT_PREFS, cleanPrefs(p));
+    try { localStorage.setItem(PREFS, JSON.stringify(all)); } catch (e) {}
+    return all[teamId];
   }
 
   // The signed-in account's id, from its token (coach-code accounts too).
@@ -71,32 +130,81 @@
     const q = new URLSearchParams({ k: window.FIREBASE_API_KEY || '', p: projectId(), s: c.senderId, a: c.appId });
     return navigator.serviceWorker.register('schedule-sw.js?' + q.toString(), { scope: './schedule-alerts/' });
   }
+  async function token() {
+    const reg = await registration();
+    return messaging().getToken({ vapidKey: cfg().vapidKey, serviceWorkerRegistration: reg });
+  }
+  function record(t, who, p) {
+    const rec = { t, who: who === 'coach' ? 'coach' : 'family', at: Date.now() };
+    if (rec.who === 'coach' && p) rec.f = Object.assign({}, DEFAULT_PREFS, cleanPrefs(p));
+    return rec;
+  }
 
-  async function turnOn(teamId, who) {
-    if (state(teamId) === 'soon' || !supported()) return { ok: false, why: 'unsupported' };
+  // teamId is a team, or '_league' for the board's phones. p: what a
+  // coach asked for (left off for the board and families).
+  async function turnOn(teamId, who, p) {
+    const s = state(teamId);
+    if (s === 'soon' || s === 'iphone' || s === 'iosold' || !supported()) return { ok: false, why: 'unsupported' };
+    // Asked straight from the tap: iPhones only show the question then.
     const perm = await Notification.requestPermission();
     if (perm !== 'granted') return { ok: false, why: perm === 'denied' ? 'blocked' : 'no' };
-    const reg = await registration();
-    const token = await messaging().getToken({ vapidKey: cfg().vapidKey, serviceWorkerRegistration: reg });
-    if (!token) return { ok: false, why: 'no-token' };
+    const t = await token();
+    if (!t) return { ok: false, why: 'no-token' };
     const id = await uid();
     if (!id) return { ok: false, why: 'signed-out' };
-    const old = local();
-    if (old && old.teamId && old.key && old.teamId !== teamId) await window.dbPut(`schedPush/${old.teamId}/${old.key}`, null).catch(() => {});
     const key = `${id}_${device()}`;
-    await window.dbPut(`schedPush/${teamId}/${key}`, { t: token, who: who === 'coach' ? 'coach' : 'family', at: Date.now() });
-    try { localStorage.setItem(LS, JSON.stringify({ teamId, key })); } catch (e) {}
+    const kept = p ? keepPrefs(teamId, p) : null;
+    await window.dbPut(`schedPush/${teamId}/${key}`, record(t, who, kept));
+    const map = saved(); map[teamId] = key; keep(map);
+    sample(teamId === '_league' ? 'Board phone alerts are on' : 'Phone alerts are on', 'This is what an alert looks like on this phone.');
     return { ok: true };
   }
-  async function turnOff() {
-    const l = local();
-    if (l && l.teamId && l.key) await window.dbPut(`schedPush/${l.teamId}/${l.key}`, null).catch(() => {});
-    try { if (supported() && configured()) await messaging().deleteToken(); } catch (e) {}
-    try { localStorage.removeItem(LS); } catch (e) {}
+  // Change what a coach hears about, on a phone that already has alerts on.
+  async function setPrefs(teamId, who, p) {
+    const kept = keepPrefs(teamId, p);
+    const key = saved()[teamId];
+    if (!key || state(teamId) !== 'on') return { ok: true, saved: false };
+    const t = await token();
+    if (!t) return { ok: false, why: 'no-token' };
+    await window.dbPut(`schedPush/${teamId}/${key}`, record(t, who, kept));
+    return { ok: true, saved: true };
+  }
+  // teamId: turn off just that one; left out, every alert on this phone.
+  async function turnOff(teamId) {
+    const map = saved(), ids = teamId ? [teamId] : Object.keys(map);
+    for (const t of ids) if (map[t]) { await window.dbPut(`schedPush/${t}/${map[t]}`, null).catch(() => {}); delete map[t]; }
+    keep(map);
+    if (!Object.keys(map).length) { try { if (supported() && configured()) await messaging().deleteToken(); } catch (e) {} }
     return { ok: true };
   }
-  // On sign-out the phone stops getting this team's alerts.
-  async function forget() { if (local()) await turnOff().catch(() => {}); }
+  // On sign-out the phone stops getting every alert it had.
+  async function forget() { if (Object.keys(saved()).length) await turnOff().catch(() => {}); }
 
-  window.ScheduleAlerts = { state, turnOn, turnOff, forget, configured, _projectId: projectId };
+  // Firebase can hand a phone a new address now and then. Each time the
+  // page opens with alerts on, check it and save the new one, so alerts
+  // don't quietly stop. who(teamId) says 'coach' or 'family' for a team.
+  async function refresh(who) {
+    const map = saved(), ids = Object.keys(map);
+    if (!ids.length || !configured() || !supported() || Notification.permission !== 'granted') return;
+    let t = '';
+    try { t = await token(); } catch (e) { return; }
+    if (!t) return;
+    for (const team of ids) {
+      const path = `schedPush/${team}/${map[team]}`;
+      const role = typeof who === 'function' ? who(team) : 'coach';
+      if (!role) continue;
+      await window.dbPut(path, record(t, role, role === 'coach' && team !== '_league' ? prefs(team) : null)).catch(() => {});
+    }
+  }
+
+  // A banner right now from the phone itself, so the coach sees what an
+  // alert looks like (and that their phone shows them) without waiting.
+  async function sample(title, body) {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration('./schedule-alerts/');
+      if (reg && reg.showNotification) await reg.showNotification(title, { body, icon: './assets/images/icon-192.png', badge: './assets/images/badge-96.png', tag: 'lybs-sample' });
+    } catch (e) {}
+  }
+
+  window.ScheduleAlerts = { state, turnOn, turnOff, setPrefs, prefs, refresh, forget, configured, sample, KINDS, DEFAULT_PREFS, _projectId: projectId, _saved: saved };
 })();

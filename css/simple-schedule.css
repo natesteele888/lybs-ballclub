@@ -726,3 +726,14 @@ button.ssMoCell:active { background: var(--bg); }
 .ssInvList { list-style: none; margin: 0; padding: 0; }
 .ssInvList li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .ssInvList li span { min-width: 0; overflow-wrap: anywhere; }
+/* Phone alerts: what a coach picks (Dec 22) */
+.ssKinds { border: 1px solid var(--line); border-radius: 12px; padding: 4px 12px 10px; margin: 10px 0 12px; }
+.ssKinds legend { font-weight: 700; padding: 0 6px; }
+.ssKinds .ssCheck { margin: 10px 0 0; }
+.ssSteps { margin: 6px 0 12px; padding-left: 22px; line-height: 1.45; }
+.ssSteps li { margin: 4px 0; }
+/* A practice offered for a swap */
+.ssSwapTag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 8px; background: rgba(46, 82, 232, 0.14); color: var(--gold-text, #1A2CBD); }
+.ssWkSwap { border-style: solid; }
+/* Coach of two teams, or a board member who coaches: which hat */
+.ssHatSel select { font-size: 15px; }

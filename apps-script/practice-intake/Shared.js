@@ -93,7 +93,9 @@ window.window = window;
                                    the name the team's coach picks ("Pixies"),
                                    shown as "10U Softball Pixies". Only that
                                    team's coach (or the board) can set nick.
-     slots/{fieldId}/{date}/{HHMM} {team, kind, oppTeam, opp, mins, note, locked, req, at, by}
+     slots/{fieldId}/{date}/{HHMM} {team, kind, oppTeam, opp, mins, note, locked, req, swap, at, by}
+                                   (swap: true while the team's coach offers this practice
+                                    for a swap; it stays theirs until a swap is agreed)
                                    (mins: a practice's length; it starts at the block's start.
                                     team is the home team; oppTeam is the visiting field team,
                                     picked from the home team's division; opp is free text the
@@ -109,11 +111,15 @@ window.window = window;
                                    only accept a game whose teams both point at it here, so a
                                    team can't be in two games on one night, on any field.
      requests/{fieldId}/{rid}      {from, to, want, give, note, st, at, by, answeredAt}
-                                   st: pending -> agreed (the other coach said yes)
-                                   -> accepted (the coordinator OK'd and the blocks moved);
-                                   or declined / cancelled
+                                   st: pending -> accepted (the other coach said yes and the
+                                   blocks moved; the board is told in inbox/_league), or
+                                   declined / cancelled. 'agreed' (waiting on a coordinator's OK)
+                                   is only left over from before Dec 16.
      inbox/{teamId}/{nid}          {text, from, field, kind, at, read}
-     log/{fieldId}/{id}            {text, team, at}
+     log/{fieldId}/{id}            {text, team, k, at}
+                                   (k: book, open, offer, swap or change, so the league's
+                                    alerts script can tell coaches on the field what kind of
+                                    change it was; older entries have no k)
      photos/{fieldId}              a JPEG data URL of the field, no people (js/field-photos.js)
    A field team's id is its Ballclub teamId, so the coach signed in to
    that team is the coach of that field team. No player or family data
@@ -535,6 +541,7 @@ window.window = window;
     if (slots[d]) delete slots[d][t];
     return canBook(Object.assign({}, state, { slots }), team, key, kind, '0000-00-00', mins, oppTeam);
   }
+  function fieldName(fieldId) { const f = (fieldsCache || {})[fieldId]; return (f && f.name) || fieldId; }
   function teamName(state, id) { return (state.teams[id] && state.teams[id].name) || id || 'Unknown team'; }
 
   // The one atomic update that answers "yes" to a request: the wanted
@@ -570,7 +577,7 @@ window.window = window;
     u[path.inboxItem(req.from, ids[0])] = { text: `${byCoordinator ? 'The coordinator OK’d it' : 'Yes'}: ${what}`, from: req.to, field: fieldId, kind: 'answer', at: now };
     // The answering team's other coaches see it too.
     u[path.inboxItem(req.to, ids[4] || `${ids[0]}t`)] = { text: `${byCoordinator ? 'The coordinator OK’d it' : 'You said yes'}: ${what}`, from: req.to, field: fieldId, kind: 'answer', read: !byCoordinator, at: now };
-    u[path.logItem(fieldId, ids[1])] = { text: what, team: req.to, at: now };
+    u[path.logItem(fieldId, ids[1])] = { text: what, team: req.to, k: 'swap', at: now };
     // A visiting team that isn't part of the trade hears who it plays now.
     [[req.want, newWant], [req.give, newGive]].forEach(([key, rec], i) => {
       if (rec && rec.oppTeam && rec.oppTeam !== req.from && rec.oppTeam !== req.to) {
@@ -990,7 +997,7 @@ window.window = window;
     }
     if (incoming.length || outgoing.length || myAgreed.length) {
       html += `<div class="detailCard fsReqCard"><div class="sectionLabel">Requests</div>
-        ${incoming.length ? '<p class="helpText">A yes goes to the coordinator, who OKs it before anything moves.</p>' : ''}
+        ${incoming.length ? '<p class="helpText">Say yes and the times move right away. The league board gets told.</p>' : ''}
         ${incoming.map(([rid, r]) => `<div class="fsReq">
           <div><b>${esc(teamName(state, r.from))}</b> ${r.give ? `wants to swap their <b>${esc(fmtKey(r.give, s, slotAt(state.slots, r.give)))}</b> for your <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>` : `asks for your <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>`}${r.why && SWAP_WHY[r.why] ? `<div class="helpText">Why: ${esc(SWAP_WHY[r.why])}</div>` : ''}${r.note ? `<div class="helpText">“${esc(r.note)}”</div>` : ''}</div>
           <div class="fsReqBtns"><button class="btn btnSmall" data-accept="${esc(rid)}">${r.give ? 'Yes, swap' : 'Yes, give it'}</button><button class="btn btnSmall btnGhost" data-decline="${esc(rid)}">No thanks</button></div>
@@ -1614,9 +1621,11 @@ window.window = window;
     }
     const msg = `${teamName(state, team)} booked ${fmtKey(key, state.settings, rec)} (${kind === 'game' ? 'home game vs ' + (oppName(state, rec) || 'TBD') : 'practice'}).`;
     const extra = {};
-    extra[path.logItem(fieldId, newId('l'))] = { text: msg, team, at: now };
+    extra[path.logItem(fieldId, newId('l'))] = { text: msg, team, k: 'book', at: now };
     if (opts.isBoard && team !== opts.teamId) extra[path.inboxItem(team, newId('n'))] = { text: `The league booked ${fmtKey(key, state.settings)} for you.`, from: team, field: fieldId, kind: 'board', at: now };
     if (rec.oppTeam) extra[path.inboxItem(rec.oppTeam, newId('n'))] = { text: `${teamName(state, team)} booked a home game against you: ${fmtKey(key, state.settings)}.`, from: team, field: fieldId, kind: 'game', at: now };
+    // The board hears about every coach booking (Nathan, Dec 16: coordinators get a buzz, no OK needed).
+    if (!opts.isBoard) extra[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${msg.slice(0, -1)} on ${fieldName(fieldId)}.`.slice(0, 240), from: team, field: fieldId, kind: 'book', at: now };
     await window.dbUpdate(extra).catch(() => {});
     window.showToast(`Booked: ${fmtKey(key, state.settings, rec)}`, 'info');
     return true;
@@ -1628,9 +1637,9 @@ window.window = window;
     const check = canChange(state, key, next.team, next.kind, next.mins, vs.oppTeam);
     if (!check.ok && !opts.isBoard) { window.showToast(check.why); return false; }
     const len = next.kind === 'practice' ? (check.mins || next.mins || slot.mins || Number(state.settings.practiceMax) || 90) : null;
-    const rec = clean({ team: next.team, kind: next.kind, oppTeam: vs.oppTeam, opp: vs.opp, mins: len, note: next.note, locked: next.locked || null, at: now, by: opts.name || '' });
+    const rec = clean({ team: next.team, kind: next.kind, oppTeam: vs.oppTeam, opp: vs.opp, mins: len, note: next.note, locked: next.locked || null, swap: slot.swap && next.team === slot.team && next.kind === 'practice' ? true : null, at: now, by: opts.name || '' });
     const u = Object.assign({ [path.slot(fieldId, key)]: rec }, nightUpdates(fieldId, [[key, slot, rec]]));
-    u[path.logItem(fieldId, newId('l'))] = { text: `${teamName(state, next.team)} changed ${fmtKey(key, state.settings)} to ${next.kind === 'game' ? 'a home game vs ' + (oppName(state, rec) || 'TBD') : `a ${len}-minute practice`}.`, team: next.team, at: now };
+    u[path.logItem(fieldId, newId('l'))] = { text: `${teamName(state, next.team)} changed ${fmtKey(key, state.settings)} to ${next.kind === 'game' ? 'a home game vs ' + (oppName(state, rec) || 'TBD') : `a ${len}-minute practice`}.`, team: next.team, k: 'change', at: now };
     if (opts.isBoard && next.team !== slot.team) {
       u[path.inboxItem(slot.team, newId('n'))] = { text: `The league moved ${fmtKey(key, state.settings)} to ${teamName(state, next.team)}.`, from: next.team, field: fieldId, kind: 'board', at: now };
       u[path.inboxItem(next.team, newId('n'))] = { text: `The league gave you ${fmtKey(key, state.settings)}.`, from: next.team, field: fieldId, kind: 'board', at: now };
@@ -1644,7 +1653,7 @@ window.window = window;
   async function release(key, slot, opts) {
     const fieldId = view.fieldId, state = cache[fieldId], now = nowStamp();
     const u = Object.assign({ [path.slot(fieldId, key)]: null }, nightUpdates(fieldId, [[key, slot, null]]));
-    u[path.logItem(fieldId, newId('l'))] = { text: `${teamName(state, slot.team)} gave up ${fmtKey(key, state.settings)}. It’s open.`, team: slot.team, at: now };
+    u[path.logItem(fieldId, newId('l'))] = { text: `${teamName(state, slot.team)} gave up ${fmtKey(key, state.settings)}. It’s open.`, team: slot.team, k: 'open', at: now };
     if (opts.isBoard && slot.team !== opts.teamId) u[path.inboxItem(slot.team, newId('n'))] = { text: `The league cleared your ${fmtKey(key, state.settings)}.`, from: slot.team, field: fieldId, kind: 'board', at: now };
     if (slot.kind === 'game' && slot.oppTeam) u[path.inboxItem(slot.oppTeam, newId('n'))] = { text: `${teamName(state, slot.team)} called off the home game against you on ${fmtKey(key, state.settings)}.`, from: slot.team, field: fieldId, kind: 'game', at: now };
     // Any pending request for this block can't happen now.
@@ -1653,6 +1662,22 @@ window.window = window;
     });
     try { await window.dbUpdate(u); } catch (e) { return false; }
     window.showToast('Block released. Everyone on the field can see it’s open.', 'info');
+  }
+  // A coach puts one of their own practices up for a swap (Nathan, Dec 22:
+  // "if a coach makes a practice date available for switch"). Nothing
+  // moves: the time stays theirs, other coaches on the field see it marked
+  // "Up for swap" and can send the usual swap request, and coaches who
+  // asked for phone alerts about swaps on their field get told.
+  async function offerSwap(key, slot, on, opts) {
+    const fieldId = view.fieldId, state = cache[fieldId] || await loadField(fieldId), now = nowStamp();
+    if (!slot || slot.kind !== 'practice' || slot.locked) return false;
+    // The whole record, so a time that came by an earlier swap (it carries
+    // that request's id) can still be offered by its new team.
+    const rec = clean(Object.assign({}, slot, { swap: on ? true : null, req: null, at: now }));
+    const u = { [path.slot(fieldId, key)]: rec };
+    if (on) u[path.logItem(fieldId, newId('l'))] = { text: `${teamName(state, slot.team)} offered ${fmtKey(key, state.settings, slot)} for a swap.`, team: slot.team, k: 'offer', at: now };
+    try { await window.dbUpdate(u); } catch (e) { return false; }
+    return true;
   }
   async function ask(key, slot, me, give, note, opts, why) {
     const fieldId = view.fieldId, state = cache[fieldId], now = nowStamp();
@@ -1669,22 +1694,16 @@ window.window = window;
       [path.request(fieldId, rid)]: req,
       [path.inboxItem(slot.team, newId('n'))]: { text: text.slice(0, 240), from: me, field: fieldId, kind: 'request', at: now },
     };
+    // The board hears about it too, just so they know.
+    if (!opts.isBoard) u[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${teamName(state, me)} asked ${teamName(state, slot.team)} ${give ? 'to swap' : 'for'} ${fmtKey(key, state.settings)} on ${fieldName(fieldId)}.`.slice(0, 240), from: me, field: fieldId, kind: 'ask', at: now };
     try { await window.dbUpdate(u); } catch (e) { return false; }
     window.showToast(`Sent to ${teamName(state, slot.team)}.`, 'info');
   }
-  // The asked coach's yes: it goes to the coordinator, nothing moves yet.
-  // (The board, acting as a team, OKs it in the same tap.)
+  // The asked coach's yes moves the times right away; the board just hears
+  // about it (Nathan, Dec 16: "I don't think the coordinators need to approve them").
   async function accept(rid, opts, done) {
     const fieldId = view.fieldId, state = await loadField(fieldId), req = state.requests[rid];
     if (!req || req.st !== 'pending') { window.showToast('That request was already answered.'); done(); return; }
-    if (!opts.isBoard) {
-      const now = nowStamp(), what = req.give ? `the swap of your ${fmtKey(req.give, state.settings)} for their ${fmtKey(req.want, state.settings)}` : fmtKey(req.want, state.settings);
-      const u = { [path.request(fieldId, rid) + '/st']: 'agreed', [path.request(fieldId, rid) + '/answeredAt']: now };
-      u[path.inboxItem(req.from, newId('n'))] = { text: `${teamName(state, req.to)} said yes to ${what}. It moves once the coordinator OKs it.`, from: req.to, field: fieldId, kind: 'answer', at: now };
-      try { await window.dbUpdate(u); } catch (e) { return; }
-      window.showToast('Sent to the coordinator. It moves once they OK it.', 'info');
-      done(); return;
-    }
     return approve(rid, opts, done, true);
   }
   async function approve(rid, opts, done, fromPending) {
@@ -1695,6 +1714,10 @@ window.window = window;
       window.showToast(res.error);
       await window.dbUpdate({ [path.request(fieldId, rid) + '/st']: 'declined', [path.request(fieldId, rid) + '/answeredAt']: nowStamp() }).catch(() => {});
       done(); return;
+    }
+    if (!opts.isBoard) {
+      const said = Object.keys(res.updates).filter(k => k.indexOf('/log/') >= 0).map(k => res.updates[k].text)[0] || '';
+      res.updates[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${said.slice(0, -1)} on ${fieldName(fieldId)}.`.slice(0, 240), from: req.to, field: fieldId, kind: 'swap', at: nowStamp() };
     }
     try { await window.dbUpdate(res.updates); } catch (e) { return; }
     window.showToast('Done. Both teams can see the change.', 'info');
@@ -1913,6 +1936,7 @@ window.window = window;
     loadFields, loadField, loadInbox, savePlan, sendNote, LEAGUE_INBOX, renameTeam, NICK_RE,
     book: (f, key, team, mins, note, opts) => onField(f, () => book(key, team, 'practice', {}, note, null, opts, mins)),
     release: (f, key, opts) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? release(key, slot, opts) : false; }),
+    offerSwap: (f, key, on, opts) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? offerSwap(key, slot, on, opts) : false; }),
     ask: (f, key, me, give, note, opts, why) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? ask(key, slot, me, give, note, opts, why) : false; }),
     accept: (f, rid, opts) => onField(f, () => accept(rid, opts, () => {})),
     decline: (f, rid, opts) => onField(f, () => answer(rid, 'declined', opts, () => {})),

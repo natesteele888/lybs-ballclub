@@ -228,5 +228,44 @@ vm.runInContext(fs.readFileSync(path.join(dir, 'Alerts.js'), 'utf8'), ctx, { fil
   await ctx.alerts();
   assert.strictEqual(pushes.length, 0, 'the next look sends nothing new');
 
+  /* ---------- Coach alerts for the whole field (Dec 22) ---------- */
+  // A coach picks what they hear about; others on the field don't change.
+  db.schedPush = {
+    'gold-a': {
+      'u5_d1': { t: 'gold-coach', who: 'coach', at: 1, f: { me: true, offer: true, open: true, book: true, swap: true, change: false } },
+      'u6_d1': { t: 'gold-quiet', who: 'coach', at: 1, f: { me: false, offer: false, open: true, book: false, swap: false, change: false } },
+      'u7_d1': { t: 'gold-old', who: 'coach', at: 1 }, // saved before Dec 22: no field alerts
+    },
+    'red-a': { 'u8_d1': { t: 'red-coach', who: 'coach', at: 1, f: { me: true, offer: true, open: true, book: true, swap: true, change: true } } },
+  };
+  db.fieldSched.inbox['gold-a'] = { q1: { text: '10U Red asked for your Saturday 9:00 AM.', kind: 'request', at: Date.now() - 184000 } };
+  db.fieldSched.log[F] = {
+    b1: { text: '10U Green booked Wed 5:30 PM (practice).', team: 'green-a', k: 'book', at: Date.now() - 184000 },
+    b2: { text: '10U Red offered Tue 5:30 PM for a swap.', team: 'red-a', k: 'offer', at: Date.now() - 183500 },
+    b3: { text: '10U Green gave up Mon 5:30 PM. It’s open.', team: 'green-a', at: Date.now() - 183000 }, // no k: read from the words
+    b4: { text: '8U Gold changed Thu 5:30 PM to a 60-minute practice.', team: 'gold-a', k: 'change', at: Date.now() - 182500 },
+  };
+  props.ALERTS_SINCE = String(Date.now() - 10 * 60 * 1000);
+  pushes.length = 0;
+  await ctx.alerts();
+  const gold = to('gold-coach');
+  const goldField = gold.find(d => d.tag === 'gold-a-field-' + F);
+  assert(goldField, 'the coach who picked field alerts gets one for the field: ' + JSON.stringify(gold));
+  assert.strictEqual(goldField.title, 'Test Field: 3 updates', 'titled with the field');
+  assert.match(goldField.body, /^10U Green booked Wed 5:30 PM \(practice\)\. \(and 2 more\)$/);
+  assert(gold.some(d => d.tag === 'gold-a-coach' && /asked for your Saturday/.test(d.body)), 'and their own request, as before');
+  assert(!gold.some(d => /8U Gold changed/.test(d.body)), 'a coach never hears about their own team\'s change');
+  assert(!gold.some(d => d.tag === 'gold-a-team'), 'a coach who picked kinds gets no family-style team batch');
+  const quiet = to('gold-quiet');
+  assert.strictEqual(quiet.length, 1, 'only what that coach picked: ' + JSON.stringify(quiet));
+  assert.strictEqual(quiet[0].title, 'Test Field');
+  assert.match(quiet[0].body, /gave up Mon 5:30 PM/, 'a time that opened up, read from the words of an older entry');
+  assert(to('gold-old').every(d => !/field/.test(d.tag)), 'a phone saved before Dec 22 gets no field alerts');
+  const redField = to('red-coach').find(d => d.tag === 'red-a-field-' + F);
+  assert(redField && /3 updates/.test(redField.title) && !/offered/.test(redField.body), 'red hears about green and gold, not its own offer: ' + JSON.stringify(redField));
+  assert(pushes.every(p => !/Pat Sample|Riley/.test(p.data.body)), 'no player or family names in field alerts');
+  assert.strictEqual(ctx.logKind_({ text: '10U Red swapped Mon 5:30 PM for Tue 5:30 PM with 10U Green.' }), 'swap');
+  assert.strictEqual(ctx.logKind_({ text: 'The league updated this field’s settings.' }), 'change');
+
   console.log('practice-intake: all checks passed');
 })().catch(e => { console.error(e); process.exit(1); });

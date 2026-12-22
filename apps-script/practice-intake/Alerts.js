@@ -13,6 +13,17 @@
                coach's updates (teamFeed/{teamId}/posts)
      board     phones saved under schedPush/_league: every coach booking,
                change request, swap and note to the board (fieldSched/inbox/_league)
+     field     a coach phone that says what it wants (f, saved by the page
+               since Dec 22) also hears about other teams on the same
+               field (fieldSched/log/{fieldId}, by its k): a practice
+               offered for a swap (offer), a time that opens up (open), an
+               open time booked (book), a swap that went through (swap),
+               any other change (change). f.me false turns off the coach's
+               own requests and notes. Nathan, Dec 22: "If you coach at
+               Marshall park at the softball field, you should have the
+               options to get updates if a coach makes a practice date
+               available for switch, asks you to switch a date, someone
+               books an open date, etc."
 
    Several changes for one team in one look make one alert ("10U Blue:
    3 updates"), so booking a whole season doesn't buzz a phone nine times.
@@ -56,16 +67,18 @@ async function sendAlerts_() {
   if (!teamIds.length) { props.setProperty('ALERTS_SINCE', String(until)); return { sent: 0 }; }
 
   const fields = (await window.dbGet('fieldSched/fields')) || {};
-  const names = {}, logs = [];
+  const names = {}, logs = [], onField = {}, fieldNames = {};
   for (const f of Object.keys(fields)) {
     const teams = (await window.dbGet(`fieldSched/teams/${f}`)) || {};
     window.FieldSchedule._test.withNicks(teams); // the coach's team name, if they picked one
     Object.keys(teams).forEach(id => { names[id] = (teams[id] && teams[id].name) || names[id] || id; });
     const log = (await window.dbGet(`fieldSched/log/${f}`)) || {};
-    Object.keys(log).forEach(id => logs.push(log[id]));
+    Object.keys(log).forEach(id => { if (log[id]) logs.push(Object.assign({ field: f }, log[id])); });
+    Object.keys(teams).forEach(id => { (onField[id] = onField[id] || []).push(f); });
+    fieldNames[f] = (fields[f] && fields[f].name) || f;
   }
   names._league = 'LYBS board'; // the board's phones: coach bookings, change requests, swaps and notes
-  const data = { names, logs, inbox: {}, posts: {}, joins: {} };
+  const data = { names, logs, inbox: {}, posts: {}, joins: {}, onField, fieldNames };
   for (const t of teamIds) {
     data.inbox[t] = (await window.dbGet(`fieldSched/inbox/${t}`)) || {};
     data.posts[t] = (await window.dbGet(`teamFeed/${t}/posts`)) || {};
@@ -79,14 +92,45 @@ async function sendAlerts_() {
     const list = subs[b.team] || {};
     for (const key of Object.keys(list)) {
       const rec = list[key];
-      if (!rec || !rec.t || (b.who === 'coach' && rec.who !== 'coach')) continue;
-      const r = fcmSend_(rec.t, { title: b.title, body: b.body, tag: b.tag, link });
+      const msg = rec && rec.t ? alertFor_(b, rec) : null;
+      if (!msg) continue;
+      const r = fcmSend_(rec.t, { title: msg.title, body: msg.body, tag: msg.tag, link });
       if (r === 'gone') await window.dbPut(`schedPush/${b.team}/${key}`, null).catch(() => {});
       else if (r === 'ok') sent++;
     }
   }
   props.setProperty('ALERTS_SINCE', String(until));
   return { sent };
+}
+
+// Which kind of field change a log entry is. Entries written before Dec 22
+// have no k, so read it from the words.
+function logKind_(l) {
+  const k = l && l.k;
+  if (/^(book|open|offer|swap|change)$/.test(k || '')) return k;
+  const t = String((l && l.text) || '');
+  if (/gave up .*open/i.test(t)) return 'open';
+  if (/offered .* for a swap/i.test(t)) return 'offer';
+  if (/ swapped | gave .* to /i.test(t)) return 'swap';
+  if (/ booked | brought in /i.test(t)) return 'book';
+  return 'change';
+}
+
+// One batch for one phone, or null when this phone didn't ask for it.
+//   family  every phone on the team, except a coach phone that picked
+//           what it wants (it hears its own team's news as 'coach')
+//   coach   coach phones; f.me false turns it off
+//   field   coach phones that picked kinds; only those kinds
+function alertFor_(b, rec) {
+  const f = rec.f && typeof rec.f === 'object' ? rec.f : null;
+  if (b.who === 'family') return f && rec.who === 'coach' ? null : b;
+  if (rec.who !== 'coach') return null;
+  if (b.who === 'coach') return f && f.me === false ? null : b;
+  if (b.who !== 'field' || !f) return null;
+  const items = b.items.filter(x => f[x.k] === true);
+  if (!items.length) return null;
+  const first = items[0].text.slice(0, 180);
+  return { title: items.length === 1 ? b.fieldName : `${b.fieldName}: ${items.length} updates`, body: items.length === 1 ? first : `${first} (and ${items.length - 1} more)`, tag: b.tag };
 }
 
 // What to say, per team and audience. who 'family' goes to every phone
@@ -110,6 +154,12 @@ function alertBatches_(data, teamIds, since, until) {
     };
     one('family', fam, 'team');
     one('coach', coach, 'coach');
+    // Other teams' changes on each field this team uses, one batch per field.
+    ((data.onField || {})[t] || []).forEach(f => {
+      const items = (data.logs || []).filter(l => l && l.field === f && l.team && l.team !== t && inWin(l.at)).sort((a, b) => a.at - b.at)
+        .map(l => ({ k: logKind_(l), text: String(l.text || '') }));
+      if (items.length) out.push({ team: t, who: 'field', field: f, fieldName: String((data.fieldNames || {})[f] || f).slice(0, 60), items, tag: `${t}-field-${f}` });
+    });
   });
   return out;
 }
