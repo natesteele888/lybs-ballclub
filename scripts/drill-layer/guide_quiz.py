@@ -112,7 +112,7 @@ QUIZ = {
 BOOKLET = {
     'tball': {
         'welcome': 'T-Ball is where it starts: catching, throwing, hitting and running, and having fun with a team.',
-        'offSeason': ['home_self_toss', 'home_tee', 'k_tennis_knees', 'ev_catch'],
+        'offSeason': ['tbs_home_my_fly', 'home_tee', 'k_tennis_knees', 'ev_catch'],
         'inSeason': 'Pick two of the home drills and do 10 minutes, a few times a week.',
     },
     'rookies': {

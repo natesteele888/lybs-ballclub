@@ -1,0 +1,145 @@
+{
+ "rk_b_powerpos": {
+  "replace": [
+   [
+    "Turn on the back foot so the hips spin and the back foot ends up off the ground pointing forward.",
+    "Turn on the back foot so the hips spin and finish toward the catcher."
+   ]
+  ],
+  "adapted": "The 30-foot distance is ours; the source gives none."
+ },
+ "mi_sb_arm_care": {
+  "source": {
+   "name": "MAC League Minors pitching rules (our league rule book), with Little League: Regular Season Pitching Rules",
+   "says": "Our league's rules for Minors softball: 6 pitched innings per league week in spring and 3 innings a game in summer and fall, no pitching in more than one game a day, no pitcher 3 days in a row, and a pitcher who hits 4 batters in a game comes out. Little League's own softball limits are looser (up to 12 innings a day), and it says overuse is the biggest cause of arm injuries."
+  }
+ },
+ "ev_catch": {
+  "source": {
+   "name": "Little League University: Warm Up Properly Helps to Prevent Injuries",
+   "url": "https://www.littleleague.org/university/articles/warm-up-properly-helps-to-prevent-injuries/"
+  },
+  "adapted": "The source starts throwing at short distance after a warm-up; the wrist-flick, one-knee and feet-set steps are a common coaches' build-up, not from this page."
+ },
+ "rk_s_b_diamond_intro": {
+  "replace": [
+   [
+    "the coach stands on the mound",
+    "the coach stands in the pitching circle"
+   ]
+  ]
+ },
+ "rk_s_b_extra_base": {
+  "replace": [
+   [
+    "the coach is on the mound",
+    "the coach is in the pitching circle"
+   ]
+  ]
+ },
+ "mi_sb_extra_base": {
+  "replace": [
+   [
+    "A coach stands on the mound to pitch",
+    "A coach stands in the pitching circle to pitch"
+   ]
+  ]
+ },
+ "b2_find_ball": {
+  "byLevelAdd": {
+   "rookies": "No leads in Rookies: start with a foot on the base and go when the ball is hit.",
+   "minors": "Minors runners leave the base only when the pitch crosses the plate."
+  }
+ },
+ "u_slide": {
+  "replace": [
+   [
+    "teach feet first first",
+    "teach feet-first slides first"
+   ]
+  ]
+ },
+ "r_lcr": {
+  "levels": [
+   "rookies"
+  ]
+ },
+ "r_hit_bucket": {
+  "sport": "softball"
+ },
+ "a1_simon": {
+  "levels": [
+   "rookies"
+  ]
+ },
+ "tbb_statues": {
+  "sport": "both"
+ },
+ "home_self_toss": {
+  "levels": [
+   "rookies",
+   "minors",
+   "majors"
+  ]
+ },
+ "tbs_home_my_fly": {
+  "sport": "both"
+ },
+ "rk_s_a_look_in": {
+  "adapted": "The source explains sign systems; the hold-or-go sign game, fake signs and points are ours."
+ },
+ "mi_sb_here_to_ear": {
+  "adapted": "The source gives 'here to ear' as the transfer cue; the partner throws and distances are ours."
+ },
+ "c1_block_find": {
+  "adapted": "The source has block, pop up and point; the runner on third and the pitcher covering home are ours."
+ },
+ "tbs_field_first": {
+  "adapted": "The source says to throw to first right after fielding at 6U; the bucket setup is ours."
+ },
+ "tbs_squish_bug": {
+  "adapted": "The source names 'squish the bug' for 8U tee work; the knock-knock, bellybutton and heel-to-the-sky cues are ours."
+ },
+ "mjs_x_buddy_winners_circle": {
+  "adapted": "The buddy system is from the source; the Winner's Circle at the end is ours."
+ },
+ "rk_b_zone_wall": {
+  "adapted": "The taped zone and swings are from the source; the ball-or-strike calling game is ours."
+ },
+ "mjb_p_win_one_one": {
+  "adapted": "The source explains why the 1-1 pitch matters; the bullpen with called counts is ours."
+ },
+ "mjs_f_placed_bunts": {
+  "adapted": "The source lists bunt coverage with placed balls; the catcher covering second is ours."
+ },
+ "mjs_b_go_on_release": {
+  "adapted": "The source is a baseball base-running drill; leaving on the pitcher's release is the softball rule."
+ },
+ "rk_s_b_go_on_pitch": {
+  "adapted": "The source teaches leaving on the pitch; staying on the base until the ball crosses the plate and the Back/Go calls follow our 8U rules."
+ },
+ "mjs_a_players_coach_signs": {
+  "adapted": "The source says to have players coach in practice; the sign-giving drill is ours."
+ },
+ "a2_where": {
+  "adapted": "The source covers freeze replays and asking why; walking through each job on a called hit is ours."
+ },
+ "f2_beat_runner": {
+  "adapted": "The fungo progression is from the source; the live runner is ours."
+ },
+ "mjs_c_angle_blocks": {
+  "adapted": "Written for baseball catchers; the blocking works the same in softball."
+ },
+ "mjs_home_soft_toss": {
+  "adapted": "Written for baseball; the soft toss works the same in softball."
+ },
+ "mi_both_pitcher_backup": {
+  "adapted": "Written for softball; the backing up works the same in baseball."
+ },
+ "mi_both_controlled_fungo": {
+  "adapted": "Written for softball; it works the same in baseball."
+ },
+ "mi_both_force_home": {
+  "adapted": "Written for softball; the force at home works the same in baseball."
+ }
+}

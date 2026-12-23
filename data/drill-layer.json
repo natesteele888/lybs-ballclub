@@ -510,8 +510,8 @@
    "links": [],
    "tags": [],
    "source": {
-    "name": "Little League University: Warm Up Properly Helps to Prevent Injuries (wrist flick); Little League Coach Pitch 12-Week Program (Throwing from the Knee to Partner)",
-    "url": "https://littleleague.org/downloads/coach-pitch-12-week-program",
+    "name": "Little League University: Warm Up Properly Helps to Prevent Injuries",
+    "url": "https://www.littleleague.org/university/articles/warm-up-properly-helps-to-prevent-injuries/",
     "says": "Wrist-flick catch with the elbow resting on the glove arm, then partners about 15 feet apart throwing from one knee with the glove shoulder pointed at the target, starting short before moving back."
    },
    "diagram": {
@@ -597,7 +597,8 @@
     ]
    },
    "checked": "adjust",
-   "sport": "both"
+   "sport": "both",
+   "adapted": "The source starts throwing at short distance after a warm-up; the wrist-flick, one-knee and feet-set steps are a common coaches' build-up, not from this page."
   },
   {
    "id": "ev_huddle",
@@ -1501,7 +1502,8 @@
     ]
    },
    "checked": "adjust",
-   "sport": "both"
+   "sport": "both",
+   "adapted": "The fungo progression is from the source; the live runner is ours."
   },
   {
    "id": "f3_call_it",
@@ -3401,8 +3403,8 @@
    ],
    "game": "Right choice is a point. Most points wins.",
    "byLevel": {
-    "rookies": "Up to 2 bases on a hit. From week 5, they can keep going until the outfielder throws it in.",
-    "minors": "Add fly balls: go halfway, wait and read.",
+    "rookies": "Up to 2 bases on a hit. From week 5, they can keep going until the outfielder throws it in. No leads in Rookies: start with a foot on the base and go when the ball is hit.",
+    "minors": "Add fly balls: go halfway, wait and read. Minors runners leave the base only when the pitch crosses the plate.",
     "majors": "Add tags on fly balls and going first to third."
    },
    "links": [],
@@ -4710,7 +4712,8 @@
     ]
    },
    "checked": "adjust",
-   "sport": "both"
+   "sport": "both",
+   "adapted": "The source has block, pop up and point; the runner on third and the pitcher covering home are ours."
   },
   {
    "id": "u_catcher",
@@ -4904,7 +4907,6 @@
     "x_coachable"
    ],
    "levels": [
-    "tball",
     "rookies"
    ],
    "minutes": 6,
@@ -4924,7 +4926,6 @@
    ],
    "game": "Last one to freeze helps pick up the balls.",
    "byLevel": {
-    "tball": "Head start only. Freeze like a batter, a pitcher, a fielder.",
     "rookies": "Add the hold and go arm signals the base coach uses."
    },
    "links": [],
@@ -5177,7 +5178,8 @@
     ]
    },
    "checked": "adjust",
-   "sport": "both"
+   "sport": "both",
+   "adapted": "The source covers freeze replays and asking why; walking through each job on a called hit is ours."
   },
   {
    "id": "a2_overthrow",
@@ -5933,7 +5935,7 @@
    "byLevel": {
     "rookies": "Head start only. Slide or avoid comes in Minors.",
     "minors": "Slide or avoid is the rule on a close play at second, third or home.",
-    "majors": "Headfirst slides are allowed, but teach feet first first."
+    "majors": "Headfirst slides are allowed, but teach feet-first slides first."
    },
    "links": [],
    "tags": [
@@ -6830,7 +6832,6 @@
     "f_fly_ball"
    ],
    "levels": [
-    "tball",
     "rookies",
     "minors",
     "majors"
@@ -6854,7 +6855,6 @@
    ],
    "game": "Catches in a row.",
    "byLevel": {
-    "tball": "Use a soft ball.",
     "rookies": "With the glove.",
     "minors": "Higher, and call \"mine!\".",
     "majors": "Toss it over your own head and turn to catch it."
@@ -7038,7 +7038,7 @@
     ]
    },
    "checked": "adjust",
-   "sport": "both"
+   "sport": "softball"
   },
   {
    "id": "r_team_throw",
@@ -7319,7 +7319,6 @@
    "title": "Left field, center field, right field",
    "skills": [],
    "levels": [
-    "tball",
     "rookies"
    ],
    "minutes": 6,
@@ -7340,7 +7339,6 @@
    ],
    "game": "Last one to the cone does 5 jumping jacks with the coach.",
    "byLevel": {
-    "tball": "From the league's T-Ball resource hub. Great for learning the field.",
     "rookies": "Add first, second and third base too."
    },
    "links": [
@@ -10364,7 +10362,7 @@
     ]
    },
    "checked": "keep",
-   "sport": "baseball",
+   "sport": "both",
    "crew": "tball"
   },
   {
@@ -11947,7 +11945,8 @@
    },
    "checked": "adjust",
    "sport": "softball",
-   "crew": "tball"
+   "crew": "tball",
+   "adapted": "The source says to throw to first right after fielding at 6U; the bucket setup is ours."
   },
   {
    "id": "tbs_bullseye",
@@ -12477,7 +12476,8 @@
    },
    "checked": "adjust",
    "sport": "softball",
-   "crew": "tball"
+   "crew": "tball",
+   "adapted": "The source names 'squish the bug' for 8U tee work; the knock-knock, bellybutton and heel-to-the-sky cues are ours."
   },
   {
    "id": "tbs_far_base",
@@ -13661,7 +13661,7 @@
     ]
    },
    "checked": "adjust",
-   "sport": "softball",
+   "sport": "both",
    "crew": "tball"
   },
   {
@@ -14014,7 +14014,7 @@
     "Feet wide, weight on the back leg, ball in the glove.",
     "Break the hands and lift the ball up so the hand is on top and the front shoulder points at the catcher.",
     "Shift forward and throw, not hard.",
-    "Turn on the back foot so the hips spin and the back foot ends up off the ground pointing forward."
+    "Turn on the back foot so the hips spin and finish toward the catcher."
    ],
    "points": [
     "Front shoulder points at the mitt",
@@ -14081,7 +14081,8 @@
    },
    "checked": "adjust",
    "sport": "baseball",
-   "crew": "rookies"
+   "crew": "rookies",
+   "adapted": "The 30-foot distance is ours; the source gives none."
   },
   {
    "id": "rk_b_shortpen",
@@ -15205,7 +15206,8 @@
    "diagram": null,
    "checked": "adjust",
    "sport": "baseball",
-   "crew": "rookies"
+   "crew": "rookies",
+   "adapted": "The taped zone and swings are from the source; the ball-or-strike calling game is ours."
   },
   {
    "id": "rk_b_stop_go",
@@ -17496,7 +17498,7 @@
     "bases (double base at first if you have one)",
     "cones"
    ],
-   "setup": "Whole team lines up behind home plate; the coach stands on the mound to call it.",
+   "setup": "Whole team lines up behind home plate; the coach stands in the pitching circle to call it.",
    "run": [
     "Walk the bases once behind the coach, shouting 'First! Second! Third! Home!'",
     "Coach calls 'Single!': runner runs through the orange base.",
@@ -17608,7 +17610,7 @@
     "helmets",
     "bases"
    ],
-   "setup": "Runners in helmets line up at home; the coach is on the mound; a tosser with a bucket stands in foul ground past first.",
+   "setup": "Runners in helmets line up at home; the coach is in the pitching circle; a tosser with a bucket stands in foul ground past first.",
    "run": [
     "Coach fakes a pitch; the runner pretends to have hit it and runs hard through first.",
     "Crossing the base, the runner turns their head right and looks for the ball.",
@@ -17800,7 +17802,8 @@
    },
    "checked": "adjust",
    "sport": "softball",
-   "crew": "rookies"
+   "crew": "rookies",
+   "adapted": "The source explains sign systems; the hold-or-go sign game, fake signs and points are ours."
   },
   {
    "id": "rk_s_f_jackpot",
@@ -18022,7 +18025,8 @@
    },
    "checked": "adjust",
    "sport": "softball",
-   "crew": "rookies"
+   "crew": "rookies",
+   "adapted": "The source teaches leaving on the pitch; staying on the base until the ball crosses the plate and the Back/Go calls follow our 8U rules."
   },
   {
    "id": "mi_bb_four_seam_grip",
@@ -21005,7 +21009,8 @@
    },
    "checked": "keep",
    "sport": "baseball",
-   "crew": "minors"
+   "crew": "minors",
+   "adapted": "Written for softball; the backing up works the same in baseball."
   },
   {
    "id": "mi_both_short_field",
@@ -21546,7 +21551,8 @@
    },
    "checked": "adjust",
    "sport": "baseball",
-   "crew": "minors"
+   "crew": "minors",
+   "adapted": "Written for softball; it works the same in baseball."
   },
   {
    "id": "mi_both_number_throws",
@@ -21850,7 +21856,8 @@
    },
    "checked": "keep",
    "sport": "baseball",
-   "crew": "minors"
+   "crew": "minors",
+   "adapted": "Written for softball; the force at home works the same in baseball."
   },
   {
    "id": "mi_both_repeat_it_back",
@@ -22825,9 +22832,9 @@
     "rules"
    ],
    "source": {
-    "name": "Little League: Regular Season Pitching Rules",
+    "name": "MAC League Minors pitching rules (our league rule book), with Little League: Regular Season Pitching Rules",
     "url": "https://www.littleleague.org/playing-rules/pitch-count/",
-    "says": "The softball section lets Minors pitchers go up to 12 innings a day, needs a calendar day of rest after 7 or more innings in a day, and says local leagues may add stricter limits. Little League's Safety Spotlight: Protecting Your Children's Arms says overuse is the largest cause of arm injuries and asks for stretching, warm up, cool down and rest. Our league's own limits are stricter and are what we follow."
+    "says": "Our league's rules for Minors softball: 6 pitched innings per league week in spring and 3 innings a game in summer and fall, no pitching in more than one game a day, no pitcher 3 days in a row, and a pitcher who hits 4 batters in a game comes out. Little League's own softball limits are looser (up to 12 innings a day), and it says overuse is the biggest cause of arm injuries."
    },
    "diagram": null,
    "checked": "adjust",
@@ -23319,7 +23326,8 @@
    },
    "checked": "adjust",
    "sport": "softball",
-   "crew": "minors"
+   "crew": "minors",
+   "adapted": "The source gives 'here to ear' as the transfer cue; the partner throws and distances are ours."
   },
   {
    "id": "mi_sb_home_wrist_snaps",
@@ -23516,7 +23524,7 @@
     "Helmets",
     "Bucket of softballs"
    ],
-   "setup": "Split the team between home, first and third. A coach stands on the mound to pitch, one tosser with a bucket stands in foul ground past first, and another tosser stands by the backstop.",
+   "setup": "Split the team between home, first and third. A coach stands in the pitching circle to pitch, one tosser with a bucket stands in foul ground past first, and another tosser stands by the backstop.",
    "run": [
     "Runner at home: the coach fakes a pitch, the runner runs to first like an infield hit, rounds the bag and looks to foul ground.",
     "The tosser past first rolls a ball toward the fence like a bad throw. The runner goes to second and slides.",
@@ -27203,7 +27211,8 @@
    },
    "checked": "sourced",
    "sport": "baseball",
-   "crew": "majors"
+   "crew": "majors",
+   "adapted": "The source explains why the 1-1 pitch matters; the bullpen with called counts is ours."
   },
   {
    "id": "mjb_c_preset_get_down",
@@ -29678,7 +29687,8 @@
    },
    "checked": "sourced",
    "sport": "softball",
-   "crew": "majors"
+   "crew": "majors",
+   "adapted": "The source lists bunt coverage with placed balls; the catcher covering second is ours."
   },
   {
    "id": "mjs_f_one_two",
@@ -32250,7 +32260,8 @@
    },
    "checked": "sourced",
    "sport": "softball",
-   "crew": "majors"
+   "crew": "majors",
+   "adapted": "The source is a baseball base-running drill; leaving on the pitcher's release is the softball rule."
   },
   {
    "id": "mjs_b_dirt_ball_jump",
@@ -33097,7 +33108,8 @@
    },
    "checked": "sourced",
    "sport": "softball",
-   "crew": "majors"
+   "crew": "majors",
+   "adapted": "Written for baseball catchers; the blocking works the same in softball."
   },
   {
    "id": "mjs_a_players_coach_signs",
@@ -33196,7 +33208,8 @@
    },
    "checked": "sourced",
    "sport": "softball",
-   "crew": "majors"
+   "crew": "majors",
+   "adapted": "The source says to have players coach in practice; the sign-giving drill is ours."
   },
   {
    "id": "mjs_a_hold_or_go",
@@ -33964,7 +33977,8 @@
    "diagram": null,
    "checked": "sourced",
    "sport": "softball",
-   "crew": "majors"
+   "crew": "majors",
+   "adapted": "The buddy system is from the source; the Winner's Circle at the end is ours."
   },
   {
    "id": "mjs_home_soft_toss",
@@ -34068,7 +34082,8 @@
    },
    "checked": "sourced",
    "sport": "softball",
-   "crew": "majors"
+   "crew": "majors",
+   "adapted": "Written for baseball; the soft toss works the same in softball."
   },
   {
    "id": "mjs_home_four_seam",
@@ -35720,7 +35735,7 @@
   "tball": {
    "welcome": "T-Ball is where it starts: catching, throwing, hitting and running, and having fun with a team.",
    "offSeason": [
-    "home_self_toss",
+    "tbs_home_my_fly",
     "home_tee",
     "k_tennis_knees",
     "ev_catch"

@@ -437,6 +437,7 @@
       ${d.skills.length ? `<h3>What good looks like</h3><ul>${d.skills.map(s => `<li><b>${esc(skill(s).label)}:</b> ${esc(skill(s).look)}</li>`).join('')}</ul>` : ''}
       ${other.length ? `<h3>At other levels</h3><ul>${other.map(k => `<li><b>${esc(levelLabel(k))}:</b> ${esc(d.byLevel[k])}</li>`).join('')}</ul>` : ''}
       ${d.source ? `<p class="src"><b>Source:</b> ${d.source.url ? `<a href="${esc(d.source.url)}" target="_blank" rel="noopener">${esc(d.source.name)}</a>` : esc(d.source.name)}</p>` : ''}
+      ${d.adapted ? `<p class="src" style="margin-top:4px"><b>What’s ours:</b> ${esc(d.adapted)}</p>` : ''}
       ${d.links && d.links.length ? `<h3>More</h3><ul>${d.links.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`).join('')}</ul>` : ''}
 
     `);

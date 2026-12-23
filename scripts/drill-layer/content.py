@@ -912,6 +912,7 @@ def load_crews():
 
 LABEL_FIXES = json.loads((pathlib.Path(__file__).resolve().parent / 'label_fixes.json').read_text())
 ROLE_PROBLEMS = {}
+REVIEW_FIXES = json.loads((pathlib.Path(__file__).resolve().parent / 'review_fixes.json').read_text())
 
 
 def build():
@@ -931,6 +932,30 @@ def build():
         p = legend(d)
         if p:
             ROLE_PROBLEMS[d['id']] = p
+    # Fine-tooth-comb review fixes (Dec 23): each drill checked against its
+    # source; review_fixes.json fixes errors and says what's ours, not the source's.
+    for d in DRILLS:
+        f = REVIEW_FIXES.get(d['id'])
+        if not f:
+            continue
+        for old, new in f.get('replace', []):
+            hit = False
+            if old in d['setup']: d['setup'] = d['setup'].replace(old, new); hit = True
+            d['run'] = [r.replace(old, new) if old in r else r for r in d['run']]
+            hit = hit or any(new in r for r in d['run'])
+            for k, v in list(d['byLevel'].items()):
+                if old in v: d['byLevel'][k] = v.replace(old, new); hit = True
+            pts = d.get('points') or []
+            if any(old in x for x in pts): d['points'] = [x.replace(old, new) for x in pts]; hit = True
+            assert hit, (d['id'], old)
+        for lv, add in f.get('byLevelAdd', {}).items():
+            d['byLevel'][lv] = (d['byLevel'].get(lv, '') + ' ' + add).strip()
+        if f.get('levels'):
+            d['levels'] = f['levels']; d['byLevel'] = {k: v for k, v in d['byLevel'].items() if k in d['levels']}
+        if f.get('sport'): d['sport'] = f['sport']
+        if f.get('source'): d['source'] = dict(d.get('source') or {}, **f['source'])
+        if f.get('adapted'): d['adapted'] = f['adapted']
+    assert set(REVIEW_FIXES) <= {d['id'] for d in DRILLS}, set(REVIEW_FIXES) - {d['id'] for d in DRILLS}
     for lvl, by in crew_quiz.items():
         mine = QUIZ.get(lvl, [])
         keep = [q for q in mine if (q.get('sport') or 'both') not in by and not ((q.get('sport') or 'both') == 'both' and len(by) == 2)]
