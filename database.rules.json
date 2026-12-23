@@ -822,6 +822,107 @@
       }
     },
 
+    "coachingDirectors": {
+      ".read": "auth != null && (auth.token.email != null && auth.token.email_verified == true && root.child('accessAdmins').child(auth.token.email.toLowerCase().replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',')).val() == true)",
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || (auth.token.email != null && auth.token.email_verified == true && root.child('accessAdmins').child(auth.token.email.toLowerCase().replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',')).val() == true))",
+        ".write": "auth != null && (auth.token.email != null && auth.token.email_verified == true && root.child('accessAdmins').child(auth.token.email.toLowerCase().replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',')).val() == true)",
+        ".validate": "newData.isBoolean() && newData.val() == true"
+      }
+    },
+
+    "coachingFocus": {
+      ".read": "auth != null && auth.provider != 'anonymous'",
+      "$fid": {
+        ".write": "auth != null && (root.child('boardMembers').child(auth.uid).val() == true || root.child('coachingDirectors').child(auth.uid).val() == true || (auth.token.email != null && auth.token.email_verified == true && root.child('accessAdmins').child(auth.token.email.toLowerCase().replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',')).val() == true))",
+        ".validate": "newData.hasChildren(['skill', 'title', 'by', 'at']) && $fid.length <= 40",
+        "skill": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "title": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "text": { ".validate": "newData.isString() && newData.val().length <= 240" },
+        "to": { "$i": { ".validate": "newData.isString() && newData.val().length <= 60" } },
+        "toLabel": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "by": { ".validate": "newData.isString() && newData.val().length <= 80" },
+        "at": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "coachingFocusReads": {
+      "$fid": {
+        ".read": "auth != null && (root.child('boardMembers').child(auth.uid).val() == true || root.child('coachingDirectors').child(auth.uid).val() == true || (auth.token.email != null && auth.token.email_verified == true && root.child('accessAdmins').child(auth.token.email.toLowerCase().replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',')).val() == true))",
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid && auth.provider != 'anonymous' && root.child('coachingFocus').child($fid).exists()",
+          ".validate": "newData.hasChildren(['at'])",
+          "name": { ".validate": "newData.isString() && newData.val().length <= 80" },
+          "team": { ".validate": "newData.isString() && newData.val().length <= 80" },
+          "teamId": { ".validate": "newData.isString() && newData.val().length <= 60" },
+          "at": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    "teamFamilies": {
+      "$teamId": {
+        ".read": "auth != null && ((auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach') || root.child('boardMembers').child(auth.uid).val() == true)",
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && ((auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach') || root.child('boardMembers').child(auth.uid).val() == true)",
+          ".validate": "newData.hasChildren(['player'])",
+          "player": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+          "name": { ".validate": "newData.isString() && newData.val().length <= 60" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    "homePractice": {
+      "$teamId": {
+        ".read": "auth != null && (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach')",
+        "$id": {
+          ".write": "auth != null && (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach')",
+          ".validate": "newData.hasChildren(['player', 'drills', 'at', 'to']) && $id.length <= 40",
+          "player": { ".validate": "newData.isString() && newData.val().length <= 40 && !newData.val().contains(' ')" },
+          "drills": { "$i": { ".validate": "newData.isString() && newData.val().length <= 60" } },
+          "to": { "$uid": { ".validate": "newData.val() == true && root.child('teamFamilies').child($teamId).child($uid).exists()" } },
+          "done": { "$uid": { ".write": "auth != null && auth.uid == $uid && data.parent().parent().child('to').child($uid).val() == true", ".validate": "newData.isNumber()" } },
+          "id": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "skill": { ".validate": "newData.isString() && newData.val().length <= 60" },
+          "level": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "sport": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "note": { ".validate": "newData.isString() && newData.val().length <= 400" },
+          "team": { ".validate": "newData.isString() && newData.val().length <= 80" },
+          "by": { ".validate": "newData.isString() && newData.val().length <= 60" },
+          "at": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    "familyHome": {
+      "$teamId": {
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid && root.child('access').child($teamId).child($uid).val() == 'parent'",
+          "$id": {
+            ".write": "auth != null && (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach') && root.child('teamFamilies').child($teamId).child($uid).exists()",
+            ".validate": "newData.hasChildren(['player', 'drills', 'at'])",
+            "player": { ".validate": "newData.isString() && newData.val().length <= 40 && !newData.val().contains(' ')" },
+            "drills": { "$i": { ".validate": "newData.isString() && newData.val().length <= 60" } },
+            "done": { ".write": "auth != null && auth.uid == $uid", ".validate": "newData.isNumber()" },
+            "id": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "skill": { ".validate": "newData.isString() && newData.val().length <= 60" },
+            "level": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "sport": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "note": { ".validate": "newData.isString() && newData.val().length <= 400" },
+            "team": { ".validate": "newData.isString() && newData.val().length <= 80" },
+            "by": { ".validate": "newData.isString() && newData.val().length <= 60" },
+            "at": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    },
+
     "fieldSched": {
       "amenities": {
         ".read": "auth != null && auth.provider != 'anonymous'",
@@ -1017,7 +1118,7 @@
         "$teamId": {
           ".read": "auth != null && ((auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach') || root.child('boardMembers').child(auth.uid).val() == true)",
           "$nid": {
-            ".write": "auth != null && (root.child('boardMembers').child(auth.uid).val() == true || (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach') || (!data.exists() && newData.exists() && (auth.token.email == ('coach-' + newData.child('from').val() + '-gate@lybsballclub.internal') || root.child('access').child(newData.child('from').val()).child(auth.uid).val() == 'coach') && newData.child('field').isString() && root.child('fieldSched').child('teams').child(newData.child('field').val()).child(newData.child('from').val()).exists()))",
+            ".write": "auth != null && (root.child('boardMembers').child(auth.uid).val() == true || (root.child('coachingDirectors').child(auth.uid).val() == true && !data.exists() && newData.child('kind').val() == 'board') || (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach') || (!data.exists() && newData.exists() && (auth.token.email == ('coach-' + newData.child('from').val() + '-gate@lybsballclub.internal') || root.child('access').child(newData.child('from').val()).child(auth.uid).val() == 'coach') && newData.child('field').isString() && root.child('fieldSched').child('teams').child(newData.child('field').val()).child(newData.child('from').val()).exists()))",
             ".validate": "newData.hasChildren(['text', 'at'])",
             "text": {
               ".validate": "newData.isString() && newData.val().length <= 240"

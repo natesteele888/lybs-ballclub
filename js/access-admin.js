@@ -93,17 +93,18 @@
   async function load() {
     app.innerHTML = '<div class="ssLoading">Loading…</div>';
     const teams = await teamList(), ids = Object.keys(teams).sort((a, b) => String(teams[a]).localeCompare(String(teams[b])));
-    const [board, admins, boardInv, ...perTeam] = await Promise.all([
-      get('boardMembers'), get(window.accessAdminPath()), get(window.inviteByTeamPath('board')),
+    const [board, admins, boardInv, devs, ...perTeam] = await Promise.all([
+      get('boardMembers'), get(window.accessAdminPath()), get(window.inviteByTeamPath('board')), get('coachingDirectors'),
       ...ids.flatMap(id => [get(window.accessPath(id)), get(window.inviteByTeamPath(id))]),
     ]);
-    const uids = new Set(Object.keys(board || {}));
+    const uids = new Set(Object.keys(board || {}).concat(Object.keys(devs || {})));
     ids.forEach((id, i) => Object.keys(perTeam[i * 2] || {}).forEach(u => uids.add(u)));
     const ppl = {};
     await Promise.all([...uids].map(async u => { ppl[u] = (await get(window.personPath(u))) || {}; }));
     data = {
       teams, ids, ppl,
       board: Object.keys(board || {}).filter(u => board[u] === true),
+      devs: Object.keys(devs || {}).filter(u => devs[u] === true),
       boardInv: boardInv || {},
       admins: Object.keys(admins || {}).filter(k => admins[k] === true).sort(),
       access: Object.fromEntries(ids.map((id, i) => [id, perTeam[i * 2] || {}])),
@@ -119,7 +120,10 @@
     const d = data, myKey = key(me.email);
     const teamOpts = d.ids.map(id => `<option value="${esc(id)}">${esc(d.teams[id])}</option>`).join('');
     const boardPend = Object.keys(d.boardInv);
-    const boardSet = new Set(d.board);
+    d.devs = d.devs || [];
+    const boardSet = new Set(d.board), devSet = new Set(d.devs);
+    // Development director: posts the weekly coaching focus and sees who opened it.
+    const devBtn = u => devSet.has(u) ? '' : `<button class="ssLink" data-add-dev="${esc(u)}">Make development director</button>`;
     // The teams a person coaches, and the ones they will once they sign in.
     const coaching = u => d.ids.filter(id => (d.access[id] || {})[u] === 'coach');
     const coachingSoon = email => { const k = email ? key(email) : ''; return k ? d.ids.filter(id => ((d.inv[id] || {})[k] || {}).role === 'coach') : []; };
@@ -128,7 +132,7 @@
       const p = person(u), now = coaching(u), soon = coachingSoon(p.email).filter(id => !now.includes(id));
       const teamsLine = now.map(id => esc(d.teams[id])).concat(soon.map(id => `${esc(d.teams[id])} (once they sign in)`)).join(', ');
       return `<li class="acRow"><div class="acWho">${who(u)}<div class="ssMuted ssSmall">${teamsLine ? `Coach: ${teamsLine}` : 'Not coaching a team here'}</div></div>
-        <div class="acActs"><button class="ssLink" data-rm-board="${esc(u)}">Remove</button></div>
+        <div class="acActs">${devBtn(u)}<button class="ssLink" data-rm-board="${esc(u)}">Remove</button></div>
         ${p.email ? `<div class="acCoachAdd"><label class="ssSr" for="acB-${esc(u)}">Coach of a team</label><select id="acB-${esc(u)}" class="ssInput" data-board-team="${esc(u)}"><option value="">Coach of a team…</option>${d.ids.filter(id => !now.includes(id) && !soon.includes(id)).map(id => `<option value="${esc(id)}">${esc(d.teams[id])}</option>`).join('')}</select><button class="ssBtn ssBtnGhost" data-board-coach="${esc(u)}">Add</button></div>` : '<div class="ssMuted ssSmall">No email on file yet, so add their team under Coaches with their email.</div>'}
       </li>`;
     };
@@ -141,7 +145,7 @@
           const coach = d.access[id][u] === 'coach', em = person(u).email, onBoard = boardSet.has(u), soon = !onBoard && boardSoon(em);
           const tag = coach ? (onBoard ? 'Coach · Board member' : soon ? 'Coach · Board member once they sign in' : 'Coach') : 'Family';
           const add = coach && !onBoard && !soon && em ? `<button class="ssLink" data-coach-board="${esc(u)}">Add to the board</button>` : '';
-          return `<li><div>${who(u)}<div class="ssMuted ssSmall">${tag}</div></div><div class="acActs">${add}<button class="ssLink" data-rm-access="${esc(id + '|' + u)}">Remove</button></div></li>`;
+          return `<li><div>${who(u)}<div class="ssMuted ssSmall">${tag}${devSet.has(u) ? ' · Development director' : ''}</div></div><div class="acActs">${add}${coach ? devBtn(u) : ''}<button class="ssLink" data-rm-access="${esc(id + '|' + u)}">Remove</button></div></li>`;
         }).join('')}
         ${pend.map(k => `<li><div><b>${esc((d.inv[id][k] || {}).email || unkey(k))}</b><div class="ssMuted ssSmall">${(d.inv[id][k] || {}).role === 'coach' ? 'Coach' : 'Family'}, hasn’t signed in yet</div></div><button class="ssLink" data-rm-inv="${esc(id + '|' + k)}">Remove</button></li>`).join('')}
       </ul>`;
@@ -173,6 +177,14 @@
           ${boardPend.map(k => `<li><div><b>${esc((d.boardInv[k] || {}).email || unkey(k))}</b><div class="ssMuted ssSmall">Hasn’t signed in yet</div></div><button class="ssLink" data-rm-inv="${esc('board|' + k)}">Remove</button></li>`).join('')}
         </ul>
         ${!d.board.length && !boardPend.length ? '<p class="ssMuted ssSmall">No board members yet.</p>' : ''}
+      </section>
+
+      <section class="ssCard"><h2>Development directors</h2>
+        <p class="ssMuted">They post the weekly coaching focus to coaches (More &gt; Coaching focus) and see who opened it. Make a board member or coach one with the button next to their name above.</p>
+        <ul class="acList">
+          ${d.devs.map(u => `<li><div>${who(u)}</div><button class="ssLink" data-rm-dev="${esc(u)}">Remove</button></li>`).join('')}
+        </ul>
+        ${d.devs.length ? '' : '<p class="ssMuted ssSmall">No development directors yet.</p>'}
       </section>
 
       <section class="ssCard"><h2>Access admins</h2>
@@ -260,6 +272,19 @@
       const uid = b.dataset.rmBoard, p = person(uid);
       if (!(await ask(`Take ${p.name || p.email || 'this person'} off the board?`))) return;
       await window.dbPut(window.boardMemberPath(uid), null, token);
+      await load();
+    }));
+    on('[data-add-dev]', b => busy(b, async () => {
+      const uid = b.dataset.addDev, p = person(uid);
+      if (!(await ask(`Make ${p.name || p.email || 'this person'} a development director? They can post the weekly coaching focus to coaches and see who opened it.`))) return;
+      await window.dbPut(`coachingDirectors/${uid}`, true, token);
+      window.showToast(`${p.name || p.email || 'They'} can post the coaching focus the next time they open the app.`, 'info');
+      await load();
+    }));
+    on('[data-rm-dev]', b => busy(b, async () => {
+      const uid = b.dataset.rmDev, p = person(uid);
+      if (!(await ask(`Take ${p.name || p.email || 'this person'} off development directors?`))) return;
+      await window.dbPut(`coachingDirectors/${uid}`, null, token);
       await load();
     }));
     on('[data-rm-admin]', b => busy(b, async () => {

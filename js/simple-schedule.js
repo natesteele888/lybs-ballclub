@@ -204,7 +204,7 @@
   // Home practice a coach sends to a player's family (Nathan, Dec 23): the
   // sheet lands on that family's Home. teamFamilies/{team}/{uid} says which
   // player a parent is with, set when the coach lets the parent in.
-  const HOMEP = 'homePractice', TFAM = 'teamFamilies';
+  const HOMEP = 'homePractice', TFAM = 'teamFamilies', FAMH = 'familyHome';
   const ukey = u => String(u || '').replace(/[.#$\[\]\/]/g, '_');
   let homeP = {}, famLink = null;
   let homeBadge = 0, focus = {}, focusReads = null, czReady = false, czRoster = []; // czRoster: the coach's players, for home practice only
@@ -473,6 +473,8 @@
     // Access admins (a short list of board emails) get one tile under More
     // that opens access.html. Nobody else sees anything about access.
     const isAdmin = window.isAccessAdmin ? await window.isAccessAdmin(user.email, token) : false;
+    // Development directors (set on the Access page) post the weekly coaching focus.
+    const isDev = (await window.dbGet(`coachingDirectors/${user.uid}`, token).catch(() => null)) === true;
     // Name and email for the access page's lists (only access admins can read them).
     if (user.email) window.dbPut(window.personPath(user.uid), { name: user.name || '', email: user.email }, token).catch(() => {});
     const coachOf = ids.filter((id, i) => roles[i] === 'coach'), famOf = familiesOn() ? ids.filter((id, i) => roles[i] === 'parent') : [];
@@ -494,7 +496,7 @@
     }
     const pick = savedHat();
     const teamId = (pick && coachOf.includes(pick) && pick) || coachOf[0] || famOf[0] || '';
-    who = { teamId, isCoach: !!coachOf.length, isFamily: !coachOf.length && !!famOf.length, isBoard: !!isBoard, isAdmin: !!isAdmin, name: user.name || '', email: user.email || '', uid: user.uid, kind: 'account', teams: coachOf.concat(famOf), coachTeams: coachOf, teamNames: teams };
+    who = { teamId, isCoach: !!coachOf.length, isFamily: !coachOf.length && !!famOf.length, isBoard: !!isBoard, isAdmin: !!isAdmin, isDev, name: user.name || '', email: user.email || '', uid: user.uid, kind: 'account', teams: coachOf.concat(famOf), coachTeams: coachOf, teamNames: teams };
     view.asBoard = !!isBoard && (!coachOf.length || pick === HAT_BOARD);
     start();
   }
@@ -636,7 +638,8 @@
     roster = (Array.isArray(got[5]) ? got[5] : Object.values(got[5] || {})).filter(x => x && x.name);
     focus = (await window.dbGet(FOCUS).catch(() => null)) || {};
     const fm = who.isFamily ? mt : '';
-    homeP = familiesOn() && (m || fm) ? ((await window.dbGet(`${HOMEP}/${m || fm}`).catch(() => null)) || {}) : {};
+    homeP = !familiesOn() ? {} : m ? ((await window.dbGet(`${HOMEP}/${m}`).catch(() => null)) || {})
+      : fm ? ((await window.dbGet(`${FAMH}/${fm}/${ukey(who.uid)}`).catch(() => null)) || {}) : {};
     famLink = fm ? await window.dbGet(`${TFAM}/${fm}/${ukey(who.uid)}`).catch(() => null) : null;
     // The coaching sections need the roster for home practice, even with families off.
     czRoster = roster;
@@ -747,21 +750,24 @@
     const to = {};
     Object.keys(fams).forEach(u => { const p = low((fams[u] || {}).player); if (p && (p === full || (oneFirst && first(p) === fn))) to[u] = true; });
     if (!Object.keys(to).length) return { ok: false, reason: 'none' };
-    const rec = { id: h.id, player: h.player, skill: h.skill, level: h.level, sport: h.sport || coachSport(), drills: (h.drills || []).slice(0, 8), note: String(h.note || '').slice(0, 400), team: tname(m), by: String(who.name || 'Coach').slice(0, 60), at: Date.now(), to };
-    try { await window.dbPut(`${HOMEP}/${m}/${h.id}`, rec); } catch (e) { return { ok: false }; }
+    const base = { id: h.id, player: String(h.player || '').split(/\s+/)[0].slice(0, 40), skill: h.skill, level: h.level, sport: h.sport || coachSport(), drills: (h.drills || []).slice(0, 8), note: String(h.note || '').slice(0, 400), team: tname(m).slice(0, 80), by: String(who.name || 'Coach').slice(0, 60), at: Date.now() };
+    const rec = Object.assign({ to }, base), up = { [`${HOMEP}/${m}/${h.id}`]: rec };
+    // Each family gets its own copy, the only place a parent can read.
+    Object.keys(to).forEach(u => { up[`${FAMH}/${m}/${u}/${h.id}`] = base; });
+    try { await window.dbUpdate(up); } catch (e) { return { ok: false }; }
     homeP[h.id] = rec;
     return { ok: true, families: Object.keys(to).length };
   }
   function homePracticeHtml() {
     if (!who.isFamily || !famLink || !czReady) return '';
     const uk = ukey(who.uid), mt = myTeam();
-    const mine = Object.keys(homeP).map(id => Object.assign({ id }, homeP[id])).filter(r => r && r.to && r.to[uk]).sort((a, b) => (b.at || 0) - (a.at || 0));
+    const mine = Object.keys(homeP).map(id => Object.assign({ id }, homeP[id])).filter(r => r && r.player).sort((a, b) => (b.at || 0) - (a.at || 0));
     if (!mine.length) return '';
     const kid = String(famLink.player || 'your player').trim().split(/\s+/)[0];
     const seen = id => { try { return !!localStorage.getItem('lybsHpSeen:' + id); } catch (e) { return true; } };
     const sk = id => skillLabel(id);
     return `<div class="ssSecHead"><h2>Home practice for ${esc(kid)}</h2></div>
-      <div class="ssEvList">${mine.slice(0, 5).map(r => { const done = r.done && r.done[uk]; return `<button class="ssHpRow" data-hpopen="${esc(r.id)}">
+      <div class="ssEvList">${mine.slice(0, 5).map(r => { const done = !!r.done; return `<button class="ssHpRow" data-hpopen="${esc(r.id)}">
         <span><b>${esc(sk(r.skill))}</b><span class="ssMuted ssSmall">${(r.drills || []).length} drill${(r.drills || []).length === 1 ? '' : 's'} · ${esc(r.by || 'Coach')} · ${esc(ago(r.at))}</span></span>
         ${done ? '<span class="ssHpTag ssHpDone">Done</span>' : !seen(r.id) ? '<span class="ssHpTag">New</span>' : '<span class="ssChev" aria-hidden="true">›</span>'}</button>`; }).join('')}</div>`;
   }
@@ -2053,11 +2059,11 @@
     on('[data-hpopen]', b => {
       const id = b.dataset.hpopen, r = homeP[id], mt = myTeam(), uk = ukey(who.uid); if (!r || !window.LYBSCoaching) return;
       try { localStorage.setItem('lybsHpSeen:' + id, '1'); } catch (e) {}
-      const mineDone = !!(r.done && r.done[uk]);
+      const mineDone = !!r.done;
       window.LYBSCoaching.showFamilySheet(Object.assign({}, r, { doneByMe: mineDone }), mineDone ? null : async () => {
         const at = Date.now();
-        try { await window.dbPut(`${HOMEP}/${mt}/${id}/done/${uk}`, at); } catch (e) { window.showToast('That didn’t save. Try again.'); throw e; }
-        r.done = Object.assign({}, r.done, { [uk]: at }); draw();
+        try { await window.dbUpdate({ [`${FAMH}/${mt}/${uk}/${id}/done`]: at, [`${HOMEP}/${mt}/${id}/done/${uk}`]: at }); } catch (e) { window.showToast('That didn’t save. Try again.'); throw e; }
+        r.done = at; draw();
       });
       draw();
     });
