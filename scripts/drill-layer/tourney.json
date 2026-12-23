@@ -1,0 +1,43 @@
+{
+ "_note": "Where All-Star tournament play differs from the LYBS regular season, per level. Every point read on baberuthleague.org (2026 Rules Change Memo, 2026 League Guide, 2025/2026 softball rule changes, Cal Ripken pitch count sheet). Research: research/tournament-rules.json. Points not on a free official page are left out.",
+ "baseball": {
+  "rookies": {"name": "Cal Ripken tournament rules", "points": [
+   {"t": "The coach pitches overhand from 40 to 42 feet. No lobs or underhand pitches.", "s": "https://www.baberuthleague.org/sitemedia/2026RulesChangeMemo.pdf"},
+   {"t": "Each batter gets four pitches. If the ball isn't in play after four, the batter is out.", "s": "https://www.baberuthleague.org/sitemedia/2026RulesChangeMemo.pdf"},
+   {"t": "A batter hit by the coach's pitch doesn't get first base.", "s": "https://www.baberuthleague.org/sitemedia/2026RulesChangeMemo.pdf"},
+   {"t": "No infield fly rule. No fake bunts: a batter who shows bunt, pulls back and swings is out.", "s": "https://www.baberuthleague.org/sitemedia/2026RulesChangeMemo.pdf"},
+   {"t": "Ten batters, with four outfielders who stay on the grass. An extra player can bat eleventh.", "s": "https://www.baberuthleague.org/sitemedia/2026RulesChangeMemo.pdf"},
+   {"t": "Games end at 1 hour 30 minutes or 6 innings. A 15-run lead after 2½ or 3 innings ends it, and so does a 10-run lead once the game is official.", "s": "https://www.baberuthleague.org/sitemedia/2026RulesChangeMemo.pdf"},
+   {"t": "There are two 8U tournaments: coach pitch and player pitch.", "s": "https://www.baberuthleague.org/sitemedia/2026_BRL_LocalLeagueGuide.pdf"}
+  ]},
+  "minors": {"name": "Cal Ripken tournament rules", "points": [
+   {"t": "9-year-olds and 10-year-olds play separate tournaments, 9U and 10U.", "s": "https://www.baberuthleague.org/sitemedia/2026_BRL_LocalLeagueGuide.pdf"},
+   {"t": "Pitchers aged 9 and 10 can throw up to 75 pitches.", "s": "https://www.baberuthleague.org/sitemedia/Pitch%20Count%20Sheet%20CR.pdf"},
+   {"t": "Every extra inning starts with a runner on second base.", "s": "https://www.baberuthleague.org/sitemedia/2026RulesChangeMemo.pdf"}
+  ]},
+  "majors": {"name": "Cal Ripken tournament rules", "points": [
+   {"t": "Pitchers aged 11 and 12 can throw up to 85 pitches.", "s": "https://www.baberuthleague.org/sitemedia/Pitch%20Count%20Sheet%20CR.pdf"},
+   {"t": "Every extra inning starts with a runner on second base.", "s": "https://www.baberuthleague.org/sitemedia/2026RulesChangeMemo.pdf"}
+  ]}
+ },
+ "softball": {
+  "rookies": {"name": "Babe Ruth Softball tournament rules", "points": [
+   {"t": "Games are 6 innings, and no new inning starts after 1 hour 30 minutes.", "s": "https://baberuthleague.org/latest-rule-changes/2025-rule-changes"},
+   {"t": "Each batter gets three swinging strikes or four pitches.", "s": "https://baberuthleague.org/latest-rule-changes/2024-rule-changes"},
+   {"t": "When a pitching machine is used, it's set at 35 mph, give or take 3.", "s": "https://www.baberuthleague.org/latest-rule-changes/2026-softball-rule-changes"},
+   {"t": "An intentional walk is called by the coach, with no pitches thrown.", "s": "https://www.baberuthleague.org/latest-rule-changes/2026-softball-rule-changes"},
+   {"t": "Every extra inning starts with a runner on second base.", "s": "https://baberuthleague.org/latest-rule-changes/2025-rule-changes"},
+   {"t": "The pitcher and catcher can have a courtesy runner every time they get on base.", "s": "https://baberuthleague.org/latest-rule-changes/2025-rule-changes"}
+  ]},
+  "minors": {"name": "Babe Ruth Softball tournament rules", "points": [
+   {"t": "Games are 6 innings, and no new inning starts after 1 hour 30 minutes.", "s": "https://baberuthleague.org/latest-rule-changes/2025-rule-changes"},
+   {"t": "Every extra inning starts with a runner on second base.", "s": "https://baberuthleague.org/latest-rule-changes/2025-rule-changes"},
+   {"t": "The pitcher and catcher can have a courtesy runner every time they get on base.", "s": "https://baberuthleague.org/latest-rule-changes/2025-rule-changes"}
+  ]},
+  "majors": {"name": "Babe Ruth Softball tournament rules", "points": [
+   {"t": "Games are 6 innings, and no new inning starts after 1 hour 30 minutes.", "s": "https://baberuthleague.org/latest-rule-changes/2025-rule-changes"},
+   {"t": "Every extra inning starts with a runner on second base.", "s": "https://baberuthleague.org/latest-rule-changes/2025-rule-changes"},
+   {"t": "The pitcher and catcher can have a courtesy runner every time they get on base.", "s": "https://baberuthleague.org/latest-rule-changes/2025-rule-changes"}
+  ]}
+ }
+}

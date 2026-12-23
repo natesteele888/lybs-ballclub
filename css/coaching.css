@@ -190,3 +190,13 @@
 .czScrim .sheet .addTop { float: right; margin-right: 8px; }
 .cz .teamLine { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
 .cz .link { background: none; border: 0; color: var(--blue); font-weight: 600; cursor: pointer; padding: 6px 2px; text-decoration: underline; white-space: nowrap; }
+
+/* Drill filters: search plus two dropdowns, so a phone shows two rows, not a wall of chips */
+.cz .dfRow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.cz .dfSel { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cz .dfSel span { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.cz .dfSel select { min-width: 0; padding: 9px 10px; }
+.cz .dfCount { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.cz .dfCount .link { padding: 2px; }
+.cz .hwSent { background: var(--bg); border-radius: 10px; padding: 10px 12px; font-weight: 600; margin: 8px 0; }
+.cz .tourney { border-left: 4px solid var(--gold, #E0A82E); }

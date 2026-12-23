@@ -770,3 +770,9 @@ button.ssMoCell:active { background: var(--bg); }
 .ssReadList { margin: 6px 0; padding-left: 18px; }
 .ssReadList li { margin: 3px 0; }
 .ssMain-coach { padding-bottom: 90px; }
+
+/* A family's home practice sheets on their Home */
+.ssHpRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; color: inherit; font: inherit; }
+.ssHpRow > span:first-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ssHpTag { background: var(--blue, #2E52E8); color: #fff; border-radius: 999px; padding: 3px 10px; font-size: .8rem; font-weight: 700; flex: none; }
+.ssHpDone { background: #2f8a4c; }

@@ -989,6 +989,8 @@ def build():
         'quiz': QUIZ,
         'booklet': BOOKLET,
         'bookletDocs': BOOKLET_DOCS,
+        # All-Star tournament play where it differs from the regular season (tourney.json).
+        'tourney': {k: v for k, v in json.loads((pathlib.Path(__file__).resolve().parent / 'tourney.json').read_text()).items() if not k.startswith('_')},
     }, report
 
 

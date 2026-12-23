@@ -201,6 +201,12 @@
   const coachOn = () => !!(me() || who.isBoard) && czOnList().length > 0;
   const canPostFocus = () => !!(who.isBoard || who.isAdmin || who.isDev);
   const FOCUS = 'coachingFocus', FOCUS_READS = 'coachingFocusReads';
+  // Home practice a coach sends to a player's family (Nathan, Dec 23): the
+  // sheet lands on that family's Home. teamFamilies/{team}/{uid} says which
+  // player a parent is with, set when the coach lets the parent in.
+  const HOMEP = 'homePractice', TFAM = 'teamFamilies';
+  const ukey = u => String(u || '').replace(/[.#$\[\]\/]/g, '_');
+  let homeP = {}, famLink = null;
   let homeBadge = 0, focus = {}, focusReads = null, czReady = false, czRoster = []; // czRoster: the coach's players, for home practice only
 
   // On a phone the Schedule opens on one day at a time (a strip of the
@@ -629,6 +635,9 @@
     ]);
     roster = (Array.isArray(got[5]) ? got[5] : Object.values(got[5] || {})).filter(x => x && x.name);
     focus = (await window.dbGet(FOCUS).catch(() => null)) || {};
+    const fm = who.isFamily ? mt : '';
+    homeP = familiesOn() && (m || fm) ? ((await window.dbGet(`${HOMEP}/${m || fm}`).catch(() => null)) || {}) : {};
+    famLink = fm ? await window.dbGet(`${TFAM}/${fm}/${ukey(who.uid)}`).catch(() => null) : null;
     // The coaching sections need the roster for home practice, even with families off.
     czRoster = roster;
     if (mt && m && !roster.length) { const r = await window.dbGet(window.teamPath ? window.teamPath(mt, 'roster') : `teams/${mt}/roster`).catch(() => null); czRoster = (Array.isArray(r) ? r : Object.values(r || {})).filter(x => x && x.name); }
@@ -725,7 +734,36 @@
   function mountCoaching(extra) {
     const host = app.querySelector('#czHost'); if (!host || !window.LYBSCoaching) return;
     const mt = myTeam();
-    window.LYBSCoaching.mount(host, Object.assign({ sections: czOnList, level: coachLevel(), sport: coachSport(), teamId: mt || '', teamName: mt ? tname(mt) : 'LYBS', roster: () => (me() ? czRoster : []) }, extra || {}));
+    window.LYBSCoaching.mount(host, Object.assign({ sections: czOnList, level: coachLevel(), sport: coachSport(), teamId: mt || '', teamName: mt ? tname(mt) : 'LYBS', roster: () => (me() ? czRoster : []) }, familiesOn() && me() ? { assign: assignHome, homeStatus: id => { const r = homeP[id]; return r ? { done: !!(r.done && Object.keys(r.done).length) } : null; } } : {}, extra || {}));
+  }
+  // Send a home practice sheet to the family of one player. Full name first;
+  // a first name alone only when one player on the roster has it.
+  async function assignHome(h) {
+    const m = me(); if (!m || !h) return { ok: false };
+    const fams = (await window.dbGet(`${TFAM}/${m}`).catch(() => null)) || {};
+    const low = x => String(x || '').trim().toLowerCase(), first = x => low(x).split(/\s+/)[0];
+    const full = low(h.rosterName), fn = first(h.player || h.rosterName);
+    const oneFirst = czRoster.filter(r => first(r.name) === fn).length <= 1;
+    const to = {};
+    Object.keys(fams).forEach(u => { const p = low((fams[u] || {}).player); if (p && (p === full || (oneFirst && first(p) === fn))) to[u] = true; });
+    if (!Object.keys(to).length) return { ok: false, reason: 'none' };
+    const rec = { id: h.id, player: h.player, skill: h.skill, level: h.level, sport: h.sport || coachSport(), drills: (h.drills || []).slice(0, 8), note: String(h.note || '').slice(0, 400), team: tname(m), by: String(who.name || 'Coach').slice(0, 60), at: Date.now(), to };
+    try { await window.dbPut(`${HOMEP}/${m}/${h.id}`, rec); } catch (e) { return { ok: false }; }
+    homeP[h.id] = rec;
+    return { ok: true, families: Object.keys(to).length };
+  }
+  function homePracticeHtml() {
+    if (!who.isFamily || !famLink || !czReady) return '';
+    const uk = ukey(who.uid), mt = myTeam();
+    const mine = Object.keys(homeP).map(id => Object.assign({ id }, homeP[id])).filter(r => r && r.to && r.to[uk]).sort((a, b) => (b.at || 0) - (a.at || 0));
+    if (!mine.length) return '';
+    const kid = String(famLink.player || 'your player').trim().split(/\s+/)[0];
+    const seen = id => { try { return !!localStorage.getItem('lybsHpSeen:' + id); } catch (e) { return true; } };
+    const sk = id => skillLabel(id);
+    return `<div class="ssSecHead"><h2>Home practice for ${esc(kid)}</h2></div>
+      <div class="ssEvList">${mine.slice(0, 5).map(r => { const done = r.done && r.done[uk]; return `<button class="ssHpRow" data-hpopen="${esc(r.id)}">
+        <span><b>${esc(sk(r.skill))}</b><span class="ssMuted ssSmall">${(r.drills || []).length} drill${(r.drills || []).length === 1 ? '' : 's'} · ${esc(r.by || 'Coach')} · ${esc(ago(r.at))}</span></span>
+        ${done ? '<span class="ssHpTag ssHpDone">Done</span>' : !seen(r.id) ? '<span class="ssHpTag">New</span>' : '<span class="ssChev" aria-hidden="true">›</span>'}</button>`; }).join('')}</div>`;
   }
   function tabBtn(id, label, n) {
     return `<button role="tab" class="ssTab ${view.tab === id ? 'ssTabOn' : ''}" aria-selected="${view.tab === id}" data-tab="${id}"><svg class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id === 'week' ? 'field' : id]}</svg><span class="ssTabLabel">${label}${n ? ` <span class="ssBadge">${n}</span>` : ''}</span></button>`;
@@ -1128,6 +1166,7 @@
       <div class="ssSecHead"><h2>Up next${slimHome && !mt && f.name ? ` at ${esc(f.name)}` : ''}</h2><button class="ssLink" data-tab="${slimHome ? 'week' : 'events'}">${slimHome ? 'See the calendar' : 'See all'}</button></div>
       ${nextCard}
       ${later.length ? `<div class="ssEvList ssLater">${later.map(x => evRow(x, mt, t)).join('')}</div>` : ''}
+      ${homePracticeHtml()}
       ${focusCardHtml()}
       ${post ? `<div class="ssSecHead"><h2>On the team feed</h2><button class="ssLink" data-chatgo="team">See the feed</button></div>
         <button class="ssPost" data-chatgo="team"><span>${esc(post.text || 'Posted a photo')}</span><span class="ssMuted ssSmall">${esc(post.by || 'Coach')} · ${esc(ago(post.ok || post.at))}</span></button>` : ''}`;
@@ -1277,7 +1316,7 @@
   }
   const skillLabel = id => { const s = window.LYBSCoaching ? window.LYBSCoaching.skills().find(x => x.id === id) : null; return s ? s.label : id; };
   function focusCardHtml() {
-    if (czPrefs().focus === false || !czReady) return '';
+    if (czPrefs().focus === false || !czReady || who.isFamily) return '';
     const f = myFocus(); if (!f) return '';
     const lv = coachLevel() || 'rookies';
     const drills = window.LYBSCoaching.drillsForSkill(f.skill, lv, coachSport()).slice(0, 3);
@@ -2011,6 +2050,17 @@
       await reload();
     }));
     on('[data-czsw]', b => { const p = czPrefs(), k = b.dataset.czsw; p[k] = p[k] === false; try { localStorage.setItem(CZ_KEY, JSON.stringify(p)); } catch (e) {} draw(); });
+    on('[data-hpopen]', b => {
+      const id = b.dataset.hpopen, r = homeP[id], mt = myTeam(), uk = ukey(who.uid); if (!r || !window.LYBSCoaching) return;
+      try { localStorage.setItem('lybsHpSeen:' + id, '1'); } catch (e) {}
+      const mineDone = !!(r.done && r.done[uk]);
+      window.LYBSCoaching.showFamilySheet(Object.assign({}, r, { doneByMe: mineDone }), mineDone ? null : async () => {
+        const at = Date.now();
+        try { await window.dbPut(`${HOMEP}/${mt}/${id}/done/${uk}`, at); } catch (e) { window.showToast('That didn’t save. Try again.'); throw e; }
+        r.done = Object.assign({}, r.done, { [uk]: at }); draw();
+      });
+      draw();
+    });
     on('[data-focusdrill]', b => { view.tab = 'coach'; draw(); window.scrollTo(0, 0); mountCoaching({ section: 'drills', openDrill: b.dataset.focusdrill }); });
     const fcRead = () => { const g = id => app.querySelector(id); if (g('#ssFcSkill')) { view.fcSkill = g('#ssFcSkill').value; view.fcTitle = g('#ssFcTitle').value; view.fcText = g('#ssFcText').value; view.fcTo = g('#ssFcTo').value; } };
     const fsk = app.querySelector('#ssFcSkill'); if (fsk) fsk.addEventListener('change', () => { fcRead(); draw(); });
@@ -2129,7 +2179,9 @@
     on('[data-ics]', () => { const mt = myTeam(); saveIcs(mt, null, `${tname(mt).replace(/\W+/g, '-')}-schedule.ics`); });
     on('[data-letin]', b => busy(b, async () => {
       const m = me(), r = joins.find(x => x.uid === b.dataset.letin); if (!m || !r) return;
-      try { await window.dbUpdate({ [window.accessPath(m, r.uid)]: r.rel === 'coach' ? 'coach' : 'parent', [`joinRequests/${m}/${r.uid}`]: null }); }
+      const up = { [window.accessPath(m, r.uid)]: r.rel === 'coach' ? 'coach' : 'parent', [`joinRequests/${m}/${r.uid}`]: null };
+      if (r.rel !== 'coach' && r.player) up[`${TFAM}/${m}/${ukey(r.uid)}`] = { player: String(r.player).slice(0, 60), name: String(r.name || '').slice(0, 60) };
+      try { await window.dbUpdate(up); }
       catch (e) { window.showToast('That didn’t go through. Try again.'); return; }
       window.showToast(`${r.name} is in.`, 'info'); await reload();
     }));

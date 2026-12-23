@@ -315,6 +315,7 @@
             <h2>New at ${esc(lv.label)}</h2>
             <ul class="plain">${lv.unlocks.map(u => `<li>${esc(u)}</li>`).join('')}</ul>
           </section>
+          ${tourneyCard(lv)}
           ${lv.headStartNote ? `<section class="card">
             <div class="kicker">Late season</div>
             <h2>Head start for ${esc(next)}</h2>
@@ -336,17 +337,16 @@
     return `
       <section class="card">
         <input class="input" id="dq" type="search" placeholder="Search drills: tennis ball, PVC, bunt…" value="${esc(f.q)}">
-        <div class="chips">
-          <button class="chip" data-dom="" aria-pressed="${!f.domain}">All skills</button>
-          <button class="chip" data-dom="every" aria-pressed="${f.domain === 'every'}">Every practice</button>
-          ${D.domains.map(d => `<button class="chip" data-dom="${d.key}" aria-pressed="${f.domain === d.key}">${esc(d.label)}</button>`).join('')}
-        </div>
-        <div class="chips">
-          ${[['', 'Any drill'], ['clinic', 'Clinic drills'], ['league hub', 'League resource hub'], ['at home', 'At home']].map(([k, n]) => `<button class="chip" data-tagf="${k}" aria-pressed="${f.tag === k}">${n}</button>`).join('')}
-          <button class="chip" data-allv aria-pressed="${f.all}">${f.all ? 'Showing every level' : 'Only ' + esc(lv.label)}</button>
+        <div class="dfRow">
+          <label class="dfSel"><span>Skill</span><select class="input" id="dfDom" aria-label="Skill">
+            ${[['', 'All skills'], ['every', 'Every practice'], ...D.domains.map(d => [d.key, d.label])].map(([k, n]) => `<option value="${k}" ${(f.domain || '') === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}
+          </select></label>
+          <label class="dfSel"><span>Kind</span><select class="input" id="dfTag" aria-label="Kind of drill">
+            ${[['', 'Any drill'], ['clinic', 'Clinic drills'], ['league hub', 'League resource hub'], ['at home', 'At home']].map(([k, n]) => `<option value="${k}" ${(f.tag || '') === k ? 'selected' : ''}>${n}</option>`).join('')}
+          </select></label>
         </div>
       </section>
-      <p class="muted small">${list.length} drill${list.length === 1 ? '' : 's'}${f.all ? '' : ' for ' + esc(lv.label)}</p>
+      <p class="muted small dfCount">${list.length} drill${list.length === 1 ? '' : 's'}${f.all ? ' at every level' : ' for ' + esc(lv.label)} · <button class="link" data-allv aria-pressed="${f.all}">${f.all ? 'Only ' + esc(lv.label) : 'Show every level'}</button>${f.domain || f.tag || f.q ? ' · <button class="link" data-dfclear>Clear</button>' : ''}</p>
       <div class="drillGrid">${list.map(d => drillCard(d, lv.id)).join('') || '<p class="empty">No drills match.</p>'}</div>`;
   }
   function tagHtml(d) {
@@ -667,7 +667,7 @@
     return `
       <section class="card">
         <h2>Home practice for a player</h2>
-        <p class="muted small" style="margin:4px 0 0">Pick a player and what they're working on. You get a sheet of drills the family can do at home with little gear, to print or send to the parents yourself.</p>
+        <p class="muted small" style="margin:4px 0 0">Pick a player and what they're working on. You get a sheet of drills the family can do at home with little gear${OPTS.assign ? ', to send to the family in the app, print or share' : ', to print or send to the parents yourself'}.</p>
         <label class="lbl" for="hwPlayer">Player</label>
         <select class="input" id="hwPlayer">${roster.map(r => `<option value="${esc(r.name)}" ${r.name === player ? 'selected' : ''}>${esc(r.name)}${r.number ? ' #' + esc(r.number) : ''}</option>`).join('')}</select>
         <label class="lbl" for="hwSkill">Working on</label>
@@ -679,29 +679,29 @@
         <textarea class="input" id="hwNote" rows="3" placeholder="Keep your eye on the ball all the way to the bat. Ten minutes, three times a week."></textarea>
         <button class="btn wide" style="margin-top:12px" data-hwmake>Make the family sheet</button>
       </section>
-      ${sent.length ? `<section class="card"><h2>Sent home</h2>${sent.map(h => `<div class="hwRow"><span><b>${esc(h.player)}</b> · ${esc(skill(h.skill) ? skill(h.skill).label : '')}<br><span class="muted small">${esc(h.at)} · ${h.drills.length} drill${h.drills.length === 1 ? '' : 's'}</span></span><button class="btn small ghost" data-hwopen="${h.id}">Open</button></div>`).join('')}</section>` : ''}`;
+      ${sent.length ? `<section class="card"><h2>Sent home</h2>${sent.map(h => `<div class="hwRow"><span><b>${esc(h.player)}</b> · ${esc(skill(h.skill) ? skill(h.skill).label : '')}<br><span class="muted small">${esc(h.at)} · ${h.drills.length} drill${h.drills.length === 1 ? '' : 's'}${(() => { const st = OPTS.homeStatus ? OPTS.homeStatus(h.id) : null; return st ? (st.done ? ' · <b>Family marked it done</b>' : ' · In the family’s app') : ''; })()}</span></span><button class="btn small ghost" data-hwopen="${h.id}">Open</button></div>`).join('')}</section>` : ''}`;
   }
   function makeHomework() {
     const ids = [...ROOT.querySelectorAll('input[name="hwd"]:checked')].map(x => x.value).filter(drill);
     if (!ids.length) { toast('Pick at least one drill'); return; }
-    const h = { id: uid(), player: firstName($('#hwPlayer').value), skill: $('#hwSkill').value, level: level().id, drills: ids, note: ($('#hwNote').value || '').trim().slice(0, 400), at: new Date().toISOString().slice(0, 10) };
+    const h = { id: uid(), player: firstName($('#hwPlayer').value), rosterName: $('#hwPlayer').value, team: OPTS.teamName || '', sport: sport(), skill: $('#hwSkill').value, level: level().id, drills: ids, note: ($('#hwNote').value || '').trim().slice(0, 400), at: new Date().toISOString().slice(0, 10) };
     S.homework = S.homework || {}; const t = OPTS.teamId || '_';
     (S.homework[t] = S.homework[t] || []).push(h); save();
     view.hw = h; render(); showHomework(h);
   }
-  function homeworkHtml(h) {
+  function homeworkHtml(h, withDiag) {
     const sk = skill(h.skill);
     return `<div class="page" style="max-width:none;margin:0">
       <h2>Home practice for ${esc(h.player)}</h2>
       <p>${sk ? `Working on: <b>${esc(sk.label)}</b>. ${esc(sk.look)}` : ''}</p>
       ${h.note ? `<div class="msg">${esc(h.note)}</div>` : ''}
-      ${h.drills.map(drill).filter(Boolean).map(d => `<h3>${esc(d.title)}</h3>
+      ${h.drills.map(drill).filter(Boolean).map(d => `<h3>${esc(d.title)}</h3>${withDiag && d.diagram ? `<div class="diag" style="margin:6px 0">${diagramSvg(d.diagram)}${diagramKey(d.diagram)}</div>` : ''}
         <p style="margin:2px 0"><b>You need:</b> ${esc(d.equipment.join(', ') || 'Nothing special')}</p>
         <p style="margin:2px 0">${esc(d.setup)}</p>
         <ol style="margin:4px 0;padding-left:20px">${d.run.map(r => `<li>${esc(r)}</li>`).join('')}</ol>
         ${d.byLevel[h.level] ? `<p class="small" style="color:#5B6482;margin:2px 0">${esc(d.byLevel[h.level])}</p>` : ''}`).join('')}
       <p class="small" style="color:#5B6482;margin-top:14px">About 10 minutes, a few times a week. ${esc(D.message)}</p>
-      <div class="foot">${esc(OPTS.teamName || 'LYBS')} · from your coach</div>
+      <div class="foot">${esc(h.team || OPTS.teamName || 'LYBS')} · from your coach</div>
     </div>`;
   }
   function homeworkText(h) {
@@ -711,11 +711,34 @@
     return t + '\nAbout 10 minutes, a few times a week.\n';
   }
   function showHomework(h) {
+    const st = OPTS.homeStatus ? OPTS.homeStatus(h.id) : null;
+    const canSend = !!OPTS.assign && !h.shared;
     openSheet(`<h2>Family sheet for ${esc(h.player)}</h2>
-      <p class="muted small">Print it, or share it to the parents yourself. Nothing is sent from the app.</p>
-      <div class="row" style="margin:10px 0"><button class="btn" data-hwprint>Print</button><button class="btn ghost" data-hwshare>Share or copy</button></div>
-      <div style="background:#fff;color:#0B1030;border-radius:12px;padding:6px">${homeworkHtml(h)}</div>`);
+      ${canSend ? (st ? `<p class="hwSent">${st.done ? `${esc(h.player)}’s family marked it done.` : `Sent to ${esc(h.player)}’s family in the app.`}</p>`
+        : `<p class="muted small">Send it to ${esc(h.player)}’s family in the app, where they see the team schedule too. Or print it or share it yourself.</p>
+      <button class="btn wide" data-hwassign style="margin:10px 0 0">Send to ${esc(h.player)}’s family in the app</button>`)
+        : '<p class="muted small">Print it, or share it to the parents yourself. Nothing is sent from the app.</p>'}
+      <div class="row" style="margin:10px 0"><button class="btn ${canSend && !st ? 'ghost' : ''}" data-hwprint>Print</button><button class="btn ghost" data-hwshare>Share or copy</button></div>
+      <div style="background:#fff;color:#0B1030;border-radius:12px;padding:6px">${homeworkHtml(h, true)}</div>`);
   }
+  async function assignHomework(h) {
+    if (!h || !OPTS.assign) return;
+    let r; try { r = await OPTS.assign(h); } catch (e) { r = { ok: false }; }
+    if (!r || !r.ok) { toast(r && r.reason === 'none' ? `No family for ${h.player} has joined the team in the app yet. Print or share it for now.` : 'That didn’t send. Try again.'); return; }
+    toast(`Sent to ${h.player}’s family.`); showHomework(h); render();
+  }
+  // A parent's view of a sheet the coach sent (opened from their Home).
+  let famDone = null;
+  function showFamilySheet(h, onDone) {
+    famDone = onDone || null;
+    openSheet(`<h2>Home practice for ${esc(h.player)}</h2>
+      <p class="muted small">From ${esc(h.by || 'your coach')}${h.team ? ' · ' + esc(h.team) : ''}. About 10 minutes, a few times a week.</p>
+      ${h.doneByMe ? '<p class="hwSent">You marked this done. Thanks!</p>' : onDone ? '<button class="btn wide" data-hwdone style="margin:10px 0">We practiced it</button>' : ''}
+      <div class="row" style="margin:6px 0 10px"><button class="btn ghost small" data-hwprintf>Print</button></div>
+      <div style="background:#fff;color:#0B1030;border-radius:12px;padding:6px">${homeworkHtml(h, true)}</div>`);
+    famSheet = h;
+  }
+  let famSheet = null;
   function printHomework(h) { if (!h) return; $('#czPrint').innerHTML = homeworkHtml(h); doPrint('sheet'); }
   async function shareHomework(h) {
     if (!h) return; const text = homeworkText(h);
@@ -755,11 +778,27 @@
     if (cur.length) pages.push(cur);
     return pages.map(p => p.join(''));
   }
+  // All-Star tournament play: only where it differs from the regular season,
+  // each point with the official page it came from (Nathan, Dec 23).
+  const tourney = lv => ((D.tourney || {})[sport()] || {})[lv.id] || null;
+  const srcName = u => /Pitch%20Count/.test(u) ? 'Cal Ripken pitch count sheet' : /LeagueGuide/.test(u) ? 'Babe Ruth League 2026 League Guide' : /RulesChangeMemo/.test(u) ? 'Babe Ruth League 2026 rule changes' : /(\d{4})-(softball-)?rule-changes/.test(u) ? 'Babe Ruth League ' + u.match(/(\d{4})-/)[1] + ' rule changes' : 'Babe Ruth League';
+  function tourneyCard(lv) {
+    const t = tourney(lv); if (!t || !t.points.length) return '';
+    const srcs = [...new Set(t.points.map(p => p.s))];
+    return `<section class="card tourney">
+      <div class="kicker">All-Stars</div>
+      <h2>${esc(t.name)}</h2>
+      <p class="muted small" style="margin:4px 0 8px">All-Star teams play the tournament rules, which are a little different at ${esc(lv.label)}:</p>
+      <ul class="plain">${t.points.map(p => `<li>${esc(p.t)}</li>`).join('')}</ul>
+      <p class="muted small src">From ${srcs.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(srcName(u))}</a>`).join(', ')}.</p>
+    </section>`;
+  }
+  const tourneyPage = lv => { const t = tourney(lv); return t && t.points.length ? `<h2>All-Stars: ${esc(t.name)}</h2><p>All-Star teams play the tournament rules, which are a little different at ${esc(lv.label)}:</p><ul class="plain">${t.points.map(p => `<li>${esc(p.t)}</li>`).join('')}</ul><div class="foot">From Babe Ruth League's official rules pages</div>` : ''; };
   function bookletPages(lv) {
     const doc = ((D.bookletDocs || {})[lv.id] || {})[sport()];
     if (doc && doc.length) {
       const qs = quizFor(lv.id), letters = 'ABCDE', ls = levelSkills(lv);
-      return docPages(doc).concat([
+      return docPages(doc).concat(tourneyPage(lv) ? [tourneyPage(lv)] : [], [
         `<h2>What we're working on</h2>${ls.core.concat(ls.req).map(id => `<div class="tick"><span class="box"></span><span><b>${esc(skill(id).label)}.</b> ${esc(skill(id).look)}</span></div>`).join('')}`,
         `<h2>Quiz: how well do you know ${esc(lv.label)}?</h2>${qs.map((q, i) => `<div class="qz"><b>${i + 1}. ${esc(q.q)}</b><ol>${q.c.map(c => `<li>${esc(c)}</li>`).join('')}</ol></div>`).join('')}
          <div class="answers">Answers: ${qs.map((q, i) => (i + 1) + '-' + letters[q.a]).join('  ')}</div><div class="foot">LYBS · ${esc(lv.label)} player and family guide</div>`]);
@@ -784,6 +823,7 @@
        ${home.map(d => `<h3>${esc(d.title)}</h3><p style="margin:2px 0">${esc(d.setup)} ${esc(d.run.slice(0, 2).join(' '))}</p><p class="small" style="margin:2px 0;color:#5B6482">${esc(d.byLevel[lv.id] || d.points[0])}</p>`).join('')}
        <h3>During the season</h3><p style="margin:2px 0">${esc(b.inSeason)} On top of practice, that is what keeps players getting better week to week.</p>
        ${b.pitching ? `<h3>Pitching</h3><p style="margin:2px 0">${esc(b.pitching)}</p>` : ''}`,
+      ...(tourneyPage(lv) ? [tourneyPage(lv)] : []),
       `<h2>Quiz: how well do you know ${esc(lv.label)}?</h2>
        ${qs.map((q, i) => `<div class="qz"><b>${i + 1}. ${esc(q.q)}</b><ol>${q.c.map(c => `<li>${esc(c)}</li>`).join('')}</ol></div>`).join('')}
        <div class="answers">Answers: ${qs.map((q, i) => (i + 1) + '-' + letters[q.a]).join('  ')}</div>
@@ -823,6 +863,7 @@
     if ('dom' in ds) { view.drills.domain = ds.dom; render(); return; }
     if ('tagf' in ds) { view.drills.tag = ds.tagf; render(); return; }
     if ('allv' in ds) { view.drills.all = !view.drills.all; render(); return; }
+    if ('dfclear' in ds) { view.drills.domain = ''; view.drills.tag = ''; view.drills.q = ''; render(); return; }
     if (ds.seg) { closeSheet(); view.plans = ds.seg; view.editing = null; view.tab = 'plans'; render(); return; }
     if (ds.useseason != null) { const p = seasonPlans(level())[+ds.useseason]; view.editing = p; render(); window.scrollTo(0, 0); return; }
     if ('build' in ds) {
@@ -862,6 +903,9 @@
     if ('hwmake' in ds) { makeHomework(); return; }
     if ('hwprint' in ds) { printHomework(view.hw); return; }
     if ('hwshare' in ds) { shareHomework(view.hw); return; }
+    if ('hwassign' in ds) { assignHomework(view.hw); return; }
+    if ('hwdone' in ds) { const f = famDone; famDone = null; if (f) Promise.resolve(f()).then(() => { if (famSheet) { famSheet.doneByMe = true; showFamilySheet(famSheet, null); } toast('Nice work! Your coach can see it.'); }); return; }
+    if ('hwprintf' in ds) { printHomework(famSheet); return; }
     if (ds.hwopen) { const h = homeworkList().find(x => x.id === ds.hwopen); if (h) { view.hw = h; showHomework(h); } return; }
     if ('printbook' in ds) { $('#czPrint').innerHTML = bookletPages(level()).map(pg => `<div class="page">${pg}</div>`).join(''); doPrint('booklet'); return; }
   }
@@ -869,6 +913,8 @@
     if (e.target.id === 'dq') { view.drills.q = e.target.value; const pos = e.target.selectionStart; render(); const el = $('#dq'); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
   }
   function onChange(e) {
+    if (e.target.id === 'dfDom') { view.drills.domain = e.target.value; render(); return; }
+    if (e.target.id === 'dfTag') { view.drills.tag = e.target.value; render(); return; }
     if (e.target.id === 'slen') { view.seasonLen = +e.target.value; render(); }
     if (e.target.id === 'hwPlayer' || e.target.id === 'hwSkill') { view.hwPick = { player: $('#hwPlayer').value, skill: $('#hwSkill').value }; render(); }
   }
@@ -913,6 +959,7 @@
     drillsForSkill: (skillId, lvId, sp) => { if (!D) return []; const was = S.sport; if (sp) S.sport = sp; const out = drillsFor(skillId, lvId || level().id).map(d => ({ id: d.id, title: d.title })); S.sport = was; return out; },
     skills: () => (D ? D.skills.map(s => ({ id: s.id, label: s.label })) : []),
     drillTitle: id => { const d = D && drill(id); return d ? d.title : ''; },
+    showFamilySheet: (h, onDone) => { if (D) showFamilySheet(h, onDone); },
     buildPlan: o => buildPlan(o), encodePlan: p => encodePlan(p), decodePlan: x => decodePlan(x), data: () => D,
   };
 })();
