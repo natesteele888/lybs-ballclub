@@ -14800,7 +14800,7 @@
    "source": {
     "name": "Little League University: Coaching Young Pitchers in Softball - Keep It Simple",
     "url": "https://www.littleleague.org/university/articles/coaching-young-pitchers-in-softball-keep-it-simple/",
-    "says": "Young pitchers start with the pivot foot on the plate, swing back, drive off like a sprinter into the K or X position, and whip the arm down toward the catcher's glove with ball, glove and stride foot all on the power line. If a pitcher keeps missing the same way, change her target instead of piling on corrections, and have her block out the batter and play catch with the catcher."
+    "says": "Young pitchers start with the pivot foot on the plate, swing back, drive off like a sprinter into the K or X position, and whip the arm down toward the catcher's glove with ball, glove and stride foot all on the power line. If a pitcher keeps missing the same way, change the target instead of piling on corrections, and have the pitcher block out the batter and play catch with the catcher."
    },
    "diagram": {
     "field": "diamond",
@@ -16368,7 +16368,7 @@
    "source": {
     "name": "Human Kinetics excerpt from The Softball Drill Book (Kirk Walker): The 'Take the Extra Base' Drill",
     "url": "https://us.humankinetics.com/blogs/excerpt/the-take-the-extra-base-drill",
-    "says": "Runners at home, first and third run game situations off a coach's fake pitch; the runner from home acts out an infield hit, runs through first looking toward foul territory, and when a helper rolls a ball toward the fence she heads for second. The coach tells players to really watch the ball so reactions are game-like."
+    "says": "Runners at home, first and third run game situations off a coach's fake pitch; the runner from home acts out an infield hit, runs through first looking toward foul territory, and when a helper rolls a ball toward the fence the runner heads for second. The coach tells players to really watch the ball so reactions are game-like."
    },
    "diagram": {
     "field": "diamond",
@@ -16640,7 +16640,7 @@
     "Runner stands with one foot on the base, knees bent, eyes on the pitcher.",
     "Coach pitches; the runner stays touching the base until the ball crosses the plate.",
     "When it crosses, the runner takes three quick steps toward second.",
-    "Catcher catches it: coach yells 'Back!' and the runner goes back. Ball gets past the catcher: coach yells 'Go!' and she runs to second (no stealing otherwise)."
+    "Catcher catches it: coach yells 'Back!' and the runner goes back. Ball gets past the catcher: coach yells 'Go!' and the runner goes to second (no stealing otherwise)."
    ],
    "points": [
     "Foot on the base until the ball crosses the plate.",
@@ -18737,7 +18737,7 @@
    ],
    "game": "Each batter gets ten pitches. One point for every right call or right swing.",
    "byLevel": {
-    "minors": "Use a coach or a steady kid pitcher at 46 feet for baseball or 35 feet for softball. Plastic balls work fine for the no swing round."
+    "minors": "Use a coach or a steady kid pitcher at 46 feet. Plastic balls work fine for the no swing round."
    },
    "links": [
     "https://teamsnap.com/community/skills-drills/softball/softball-hitting/88-colored-ball-drill"
@@ -18826,7 +18826,7 @@
    ],
    "game": "Line drives out of five. Beat your own score from last practice.",
    "byLevel": {
-    "minors": "Mix it up: coach throws from closer behind the screen for timing, then kid pitchers from 46 feet in baseball or 35 feet in softball so hitters see what they see in games."
+    "minors": "Mix it up: coach throws from closer behind the screen for timing, then kid pitchers from 46 feet so hitters see what they see in games."
    },
    "links": [],
    "tags": [],
@@ -18940,7 +18940,7 @@
    ],
    "game": "At the live station, each hitter counts balls hit hard. Team tries to beat yesterday's total.",
    "byLevel": {
-    "minors": "This is where hitters face kid pitching all practice long. Pitchers throw from 46 feet in baseball or 35 feet in softball."
+    "minors": "This is where hitters face kid pitching all practice long. Pitchers throw from 46 feet."
    },
    "links": [],
    "tags": [
@@ -32000,31 +32000,14 @@
   ],
   "rookies": [
    {
-    "q": "Can you steal a base in Rookies?",
-    "c": [
-     "Yes, any time",
-     "No, not in Rookies",
-     "Only second base"
-    ],
-    "a": 1
-   },
-   {
-    "q": "On a hit, how many bases can a runner take?",
-    "c": [
-     "Only one",
-     "Up to two",
-     "As many as they want"
-    ],
-    "a": 1
-   },
-   {
     "q": "Who pitches in the first half of the Rookies season?",
     "c": [
      "A coach",
-     "The other team's players",
-     "Nobody, it is a tee"
+     "A pitching machine",
+     "Nobody, we use a tee"
     ],
-    "a": 0
+    "a": 0,
+    "sport": "baseball"
    },
    {
     "q": "Who pitches from the middle of the season on?",
@@ -32033,34 +32016,97 @@
      "Coaches only",
      "Parents"
     ],
-    "a": 0
+    "a": 0,
+    "sport": "baseball"
+   },
+   {
+    "q": "How far is the pitcher from home plate in Rookies baseball?",
+    "c": [
+     "42 feet",
+     "60 feet",
+     "20 feet"
+    ],
+    "a": 0,
+    "sport": "baseball"
+   },
+   {
+    "q": "How many innings can a kid pitch in one game?",
+    "c": [
+     "One inning",
+     "Three innings",
+     "As many as they want"
+    ],
+    "a": 0,
+    "sport": "baseball"
+   },
+   {
+    "q": "Your arm hurts after pitching. What do you do?",
+    "c": [
+     "Keep throwing",
+     "Stop and tell the coach",
+     "Throw harder"
+    ],
+    "a": 1,
+    "sport": "baseball"
+   },
+   {
+    "q": "When you throw, where do you aim?",
+    "c": [
+     "Your partner's chest",
+     "Their feet",
+     "Up in the air"
+    ],
+    "a": 0,
+    "sport": "baseball"
+   },
+   {
+    "q": "You hit a ground ball. What do you do at first base?",
+    "c": [
+     "Stop on the bag",
+     "Run hard right through it",
+     "Slide into it"
+    ],
+    "a": 1,
+    "sport": "baseball"
    },
    {
     "q": "You hit it to the outfield. What do you do at first?",
     "c": [
-     "Stop on the bag",
-     "Make a turn and look for the ball",
+     "Round the base and look for the ball",
+     "Stop and wait",
      "Run back home"
     ],
-    "a": 1
+    "a": 0,
+    "sport": "baseball"
    },
    {
-    "q": "The pitch is way over your head. Swing or take?",
+    "q": "Can you steal a base in Rookies?",
     "c": [
-     "Swing hard",
-     "Take it, it is a ball",
-     "Close your eyes"
+     "Yes, any time",
+     "No, not in Rookies"
     ],
-    "a": 1
+    "a": 1,
+    "sport": "baseball"
    },
    {
-    "q": "Before you step in to hit, who do you look at?",
+    "q": "How do you slide in Rookies?",
     "c": [
-     "The third-base coach",
+     "Feet first",
+     "Headfirst",
+     "No sliding ever"
+    ],
+    "a": 0,
+    "sport": "baseball"
+   },
+   {
+    "q": "Before the pitch, who do you look at?",
+    "c": [
+     "The base coach",
      "The crowd",
-     "The pitcher's shoes"
+     "The dugout snack bag"
     ],
-    "a": 0
+    "a": 0,
+    "sport": "baseball"
    },
    {
     "q": "Is bunting allowed in Rookies?",
@@ -32068,16 +32114,127 @@
      "Yes",
      "No"
     ],
-    "a": 0
+    "a": 0,
+    "sport": "baseball"
    },
    {
-    "q": "When do kids start pitching in Rookies?",
+    "q": "Who pitches in the first half of the season?",
     "c": [
-     "Halfway through the season",
-     "Never",
-     "Only in the playoffs"
+     "A coach",
+     "A pitching machine",
+     "Nobody, we use a tee"
     ],
-    "a": 0
+    "a": 0,
+    "sport": "softball"
+   },
+   {
+    "q": "How does a softball pitcher throw the pitch?",
+    "c": [
+     "Underhand, with a big windmill circle",
+     "Overhand like a baseball pitcher",
+     "Rolling it on the ground"
+    ],
+    "a": 0,
+    "sport": "softball"
+   },
+   {
+    "q": "How far is the pitcher from home plate in Rookies softball?",
+    "c": [
+     "35 feet",
+     "60 feet",
+     "10 feet"
+    ],
+    "a": 0,
+    "sport": "softball"
+   },
+   {
+    "q": "How many innings can a kid pitch in one game?",
+    "c": [
+     "One inning",
+     "Three innings",
+     "As many as they want"
+    ],
+    "a": 0,
+    "sport": "softball"
+   },
+   {
+    "q": "What is the very first pitching drill?",
+    "c": [
+     "Wrist snaps",
+     "Throwing as hard as you can",
+     "Pitching from second base"
+    ],
+    "a": 0,
+    "sport": "softball"
+   },
+   {
+    "q": "What do you wear when you bat?",
+    "c": [
+     "A helmet with a face mask",
+     "Just a hat",
+     "Sunglasses"
+    ],
+    "a": 0,
+    "sport": "softball"
+   },
+   {
+    "q": "Which fielders wear a face mask?",
+    "c": [
+     "Pitcher, first base and third base",
+     "Only outfielders",
+     "Nobody"
+    ],
+    "a": 0,
+    "sport": "softball"
+   },
+   {
+    "q": "You hit a ground ball. What do you do at first base?",
+    "c": [
+     "Stop on the bag",
+     "Run hard right through it",
+     "Slide into it"
+    ],
+    "a": 1,
+    "sport": "softball"
+   },
+   {
+    "q": "Can you steal a base in Rookies?",
+    "c": [
+     "Yes, any time",
+     "No, not in Rookies"
+    ],
+    "a": 1,
+    "sport": "softball"
+   },
+   {
+    "q": "The pitch comes in up by your eyes. Swing or take?",
+    "c": [
+     "Take it, it is too high",
+     "Swing hard",
+     "Close your eyes"
+    ],
+    "a": 0,
+    "sport": "softball"
+   },
+   {
+    "q": "Before the pitch, who do you look at?",
+    "c": [
+     "The base coach",
+     "The crowd",
+     "The scoreboard"
+    ],
+    "a": 0,
+    "sport": "softball"
+   },
+   {
+    "q": "A teammate misses a ball. What do you say?",
+    "c": [
+     "\"Next one!\"",
+     "Nothing",
+     "\"Oh no!\""
+    ],
+    "a": 0,
+    "sport": "softball"
    }
   ],
   "minors": [
@@ -32088,82 +32245,11 @@
      "Kids, the whole season",
      "A pitching machine"
     ],
-    "a": 1
+    "a": 1,
+    "sport": "baseball"
    },
    {
-    "q": "Why do coaches count every pitch a pitcher throws?",
-    "c": [
-     "To keep pitchers' arms healthy",
-     "To win a prize",
-     "It doesn't matter"
-    ],
-    "a": 0
-   },
-   {
-    "q": "When can a runner leave the base?",
-    "c": [
-     "Any time",
-     "When the pitch crosses the plate",
-     "Only on a hit"
-    ],
-    "a": 1
-   },
-   {
-    "q": "Which base can you NOT steal?",
-    "c": [
-     "First base",
-     "Second base",
-     "Third base"
-    ],
-    "a": 0
-   },
-   {
-    "q": "Close play at second, third or home. What do you have to do?",
-    "c": [
-     "Slide or avoid the tag",
-     "Run into the fielder",
-     "Stop and walk back"
-    ],
-    "a": 0
-   },
-   {
-    "q": "You have two strikes. What changes?",
-    "c": [
-     "Swing bigger",
-     "Choke up and swing at anything close",
-     "Never swing"
-    ],
-    "a": 1
-   },
-   {
-    "q": "Runner on first only. Besides first, which base has a force out?",
-    "c": [
-     "Second",
-     "Third",
-     "Home"
-    ],
-    "a": 0
-   },
-   {
-    "q": "A ground ball is hit to first base. Where does the right fielder go?",
-    "c": [
-     "Stay still",
-     "Back up first base",
-     "Run to the dugout"
-    ],
-    "a": 1
-   },
-   {
-    "q": "You are on first and the pitch gets past the catcher. What do you do?",
-    "c": [
-     "Go to second",
-     "Stay put no matter what",
-     "Run back to home"
-    ],
-    "a": 0
-   },
-   {
-    "q": "How far is the pitcher from home plate in Minors baseball?",
+    "q": "How far is the mound from home plate in Minors?",
     "c": [
      "42 feet",
      "46 feet",
@@ -32173,23 +32259,221 @@
     "sport": "baseball"
    },
    {
-    "q": "How far is the pitcher from home plate in 10U softball?",
+    "q": "What is the most pitches a Minors pitcher can throw in one day?",
+    "c": [
+     "50",
+     "75",
+     "100"
+    ],
+    "a": 1,
+    "sport": "baseball"
+   },
+   {
+    "q": "Your arm is sore after pitching. What do you do?",
+    "c": [
+     "Keep throwing",
+     "Tell your coach or a parent",
+     "Throw harder"
+    ],
+    "a": 1,
+    "sport": "baseball"
+   },
+   {
+    "q": "Which grip do you use for a fastball?",
+    "c": [
+     "Four seam, fingers across the seams",
+     "Fist around the ball",
+     "Any grip at all"
+    ],
+    "a": 0,
+    "sport": "baseball"
+   },
+   {
+    "q": "You are the catcher and the pitch is in the dirt. What do you do?",
+    "c": [
+     "Reach with your glove",
+     "Drop to your knees and block it in front",
+     "Jump out of the way"
+    ],
+    "a": 1,
+    "sport": "baseball"
+   },
+   {
+    "q": "When can a runner leave the base?",
+    "c": [
+     "Any time",
+     "When the pitch crosses the plate",
+     "Only on a hit"
+    ],
+    "a": 1,
+    "sport": "baseball"
+   },
+   {
+    "q": "Which base can you NOT steal?",
+    "c": [
+     "First base",
+     "Second base",
+     "Third base"
+    ],
+    "a": 0,
+    "sport": "baseball"
+   },
+   {
+    "q": "Close play at second. How do you slide?",
+    "c": [
+     "Feet first",
+     "Headfirst",
+     "You don't, you stop"
+    ],
+    "a": 0,
+    "sport": "baseball"
+   },
+   {
+    "q": "Strike three is dropped by the catcher. Can you run to first in Minors?",
+    "c": [
+     "Yes",
+     "No, not at this level"
+    ],
+    "a": 1,
+    "sport": "baseball"
+   },
+   {
+    "q": "You have two strikes. What changes?",
+    "c": [
+     "Swing bigger",
+     "Choke up and protect the plate",
+     "Never swing"
+    ],
+    "a": 1,
+    "sport": "baseball"
+   },
+   {
+    "q": "Ground ball to first base. Where does the right fielder go?",
+    "c": [
+     "Stay still",
+     "Back up first base",
+     "Run to the dugout"
+    ],
+    "a": 1,
+    "sport": "baseball"
+   },
+   {
+    "q": "Who pitches in Minors softball?",
+    "c": [
+     "Coaches",
+     "Kids, the whole season",
+     "A pitching machine"
+    ],
+    "a": 1,
+    "sport": "softball"
+   },
+   {
+    "q": "How far is the pitching rubber from home plate?",
     "c": [
      "35 feet",
-     "46 feet",
-     "60 feet"
+     "40 feet",
+     "43 feet"
     ],
     "a": 0,
     "sport": "softball"
    },
    {
-    "q": "What kind of pitching do softball pitchers use?",
+    "q": "What kind of pitch do we throw?",
     "c": [
-     "Windmill, underhand",
      "Overhand",
+     "Windmill, underhand",
      "Sidearm"
     ],
+    "a": 1,
+    "sport": "softball"
+   },
+   {
+    "q": "How many innings can a pitcher pitch in one spring week?",
+    "c": [
+     "3",
+     "6",
+     "As many as they want"
+    ],
+    "a": 1,
+    "sport": "softball"
+   },
+   {
+    "q": "At the end of the windmill, what does your wrist do?",
+    "c": [
+     "Snaps through the release",
+     "Stays stiff",
+     "Nothing"
+    ],
     "a": 0,
+    "sport": "softball"
+   },
+   {
+    "q": "Your arm or shoulder hurts after pitching. What do you do?",
+    "c": [
+     "Keep pitching",
+     "Tell your coach or a parent",
+     "Pitch faster"
+    ],
+    "a": 1,
+    "sport": "softball"
+   },
+   {
+    "q": "Who wears a face mask in the field?",
+    "c": [
+     "Pitcher, first base and third base",
+     "Only the outfield",
+     "Nobody"
+    ],
+    "a": 0,
+    "sport": "softball"
+   },
+   {
+    "q": "You are the catcher and the pitch is in the dirt. What do you do?",
+    "c": [
+     "Reach with your glove",
+     "Drop and block it in front",
+     "Let it go"
+    ],
+    "a": 1,
+    "sport": "softball"
+   },
+   {
+    "q": "When can a runner leave the base in Minors?",
+    "c": [
+     "Before the pitch",
+     "When the pitch crosses the plate",
+     "Only on a hit"
+    ],
+    "a": 1,
+    "sport": "softball"
+   },
+   {
+    "q": "Close play at third. How do you slide?",
+    "c": [
+     "Feet first",
+     "Headfirst",
+     "You don't, you stop"
+    ],
+    "a": 0,
+    "sport": "softball"
+   },
+   {
+    "q": "A pitch rolls into you after bouncing three times. Do you get first base?",
+    "c": [
+     "Yes",
+     "No, only a direct hit or one bounce counts"
+    ],
+    "a": 1,
+    "sport": "softball"
+   },
+   {
+    "q": "You have two strikes. What changes?",
+    "c": [
+     "Swing bigger",
+     "Choke up and protect the plate",
+     "Never swing"
+    ],
+    "a": 1,
     "sport": "softball"
    }
   ],
@@ -32719,6 +33003,459 @@
     },
     {
      "p": "Players who can field a ground ball, put the ball in play off a tee, run hard through first and take a coaching point are ready for Farm. *Drills in this booklet come from the Softball New Brunswick U9 drill bank, USA Softball's divisional focuses, Little League University's Tee Ball Program and Backyard Tips, and TeamSnap. Program details are from the LYBS Coed T-Ball page.*"
+    }
+   ]
+  },
+  "rookies": {
+   "baseball": [
+    {
+     "h1": "LYBS Rookies Baseball: Family Booklet"
+    },
+    {
+     "p": "*Ages about 6 to 8. Coach pitch first, kid pitch from the middle of the season.*"
+    },
+    {
+     "h2": "Page 1: Welcome to Rookies"
+    },
+    {
+     "p": "Rookies is where your player learns the real game. Coaches pitch for the first half of the season so kids get hittable balls and lots of action in the field. From the middle of the season on, kids pitch. That is on purpose: every Minors game is kid pitch, all season, so Rookies is where pitching starts. Our message for every player: **try your best every time, and keep getting better.** We expect both. Effort shows up every practice. Getting better shows up a little every week."
+    },
+    {
+     "h2": "Page 2: The rules that matter most"
+    },
+    {
+     "li": [
+      "**Coach pitch, then kid pitch.** Coaches pitch the first half (overhand, easy to hit). Kid pitch is required from the midpoint of the season.",
+      "**Kid pitch limits.** One inning per pitcher, 25 to 30 pitches at most. Kids pitch from **42 feet** (Minors is 46 feet).",
+      "**No walks.** After 4 balls, a coach finishes pitching that at-bat, then the kid pitcher comes back.",
+      "**Coaches call balls and strikes** for both coach and kid pitch, to teach the strike zone.",
+      "**Running.** Runners can take up to 2 bases on a hit. From week 5, a runner can keep going on a ball hit to the outfield until the outfielder throws it.",
+      "**No stealing.** Leaving the base after the pitch crosses the plate is allowed.",
+      "**Sliding** is allowed and encouraged, feet first only. No headfirst slides.",
+      "**Bunting** is allowed, and coaches teach it.",
+      "**Everyone bats** in a continuous order, and playing time is as equal as we can make it. Ten players field, with four outfielders.",
+      "**Gear.** Helmet any time you bat or run the bases. Plastic cleats. A USABat-stamped bat (no T-ball bats). Catchers wear full gear. No jewelry.",
+      "**Games** run 1 hour 45 minutes. There are no standings or playoffs at this level.",
+      "**Lightning:** everyone off the field right away, and nobody goes back until 15 minutes after the last strike."
+     ]
+    },
+    {
+     "h2": "Page 3: Pitching starts here (this is a big one)"
+    },
+    {
+     "p": "Every Minors game is kid pitch, so the kids who start pitching now walk into Minors ready. Any player who wants to pitch should try it. The path, in order:"
+    },
+    {
+     "li": [
+      "**Every throw has a target.** In every game of catch, aim at the partner's chest.",
+      "**Pitcher's one-knee throws.** Kneel, point the front shoulder at the target, easy throws. Learn the arm path first.",
+      "**Power position throws.** Stand sideways, no leg kick yet, from about 30 feet.",
+      "**Short bullpen.** Pitch to a catcher, moving back to 42 feet as strikes come.",
+      "**Hit the strike bucket.** A bucket as the target, count the hits out of 10."
+     ]
+    },
+    {
+     "p": "**Arm care.** MLB Pitch Smart for ages 7 and 8: no more than 50 pitches in a day, a day of rest after 21 or more pitches, fastballs only, and don't pitch and catch on the same day. Practice throws count too. If an arm hurts, stop and tell the coach."
+    },
+    {
+     "h2": "Page 4: At-home drills (10 minutes is plenty)"
+    },
+    {
+     "p": "**Off-season (winter):**"
+    },
+    {
+     "li": [
+      "**Pitcher's one-knee throws:** 10 to 15 easy throws from 15 to 20 feet.",
+      "**Tape the strike zone:** tape a box on a wall, knees to armpits. A grown-up points, the kid calls \"ball\" or \"strike\". Swings stay away from the wall.",
+      "**Shadow blocking:** for anyone who wants to catch. Squat, and on a clap drop to the knees. No ball needed.",
+      "**Catch with a target:** play catch and aim at the chest every time."
+     ]
+    },
+    {
+     "p": "**In-season:**"
+    },
+    {
+     "li": [
+      "**Catch it with the bat:** soft underhand tosses, bunt by catching the ball with the bat. Helmet on, even with wiffle balls.",
+      "**Hit the strike bucket:** for pitchers, on days with no game or practice. Count every throw.",
+      "Play catch with a grown-up a few times a week."
+     ]
+    },
+    {
+     "h2": "Page 5: Effort and getting better"
+    },
+    {
+     "li": [
+      "**Effort we can see:** run hard through first base every time, hustle on and off the field, cheer for teammates, and try the coach's tip on the very next rep.",
+      "**New this year:** running through first, rounding first and finding the ball, throwing to the right base, and pitching.",
+      "**Getting ready for Minors:** by the end of the season, players work toward the league's \"Ready for Minors\" standard: fielding a routine grounder cleanly, charging a slow roller, throwing to the right base, putting the ball in play against live pitching, laying off pitches way out of the zone, running through first, finding the ball, and checking the coach's signs.",
+      "**Head start late in the season:** leaving the base when the pitch crosses the plate, sliding, and catching in gear. Those are everyday skills in Minors.",
+      "Mistakes are part of it. Our team says \"next one!\" and keeps going."
+     ]
+    },
+    {
+     "p": "*Questions? Ask your coach. Coaches' contact info is in the LYBS Coaches app and on the league site.*"
+    }
+   ],
+   "softball": [
+    {
+     "h1": "LYBS Rookies Softball (8U): Family Booklet"
+    },
+    {
+     "p": "*Ages about 6 to 8. Coach pitch first, kid windmill pitching from the middle of the season.*"
+    },
+    {
+     "h2": "Page 1: Welcome to Rookies softball"
+    },
+    {
+     "p": "This is where your player learns fastpitch softball. Coaches pitch for the first half of the season so kids get hittable balls and plenty of action in the field. From the middle of the season on, kids pitch, windmill style. That is on purpose: Minors softball is kid pitch all season, from the same 35-foot distance, so pitching starts here. Our message for every player: **try your best every time, and keep getting better.** We expect both. Effort shows up every practice. Getting better shows up a little every week."
+    },
+    {
+     "h2": "Page 2: The rules that matter most"
+    },
+    {
+     "li": [
+      "**Coach pitch, then kid pitch.** Coaches pitch the first half. Kid pitch is required from the midpoint of the season.",
+      "**Kid pitch limits.** One inning per pitcher, 25 to 30 pitches at most. Kids pitch from **35 feet**, the same distance as softball Minors.",
+      "**No walks.** After 4 balls, a coach finishes pitching that at-bat, then the kid pitcher comes back.",
+      "**Coaches call balls and strikes** for both coach and kid pitch, to teach the strike zone.",
+      "**Running.** Runners can take up to 2 bases on a hit. From week 5, a runner can keep going on a ball hit to the outfield until the outfielder throws it.",
+      "**No stealing.** Leaving the base after the pitch crosses the plate is allowed.",
+      "**Sliding** is allowed and encouraged, feet first only. No headfirst slides.",
+      "**Bunting** is allowed, and coaches teach it.",
+      "**Everyone bats** in a continuous order, and playing time is as equal as we can make it. Ten players field, with four outfielders.",
+      "**Ball and bat.** An 11-inch optic yellow safety ball with raised seams. Bats must say \"Official Softball Bat\" or \"Official Fastpitch Bat\".",
+      "**Masks.** Every batter and runner wears a helmet **with a face mask**. The pitcher, first baseman and third baseman wear a fielder's face mask. Catchers wear full gear. Plastic cleats, no jewelry.",
+      "**Games** run 1 hour 45 minutes. There are no standings or playoffs at this level.",
+      "**Lightning:** everyone off the field right away, and nobody goes back until 15 minutes after the last strike."
+     ]
+    },
+    {
+     "h2": "Page 3: Pitching starts here (this is a big one)"
+    },
+    {
+     "p": "Minors softball is kid pitch all season, so the kids who start windmill pitching now walk into Minors ready. Any player who wants to pitch should try it. The path, in order, one step at a time:"
+    },
+    {
+     "li": [
+      "**Wrist snaps:** 2 to 4 feet from a partner, snap only the wrist so the ball spins off the fingertips.",
+      "**Brush the leg:** arm out front, palm up, drop it so it brushes the leg, then snap.",
+      "**K drill:** stand sideways in a \"K\" shape and throw with a half circle.",
+      "**Full circle from one knee:** one big, slow arm circle past the ear, snap at the hip.",
+      "**Full motion to a target:** start at about 25 feet on a straight line to home, and move back to 35 feet as strikes come.",
+      "**Bullpen game:** a batter in a helmet and mask stands in and doesn't swing, so the pitcher gets used to a hitter."
+     ]
+    },
+    {
+     "p": "**Arm care.** Keep pitching sessions short, about 15 pitches in a row at first. Practice throws count too. If an arm or shoulder hurts, stop and tell the coach."
+    },
+    {
+     "h2": "Page 4: At-home drills (10 minutes is plenty)"
+    },
+    {
+     "p": "**Off-season (winter):**"
+    },
+    {
+     "li": [
+      "**Wrist snaps:** 10 snaps back and forth, 2 to 4 feet apart. Great for a hallway with a soft ball.",
+      "**Full circle from one knee:** 10 easy pitches from 10 feet.",
+      "**Throwing Everydays:** wrist snaps, one knee, the K, a step, then a full throw. Five of each.",
+      "**Catcher stance:** for anyone who wants to catch. Squat in the stance and catch tennis balls barehanded."
+     ]
+    },
+    {
+     "p": "**In-season:**"
+    },
+    {
+     "li": [
+      "**Hold your shirt:** tee swings holding a loose shirt around the handle, letting go at contact. Helmet on.",
+      "**Cone rolls:** two cones 6 to 10 feet apart, a grown-up rolls to each side, shuffle and field it.",
+      "**Eyes on Coach:** hands up means stop, arm circling means go. Play it in the yard with a towel for a base."
+     ]
+    },
+    {
+     "h2": "Page 5: Effort and getting better"
+    },
+    {
+     "li": [
+      "**Effort we can see:** run hard through first base every time (through the orange outside half if the field has a double base), hustle on and off the field, cheer for teammates, and try the coach's tip on the very next rep.",
+      "**New this year:** running through first, rounding first and finding the ball, throwing to the right base, and windmill pitching.",
+      "**Getting ready for Minors:** by the end of the season, players work toward the league's \"Ready for Minors\" standard: fielding a routine grounder cleanly, charging a slow roller, throwing to the right base, putting the ball in play against live pitching, laying off pitches way out of the zone (especially the high ones), running through first, finding the ball, and checking the coach's signs.",
+      "**Head start late in the season:** leaving the base when the pitch crosses the plate, catching fly balls, and catching in gear. Those are everyday skills in Minors.",
+      "Mistakes are part of it. Our team says \"next one!\" and keeps going."
+     ]
+    },
+    {
+     "p": "*Questions? Ask your coach. Coaches' contact info is in the LYBS Coaches app and on the league site.*"
+    }
+   ]
+  },
+  "minors": {
+   "baseball": [
+    {
+     "h1": "LYBS Minors Baseball: family booklet"
+    },
+    {
+     "p": "*Try your best every time, and keep getting better. We want every player giving their best effort, and we want every player growing a little every week, so they are ready for the next level when they get there.*"
+    },
+    {
+     "h2": "Page 1: Welcome to Minors"
+    },
+    {
+     "p": "Minors is for players about 8 to 10. This is the first level where kids pitch every inning of every game, all season. Runners can steal, sliding comes in, and catchers wear full gear. Players start learning where the play is before the ball is hit. What we ask of every player is the same at every level: give your best effort, and keep getting a little better every week. A strikeout, an error or a walk is part of learning. How a player responds is what we coach and what we praise."
+    },
+    {
+     "h2": "Page 2: The rules at this level"
+    },
+    {
+     "li": [
+      "**Pitching distance:** 46 feet.",
+      "**Ball:** Regular leather baseball.",
+      "**Bat:** USABat stamped bat.",
+      "Kid pitch every game, all season.",
+      "60 foot base paths.",
+      "No leading. Runners leave only once the pitch crosses the plate, and can steal any base but first.",
+      "Home can be stolen only on a passed ball or wild pitch, two times per team per inning at most.",
+      "Slide or avoid the tag on a close play at second, third or home. A headfirst slide into the next base is an out.",
+      "No infield fly rule and no dropped third strike at this level.",
+      "Four runs a team per inning, except the last inning, which has no limit.",
+      "Every player gets 6 outs in the field in a 6 inning game. Four outfielders are recommended, and outfielders stay off the infield dirt.",
+      "Catchers wear full gear. Plastic cleats only.",
+      "No balks are called. A new pitcher gets 6 warm up pitches, a returning one 4. A second coach visit to the mound in one inning means a new pitcher.",
+      "A pitcher who hits 4 batters in a game is done pitching that game. Once pulled, a pitcher can't come back to pitch."
+     ]
+    },
+    {
+     "p": "**Pitching rules that keep arms healthy:**"
+    },
+    {
+     "li": [
+      "Spring: count every pitch and report it to the league within 24 hours.",
+      "Daily max 75 pitches. Rest days: 1 to 20 none, 21 to 35 one, 36 to 50 two, 51 to 65 three, 66 or more four.",
+      "A pitcher at 75 can finish the batter, but not if that pushes them into a longer rest.",
+      "Summer and fall: 3 innings a game at most.",
+      "No pitching in two games the same day, and no pitching 3 days in a row.",
+      "The league recommends not catching and pitching in the same game. Pitch Smart says not to catch on days a kid is not pitching."
+     ]
+    },
+    {
+     "p": "Your coach tracks this, but it helps if families know it too. If your child pitches for another team or in a clinic, tell the coach."
+    },
+    {
+     "h2": "Page 3: Pitching and catching are the heart of Minors"
+    },
+    {
+     "p": "Every Minors game is kid pitch, so any player who wants to pitch should be working on it. Our pitchers learn in steps: the four seam grip, throwing from one knee, the leg lift and balance hold, landing balanced, then throwing strikes to a target from 46 feet. Fastballs and changeups only at this age. Catchers learn the stances, soft hands, and blocking a ball in the dirt so runners can't move up. Pitch Smart, the national guideline from MLB and USA Baseball, says a player should not catch on days they are not pitching, and the league recommends not pitching and catching in the same game. **Signs a pitcher needs rest:** sore arm or shoulder, slower pitches than usual, losing the strike zone late, or saying they are tired. Stop and tell the coach."
+    },
+    {
+     "h2": "Page 4: In season"
+    },
+    {
+     "li": [
+      "Ten minutes of catch on days with no game or practice.",
+      "Pitchers: follow the rest days. A rest day means no pitching, not even in the backyard.",
+      "Catchers: a few minutes of soft hands at home keeps the glove quiet.",
+      "Mark Going or Not going on each practice, and let the coach know early if you can't make it.",
+      "After a game, ask \"what did you learn?\" and \"what was fun?\" before \"did you win?\"."
+     ]
+    },
+    {
+     "h2": "Page 5: Off season at home"
+    },
+    {
+     "p": "Pick two of these and do 10 to 15 minutes, a few times a week. Short and often beats long and rare. **Backyard target throws** (Little League University: Backyard Tip: Throwing Accuracy Drill) Set the target on the ground about 10 feet in front of a fence or wall."
+    },
+    {
+     "li": [
+      "Play easy catch for about 10 minutes first.",
+      "Back up about 30 feet from the target, far enough that it takes an overhand throw.",
+      "Throw overhand and try to hit the target.",
+      "Change the distance and the angle every few throws.",
+      "Use your normal motion. Do not aim it or push it."
+     ]
+    },
+    {
+     "p": "**Bare hand soft catch at home** (Little League University: Catcher Drill Progression) Kid squats in a catcher's stance, parent kneels a few feet away with soft balls."
+    },
+    {
+     "li": [
+      "Parent tosses soft balls from short range.",
+      "Kid catches with the bare hand, as quietly as possible, no extra movement after the catch.",
+      "Keep the hand behind the ball, not turned around it.",
+      "Then sit on a bucket or stool and keep catching, so all the focus is on the hand."
+     ]
+    },
+    {
+     "p": "**Spin and catch pop ups** (Little League University: Backyard Tip: Reaction Pop Up Drill) A parent stands about 10 feet behind the player, who faces away, in a yard with no trees close by."
+    },
+    {
+     "li": [
+      "Player gets in an outfield ready stance: knees bent, feet apart, hands ready.",
+      "Parent says Ready position, then Go.",
+      "On Go, the player spins around and the parent tosses the ball high.",
+      "Player moves under it, calls Mine, Mine, Mine, and catches it above the head.",
+      "Cover the ball with the throwing hand. Do it again with a new height and direction."
+     ]
+    },
+    {
+     "p": "**Backyard soft toss** (Little League University: Backyard Tip: Soft Toss) The hitter stands facing a fence or net, and a parent kneels off to the side opposite the hitter's stance."
+    },
+    {
+     "li": [
+      "Hitter takes a real stance like it is a game.",
+      "Parent tosses the ball underhand into the hitting zone.",
+      "Hitter swings and drives it into the fence or net.",
+      "Do 15 to 20 swings, then take a break."
+     ]
+    },
+    {
+     "p": "**Wall ball:** throw a tennis ball against a wall and field it coming back, glove down and body in front. Great all winter."
+    },
+    {
+     "h2": "Page 6: Getting ready for Majors"
+    },
+    {
+     "p": "Late in the season, players moving up start on leads and the dropped third strike, which come in at Majors. Majors pitches from 50 feet on 70 foot bases. The players who are ready are the ones who kept working a little every week, not the ones who were biggest at 9. *Questions? Ask your coach, or reach the league through the LYBS website.*"
+    }
+   ],
+   "softball": [
+    {
+     "h1": "LYBS Minors Softball: family booklet"
+    },
+    {
+     "p": "*Try your best every time, and keep getting better. We want every player giving their best effort, and we want every player growing a little every week, so they are ready for the next level when they get there.*"
+    },
+    {
+     "h2": "Page 1: Welcome to Minors"
+    },
+    {
+     "p": "Minors is for players about 8 to 10. This is the first level where kids pitch, windmill style, every inning of every game, all season. Runners can steal, sliding comes in, and catchers wear full gear. Players start learning where the play is before the ball is hit. What we ask of every player is the same at every level: give your best effort, and keep getting a little better every week. A strikeout, an error or a walk is part of learning. How a player responds is what we coach and what we praise."
+    },
+    {
+     "h2": "Page 2: The rules at this level"
+    },
+    {
+     "li": [
+      "**Pitching distance:** 35 feet.",
+      "**Ball:** 11 inch optic yellow ball with raised seams.",
+      "**Bat:** Bat stamped Official Softball or Official Fastpitch.",
+      "Kid pitch every game, all season.",
+      "60 foot base paths.",
+      "No leading. Runners leave only once the pitch crosses the plate, and can steal any base but first.",
+      "Home can be stolen only on a passed ball or wild pitch, two times per team per inning at most.",
+      "Slide or avoid the tag on a close play at second, third or home. A headfirst slide into the next base is an out.",
+      "No infield fly rule and no dropped third strike at this level.",
+      "Four runs a team per inning, except the last inning, which has no limit.",
+      "Every player gets 6 outs in the field in a 6 inning game. Four outfielders are recommended, and outfielders stay off the infield dirt.",
+      "Catchers wear full gear. Plastic cleats only.",
+      "No balks are called. A new pitcher gets 6 warm up pitches, a returning one 4. A second coach visit to the mound in one inning means a new pitcher.",
+      "A pitcher who hits 4 batters in a game is done pitching that game. Once pulled, a pitcher can't come back to pitch."
+     ]
+    },
+    {
+     "p": "**Pitching rules that keep arms healthy:**"
+    },
+    {
+     "li": [
+      "Windmill pitching, kid pitch all season.",
+      "Spring: 6 pitched innings per league week (Monday to Sunday) at most.",
+      "Summer and fall: 3 innings a game at most.",
+      "No pitching in two games the same day, and no pitching 3 days in a row.",
+      "The league recommends not catching and pitching in the same game.",
+      "Pitcher, first base and third base wear a fielder's face mask. Batters wear helmets with face masks.",
+      "A hit batter only counts on a direct hit or a single bounce, not a ball that rolls or bounces more."
+     ]
+    },
+    {
+     "p": "Your coach tracks this, but it helps if families know it too. If your child pitches for another team or in a clinic, tell the coach."
+    },
+    {
+     "h2": "Page 3: Pitching and catching are the heart of Minors"
+    },
+    {
+     "p": "Every Minors game is windmill kid pitch, so any player who wants to pitch should be working on it. Our pitchers learn the circle in pieces: grip and wrist snaps, the K position, three quarter circle, full circle, then the push and stride, and finally strikes to a target from 35 feet. Catchers learn a good stance, soft hands, and blocking a ball in the dirt so runners can't move up. Young windmill arms need rest too, which is why the league caps innings each week. **Signs a pitcher needs rest:** sore arm or shoulder, slower pitches than usual, losing the strike zone late, or saying they are tired. Stop and tell the coach."
+    },
+    {
+     "h2": "Page 4: In season"
+    },
+    {
+     "li": [
+      "Ten minutes of catch on days with no game or practice.",
+      "Pitchers: easy wrist snaps on off days, and follow the league's innings limits and rest. Tell the coach about any other pitching.",
+      "Catchers: a few minutes of soft hands at home keeps the glove quiet.",
+      "Mark Going or Not going on each practice, and let the coach know early if you can't make it.",
+      "After a game, ask \"what did you learn?\" and \"what was fun?\" before \"did you win?\"."
+     ]
+    },
+    {
+     "h2": "Page 5: Off season at home"
+    },
+    {
+     "p": "Pick two of these and do 10 to 15 minutes, a few times a week. Short and often beats long and rare. **At home wrist snaps on a fence** (Softball New Brunswick: Drill Bank, Pitching) Pitcher stands 2 to 4 feet from a fence or a parent, sideways, glove foot a stride ahead."
+    },
+    {
+     "li": [
+      "Grip the ball across the seams in the fingers.",
+      "Arm stays still down by the hip.",
+      "Snap the wrist so the ball pops into the fence or the parent's glove.",
+      "Watch the spin: tight backspin, no wobble.",
+      "Do 20 snaps, a few nights a week."
+     ]
+    },
+    {
+     "p": "**At home bucket catches** (Little League University: Catcher Drill Progression) Catcher sits on an upside down bucket, parent kneels a few feet in front with soft balls."
+    },
+    {
+     "li": [
+      "Catcher relaxes her hand before each toss.",
+      "Parent tosses soft balls to different spots around the zone.",
+      "Catch barehanded first, quiet, with the hand behind the ball.",
+      "Put the glove on and keep going.",
+      "Add a few low tosses she has to stop with her body."
+     ]
+    },
+    {
+     "p": "**Spin and catch pop ups** (Little League University: Backyard Tip: Reaction Pop Up Drill) A parent stands about 10 feet behind the player, who faces away, in a yard with no trees close by."
+    },
+    {
+     "li": [
+      "Player gets in an outfield ready stance: knees bent, feet apart, hands ready.",
+      "Parent says Ready position, then Go.",
+      "On Go, the player spins around and the parent tosses the ball high.",
+      "Player moves under it, calls Mine, Mine, Mine, and catches it above the head.",
+      "Cover the ball with the throwing hand. Do it again with a new height and direction."
+     ]
+    },
+    {
+     "p": "**Backyard soft toss** (Little League University: Backyard Tip: Soft Toss) The hitter stands facing a fence or net, and a parent kneels off to the side opposite the hitter's stance."
+    },
+    {
+     "li": [
+      "Hitter takes a real stance like it is a game.",
+      "Parent tosses the ball underhand into the hitting zone.",
+      "Hitter swings and drives it into the fence or net.",
+      "Do 15 to 20 swings, then take a break."
+     ]
+    },
+    {
+     "p": "**Hit the bucket** (Little League University: Backyard Tip: Throwing Accuracy Drill) Set a target on the ground about 10 feet in front of a wall or fence, then step back about 30 feet."
+    },
+    {
+     "li": [
+      "Play catch for about ten minutes to warm up.",
+      "From about 30 feet, throw overhand at the target.",
+      "Move to new spots and angles, closer and farther.",
+      "Do several rounds, resting between."
+     ]
+    },
+    {
+     "p": "**Wall ball:** throw a tennis ball against a wall and field it coming back, glove down and body in front. Great all winter."
+    },
+    {
+     "h2": "Page 6: Getting ready for Majors"
+    },
+    {
+     "p": "Late in the season, players moving up start on leads and the dropped third strike, which come in at Majors. Pitching gets faster at Majors, so the circle and the strike zone matter even more. The players who are ready are the ones who kept working a little every week, not the ones who were biggest at 9. *Questions? Ask your coach, or reach the league through the LYBS website.*"
     }
    ]
   },
