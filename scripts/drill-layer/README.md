@@ -1,14 +1,21 @@
-# Drill layer (LYBS Coaching)
+# Drill layer (the Coaching tab of the Coaches app)
 
-`coaching.html` is the standalone coaching app: drills by level, practice plans
-built from them, a coach guide, kid quizzes and a printable family booklet per
-division. It reads `data/drill-layer.json`, which these two files build:
+The Coaches app (`schedule.html`) has a Coaching tab (`js/coaching.js`, `css/coaching.css`):
+drills by level for baseball and softball, each with a diagram and the source it came from,
+practice plans built from them, a coach guide, home practice sheets for one player, kid quizzes
+and a printable family booklet per division. Coaches switch sections on and off in More > Coaching.
+The board and the development director post a weekly coaching focus (More > Coaching focus).
 
-- `content.py`: skills and tiers (copied word for word from the LYBS Dashboard's
-  starter standard in lybs-reporting/skills.js), level rules, drills, season plans.
+It reads `data/drill-layer.json`, built by `content.py` from:
+
+- `content.py`: skills and tiers (word for word from the LYBS Dashboard's starter standard in
+  lybs-reporting/skills.js), level rules for both sports, the first 64 drills, season plans.
+- `drill_sources.json`: the published source each of those 64 drills was checked against.
 - `guide_quiz.py`: coach guide, kid quizzes, booklet picks.
+- `crews/<level>/`: the level crews' baseball and softball drills, quizzes and booklets
+  (falls back to the project's coaching-content folder while they're still being written).
 
-Run `python3 scripts/drill-layer/content.py` after an edit. It refuses to write the
-file if any skill a level works on has fewer than 2 drills at that level.
+Run `python3 scripts/drill-layer/content.py` after an edit. It refuses to write the file if a
+core or tier skill has fewer than 2 drills at a level, or a drill has no source.
 
-No player data belongs here. Plans and the run log stay on the coach's phone.
+No player data belongs here. Plans, home practice sheets and the run log stay on the coach's phone.

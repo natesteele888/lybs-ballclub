@@ -1,4 +1,5 @@
-/* LYBS Coaching (coaching.html): a standalone coaching app.
+/* LYBS Coaching: the coaching sections of the Coaches app (schedule.html),
+ * shown in its Coaching tab (js/simple-schedule.js mounts it).
  *
  * What it holds: the LYBS Dashboard's development standard (skills and the
  * Ready for Rookies / Minors / Majors tiers), 2-3 drills for every skill at
@@ -9,8 +10,16 @@
  * the coach's own, kept on their device (localStorage). A shared plan travels
  * in the link itself (#plan=...), so no server sees it.
  *
- * Content lives in data/drill-layer.json (built from the drill-layer source).
+ * Content lives in data/drill-layer.json (scripts/drill-layer builds it).
  * The test copy sets window.DRILL_LAYER instead of fetching it.
+ *
+ * window.LYBSCoaching.mount(el, opts) draws into el. opts (all optional):
+ *   sections()  which sections the coach has switched on (Settings)
+ *   level       a level id to start on (from the team's division)
+ *   roster()    [{name, number}] for the coach's team, for home practice
+ *   teamId, teamName
+ * Every rule in css/coaching.css is under .cz, so nothing here changes the
+ * schedule's look, and clicks are handled only inside el and its sheets.
  */
 (function () {
   'use strict';
@@ -18,8 +27,21 @@
   const STORE = 'lybsCoaching.v1';
   const SCHEDULE_URL = 'https://lybs-ballclub.web.app/schedule.html';
   let D = null;            // the content
-  let S = load();          // the coach's own: level, plans, last tab
-  let view = { tab: S.tab || 'level', drills: { q: '', domain: '', tag: '', all: false }, plans: 'season', editing: null, quiz: null, seasonLen: null };
+  let S = load();          // the coach's own: level, plans, last section
+  let ROOT = null, OPTS = {};
+  let view = { tab: S.tab || 'level', drills: { q: '', domain: '', tag: '', all: false }, plans: 'season', editing: null, quiz: null, seasonLen: null, hw: null };
+  const SECTIONS = [['level', 'Level'], ['drills', 'Drills'], ['plans', 'Practices'], ['players', 'Home practice'], ['guide', 'Coach guide'], ['families', 'Kids & families']];
+  const ICON = {
+    fielding: '<path d="M6.5 19.5C4.4 17.8 3.4 15 3.8 12L4.4 7.2c.3-1.5 2.4-1.4 2.6.1l.4 3.2V5c0-1.6 2.5-1.6 2.6 0v4.6V4c0-1.6 2.6-1.6 2.6 0v5.6V5c0-1.5 2.5-1.5 2.5.1v6.3l1.6-1.7c1.1-1.1 2.9.1 2.2 1.5l-3 5.2c-1.2 2.2-3.4 3.6-5.9 3.6z"/><path d="M4.3 9.6c1.1.6 2.2.7 3.1.6M7.4 13.2h8.5M8.6 16.4h6"/>',
+    hitting: '<path d="M20.6 3.4c-.8-.8-2-.8-2.8 0L7.6 13.6l2.8 2.8L20.6 6.2c.8-.8.8-2 0-2.8z"/><path d="M7.6 13.6l-3.5 3.5a1 1 0 0 0 0 1.4l1.4 1.4a1 1 0 0 0 1.4 0l3.5-3.5"/><circle cx="6" cy="6" r="2.7"/><path d="M4.4 4.9c.9.4 1.6 1.2 1.9 2.2"/>',
+    baserunning: '<path d="M13 5.5l6.5 6.5-6.5 6.5L6.5 12z"/><path d="M2.5 9.5h2.5M2 12h2.5M2.5 14.5h2.5"/>',
+    battery: '<circle cx="12" cy="12" r="8.5"/><path d="M8.3 4.6c1.9 2.1 1.9 12.7 0 14.8M15.7 4.6c-1.9 2.1-1.9 12.7 0 14.8"/><path d="M7.2 8h1.8M7 12h2M7.2 16h1.8M15 8h1.8M15 12h2M15 16h1.8"/>',
+    awareness: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/>',
+    approach: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.3"/><path d="M15.5 14.3A5 5 0 0 1 21 19"/>',
+    every: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+    rocket: '<path d="M12 3c3 2 4.5 5 4.5 9l-2 4h-5l-2-4c0-4 1.5-7 4.5-9z"/><circle cx="12" cy="10" r="1.6"/><path d="M9.5 16l-2 4M14.5 16l2 4"/>',
+  };
+  const icon = k => `<svg class="czIco" viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ICON.every}</svg>`;
 
   // ---------- small helpers ----------
   const $ = (sel, el) => (el || document).querySelector(sel);
@@ -28,15 +50,28 @@
   function load() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
   function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
   function toast(msg) {
-    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+    const t = document.createElement('div'); t.className = 'cz czToast'; t.textContent = msg;
     document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
   }
-  const level = () => D.levels.find(l => l.id === S.level) || D.levels[0];
+  // Baseball or softball (Nathan, Dec 23: "this is for baseball and it's
+  // for softball"). The sport picks the level names, the rules each level
+  // adds, the drills, the quiz and the booklet.
+  const sport = () => (S.sport === 'softball' ? 'softball' : 'baseball');
+  const sportOk = d => !d.sport || d.sport === 'both' || d.sport === sport();
+  const drills = () => D.drills.filter(sportOk);
+  function adapt(l) {
+    if (sport() !== 'softball') return l;
+    return Object.assign({}, l, { label: l.softLabel || l.label, unlocks: l.softUnlocks || l.unlocks, coreNote: l.softCoreNote || l.coreNote, headStartNote: l.softHeadStartNote || l.headStartNote, ages: l.softAges || l.ages });
+  }
+  const lvls = () => D.levels.map(adapt);
+  const quizFor = id => (D.quiz[id] || []).filter(q => !q.sport || q.sport === sport());
+  const bookletFor = id => { const b = D.booklet[id] || {}; return sport() === 'softball' && b.softball ? Object.assign({}, b, b.softball) : b; };
+  const level = () => lvls().find(l => l.id === S.level) || lvls()[0];
   const skill = id => D.skills.find(s => s.id === id);
   const drill = id => D.drills.find(d => d.id === id);
-  const domain = key => D.domains.find(d => d.key === key) || { icon: '•', label: '' };
+  const domain = key => D.domains.find(d => d.key === key) || { key: 'every', label: '' };
   const tier = id => D.tiers.find(t => t.id === id);
-  const levelLabel = id => (D.levels.find(l => l.id === id) || {}).label || id;
+  const levelLabel = id => (lvls().find(l => l.id === id) || {}).label || id;
   const isHomeOnly = d => d.group === 'At home';
 
   // What a level works on: the next tier's list, then the skills the rules
@@ -45,12 +80,13 @@
   function levelSkills(lv) {
     const t = lv.towardTier ? tier(lv.towardTier) : null;
     const req = t ? t.requires.slice() : D.skills.map(s => s.id);
-    const also = lv.alsoHere.filter(s => !req.includes(s));
-    return { tier: t, req, also, head: lv.headStart.filter(s => !req.includes(s) && !also.includes(s)) };
+    const core = (lv.core || []).filter(s => !req.includes(s));
+    const also = lv.alsoHere.filter(s => !req.includes(s) && !core.includes(s));
+    return { tier: t, req, core, also, head: lv.headStart.filter(s => !req.includes(s) && !also.includes(s) && !core.includes(s)) };
   }
   function drillsFor(skillId, lvId, opts) {
     opts = opts || {};
-    return D.drills.filter(d => d.skills.includes(skillId) && d.levels.includes(lvId) && !d.id.startsWith('ev_') && (opts.home || !isHomeOnly(d)));
+    return drills().filter(d => d.skills.includes(skillId) && d.levels.includes(lvId) && !d.id.startsWith('ev_') && (opts.home || !isHomeOnly(d)));
   }
   function headStartOnly(d, lvId) {
     const note = (d.byLevel || {})[lvId] || '';
@@ -80,7 +116,7 @@
     return pool[(seed || 0) % pool.length];
   }
   function buildPlan(o) {
-    const lv = D.levels.find(l => l.id === o.level);
+    const lv = lvls().find(l => l.id === o.level);
     const length = o.length || lv.length;
     const fx = fixedBlocks(lv.id, length);
     const fixedMin = fx.start.concat(fx.end).reduce((x, y) => x + y.minutes, 0) + 3; // + water
@@ -186,7 +222,7 @@
   // so it shows the print view on screen instead.
   function doPrint(what) {
     if (window.COACHING_TEST_COPY) {
-      openSheet(`<h2>Print preview</h2><p class="note">Printing works in the real app. This test copy can't print, so here is what the printed ${esc(what)} looks like.</p><div style="background:#fff;color:#0B1030;border-radius:12px;padding:8px">${$('#print').innerHTML}</div>`);
+      openSheet(`<h2>Print preview</h2><p class="note">Printing works in the real app. This test copy can't print, so here is what the printed ${esc(what)} looks like.</p><div style="background:#fff;color:#0B1030;border-radius:12px;padding:8px">${$('#czPrint').innerHTML}</div>`);
       return;
     }
     window.print();
@@ -198,26 +234,27 @@
   }
 
   // ---------- rendering ----------
+  function sectionsOn() {
+    const on = OPTS.sections ? OPTS.sections() : SECTIONS.map(x => x[0]);
+    return SECTIONS.filter(([k]) => on.includes(k) && (k !== 'players' || (OPTS.roster && OPTS.roster().length)));
+  }
   function render() {
+    if (!ROOT || !D) return;
+    const secs = sectionsOn();
+    if (!secs.some(([k]) => k === view.tab)) view.tab = (secs[0] || ['level'])[0];
     S.tab = view.tab; save();
     const lv = level();
-    document.getElementById('app').innerHTML = `
-      <header class="top">
-        <div class="topRow">
-          <img src="assets/images/lybs-icon.png" alt="">
-          <h1>LYBS Coaching</h1>
-          <a class="out" href="${SCHEDULE_URL}" target="_blank" rel="noopener">Team Schedule ↗</a>
-        </div>
+    ROOT.innerHTML = `<div class="cz">
+      <div class="czTop">
+        <div class="levels" role="group" aria-label="Sport">${['baseball', 'softball'].map(x => `<button class="lvl" data-sport="${x}" aria-pressed="${sport() === x}">${x === 'baseball' ? 'Baseball' : 'Softball'}</button>`).join('')}</div>
         <div class="levels" role="group" aria-label="Level">
-          ${D.levels.map(l => `<button class="lvl" data-level="${l.id}" aria-pressed="${l.id === lv.id}">${esc(l.label)}</button>`).join('')}
+          ${lvls().map(l => `<button class="lvl" data-level="${l.id}" aria-pressed="${l.id === lv.id}">${esc(l.label)}</button>`).join('')}
         </div>
-      </header>
-      <main id="main">${renderTab()}</main>
-      <nav class="tabs"><div class="inner">
-        ${[['level', '🎯', 'Level'], ['drills', '⚾', 'Drills'], ['plans', '📋', 'Practices'], ['guide', '🧑‍🏫', 'Coach guide'], ['families', '📘', 'Kids & families']]
-          .map(([k, i, n]) => `<button data-tab="${k}" ${view.tab === k ? 'aria-current="page"' : ''}><span>${i}</span>${n}</button>`).join('')}
-      </div></nav>
-      <div id="print"></div>`;
+        ${secs.length > 1 ? `<div class="secs" role="group" aria-label="Coaching sections">${secs.map(([k, n]) => `<button data-csec="${k}" aria-pressed="${view.tab === k}">${esc(n)}</button>`).join('')}</div>` : ''}
+      </div>
+      <div id="czMain">${secs.length ? renderTab() : '<p class="empty">Every coaching section is switched off. Turn them back on in More › Coaching.</p>'}</div>
+    </div>`;
+    if (!document.getElementById('czPrint')) { const p = document.createElement('div'); p.id = 'czPrint'; p.className = 'cz'; document.body.appendChild(p); }
   }
   function renderTab() {
     switch (view.tab) {
@@ -225,6 +262,7 @@
       case 'plans': return renderPlans();
       case 'guide': return renderGuide();
       case 'families': return renderFamilies();
+      case 'players': return renderPlayers();
       default: return renderLevel();
     }
   }
@@ -232,7 +270,7 @@
   function skillRow(id, lvId, why) {
     const s = skill(id); const n = drillsFor(id, lvId).length;
     return `<button class="skill" data-skill="${id}">
-      <span class="ico">${domain(s.domain).icon}</span>
+      <span class="ico">${icon(s.domain)}</span>
       <span><b>${esc(s.label)}</b><span class="why">${esc(why || s.look)}</span></span>
       <span class="count">${n} drill${n === 1 ? '' : 's'}</span></button>`;
   }
@@ -246,10 +284,16 @@
         <h2>${ls.tier ? 'Getting players ' + esc(ls.tier.label.toLowerCase()) : 'The full game'}</h2>
         <p class="muted" style="margin:6px 0 0">${ls.tier ? esc(ls.tier.note) + ' ' : ''}${esc(lv.block)}</p>
         <div class="row" style="margin-top:14px">
-          <button class="btn quiet" data-go="plans">Plan a practice</button>
-          <button class="btn quiet" data-go="families">Family booklet</button>
+          <button class="btn quiet" data-csec="plans">Plan a practice</button>
+          <button class="btn quiet" data-csec="families">Family booklet</button>
         </div>
       </section>
+      ${(lv.core || []).length ? `<section class="card core">
+        <div class="kicker">Core at ${esc(lv.label)}</div>
+        <h2>${lv.core.map(id => esc(skill(id).label)).join(' · ')}</h2>
+        <p class="muted small" style="margin:4px 0 6px">${esc(lv.coreNote || '')}</p>
+        ${lv.core.map(id => skillRow(id, lv.id)).join('')}
+      </section>` : ''}
       <div class="grid2">
         <section class="card">
           <div class="kicker">${ls.tier ? 'What ' + esc(next) + ' asks for' : 'What Majors works on'}</div>
@@ -273,7 +317,7 @@
             <h2>Head start for ${esc(next)}</h2>
             <p class="muted small" style="margin:0 0 6px">${esc(lv.headStartNote)}</p>
             ${ls.head.map(id => skillRow(id, lv.id)).join('')}
-            ${lv.headStartDrills.map(id => { const d = drill(id); return `<button class="skill" data-drill="${id}"><span class="ico">🚀</span><span><b>${esc(d.title)}</b><span class="why">${esc((d.byLevel || {})[lv.id] || '')}</span></span></button>`; }).join('')}
+            ${lv.headStartDrills.map(id => { const d = drill(id); return `<button class="skill" data-drill="${id}"><span class="ico">${icon('rocket')}</span><span><b>${esc(d.title)}</b><span class="why">${esc((d.byLevel || {})[lv.id] || '')}</span></span></button>`; }).join('')}
           </section>` : ''}
         </div>
       </div>`;
@@ -281,7 +325,7 @@
 
   function renderDrills() {
     const lv = level(); const f = view.drills;
-    let list = D.drills.filter(d => f.all || d.levels.includes(lv.id));
+    let list = drills().filter(d => f.all || d.levels.includes(lv.id));
     if (f.domain === 'every') list = list.filter(d => d.id.startsWith('ev_'));
     else if (f.domain) list = list.filter(d => d.skills.some(s => skill(s).domain === f.domain));
     if (f.tag) list = list.filter(d => (d.tags || []).includes(f.tag));
@@ -292,7 +336,7 @@
         <div class="chips">
           <button class="chip" data-dom="" aria-pressed="${!f.domain}">All skills</button>
           <button class="chip" data-dom="every" aria-pressed="${f.domain === 'every'}">Every practice</button>
-          ${D.domains.map(d => `<button class="chip" data-dom="${d.key}" aria-pressed="${f.domain === d.key}">${d.icon} ${esc(d.label)}</button>`).join('')}
+          ${D.domains.map(d => `<button class="chip" data-dom="${d.key}" aria-pressed="${f.domain === d.key}">${esc(d.label)}</button>`).join('')}
         </div>
         <div class="chips">
           ${[['', 'Any drill'], ['clinic', 'Clinic drills'], ['league hub', 'League resource hub'], ['at home', 'At home']].map(([k, n]) => `<button class="chip" data-tagf="${k}" aria-pressed="${f.tag === k}">${n}</button>`).join('')}
@@ -308,20 +352,65 @@
   function drillCard(d, lvId) {
     const head = headStartOnly(d, lvId) ? '<span class="tag clinic">head start</span>' : '';
     return `<button class="drill" data-drill="${d.id}">
+      ${d.diagram ? `<span class="thumb">${diagramSvg(d.diagram, true)}</span>` : ''}
       <h4>${esc(d.title)}</h4>
       <div class="meta">${d.minutes} min · ${esc(d.group)}${d.levels.length < 4 ? ' · ' + d.levels.map(levelLabel).join(', ') : ''}</div>
       <div>${d.skills.map(s => `<span class="tag">${esc(skill(s).label)}</span>`).join('')}${head}${tagHtml(d)}</div>
     </button>`;
   }
 
+
+  // ---------- drill diagrams ----------
+  // A drill's diagram is a small spec: a field type and items on a 0-100
+  // grid, with arrows for the ball's path (dashed) and running (solid).
+  let diagN = 0;
+  function diagramSvg(dg, small) {
+    if (!dg || !Array.isArray(dg.items)) return '';
+    const n = ++diagN, f = dg.field || 'open';
+    const G = '#3f8f4f', G2 = '#47995a', DIRT = '#c9915a';
+    let bg = `<rect width="100" height="100" fill="${G}"/>` + [0, 20, 40, 60, 80].map(y => `<rect y="${y}" width="100" height="10" fill="${G2}"/>`).join('');
+    const base = (x, y) => `<rect x="${x - 2.2}" y="${y - 2.2}" width="4.4" height="4.4" fill="#fff" transform="rotate(45 ${x} ${y})"/>`;
+    if (f === 'diamond') bg += `<path d="M50 97 L81 66 L50 35 L19 66Z" fill="${DIRT}"/><path d="M50 82 L66 66 L50 50 L34 66Z" fill="${G}"/><circle cx="50" cy="66" r="4.2" fill="${DIRT}"/><rect x="48.6" y="65" width="2.8" height="1" fill="#fff"/>` + base(72, 66) + base(50, 44) + base(28, 66) + '<path d="M47.8 87 h4.4 v1.8 l-2.2 2 l-2.2 -2z" fill="#fff"/>';
+    else if (f === 'plate') bg += `<rect y="58" width="100" height="42" fill="${DIRT}"/><path d="M47.8 85 h4.4 v1.8 l-2.2 2 l-2.2 -2z" fill="#fff"/><rect x="36" y="79" width="9" height="15" fill="none" stroke="#fff" stroke-width=".6"/><rect x="55" y="79" width="9" height="15" fill="none" stroke="#fff" stroke-width=".6"/>`;
+    else if (f === 'wall') bg += '<rect width="100" height="9" fill="#9aa3b5"/>' + [0, 10, 20, 30, 40, 50, 60, 70, 80, 90].map(x => `<rect x="${x}" y="0" width="10" height="4.5" fill="none" stroke="#7f889b" stroke-width=".4"/><rect x="${x + 5}" y="4.5" width="10" height="4.5" fill="none" stroke="#7f889b" stroke-width=".4"/>`).join('');
+    const lab = (x, y, t, c) => t ? `<text x="${x}" y="${y + 1.5}" text-anchor="middle" font-size="${String(t).length > 2 ? 3 : 3.8}" font-weight="700" fill="${c || '#fff'}" font-family="system-ui,sans-serif">${esc(String(t).slice(0, 3))}</text>` : '';
+    const item = it => {
+      const x = Math.max(4, Math.min(96, +it.x || 0)), y = Math.max(4, Math.min(96, +it.y || 0));
+      switch (it.t) {
+        case 'player': return `<circle cx="${x}" cy="${y}" r="4.3" fill="#2E52E8" stroke="#fff" stroke-width=".9"/>${lab(x, y, it.label || '')}`;
+        case 'coach': return `<rect x="${x - 4.3}" y="${y - 4.3}" width="8.6" height="8.6" rx="1.6" fill="#090D32" stroke="#fff" stroke-width=".9"/>${lab(x, y, it.label && it.label !== 'Co' ? it.label : 'C', '#fff')}`;
+        case 'cone': return `<path d="M${x} ${y - 3.2} L${x + 2.6} ${y + 2.2} H${x - 2.6}Z" fill="#F28C28" stroke="#fff" stroke-width=".5"/>`;
+        case 'tee': return `<rect x="${x - .5}" y="${y - 1}" width="1" height="5" fill="#222"/><rect x="${x - 2.4}" y="${y + 3.6}" width="4.8" height="1.2" fill="#222"/><circle cx="${x}" cy="${y - 2}" r="1.5" fill="#fff" stroke="#c33" stroke-width=".4"/>`;
+        case 'bucket': return `<path d="M${x - 3} ${y - 2.5} H${x + 3} L${x + 2.2} ${y + 3} H${x - 2.2}Z" fill="#dfe5f2" stroke="#555" stroke-width=".5"/>`;
+        case 'net': return `<rect x="${x - 7}" y="${y - 4.5}" width="14" height="9" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width=".7" stroke-dasharray="1.4 1"/>`;
+        case 'pipe': return `<rect x="${x - 7}" y="${y - .8}" width="14" height="1.6" rx=".8" fill="#f2f2f2" stroke="#666" stroke-width=".3"/>`;
+        case 'hoop': return `<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="#ff6fa8" stroke-width="1.2"/>`;
+        case 'base': return base(x, y);
+        case 'ball': return `<circle cx="${x}" cy="${y}" r="1.7" fill="#fff" stroke="#c33" stroke-width=".4"/>`;
+        default: return `<circle cx="${x}" cy="${y}" r="2.5" fill="#fff"/>${lab(x, y, it.label || '', '#333')}`;
+      }
+    };
+    const arrow = a => {
+      if (!a || !a.from || !a.to) return '';
+      const [x1, y1] = a.from, [x2, y2] = a.to, ball = a.kind === 'ball';
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ball ? '#fff' : '#9fd0ff'}" stroke-width="${ball ? 1 : 1.4}" ${ball ? 'stroke-dasharray="2 1.4"' : ''} marker-end="url(#czAr${ball ? 'b' : 'r'}${n})"/>`;
+    };
+    return `<svg viewBox="0 0 100 100" role="img" aria-label="Drill diagram"${small ? ' class="sm"' : ''}>
+      <defs><marker id="czArb${n}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#fff"/></marker>
+      <marker id="czArr${n}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#9fd0ff"/></marker></defs>
+      ${bg}${(dg.arrows || []).map(arrow).join('')}${dg.items.map(item).join('')}</svg>`;
+  }
+  const diagramKey = '<div class="diagKey"><span><i></i>Player runs</span><span><i class="ball"></i>Ball goes</span><span>Blue circle: player · dark square: coach · orange: cone</span></div>';
+
   function openSheet(html) {
     closeSheet();
-    const sc = document.createElement('div'); sc.className = 'scrim'; sc.id = 'scrim';
+    const sc = document.createElement('div'); sc.className = 'cz czScrim'; sc.id = 'czScrim';
     sc.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><button class="close" data-close aria-label="Close">✕</button>${html}</div>`;
-    sc.addEventListener('click', e => { if (e.target === sc || e.target.closest('[data-close]')) closeSheet(); });
+    sc.addEventListener('click', e => { if (e.target === sc || e.target.closest('[data-close]')) { closeSheet(); return; } onClick(e); });
+    sc.addEventListener('input', onInput);
     document.body.appendChild(sc);
   }
-  function closeSheet() { const s = $('#scrim'); if (s) s.remove(); }
+  function closeSheet() { const s = $('#czScrim'); if (s) s.remove(); }
 
   function showDrill(id) {
     const d = drill(id); if (!d) return;
@@ -332,6 +421,7 @@
       <div class="kicker">${d.minutes} min · ${esc(d.group)}</div>
       <h2>${esc(d.title)}</h2>
       <div style="margin:8px 0">${d.skills.map(s => `<span class="tag">${esc(skill(s).label)}</span>`).join('')}${tagHtml(d)}</div>
+      ${d.diagram ? `<div class="diag">${diagramSvg(d.diagram)}${diagramKey}</div>` : ''}
       ${here ? `<div class="atLevel"><b>At ${esc(lv.label)}:</b> ${esc(here)}</div>` : (!d.levels.includes(lv.id) ? `<div class="note">This drill isn't set for ${esc(lv.label)}. It's used at ${d.levels.map(levelLabel).join(', ')}.</div>` : '')}
       ${d.equipment.length ? `<h3>You need</h3><p style="margin:4px 0">${d.equipment.map(esc).join(', ')}</p>` : ''}
       <h3>Set up</h3><p style="margin:4px 0">${esc(d.setup)}</p>
@@ -340,6 +430,7 @@
       ${d.game && d.game !== 'None needed.' ? `<div class="gameBox"><b>Make it a game:</b> ${esc(d.game)}</div>` : ''}
       ${d.skills.length ? `<h3>What good looks like</h3><ul>${d.skills.map(s => `<li><b>${esc(skill(s).label)}:</b> ${esc(skill(s).look)}</li>`).join('')}</ul>` : ''}
       ${other.length ? `<h3>At other levels</h3><ul>${other.map(k => `<li><b>${esc(levelLabel(k))}:</b> ${esc(d.byLevel[k])}</li>`).join('')}</ul>` : ''}
+      ${d.source ? `<p class="src"><b>Source:</b> ${d.source.url ? `<a href="${esc(d.source.url)}" target="_blank" rel="noopener">${esc(d.source.name)}</a>` : esc(d.source.name)}</p>` : ''}
       ${d.links && d.links.length ? `<h3>More</h3><ul>${d.links.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`).join('')}</ul>` : ''}
       ${!isHomeOnly(d) && d.levels.includes(lv.id) ? `<div class="row" style="margin-top:16px"><button class="btn" data-addto="${d.id}">Add to a practice</button></div>` : ''}
     `);
@@ -349,7 +440,7 @@
     const list = drillsFor(id, lv.id, { home: true });
     const t = D.tiers.filter(t => t.requires.includes(id)).map(t => t.label);
     openSheet(`
-      <div class="kicker">${domain(s.domain).icon} ${esc(domain(s.domain).label)}</div>
+      <div class="kicker">${esc(domain(s.domain).label)}</div>
       <h2>${esc(s.label)}</h2>
       <p><b>What it looks like:</b> ${esc(s.look)}</p>
       <p class="muted small">${t.length ? 'Part of: ' + t.map(esc).join(', ') : 'Not part of a tier yet, but worth working on.'}</p>
@@ -395,8 +486,8 @@
   }
   function renderBuild() {
     const lv = level(); const ls = levelSkills(lv);
-    const pick = new Set((view.buildFocus && view.buildFocus.level === lv.id) ? view.buildFocus.ids : ls.req.slice(0, 3));
-    const opt = (id) => { const s = skill(id); return `<label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="${id}" ${pick.has(id) ? 'checked' : ''} style="width:22px;height:22px;flex:none"> <span>${domain(s.domain).icon} ${esc(s.label)}</span></label>`; };
+    const pick = new Set((view.buildFocus && view.buildFocus.level === lv.id) ? view.buildFocus.ids : ls.core.concat(ls.req).slice(0, 3));
+    const opt = (id) => { const s = skill(id); return `<label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="${id}" ${pick.has(id) ? 'checked' : ''} style="width:22px;height:22px;flex:none"> <span>${esc(s.label)}</span></label>`; };
     const today = new Date().toISOString().slice(0, 10);
     return `
       <section class="card">
@@ -410,7 +501,8 @@
           <div><label class="lbl" for="bc">Coaches and helpers</label><select class="input" id="bc">${[1, 2, 3, 4, 5].map(m => `<option value="${m}" ${m === 2 ? 'selected' : ''}>${m}${m >= 3 && lv.id !== 'tball' ? ' (stations)' : ''}</option>`).join('')}</select></div>
         </div>
         <h3>Skills for this practice</h3>
-        <div class="kicker">${ls.tier ? esc(ls.tier.label) : 'League standard'}</div>
+        ${ls.core.length ? `<div class="kicker">Core at ${esc(lv.label)}</div>${ls.core.map(opt).join('')}` : ''}
+        <div class="kicker" style="margin-top:10px">${ls.tier ? esc(ls.tier.label) : 'League standard'}</div>
         ${ls.req.map(opt).join('')}
         ${ls.also.length ? `<div class="kicker" style="margin-top:10px">Also at this level</div>${ls.also.map(opt).join('')}` : ''}
         ${lv.headStartNote ? `<label class="tick" style="display:flex;gap:10px;margin:14px 0 4px;font-weight:600"><input type="checkbox" id="bh" style="width:22px;height:22px;flex:none"> Add a head start drill for kids moving up to ${esc(levelLabel(lv.nextLevel))}</label>` : ''}
@@ -434,7 +526,7 @@
     runs.sort((a, b) => b.r.localeCompare(a.r));
     const counts = {};
     runs.forEach(({ p }) => planSkills(p).forEach(s => { counts[s] = (counts[s] || 0) + 1; }));
-    const ids = ls.req.concat(ls.also);
+    const ids = ls.core.concat(ls.req, ls.also);
     const max = Math.max(1, ...ids.map(i => counts[i] || 0));
     return `
       <section class="card">
@@ -446,7 +538,7 @@
   }
 
   function renderEditor() {
-    const p = view.editing; const lv = D.levels.find(l => l.id === p.level);
+    const p = view.editing; const lv = lvls().find(l => l.id === p.level);
     const tot = planTotal(p); let m = 0;
     const saved = (S.plans || []).some(x => x.id === p.id);
     return `
@@ -508,7 +600,7 @@
       const pts = d ? d.points.slice(0, 2).join(' ') : '';
       return `<tr><td style="white-space:nowrap">${clock(p.start, st)}<br>${b.minutes} min</td><td><b>${esc(blockTitle(b))}</b>${b.skill && skill(b.skill) ? '<br><i>' + esc(skill(b.skill).label) + '</i>' : ''}</td><td>${esc(how)}${pts ? '<br><small>' + esc(pts) + '</small>' : ''}</td></tr>`; }).join('');
     const eq = new Set(); p.blocks.forEach(b => (b.kind === 'stations' ? b.drillIds : [b.drillId]).forEach(id => { const d = drill(id); if (d) d.equipment.forEach(e => eq.add(e)); }));
-    $('#print').innerHTML = `<div class="printPlan"><h2>${esc(p.title)}</h2><p>${esc(levelLabel(p.level))} · ${planTotal(p)} min${p.date ? ' · ' + esc(p.date) : ''}${p.start ? ' · starts ' + clock(p.start, 0) : ''}</p>
+    $('#czPrint').innerHTML = `<div class="printPlan"><h2>${esc(p.title)}</h2><p>${esc(levelLabel(p.level))} · ${planTotal(p)} min${p.date ? ' · ' + esc(p.date) : ''}${p.start ? ' · starts ' + clock(p.start, 0) : ''}</p>
       <p><b>Bring:</b> ${[...eq].map(esc).join(', ')}</p>
       <table><thead><tr><th>When</th><th>What</th><th>How at ${esc(levelLabel(p.level))}</th></tr></thead><tbody>${rows}</tbody></table>
       <p><small>LYBS Coaching · Talk less, rep more. No more than 3 or 4 kids in a line.</small></p></div>`;
@@ -528,7 +620,7 @@
   }
   function addDrillPicker() {
     const p = view.editing;
-    const list = D.drills.filter(d => d.levels.includes(p.level) && !isHomeOnly(d));
+    const list = drills().filter(d => d.levels.includes(p.level) && !isHomeOnly(d));
     openSheet(`<h2>Add a drill</h2><input class="input" id="pq" type="search" placeholder="Search" style="margin:10px 0">
       <div id="plist">${list.map(d => `<button class="drill" data-pick="${d.id}"><h4>${esc(d.title)}</h4><div class="meta">${d.minutes} min · ${d.skills.map(s => esc(skill(s).label)).join(', ') || 'Every practice'}</div></button>`).join('')}</div>`);
     $('#pq').addEventListener('input', e => { const q = e.target.value.toLowerCase(); document.querySelectorAll('#plist [data-pick]').forEach(b => { b.style.display = b.textContent.toLowerCase().includes(q) ? '' : 'none'; }); });
@@ -539,6 +631,91 @@
     openSheet(`<h2>Add "${esc(d.title)}" to</h2>
       <button class="drill" data-addnew="${d.id}"><h4>+ A new ${esc(lv.label)} practice</h4></button>
       ${mine.map(p => `<button class="drill" data-addinto="${p.id}" data-did="${d.id}"><h4>${esc(p.title)}</h4><div class="meta">${p.date ? esc(p.date) + ' · ' : ''}${planTotal(p)} min</div></button>`).join('')}`);
+  }
+
+
+  // ---------- home practice for one player ----------
+  // A coach picks a player on their team and what they're working on, and
+  // the app suggests drills a family can do with little gear. The sheet
+  // carries the player's first name only, and the coach sends it themselves.
+  const HOME_OK = ['home_tee', 'home_self_toss', 'k_wall_tennis', 'k_tennis_knees', 'f1_alligator', 'f1_gate', 'ev_catch', 'p1_balance', 'h1_front_toss', 'k_tennis_flies', 'b1_through', 'h2_yes_no'];
+  function homeDrills(skillId, lvId) {
+    const ok = drills().filter(d => d.levels.includes(lvId) && (HOME_OK.includes(d.id) || (d.tags || []).includes('at home')));
+    const match = ok.filter(d => d.skills.includes(skillId));
+    return { match, rest: ok.filter(d => !match.includes(d)) };
+  }
+  const firstName = n => String(n || '').trim().split(/\s+/)[0] || 'Player';
+  function homeworkList() { const t = OPTS.teamId || '_'; return ((S.homework || {})[t] || []).slice().sort((a, b) => b.at.localeCompare(a.at)); }
+  function renderPlayers() {
+    const lv = level(); const ls = levelSkills(lv);
+    const roster = (OPTS.roster ? OPTS.roster() : []).filter(r => r && r.name);
+    if (!roster.length) return '<section class="card empty">No players on your team in the app yet.</section>';
+    const pk = view.hwPick || {};
+    const player = roster.some(r => r.name === pk.player) ? pk.player : roster[0].name;
+    const ids = ls.core.concat(ls.req, ls.also);
+    const sk = ids.includes(pk.skill) ? pk.skill : 'h_contact';
+    const hd = homeDrills(sk, lv.id);
+    const pre = new Set(hd.match.slice(0, 2).map(d => d.id));
+    const row = d => `<label class="pick"><input type="checkbox" name="hwd" value="${d.id}" ${pre.has(d.id) ? 'checked' : ''}><span><b>${esc(d.title)}</b><span class="muted small" style="display:block">${esc(d.equipment.join(', ') || 'No gear needed')}</span></span></label>`;
+    const sent = homeworkList();
+    return `
+      <section class="card">
+        <h2>Home practice for a player</h2>
+        <p class="muted small" style="margin:4px 0 0">Pick a player and what they're working on. You get a sheet of drills the family can do at home with little gear, to print or send to the parents yourself.</p>
+        <label class="lbl" for="hwPlayer">Player</label>
+        <select class="input" id="hwPlayer">${roster.map(r => `<option value="${esc(r.name)}" ${r.name === player ? 'selected' : ''}>${esc(r.name)}${r.number ? ' #' + esc(r.number) : ''}</option>`).join('')}</select>
+        <label class="lbl" for="hwSkill">Working on</label>
+        <select class="input" id="hwSkill">${ids.map(id => `<option value="${id}" ${id === sk ? 'selected' : ''}>${esc(skill(id).label)}</option>`).join('')}</select>
+        <h3>Drills for home</h3>
+        ${hd.match.length ? hd.match.map(row).join('') : '<p class="muted small">No home drill for this skill at this level yet. Pick from the others below.</p>'}
+        ${hd.rest.length ? `<details style="margin-top:6px"><summary class="muted small">Other home drills</summary>${hd.rest.map(row).join('')}</details>` : ''}
+        <label class="lbl" for="hwNote">A note to the family (optional)</label>
+        <textarea class="input" id="hwNote" rows="3" placeholder="Keep your eye on the ball all the way to the bat. Ten minutes, three times a week."></textarea>
+        <button class="btn wide" style="margin-top:12px" data-hwmake>Make the family sheet</button>
+      </section>
+      ${sent.length ? `<section class="card"><h2>Sent home</h2>${sent.map(h => `<div class="hwRow"><span><b>${esc(h.player)}</b> · ${esc(skill(h.skill) ? skill(h.skill).label : '')}<br><span class="muted small">${esc(h.at)} · ${h.drills.length} drill${h.drills.length === 1 ? '' : 's'}</span></span><button class="btn small ghost" data-hwopen="${h.id}">Open</button></div>`).join('')}</section>` : ''}`;
+  }
+  function makeHomework() {
+    const ids = [...ROOT.querySelectorAll('input[name="hwd"]:checked')].map(x => x.value).filter(drill);
+    if (!ids.length) { toast('Pick at least one drill'); return; }
+    const h = { id: uid(), player: firstName($('#hwPlayer').value), skill: $('#hwSkill').value, level: level().id, drills: ids, note: ($('#hwNote').value || '').trim().slice(0, 400), at: new Date().toISOString().slice(0, 10) };
+    S.homework = S.homework || {}; const t = OPTS.teamId || '_';
+    (S.homework[t] = S.homework[t] || []).push(h); save();
+    view.hw = h; render(); showHomework(h);
+  }
+  function homeworkHtml(h) {
+    const sk = skill(h.skill);
+    return `<div class="page" style="max-width:none;margin:0">
+      <h2>Home practice for ${esc(h.player)}</h2>
+      <p>${sk ? `Working on: <b>${esc(sk.label)}</b>. ${esc(sk.look)}` : ''}</p>
+      ${h.note ? `<div class="msg">${esc(h.note)}</div>` : ''}
+      ${h.drills.map(drill).filter(Boolean).map(d => `<h3>${esc(d.title)}</h3>
+        <p style="margin:2px 0"><b>You need:</b> ${esc(d.equipment.join(', ') || 'Nothing special')}</p>
+        <p style="margin:2px 0">${esc(d.setup)}</p>
+        <ol style="margin:4px 0;padding-left:20px">${d.run.map(r => `<li>${esc(r)}</li>`).join('')}</ol>
+        ${d.byLevel[h.level] ? `<p class="small" style="color:#5B6482;margin:2px 0">${esc(d.byLevel[h.level])}</p>` : ''}`).join('')}
+      <p class="small" style="color:#5B6482;margin-top:14px">About 10 minutes, a few times a week. ${esc(D.message)}</p>
+      <div class="foot">${esc(OPTS.teamName || 'LYBS')} · from your coach</div>
+    </div>`;
+  }
+  function homeworkText(h) {
+    let t = 'Home practice for ' + h.player + (skill(h.skill) ? ': ' + skill(h.skill).label : '') + '\n';
+    if (h.note) t += '\n' + h.note + '\n';
+    h.drills.map(drill).filter(Boolean).forEach(d => { t += '\n' + d.title + ' (you need: ' + (d.equipment.join(', ') || 'nothing special') + ')\n' + d.run.map((r, i) => (i + 1) + '. ' + r).join('\n') + '\n'; });
+    return t + '\nAbout 10 minutes, a few times a week.\n';
+  }
+  function showHomework(h) {
+    openSheet(`<h2>Family sheet for ${esc(h.player)}</h2>
+      <p class="muted small">Print it, or share it to the parents yourself. Nothing is sent from the app.</p>
+      <div class="row" style="margin:10px 0"><button class="btn" data-hwprint>Print</button><button class="btn ghost" data-hwshare>Share or copy</button></div>
+      <div style="background:#fff;color:#0B1030;border-radius:12px;padding:6px">${homeworkHtml(h)}</div>`);
+  }
+  function printHomework(h) { if (!h) return; $('#czPrint').innerHTML = homeworkHtml(h); doPrint('sheet'); }
+  async function shareHomework(h) {
+    if (!h) return; const text = homeworkText(h);
+    if (navigator.share && !window.COACHING_TEST_COPY) { try { await navigator.share({ title: 'Home practice for ' + h.player, text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    openSheet(`<h2>Send it to the family</h2><p class="muted small">Copy this and send it to the parents in a text or email yourself.</p>
+      <textarea class="input" rows="12" readonly id="hwt">${esc(text)}</textarea><button class="btn small" data-copy="hwt" style="margin-top:8px">Copy</button>`);
   }
 
   // ---------- coach guide ----------
@@ -553,7 +730,7 @@
 
   // ---------- kids & families ----------
   function renderFamilies() {
-    const lv = level(); const qs = D.quiz[lv.id] || [];
+    const lv = level(); const qs = quizFor(lv.id);
     if (view.quiz && view.quiz.level === lv.id) return renderQuiz();
     return `
       <section class="card hero"><div class="kicker">${esc(lv.label)}</div><h2>For kids and families</h2>
@@ -561,10 +738,29 @@
         <div class="row" style="margin-top:14px"><button class="btn quiet" data-quiz>Take the ${esc(lv.label)} quiz (${qs.length})</button><button class="btn quiet" data-printbook>Print the booklet</button></div></section>
       ${bookletPages(lv).map(pg => `<div class="page">${pg}</div>`).join('')}`;
   }
+  // A crew's written booklet for this level and sport (Markdown turned into
+  // blocks when the data is built): split into pages at each ## heading,
+  // about three sections a page.
+  function docPages(blocks) {
+    const bold = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    const html = b => b.h1 ? `<div class="coverTitle"><img src="assets/images/lybs-primary.png" alt="LYBS"><h1>${esc(b.h1)}</h1></div>` : b.h2 ? `<h2>${esc(b.h2)}</h2>` : b.h3 ? `<h3>${esc(b.h3)}</h3>` : b.li ? `<ul class="plain">${b.li.map(x => `<li>${bold(x)}</li>`).join('')}</ul>` : `<p>${bold(b.p || '')}</p>`;
+    const pages = []; let cur = [], secs = 0;
+    blocks.forEach(b => { if (b.h2 && secs >= 3) { pages.push(cur); cur = []; secs = 0; } if (b.h2) secs++; cur.push(html(b)); });
+    if (cur.length) pages.push(cur);
+    return pages.map(p => p.join(''));
+  }
   function bookletPages(lv) {
-    const ls = levelSkills(lv); const b = D.booklet[lv.id]; const qs = D.quiz[lv.id] || [];
+    const doc = ((D.bookletDocs || {})[lv.id] || {})[sport()];
+    if (doc && doc.length) {
+      const qs = quizFor(lv.id), letters = 'ABCDE', ls = levelSkills(lv);
+      return docPages(doc).concat([
+        `<h2>What we're working on</h2>${ls.core.concat(ls.req).map(id => `<div class="tick"><span class="box"></span><span><b>${esc(skill(id).label)}.</b> ${esc(skill(id).look)}</span></div>`).join('')}`,
+        `<h2>Quiz: how well do you know ${esc(lv.label)}?</h2>${qs.map((q, i) => `<div class="qz"><b>${i + 1}. ${esc(q.q)}</b><ol>${q.c.map(c => `<li>${esc(c)}</li>`).join('')}</ol></div>`).join('')}
+         <div class="answers">Answers: ${qs.map((q, i) => (i + 1) + '-' + letters[q.a]).join('  ')}</div><div class="foot">LYBS · ${esc(lv.label)} player and family guide</div>`]);
+    }
+    const ls = levelSkills(lv); const b = bookletFor(lv.id); const qs = quizFor(lv.id);
     const next = lv.nextLevel ? levelLabel(lv.nextLevel) : '';
-    const home = b.offSeason.map(drill).filter(Boolean);
+    const home = b.offSeason.map(drill).filter(d => d && sportOk(d));
     const letters = 'ABCDE';
     return [
       `<div class="coverTitle"><img src="assets/images/lybs-primary.png" alt="LYBS"><h1>${esc(lv.label)}</h1><p style="font-size:1.1rem">Player and family guide</p></div>
@@ -576,11 +772,12 @@
        <ul class="plain">${lv.unlocks.map(u => `<li>${esc(u)}</li>`).join('')}</ul>
        <h2 style="margin-top:20px">What we're working on</h2>
        <p class="small" style="color:#5B6482">${ls.tier ? 'These are the skills the league looks for before ' + esc(next) + ' (' + esc(ls.tier.label) + ').' : 'Majors works on the full league standard.'}</p>
-       ${ls.req.map(id => `<div class="tick"><span class="box"></span><span><b>${esc(skill(id).label)}.</b> ${esc(skill(id).look)}</span></div>`).join('')}`,
+       ${ls.core.concat(ls.req).map(id => `<div class="tick"><span class="box"></span><span><b>${esc(skill(id).label)}.</b> ${esc(skill(id).look)}</span></div>`).join('')}`,
       `<h2>Practice at home</h2>
        <p><b>Off-season:</b> a few times a week, 10 to 15 minutes. Pick any two.</p>
        ${home.map(d => `<h3>${esc(d.title)}</h3><p style="margin:2px 0">${esc(d.setup)} ${esc(d.run.slice(0, 2).join(' '))}</p><p class="small" style="margin:2px 0;color:#5B6482">${esc(d.byLevel[lv.id] || d.points[0])}</p>`).join('')}
-       <h3>During the season</h3><p style="margin:2px 0">${esc(b.inSeason)} On top of practice, that is what keeps players getting better week to week.</p>`,
+       <h3>During the season</h3><p style="margin:2px 0">${esc(b.inSeason)} On top of practice, that is what keeps players getting better week to week.</p>
+       ${b.pitching ? `<h3>Pitching</h3><p style="margin:2px 0">${esc(b.pitching)}</p>` : ''}`,
       `<h2>Quiz: how well do you know ${esc(lv.label)}?</h2>
        ${qs.map((q, i) => `<div class="qz"><b>${i + 1}. ${esc(q.q)}</b><ol>${q.c.map(c => `<li>${esc(c)}</li>`).join('')}</ol></div>`).join('')}
        <div class="answers">Answers: ${qs.map((q, i) => (i + 1) + '-' + letters[q.a]).join('  ')}</div>
@@ -588,7 +785,7 @@
     ];
   }
   function renderQuiz() {
-    const z = view.quiz; const qs = D.quiz[z.level]; const lv = level();
+    const z = view.quiz; const qs = quizFor(z.level); const lv = level();
     if (z.i >= qs.length) {
       const great = z.right === qs.length;
       return `<section class="card quiz"><div class="big">${great ? '🏆' : z.right >= qs.length * 0.7 ? '⭐' : '💪'}</div>
@@ -610,9 +807,9 @@
   function onClick(e) {
     const t = e.target.closest('button, [data-drill]'); if (!t) return;
     const ds = t.dataset;
-    if (ds.level) { S.level = ds.level; view.editing = view.tab === 'plans' ? view.editing : null; view.quiz = null; save(); render(); return; }
-    if (ds.tab) { view.tab = ds.tab; if (ds.tab !== 'plans') view.editing = null; render(); window.scrollTo(0, 0); return; }
-    if (ds.go) { view.tab = ds.go; render(); window.scrollTo(0, 0); return; }
+    if (ds.sport) { S.sport = ds.sport; view.editing = null; view.quiz = null; save(); render(); return; }
+    if (ds.level) { S.level = ds.level; view.editing = null; view.quiz = null; view.hw = null; save(); render(); return; }
+    if (ds.csec) { view.tab = ds.csec; if (ds.csec !== 'plans') view.editing = null; view.quiz = null; render(); window.scrollTo(0, 0); return; }
     if (ds.skill) { showSkill(ds.skill); return; }
     if (ds.drill) { showDrill(ds.drill); return; }
     if ('dom' in ds) { view.drills.domain = ds.dom; render(); return; }
@@ -651,39 +848,63 @@
     if (ds.copy) { const el = document.getElementById(ds.copy); el.select(); try { navigator.clipboard.writeText(el.value).then(() => toast('Copied'), () => { document.execCommand('copy'); toast('Copied'); }); } catch (err) { document.execCommand('copy'); toast('Copied'); } return; }
     if ('quiz' in ds) { view.quiz = { level: level().id, i: 0, right: 0, picked: null }; view.tab = 'families'; render(); window.scrollTo(0, 0); return; }
     if ('quitquiz' in ds) { view.quiz = null; render(); return; }
-    if (ds.ans != null && view.quiz) { const z = view.quiz; z.picked = +ds.ans; if (z.picked === D.quiz[z.level][z.i].a) z.right++; render(); return; }
+    if (ds.ans != null && view.quiz) { const z = view.quiz; z.picked = +ds.ans; if (z.picked === quizFor(z.level)[z.i].a) z.right++; render(); return; }
     if ('next' in ds && view.quiz) { view.quiz.i++; view.quiz.picked = null; render(); return; }
-    if ('printbook' in ds) { $('#print').innerHTML = bookletPages(level()).map(pg => `<div class="page">${pg}</div>`).join(''); doPrint('booklet'); return; }
+    if (ds.hwplayer != null || ds.hwskill != null) return;
+    if ('hwmake' in ds) { makeHomework(); return; }
+    if ('hwprint' in ds) { printHomework(view.hw); return; }
+    if ('hwshare' in ds) { shareHomework(view.hw); return; }
+    if (ds.hwopen) { const h = homeworkList().find(x => x.id === ds.hwopen); if (h) { view.hw = h; showHomework(h); } return; }
+    if ('printbook' in ds) { $('#czPrint').innerHTML = bookletPages(level()).map(pg => `<div class="page">${pg}</div>`).join(''); doPrint('booklet'); return; }
   }
   function onInput(e) {
-    if (e.target.id === 'dq') { view.drills.q = e.target.value; const pos = e.target.selectionStart; render(); const el = $('#dq'); el.focus(); el.setSelectionRange(pos, pos); }
+    if (e.target.id === 'dq') { view.drills.q = e.target.value; const pos = e.target.selectionStart; render(); const el = $('#dq'); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
   }
   function onChange(e) {
     if (e.target.id === 'slen') { view.seasonLen = +e.target.value; render(); }
+    if (e.target.id === 'hwPlayer' || e.target.id === 'hwSkill') { view.hwPick = { player: $('#hwPlayer').value, skill: $('#hwSkill').value }; render(); }
   }
 
-  function readHash() {
+  // A practice shared by link (#plan=...) opens in the Coaching tab.
+  let pendingShared = null;
+  (function readHash() {
     const m = location.hash.match(/plan=([A-Za-z0-9_-]+)/);
     if (!m) return;
-    const p = decodePlan(m[1]);
-    if (p) { p.shared = true; S.level = p.level; view.tab = 'plans'; view.editing = p; }
+    pendingShared = m[1];
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-  }
+  })();
 
-  async function start() {
-    try {
-      D = window.DRILL_LAYER || await (await fetch('data/drill-layer.json', { cache: 'no-cache' })).json();
-    } catch (e) {
-      document.getElementById('app').innerHTML = '<p class="empty">Could not load the drills. Check your signal and reload.</p>'; return;
-    }
-    if (!S.level) S.level = 'rookies';
-    readHash();
-    render();
-    document.addEventListener('click', onClick);
-    document.addEventListener('input', onInput);
-    document.addEventListener('change', onChange);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+  async function loadData() {
+    if (D) return D;
+    D = window.DRILL_LAYER || await (await fetch('data/drill-layer.json', { cache: 'no-cache' })).json();
+    return D;
   }
-  window.LYBSCoaching = { buildPlan: o => buildPlan(o), encodePlan: p => encodePlan(p), decodePlan: s => decodePlan(s), data: () => D };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  // The app draws the Coaching tab, then calls mount(el, opts) on it.
+  async function mount(el, opts) {
+    ROOT = el; OPTS = opts || {};
+    try { await loadData(); } catch (e) { el.innerHTML = '<div class="cz"><p class="empty">The coaching sections didn\'t load. Check your signal and try again.</p></div>'; return; }
+    if (ROOT !== el) return; // the tab changed while loading
+    if ((OPTS.level || OPTS.sport) && S.levelSetFor !== OPTS.teamId) { if (OPTS.level) S.level = OPTS.level; if (OPTS.sport) S.sport = OPTS.sport; S.levelSetFor = OPTS.teamId || ''; }
+    if (!S.level) S.level = 'rookies';
+    if (pendingShared) { const p = decodePlan(pendingShared); pendingShared = null; if (p) { p.shared = true; S.level = p.level; view.tab = 'plans'; view.editing = p; } }
+    if (OPTS.section) { view.tab = OPTS.section; view.editing = null; }
+    render();
+    if (!el.__czWired) {
+      el.__czWired = true;
+      el.addEventListener('click', onClick);
+      el.addEventListener('input', onInput);
+      el.addEventListener('change', onChange);
+    }
+    if (OPTS.openDrill) showDrill(OPTS.openDrill);
+  }
+  if (!window.__czKeys) { window.__czKeys = true; document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); }); }
+
+  window.LYBSCoaching = {
+    mount, loadData, hasShared: () => !!pendingShared,
+    levelFor: division => { const v = String(division || '').toLowerCase(); return /\b(tee|t)-?ball\b|\b6u\b/.test(v) ? 'tball' : /rookie|\b8u\b/.test(v) ? 'rookies' : /minor|\b10u\b/.test(v) ? 'minors' : /major|\b12u\b|\b14u\b|\b16u\b|junior|senior/.test(v) ? 'majors' : ''; },
+    drillsForSkill: (skillId, lvId, sp) => { if (!D) return []; const was = S.sport; if (sp) S.sport = sp; const out = drillsFor(skillId, lvId || level().id).map(d => ({ id: d.id, title: d.title })); S.sport = was; return out; },
+    skills: () => (D ? D.skills.map(s => ({ id: s.id, label: s.label })) : []),
+    drillTitle: id => { const d = D && drill(id); return d ? d.title : ''; },
+    buildPlan: o => buildPlan(o), encodePlan: p => encodePlan(p), decodePlan: x => decodePlan(x), data: () => D,
+  };
 })();

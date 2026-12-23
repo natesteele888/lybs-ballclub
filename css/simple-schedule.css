@@ -756,3 +756,16 @@ button.ssMoCell:active { background: var(--bg); }
 .ssWeekCount { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 4px 0 14px; cursor: pointer; color: var(--text); font: inherit; }
 .ssWeekCount b { font-size: 1.35rem; font-weight: 800; color: var(--accent); flex: none; }
 .ssWeekCount span:not(.ssChev) { flex: 1; font-size: .95rem; }
+
+/* Coaching focus (the league's focus for the week) on Home, and the board's
+   list of who opened it (More > Coaching focus). */
+.ssFocus { border: 2px solid var(--blue); }
+.ssFocus h2 { margin: 4px 0 6px; }
+.ssFocus p { margin: 0 0 8px; }
+.ssFocusRow { border-top: 1px solid var(--line); padding: 10px 0; }
+.ssFocusRow:first-of-type { border-top: 0; }
+.ssFocusRow details { margin-top: 6px; }
+.ssFocusRow summary { cursor: pointer; font-weight: 600; color: var(--blue); }
+.ssReadList { margin: 6px 0; padding-left: 18px; }
+.ssReadList li { margin: 3px 0; }
+.ssMain-coach { padding-bottom: 90px; }

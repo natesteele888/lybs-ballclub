@@ -186,6 +186,23 @@
   const FEATURES = 'fieldSched/features';
   const feedOn = () => familiesOn() && !!features.teamFeed;
 
+  /* ---------- Coaching (Nathan, Dec 23: "a one-stop shop") ----------
+     The Coaching tab holds the league's drills, practice plans, a coach
+     guide, home practice for a player, and kid quizzes and booklets
+     (js/coaching.js). Each coach picks what shows (More > Coaching), and the
+     whole tab goes away when every section is off. The board and the
+     development director post a coaching focus (More > Coaching focus): it
+     shows on coaches' Home pages and buzzes phones through the team
+     inboxes, and the board sees who has opened it. */
+  const CZ_KEY = 'lybsCoachingShow';
+  const CZ_SECTIONS = [['level', 'Level and skills', 'What the next level asks for, and what the rules add'], ['drills', 'Drills', 'Every drill, with a diagram and its source'], ['plans', 'Practices', 'Season plans, the practice builder and your saved practices'], ['players', 'Home practice', 'Drills to send home for one of your players'], ['guide', 'Coach guide', 'Running a practice, how long is too long'], ['families', 'Kids and families', 'Quizzes and the family booklet']];
+  const czPrefs = () => { try { return Object.assign({ focus: true }, JSON.parse(localStorage.getItem(CZ_KEY) || '{}')); } catch (e) { return { focus: true }; } };
+  const czOnList = () => { const p = czPrefs(); return CZ_SECTIONS.map(x => x[0]).filter(k => p[k] !== false); };
+  const coachOn = () => !!(me() || who.isBoard) && czOnList().length > 0;
+  const canPostFocus = () => !!(who.isBoard || who.isAdmin || who.isDev);
+  const FOCUS = 'coachingFocus', FOCUS_READS = 'coachingFocusReads';
+  let focus = {}, focusReads = null, czReady = false, czRoster = []; // czRoster: the coach's players, for home practice only
+
   // On a phone the Schedule opens on one day at a time (a strip of the
   // week's days on top), with a Week button for the whole grid. The
   // choice is kept on the phone.
@@ -201,6 +218,7 @@
     mine: '<path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"/>',
     news: '<path d="M4 11v2a1 1 0 0 0 1 1h2l5 4V6L7 10H5a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
     msgs: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+    coach: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/>',
   };
   const today = () => window.todayIso();
   const parse = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd, 12); };
@@ -610,6 +628,11 @@
       mt && familiesOn() ? window.dbGet(window.teamPath ? window.teamPath(mt, 'roster') : `teams/${mt}/roster`).catch(() => null) : null,
     ]);
     roster = (Array.isArray(got[5]) ? got[5] : Object.values(got[5] || {})).filter(x => x && x.name);
+    focus = (await window.dbGet(FOCUS).catch(() => null)) || {};
+    // The coaching sections need the roster for home practice, even with families off.
+    czRoster = roster;
+    if (mt && m && !roster.length) { const r = await window.dbGet(window.teamPath ? window.teamPath(mt, 'roster') : `teams/${mt}/roster`).catch(() => null); czRoster = (Array.isArray(r) ? r : Object.values(r || {})).filter(x => x && x.name); }
+    if (!czReady && window.LYBSCoaching) window.LYBSCoaching.loadData().then(() => { czReady = true; if (view.tab === 'home') draw(); }, () => {});
     leagueBox = got[4] || {};
     inbox = got[0] || {};
     joins = Object.keys(got[1] || {}).map(uid => Object.assign({ uid }, got[1][uid])).filter(r => r.st === 'pending').sort((a, b) => (a.at || 0) - (b.at || 0));
@@ -621,7 +644,8 @@
       const s = st.settings, t = today();
       view.monday = T.mondayOf(t < s.seasonStart ? s.seasonStart : (t > s.seasonEnd ? s.seasonEnd : t));
     }
-    if (!['home', 'events', 'week', 'chat', 'more'].includes(view.tab) || (view.tab === 'chat' && !chatOn())) view.tab = 'home';
+    if (window.LYBSCoaching && window.LYBSCoaching.hasShared() && coachOn()) view.tab = 'coach';
+    if (!['home', 'events', 'week', 'chat', 'coach', 'more'].includes(view.tab) || (view.tab === 'chat' && !chatOn()) || (view.tab === 'coach' && !coachOn())) view.tab = 'home';
     draw();
     liveStart();
   }
@@ -645,10 +669,12 @@
     // ... team page or like the home page"): which team you're scheduling
     // for, what's next and anything waiting on you.
     const slim = !familiesOn() && (!!m || who.isBoard);
-    if (slim && !['home', 'week', 'chat', 'more'].includes(view.tab)) view.tab = 'home';
-    const tabs = slim ? `${tabBtn('home', 'Home')}${tabBtn('week', 'Schedule')}${tabBtn('chat', 'Requests', badge)}${tabBtn('more', 'More')}`
-      : `${tabBtn('home', mt ? 'Team' : 'Home', m ? joins.length : 0)}${tabBtn('events', 'Events')}${tabBtn('week', 'Field')}${chatOn() ? tabBtn('chat', 'Requests', badge) : ''}${tabBtn('more', 'More')}`;
-    const main = { home: homeHtml, events: eventsHtml, week: slim ? slimWeekHtml : weekHtml, chat: chatHtml, more: moreHtml }[view.tab] || homeHtml;
+    if (slim && !['home', 'week', 'chat', 'coach', 'more'].includes(view.tab)) view.tab = 'home';
+    if (view.tab === 'coach' && !coachOn()) view.tab = 'home';
+    const czTab = coachOn() ? tabBtn('coach', 'Coaching') : '';
+    const tabs = slim ? `${tabBtn('home', 'Home')}${tabBtn('week', 'Schedule')}${tabBtn('chat', 'Requests', badge)}${czTab}${tabBtn('more', 'More')}`
+      : `${tabBtn('home', mt ? 'Team' : 'Home', m ? joins.length : 0)}${tabBtn('events', 'Events')}${tabBtn('week', 'Field')}${chatOn() ? tabBtn('chat', 'Requests', badge) : ''}${czTab}${tabBtn('more', 'More')}`;
+    const main = { home: homeHtml, events: eventsHtml, week: slim ? slimWeekHtml : weekHtml, chat: chatHtml, coach: () => '<div id="czHost"><div class="ssLoading">Loading the coaching sections…</div></div>', more: moreHtml }[view.tab] || homeHtml;
     // No team bar at the top (Nathan, Dec 9: he didn't like it stuck up
     // there while scrolling): the team's name is in the home banner. The
     // header keeps only the board's field and team pickers, and the tabs
@@ -675,7 +701,7 @@
     // Dec 15: "it needs a header bar with the knight helmet and the app
     // title at the top strip"). Not sticky: it scrolls away with the page.
     app.innerHTML = `
-      <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30"></span><b>LYBS Practice Schedule</b></div>
+      <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30"></span><b>LYBS Coaches</b></div>
       <header class="ssTop ${extras ? '' : 'ssTopBare'}">
         ${hat || fieldPick ? `<div class="ssPicks ${hat && fieldPick ? 'ssPicks2' : ''}">${hat}${fieldPick}</div>` : ''}
         <nav class="ssTabs ssTabsTop" role="tablist">${tabs}</nav>
@@ -685,6 +711,20 @@
     wire();
     installNudge(true);
     tourMaybe();
+    if (view.tab === 'coach') mountCoaching();
+  }
+  function coachLevel() {
+    const mt = myTeam(), t = mt ? (st.teams[mt] || {}) : {};
+    return window.LYBSCoaching ? window.LYBSCoaching.levelFor(t.division || tname(mt)) : '';
+  }
+  function coachSport() {
+    const mt = myTeam(), tm = mt ? (st.teams[mt] || {}) : {};
+    return /softball/i.test(`${tm.division || ''} ${tname(mt)} ${(fields[view.fieldId] || {}).sport || ''}`) ? 'softball' : 'baseball';
+  }
+  function mountCoaching(extra) {
+    const host = app.querySelector('#czHost'); if (!host || !window.LYBSCoaching) return;
+    const mt = myTeam();
+    window.LYBSCoaching.mount(host, Object.assign({ sections: czOnList, level: coachLevel(), sport: coachSport(), teamId: mt || '', teamName: mt ? tname(mt) : 'LYBS', roster: () => (me() ? czRoster : []) }, extra || {}));
   }
   function tabBtn(id, label, n) {
     return `<button role="tab" class="ssTab ${view.tab === id ? 'ssTabOn' : ''}" aria-selected="${view.tab === id}" data-tab="${id}"><svg class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id === 'week' ? 'field' : id]}</svg><span class="ssTabLabel">${label}${n ? ` <span class="ssBadge">${n}</span>` : ''}</span></button>`;
@@ -1080,6 +1120,7 @@
         ${people}
       </section>
       <div class="ssChipRow">${chips}</div>
+      ${focusCardHtml()}
       ${m ? joinsHtml() : ''}
       ${toAnswer.length ? `<button class="ssAlert" data-chatgo="coaches">${esc(tname(toAnswer[0][1].from))} asked for one of your times. Tap to answer.</button>` : ''}
       ${toOk.length ? `<button class="ssAlert" data-chatgo="coaches">${toOk.length} change request${toOk.length === 1 ? '' : 's'} waiting for your OK. Tap to see.</button>` : ''}
@@ -1168,6 +1209,8 @@
     export: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
     tour: '<circle cx="12" cy="12" r="8"/><path d="M10 9.5a2.2 2.2 0 1 1 3 2c-.7.3-1 .8-1 1.5M12 16.5v.5"/>',
     look: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>',
+    coaching: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+    focus: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
   };
   function moreHtml(m) {
     const mt = myTeam(), coach = !!m, off = coach ? ((st.unavail || {})[m] || {}) : {};
@@ -1198,6 +1241,8 @@
       // access, people's emails and permissions live on their own page,
       // for the access admins only (enforced in database.rules.json too).
       who.isAdmin && { id: 'access', title: 'Access', sub: 'Admins only', html: () => `<section class="ssCard"><h2>Access</h2><p class="ssMuted">Who can sign in, coaches, board members and admins are on their own page, for the league’s access admins only.</p><a class="ssBtn ssWide" href="access.html">Open the access page</a></section>` },
+      (coach || who.isBoard) && { id: 'coaching', title: 'Coaching', sub: czOnList().length === CZ_SECTIONS.length ? 'Everything shows' : `${czOnList().length} of ${CZ_SECTIONS.length} showing`, html: coachingSwitchesHtml },
+      canPostFocus() && { id: 'focus', title: 'Coaching focus', sub: 'Post a focus, see who read it', html: focusAdminHtml },
       { id: 'tour', title: 'How it works', sub: 'See the walk-through', html: () => `<section class="ssCard"><h2>How it works</h2><p class="ssMuted">A quick walk-through of the Schedule, Requests and More.</p><button class="ssBtn ssWide" data-tour-start>Show me</button></section>` },
       { id: 'look', title: 'Light or dark', sub: { light: 'Light', dark: 'Dark', auto: 'Match my phone' }[themePick()], html: () => `<section class="ssCard"><h2>Light or dark</h2><p class="ssMuted">Pick how this page looks on this phone.</p>
         <div class="ssLookBtns">${[['light', 'Light', SUN], ['dark', 'Dark', MOON], ['auto', 'Match my phone', MORE_ICONS.look ? `<svg class="ssThemeIcon" viewBox="0 0 24 24" aria-hidden="true">${MORE_ICONS.look}</svg>` : '']].map(([v, l, ic]) => `<button class="ssLookBtn ${themePick() === v ? 'ssLookOn' : ''}" data-theme-set="${v}" aria-pressed="${themePick() === v}">${ic}<span>${l}</span></button>`).join('')}</div></section>` },
@@ -1211,6 +1256,78 @@
     if (page) return `<button class="ssBack" data-morepage="">‹ More</button>${page.html()}`;
     return `<h1 class="ssPageH">More</h1>
       <div class="ssBento">${pages.map(x => `<button class="ssTile ${x.hot ? 'ssTileHot' : ''}" data-morepage="${x.id}"><svg viewBox="0 0 24 24" aria-hidden="true">${MORE_ICONS[x.id]}</svg><b>${esc(x.title)}</b><span>${esc(x.sub)}</span></button>`).join('')}</div>`;
+  }
+
+  // More > Coaching: on and off switches only (Nathan, Dec 17).
+  function coachingSwitchesHtml() {
+    const p = czPrefs();
+    const row = (k, label, sub) => `<div class="ssSwitchRow"><span>${esc(label)}<span class="ssMuted ssSmall" style="display:block">${esc(sub)}</span></span><button class="ssSwitch ${p[k] !== false ? 'ssSwitchOn' : ''}" role="switch" aria-checked="${p[k] !== false}" aria-label="${esc(label)}" data-czsw="${k}"></button></div>`;
+    return `<section class="ssCard"><h2>Coaching</h2>
+      <p class="ssMuted">Pick what shows in your Coaching tab. Switch everything off and the tab goes away.</p>
+      ${CZ_SECTIONS.map(([k, l, sub]) => row(k, l, sub)).join('')}
+      ${row('focus', 'Coaching focus on Home', 'The league\u2019s focus for the week, on your Home page')}
+      <p class="ssMuted ssSmall">Saved on this phone.</p></section>`;
+  }
+  const focusList = () => Object.entries(focus || {}).filter(([, f]) => f && f.skill).map(([id, f]) => Object.assign({ id }, f)).sort((a, b) => (b.at || 0) - (a.at || 0));
+  // The newest focus for this coach's team (or any, for the board).
+  function myFocus() {
+    const mt = myTeam(), l = focusList();
+    return l.find(f => !mt || !f.to || !f.to.length || f.to.includes(mt)) || null;
+  }
+  const skillLabel = id => { const s = window.LYBSCoaching ? window.LYBSCoaching.skills().find(x => x.id === id) : null; return s ? s.label : id; };
+  function focusCardHtml() {
+    if (czPrefs().focus === false || !czReady) return '';
+    const f = myFocus(); if (!f) return '';
+    const lv = coachLevel() || 'rookies';
+    const drills = window.LYBSCoaching.drillsForSkill(f.skill, lv, coachSport()).slice(0, 3);
+    markFocusRead(f);
+    return `<section class="ssCard ssFocus"><div class="ssMuted ssSmall">Coaching focus · ${esc(f.by || 'League')} · ${esc(ago(f.at))}</div>
+      <h2>${esc(f.title || skillLabel(f.skill))}</h2>
+      ${f.text ? `<p>${esc(f.text)}</p>` : ''}
+      ${drills.length && coachOn() ? `<div class="ssChipRow">${drills.map(d => `<button class="ssChipBtn" data-focusdrill="${esc(d.id)}">${esc(d.title)}</button>`).join('')}</div>` : ''}
+    </section>`;
+  }
+  function markFocusRead(f) {
+    if (!who || !who.uid || !f) return;
+    const k = 'lybsFocusRead:' + f.id;
+    try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (e) {}
+    const mt = myTeam();
+    window.dbPut(`${FOCUS_READS}/${f.id}/${String(who.uid).replace(/[.#$\[\]\/]/g, '_')}`, { name: who.name || 'Coach', team: mt ? tname(mt) : (who.isBoard ? 'League board' : ''), teamId: mt || '', at: Date.now() }).catch(() => { try { localStorage.removeItem(k); } catch (e) {} });
+  }
+  function focusAdminHtml() {
+    if (!boardDir) {
+      if (!boardDirBusy) { boardDirBusy = true; loadBoardDir().then(() => { boardDirBusy = false; draw(); }, () => { boardDirBusy = false; boardDir = { fieldIds: [], teams: [] }; draw(); }); }
+      return '<section class="ssCard"><h2>Coaching focus</h2><p class="ssMuted">Getting every field\u2019s teams…</p></section>';
+    }
+    if (focusReads === null) { focusReads = {}; window.dbGet(FOCUS_READS).then(r => { focusReads = r || {}; draw(); }, () => {}); }
+    const skills = window.LYBSCoaching ? window.LYBSCoaching.skills() : [];
+    const opts = bmOptions().filter(([g]) => ['Everyone', 'Programs', 'Divisions'].includes(g));
+    const pick = view.fcSkill || (skills[0] || {}).id || '';
+    const drillsAt = pick && window.LYBSCoaching ? ['tball', 'rookies', 'minors', 'majors'].map(l => window.LYBSCoaching.drillsForSkill(pick, l, 'baseball').length + '/' + window.LYBSCoaching.drillsForSkill(pick, l, 'softball').length) : [];
+    const list = focusList().slice(0, 8);
+    const seeReads = who.isBoard || who.isAdmin;
+    return `<section class="ssCard"><h2>Coaching focus</h2>
+      <p class="ssMuted">Post the league\u2019s focus for the week. It shows on each coach\u2019s Home page with the drills for their level, and buzzes their phone if they have alerts on.</p>
+      <label class="ssLabel" for="ssFcSkill">Focus</label>
+      <select id="ssFcSkill" class="ssInput">${skills.map(x => `<option value="${esc(x.id)}" ${x.id === pick ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select>
+      ${drillsAt.length ? `<p class="ssMuted ssSmall">Drills for it, baseball/softball: ${drillsAt.map((n, i) => `${['T-Ball', 'Rookies or 8U', 'Minors or 10U', 'Majors or 12U'][i]} ${n}`).join(' · ')}</p>` : ''}
+      <label class="ssLabel" for="ssFcTitle">Headline</label>
+      <input id="ssFcTitle" class="ssInput" maxlength="80" placeholder="This week: ground balls" value="${esc(view.fcTitle || '')}">
+      <label class="ssLabel" for="ssFcText">Note to coaches (optional)</label>
+      <textarea id="ssFcText" class="ssInput" rows="3" maxlength="240" placeholder="We\u2019re seeing a lot of kids miss grounders. Spend 10 minutes on it at every practice this week.">${esc(view.fcText || '')}</textarea>
+      <label class="ssLabel" for="ssFcTo">Goes to</label>
+      <select id="ssFcTo" class="ssInput">${opts.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(([k, label, tids]) => `<option value="${esc(k)}" ${k === (view.fcTo || 'all') ? 'selected' : ''}>${esc(label)} · ${tids.length} team${tids.length === 1 ? '' : 's'}</option>`).join('')}</optgroup>`).join('')}</select>
+      <button class="ssBtn ssWide" data-focuspost>Post the focus</button>
+    </section>
+    ${list.length ? `<section class="ssCard"><h2>Posted</h2>${list.map(f => {
+      const reads = Object.values((focusReads || {})[f.id] || {}), readTeams = new Set(reads.map(r => r.teamId).filter(Boolean));
+      const notYet = (f.to || []).filter(t => !readTeams.has(t)).map(t => bmTeam(t).name);
+      return `<div class="ssFocusRow"><b>${esc(f.title || skillLabel(f.skill))}</b><div class="ssMuted ssSmall">${esc(ago(f.at))} · ${esc(f.toLabel || '')}</div>
+        ${seeReads ? `<details><summary>Opened by ${reads.length}${f.to && f.to.length ? ` · ${readTeams.size} of ${f.to.length} teams` : ''}</summary>
+          ${reads.length ? `<ul class="ssReadList">${reads.sort((a, b) => (a.at || 0) - (b.at || 0)).map(r => `<li>${esc(r.name)}${r.team ? ` · ${esc(r.team)}` : ''} <span class="ssMuted">${esc(ago(r.at))}</span></li>`).join('')}</ul>` : '<p class="ssMuted ssSmall">Nobody has opened it yet.</p>'}
+          ${notYet.length ? `<p class="ssMuted ssSmall"><b>Not opened yet:</b> ${esc(notYet.join(', '))}</p>` : ''}</details>` : ''}
+        <button class="ssLink ssSmall" data-focusdel="${esc(f.id)}">Take it down</button></div>`;
+    }).join('')}</section>` : ''}`;
   }
 
   // The roster: the team's players first (Nathan, Dec 9: "you should be
@@ -1889,6 +2006,31 @@
       const on = !feedOn();
       try { await window.dbPut(`${FEATURES}/teamFeed`, on ? true : null); } catch (e) { window.showToast('That didn’t save. Try again.'); return; }
       window.showToast(on ? 'Team feed is on for every team.' : 'Team feed is off.');
+      await reload();
+    }));
+    on('[data-czsw]', b => { const p = czPrefs(), k = b.dataset.czsw; p[k] = p[k] === false; try { localStorage.setItem(CZ_KEY, JSON.stringify(p)); } catch (e) {} draw(); });
+    on('[data-focusdrill]', b => { view.tab = 'coach'; draw(); window.scrollTo(0, 0); mountCoaching({ section: 'drills', openDrill: b.dataset.focusdrill }); });
+    const fcRead = () => { const g = id => app.querySelector(id); if (g('#ssFcSkill')) { view.fcSkill = g('#ssFcSkill').value; view.fcTitle = g('#ssFcTitle').value; view.fcText = g('#ssFcText').value; view.fcTo = g('#ssFcTo').value; } };
+    const fsk = app.querySelector('#ssFcSkill'); if (fsk) fsk.addEventListener('change', () => { fcRead(); draw(); });
+    on('[data-focuspost]', b => busy(b, async () => {
+      if (!canPostFocus()) return;
+      fcRead();
+      const o = bmFind(view.fcTo || 'all'); const to = o ? o[2] : [];
+      if (!view.fcSkill) { window.showToast('Pick a focus first.'); return; }
+      if (!to.length) { window.showToast('Pick who it goes to.'); return; }
+      const fid = window.uid('f'), now = Date.now(), title = (view.fcTitle || '').trim() || skillLabel(view.fcSkill), text = (view.fcText || '').trim();
+      const u = {};
+      u[`${FOCUS}/${fid}`] = { skill: view.fcSkill, title: title.slice(0, 80), text: text.slice(0, 240), to, toLabel: o[1], by: who.name || 'League', at: now };
+      // A note in each team's inbox is what buzzes coaches' phones.
+      to.forEach(id => { u[T.path.inboxItem(id, window.uid('n'))] = { text: `Coaching focus: ${title}${text ? '. ' + text : ''}`.slice(0, 240), from: A.LEAGUE_INBOX, field: bmTeam(id).fields[0] || view.fieldId, kind: 'board', at: now }; });
+      try { await window.dbUpdate(u); } catch (e) { window.showToast('That didn\u2019t post. Try again.'); return; }
+      window.showToast(`Posted to ${to.length} team${to.length === 1 ? '' : 's'}.`, 'info');
+      view.fcTitle = ''; view.fcText = ''; focusReads = null;
+      await reload();
+    }));
+    on('[data-focusdel]', b => busy(b, async () => {
+      if (!canPostFocus()) return;
+      try { await window.dbPut(`${FOCUS}/${b.dataset.focusdel}`, null); } catch (e) { window.showToast('That didn\u2019t save. Try again.'); return; }
       await reload();
     }));
     const openMore = id => { view.morePage = id; if (id === 'export') { exportData = null; loadExport().then(draw, () => { window.showToast('The schedule didn’t load. Try again.'); }); } draw(); window.scrollTo(0, 0); };

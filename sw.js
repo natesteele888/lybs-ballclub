@@ -17,7 +17,7 @@
 // zone at the field didn't just show stale data -- it broke outright: the
 // shell loaded but every tab's own module was missing, since only
 // index.html/styles.css/manifest.json were ever cached.
-const CACHE_NAME = 'lybs-ballclub-shell-20261222b';
+const CACHE_NAME = 'lybs-ballclub-shell-20261223a';
 // Only ever delete our own caches. Every natesteele888.github.io app shares
 // one origin and so one Cache Storage, so deleting "everything but ours"
 // wiped other apps' offline copies (Power Program, Toolbox...) on each update.
@@ -27,6 +27,9 @@ const SHELL_FILES = [
   './schedule.html',
   './css/simple-schedule.css',
   './js/simple-schedule.js',
+  './css/coaching.css',
+  './js/coaching.js',
+  './data/drill-layer.json',
   './css/styles.css',
   './css/situations.css',
   './manifest.json',

@@ -5,7 +5,7 @@ and TIERS_SEED), copied word for word so a coach sees the same standard the
 board does. Drills are first drafts for the Director of Development to replace.
 No player data lives here: only skills, drills and plan templates.
 """
-import json, pathlib, sys
+import json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from guide_quiz import MESSAGE, GUIDE, QUIZ, BOOKLET
 
@@ -55,48 +55,79 @@ TIERS = [
 LEVELS = [
     {'id': 'tball', 'label': 'T-Ball', 'ages': 'about 4 to 6', 'towardTier': 'tier_rookies', 'nextLevel': 'rookies',
      'length': 60, 'block': 'Keep each drill to 8 to 10 minutes. Short and moving beats long and perfect.',
-     'alsoHere': ['f_slow_roller', 'x_teammate'],
+     'core': [],
+     'alsoHere': ['x_teammate'],
      'unlocks': [
          'Hitting off a tee, and everyone bats',
          'Runners go one base at a time',
          'Learning where first base is, which way to run, and to run through it',
      ],
-     'headStart': ['f_slow_roller', 'b_read_ball', 'a_signs'],
+     'headStart': ['b_read_ball', 'a_signs'],
      'headStartDrills': ['u_turn_first'],
-     'headStartNote': 'Late in the season, kids moving up to Rookies can start on turns at first, charging slow rollers and checking the coach.'},
+     'headStartNote': 'Late in the season, kids moving up to Rookies can start on turns at first and checking the coach.'},
     {'id': 'rookies', 'label': 'Rookies', 'ages': 'about 6 to 8', 'towardTier': 'tier_minors', 'nextLevel': 'minors',
      'length': 75, 'block': 'Drills of 10 to 12 minutes. Get every kid a lot of touches.',
-     'alsoHere': ['p_strikes', 'x_coachable', 'x_teammate'],
+     'core': ['p_strikes'],
+     'coreNote': 'Kids start pitching at the midpoint of the season, and every Minors game is kid pitch. Start every player who wants to pitch early, with a pitching block in practice from the third week on.',
+     'alsoHere': ['x_coachable', 'x_teammate'],
      'unlocks': [
          'Coach pitch the first half of the season, kid pitch from the midpoint (42 feet in baseball, one inning, 25 to 30 pitches)',
          'Runners can take up to 2 bases on a hit; from week 5 they can keep going on a ball to the outfield until it is thrown in',
          'Running through first, and turns at first',
          'No stealing or leading yet; bunting is allowed and taught',
      ],
+     'softLabel': '8U', 'softAges': 'about 6 to 8',
+     'softUnlocks': [
+         'Coach pitch the first half of the season, kid pitch from the midpoint (windmill from 35 feet, one inning, 25 to 30 pitches)',
+         'An 11-inch optic yellow safety ball, and batters wear helmets with face masks',
+         'Runners can take up to 2 bases on a hit; no stealing yet',
+         'Running through first, and turns at first',
+     ],
+     'softCoreNote': 'Kids start pitching windmill at the midpoint of the season, and every 10U game is kid pitch. Start every player who wants to pitch early, with a pitching block in practice from the third week on.',
+     'softHeadStartNote': 'Late in the season, kids moving up to 10U can start on leaving when the pitch crosses the plate, sliding, and catching in gear.',
      'headStart': ['b_secondary', 'c_blocks', 'f_fly_ball'],
      'headStartDrills': ['u_slide', 'u_catcher'],
      'headStartNote': 'Late in the season, kids moving up to Minors can start on leaving when the pitch crosses the plate, sliding, and catching in gear.'},
     {'id': 'minors', 'label': 'Minors', 'ages': 'about 8 to 10', 'towardTier': 'tier_majors', 'nextLevel': 'majors',
      'length': 90, 'block': 'Drills of 12 to 15 minutes. With 3 or more coaches, run stations.',
-     'alsoHere': ['p_strikes', 'c_blocks', 'x_coachable', 'x_teammate'],
+     'core': ['p_strikes', 'c_blocks'],
+     'coreNote': 'Minors is kid pitch the whole season. Pitching and catching go in every practice, and every throw counts toward the day\'s pitch count.',
+     'alsoHere': ['x_coachable', 'x_teammate'],
      'unlocks': [
          'Kid pitch from 46 feet in baseball (35 in softball), 60-foot base paths',
          'Runners can leave once the pitch crosses the plate, and steal any base but first',
          'Slide or avoid on a close play at second, third or home',
          'Catchers in full gear',
      ],
+     'softLabel': '10U', 'softAges': 'about 8 to 10',
+     'softUnlocks': [
+         'Kid pitch the whole season, windmill from 35 feet',
+         'Runners can leave once the pitch crosses the plate, and steal any base but first',
+         'Slide or avoid on a close play at second, third or home',
+         'Catchers in full gear',
+     ],
+     'softCoreNote': '10U is kid pitch the whole season. Windmill pitching and catching go in every practice, and every throw counts toward the day\'s limits.',
+     'softHeadStartNote': 'Late in the season, kids moving up to 12U can start on playing without prompts and knowing the situation.',
      'headStart': ['b_secondary', 'a_count'],
      'headStartDrills': ['u_leads', 'u_dropped_third'],
      'headStartNote': 'Late in the season, kids moving up to Majors can start on leads, the dropped third strike and playing without prompts.'},
     {'id': 'majors', 'label': 'Majors', 'ages': 'about 10 to 12', 'towardTier': None, 'nextLevel': None,
      'length': 90, 'block': 'Drills of 15 minutes. Run stations, and let players lead the warm-up.',
-     'alsoHere': ['p_strikes', 'c_blocks', 'x_teammate'],
+     'core': ['p_strikes', 'c_blocks'],
+     'coreNote': 'Pitching and catching stay in every practice, from a 50-foot mound.',
+     'alsoHere': ['x_teammate'],
      'unlocks': [
          'Leads allowed, and steals of any base but first',
          'Dropped third strike and the infield fly rule',
          '50-foot mound and 70-foot base paths in baseball',
          'Headfirst slides allowed',
      ],
+     'softLabel': '12U', 'softAges': 'about 10 to 12',
+     'softUnlocks': [
+         'Kid pitch every game, windmill',
+         'Stealing, sliding and the rest follow the league\'s 12U softball rules',
+     ],
+     'softCoreNote': 'Windmill pitching and catching stay in every practice.',
      'headStart': [], 'headStartDrills': [],
      'headStartNote': ''},
 ]
@@ -679,22 +710,22 @@ SEASON = {
     'rookies': [
         {'title': 'Practice 1: fundamentals', 'focus': ['f_clean_field', 'h_contact', 'b_run_through']},
         {'title': 'Practice 2: charge it', 'focus': ['f_slow_roller', 'h_contact', 'a_signs']},
-        {'title': 'Practice 3: right base', 'focus': ['f_throw_target', 'h_contact', 'b_read_ball']},
-        {'title': 'Practice 4: find the ball', 'focus': ['b_read_ball', 'f_clean_field', 'h_strike_zone']},
-        {'title': 'Practice 5: kid pitch starts', 'focus': ['p_strikes', 'h_strike_zone', 'f_throw_target']},
-        {'title': 'Practice 6: signs and turns', 'focus': ['a_signs', 'f_slow_roller', 'b_read_ball']},
-        {'title': 'Practice 7: head start', 'focus': ['f_clean_field', 'h_strike_zone', 'b_secondary'], 'headStart': True},
-        {'title': 'Practice 8: head start', 'focus': ['f_throw_target', 'h_contact', 'c_blocks'], 'headStart': True},
+        {'title': 'Practice 3: first pitching day', 'focus': ['p_strikes', 'f_throw_target', 'h_contact', 'b_read_ball']},
+        {'title': 'Practice 4: find the ball', 'focus': ['p_strikes', 'b_read_ball', 'f_clean_field', 'h_strike_zone']},
+        {'title': 'Practice 5: kid pitch starts', 'focus': ['p_strikes', 'h_strike_zone', 'f_throw_target', 'f_slow_roller']},
+        {'title': 'Practice 6: signs and turns', 'focus': ['p_strikes', 'a_signs', 'f_slow_roller', 'b_read_ball']},
+        {'title': 'Practice 7: head start', 'focus': ['p_strikes', 'f_clean_field', 'h_strike_zone', 'b_secondary'], 'headStart': True},
+        {'title': 'Practice 8: head start', 'focus': ['p_strikes', 'f_throw_target', 'h_contact', 'c_blocks'], 'headStart': True},
     ],
     'minors': [
-        {'title': 'Practice 1: fundamentals', 'focus': ['f_clean_field', 'h_contact', 'b_run_through', 'p_strikes']},
-        {'title': 'Practice 2: fly balls', 'focus': ['f_fly_ball', 'h_strike_zone', 'b_read_ball', 'c_blocks']},
-        {'title': 'Practice 3: right base', 'focus': ['f_throw_target', 'h_two_strike', 'b_secondary', 'a_signs']},
-        {'title': 'Practice 4: backups', 'focus': ['a_backup', 'f_slow_roller', 'h_contact', 'p_strikes']},
-        {'title': 'Practice 5: know the situation', 'focus': ['a_count', 'f_fly_ball', 'h_two_strike', 'c_blocks']},
-        {'title': 'Practice 6: go on the cross', 'focus': ['b_secondary', 'f_throw_target', 'h_strike_zone', 'p_strikes']},
-        {'title': 'Practice 7: head start', 'focus': ['a_count', 'f_clean_field', 'h_two_strike', 'b_secondary'], 'headStart': True},
-        {'title': 'Practice 8: head start', 'focus': ['a_backup', 'f_fly_ball', 'h_contact', 'b_run_through'], 'headStart': True},
+        {'title': 'Practice 1: fundamentals', 'focus': ['p_strikes', 'f_clean_field', 'h_contact', 'b_run_through']},
+        {'title': 'Practice 2: fly balls', 'focus': ['p_strikes', 'c_blocks', 'f_fly_ball', 'h_strike_zone']},
+        {'title': 'Practice 3: right base', 'focus': ['p_strikes', 'f_throw_target', 'h_two_strike', 'b_secondary']},
+        {'title': 'Practice 4: backups', 'focus': ['p_strikes', 'c_blocks', 'a_backup', 'f_slow_roller', 'h_contact']},
+        {'title': 'Practice 5: know the situation', 'focus': ['p_strikes', 'a_count', 'f_fly_ball', 'h_two_strike']},
+        {'title': 'Practice 6: go on the cross', 'focus': ['p_strikes', 'c_blocks', 'b_secondary', 'f_throw_target', 'h_strike_zone']},
+        {'title': 'Practice 7: head start', 'focus': ['p_strikes', 'a_count', 'f_clean_field', 'h_two_strike'], 'headStart': True},
+        {'title': 'Practice 8: head start', 'focus': ['p_strikes', 'c_blocks', 'a_backup', 'f_fly_ball', 'b_read_ball'], 'headStart': True},
     ],
     'majors': [
         {'title': 'Practice 1: fundamentals', 'focus': ['f_clean_field', 'h_contact', 'b_run_through', 'p_strikes']},
@@ -709,7 +740,190 @@ SEASON = {
 }
 
 
+SOURCES = json.loads((pathlib.Path(__file__).resolve().parent / 'drill_sources.json').read_text())
+
+# Fixes on top of the sourced versions: points, games and level notes that
+# had to change with the drill, skill tags that didn't fit, and the one
+# place the league's own rules differ from Little League's (MAC Majors
+# allows leads, so the lead-off drill stays, sourced to TeamSnap).
+OVERRIDES = {
+    'f1_gate': {'points': ['Shuffle the feet; don\'t cross them.', 'Get in front, then pick it up with two hands.'], 'game': 'Ten clean pick-ups, then switch jobs.', 'equipment': ['A ball for every pair', 'Cones (optional)'],
+                'byLevel': {'tball': 'Glove off, short rolls.', 'rookies': 'Glove off first, then glove on.', 'minors': 'Roll it farther so they have to shuffle more.', 'majors': 'Use it as a quick feet warm-up before ground balls.'}},
+    'h2_yes_no': {'points': ['Find the ball at the pitcher\'s hand.', 'Eyes and head still.'], 'game': 'A point for every right call.', 'equipment': ['Helmet'],
+                  'byLevel': {'rookies': 'Coach holds the fingers up high so every hitter can see.', 'minors': 'Call it out fast, then add a real pitch to hit.', 'majors': 'Flash the fingers quickly, right at release.'}},
+    'p1_21': {'levels': ['rookies', 'minors', 'majors'], 'points': ['Pick a spot inside the hoop.', 'Same delivery every pitch.'], 'game': 'Last pitcher standing wins.', 'equipment': ['Hula hoop', 'Balls'],
+              'byLevel': {'rookies': 'From the midpoint of the season, at the Rookies distance, with a big target.', 'minors': 'Count every throw toward the day\'s limit.', 'majors': 'Shrink the target as they get it.'}},
+    'a1_simon': {'levels': ['tball', 'rookies'], 'points': ['Eyes on the coach.', 'Move only on "go".'], 'game': 'Last one to freeze helps pick up the balls.',
+                 'byLevel': {'tball': 'Head start only. Freeze like a batter, a pitcher, a fielder.', 'rookies': 'Add the hold and go arm signals the base coach uses.'}},
+    'k_pvc_steps': {'skills': ['f_clean_field'], 'tags': ['clinic'], 'points': ['Wide base, glove out front.', 'Right-left through the ball, then throw.'], 'game': 'Ten clean in a row, then speed up the rolls.', 'equipment': ['Bucket of balls'],
+                    'byLevel': {'tball': 'Slow rolls, and say "wide" out loud.', 'rookies': 'Add the right-left step.', 'minors': 'Faster rolls, and throw to a partner.', 'majors': 'Full speed with a throw to first.'}},
+    'home_tee': {'points': ['Freeze, check, then finish the swing.'], 'game': 'Ten good swings in a row.', 'equipment': ['A batting tee', 'Wiffle balls', 'Helmet'],
+                 'byLevel': {'tball': 'Ten swings, a few times a week.', 'rookies': 'Ten swings, a few times a week.', 'minors': 'Add the second, taller tee behind the first.', 'majors': 'Two rounds of ten, with the second tee.'}},
+    'r_hit_bucket': {'game': 'Get three outs as a team, then try the timed round.'},
+    'r_team_throw': {'game': 'Count the team\'s outs, and beat the count next time.'},
+    'h2_hoop': {'equipment': ['Catcher\'s gear', 'Balls', 'Helmet']},
+    'u_slide': {'skills': [], 'tags': ['rules']},
+    'r_lcr': {'skills': [], 'tags': ['league hub']},
+    'u_one_base': {'skills': ['b_run_through']},
+    'k_wall_tennis': {'skills': ['f_clean_field'], 'tags': ['clinic', 'at home']},
+    'u_kid_pitch': {'setup': 'Measure the league\'s kid-pitch distance (42 feet in Rookies baseball, 46 in Minors), with a catcher or coach at the plate.'},
+    'u_leads': {'title': 'Lead-off drill', 'source': {'name': 'TeamSnap Skills & Drills: Lead-Off Drill', 'url': 'https://teamsnap.com/community/skills-drills/baseball/baserunning/141-lead-off-drill', 'says': 'A runner leads off first while the pitcher and catcher try to pick them off; mark the farthest safe lead.'},
+                'setup': 'A pitcher, a catcher, a first baseman, and a runner in a helmet at first.',
+                'run': ['Runner takes a lead as far as they dare.', 'Pitcher throws home; the catcher tries to pick the runner off at first.', 'Mark the farthest lead where they got back safe.', 'Next runner tries to beat that mark.'],
+                'diagram': {'field': 'diamond', 'items': [{'t': 'player', 'x': 50, 'y': 66, 'label': 'P'}, {'t': 'player', 'x': 50, 'y': 92, 'label': 'C'}, {'t': 'player', 'x': 76, 'y': 64, 'label': '1B'}, {'t': 'player', 'x': 66, 'y': 60, 'label': 'R'}, {'t': 'cone', 'x': 63, 'y': 57, 'label': ''}],
+                            'arrows': [{'from': [50, 68], 'to': [50, 88], 'kind': 'ball'}, {'from': [50, 90], 'to': [73, 66], 'kind': 'ball'}, {'from': [66, 60], 'to': [71, 65], 'kind': 'run'}]}},
+}
+
+
+BASEBALL_ONLY = ['p1_target', 'p1_balance', 'p1_21', 'u_kid_pitch', 'u_leads', 'u_dropped_third']
+
+
+def apply_sources(drills):
+    by = {r['id']: r for r in SOURCES}
+    for d in drills:
+        r = by.get(d['id'])
+        if r:
+            d['title'] = r['title'] or d['title']
+            d['setup'] = r['setup'] or d['setup']
+            d['run'] = r['run'] or d['run']
+            d['source'] = {'name': r['source_name'], 'url': r['source_url'], 'says': r.get('source_says') or ''}
+            d['diagram'] = r.get('diagram')
+            d['checked'] = r['verdict']
+        for k, v in OVERRIDES.get(d['id'], {}).items():
+            d[k] = v
+        assert d.get('source'), d['id']
+        d.setdefault('sport', 'baseball' if d['id'] in BASEBALL_ONLY else 'both')
+
+
+# The four level crews' drills, quizzes and booklet notes (Dec 23), one
+# folder per level under coaching-content/. Each drill is checked here: it
+# needs a source it was read from, a sport, a level and a known skill.
+CREWS = pathlib.Path(__file__).resolve().parent / 'crews'
+if not CREWS.exists():
+    CREWS = pathlib.Path('/mnt/project-files/coaching-content')
+SKIPPED = []
+BOOKLET_DOCS = {}
+
+
+def _norm(d, lvl):
+    src = d.get('source') or {'name': d.get('source_name'), 'url': d.get('source_url'), 'says': d.get('source_says')}
+    if not src or not src.get('url') or not src.get('name'):
+        return None, 'no source'
+    i = d.get('id', '')
+    sport = d.get('sport') or ('softball' if re.search(r'^(tbs|mjs|ros|rks|mis)_|_sb_', i) else 'baseball' if re.search(r'^(tbb|mjb|rob|rkb|mib)_|_bb_', i) else 'both')
+    levels = d.get('levels') or ([d['level']] if d.get('level') else [lvl])
+    levels = [x for x in levels if x in L] or [lvl]
+    tags = list(d.get('tags') or [])
+    tags = ['at home' if t in ('home', 'at_home') else t for t in tags]
+    if d.get('at_home') and 'at home' not in tags:
+        tags.append('at home')
+    by = d.get('byLevel') or {}
+    if isinstance(d.get('at_level'), str):
+        by = {levels[0]: d['at_level']}
+    return {
+        'id': i, 'title': d.get('title') or i, 'skills': [x for x in (d.get('skills') or []) if x in {s[0] for s in SKILLS}],
+        'levels': levels, 'minutes': int(d.get('minutes') or 10), 'group': d.get('group') or 'Lines', 'coaches': int(d.get('coaches') or 1),
+        'equipment': d.get('equipment') or [], 'setup': d.get('setup') or '', 'run': d.get('run') or [], 'points': d.get('points') or d.get('cues') or [],
+        'game': d.get('game') or '', 'byLevel': {k: v for k, v in by.items() if k in levels}, 'links': d.get('links') or [], 'tags': tags,
+        'source': {'name': src['name'], 'url': src['url'], 'says': src.get('says') or ''}, 'diagram': d.get('diagram'),
+        'checked': d.get('checked') or d.get('verdict') or 'sourced', 'sport': sport if sport in ('baseball', 'softball', 'both') else 'both', 'crew': lvl,
+    }, ''
+
+
+def md_blocks(md):
+    # A family booklet in Markdown, as plain blocks the app draws itself:
+    # {h1|h2|h3: text}, {p: text}, {li: [text]}. **bold** stays as ** for the app.
+    out, li = [], None
+    for raw in md.splitlines():
+        line = raw.rstrip()
+        if not line.strip():
+            li = None
+            continue
+        m = re.match(r'^(#{1,3})\s+(.*)', line)
+        if m:
+            li = None
+            out.append({'h%d' % len(m.group(1)): m.group(2).strip()})
+            continue
+        m = re.match(r'^\s*(?:[-*]|\d+\.)\s+(.*)', line)
+        if m:
+            if li is None:
+                li = {'li': []}
+                out.append(li)
+            li['li'].append(m.group(1).strip())
+            continue
+        if li is not None and raw.startswith('  '):
+            li['li'][-1] += ' ' + line.strip()
+            continue
+        li = None
+        if out and 'p' in out[-1]:
+            out[-1]['p'] += ' ' + line.strip()
+        else:
+            out.append({'p': line.strip()})
+    return out
+
+
+def load_crews():
+    drills, quiz, booklet = [], {}, {}
+    if not CREWS.exists():
+        return drills, quiz, booklet
+    seen = set()
+    for lvl in L:
+        root = CREWS / lvl
+        if not root.exists():
+            continue
+        for f in sorted(root.rglob('booklet*.md'), key=lambda f: (len(f.relative_to(root).parts), str(f))):
+            sp = 'softball' if 'soft' in f.stem.lower() else 'baseball'
+            docs = booklet.setdefault(lvl, {})
+            if sp not in docs:
+                docs[sp] = md_blocks(f.read_text())
+        files = sorted(root.rglob('*.json'), key=lambda f: (len(f.relative_to(root).parts), str(f)))
+        for f in files:
+            try:
+                data = json.loads(f.read_text())
+            except Exception as e:
+                SKIPPED.append((str(f), 'bad json'))
+                continue
+            name = f.stem.lower()
+            if name.startswith('quiz'):
+                sp = 'softball' if 'soft' in name else 'baseball'
+                items = data if isinstance(data, list) else data.get('quiz', [])
+                ok = [dict(q, sport=sp) for q in items if isinstance(q, dict) and q.get('q') and isinstance(q.get('c'), list) and isinstance(q.get('a'), int) and 0 <= q['a'] < len(q['c'])]
+                if ok:
+                    quiz.setdefault(lvl, {})[sp] = ok
+                continue
+            if name.startswith('booklet'):
+                continue
+            items = data if isinstance(data, list) else (data.get('drills') if isinstance(data, dict) else None)
+            if not isinstance(items, list):
+                continue
+            for d in items:
+                if not isinstance(d, dict) or not d.get('id') or not d.get('run'):
+                    continue
+                if d['id'] in seen:
+                    continue
+                n, why = _norm(d, lvl)
+                if not n:
+                    SKIPPED.append((d.get('id'), why))
+                    continue
+                seen.add(n['id'])
+                drills.append(n)
+    return drills, quiz, booklet
+
+
 def build():
+    apply_sources(DRILLS)
+    crew_drills, crew_quiz, crew_booklet = load_crews()
+    have = {d['id'] for d in DRILLS}
+    DRILLS.extend(d for d in crew_drills if d['id'] not in have)
+    for lvl, by in crew_quiz.items():
+        mine = QUIZ.get(lvl, [])
+        keep = [q for q in mine if (q.get('sport') or 'both') not in by and not ((q.get('sport') or 'both') == 'both' and len(by) == 2)]
+        if len(by) == 1:  # only one sport came in: ours stay for the other
+            sp = list(by)[0]
+            keep = [dict(q, sport=('softball' if sp == 'baseball' else 'baseball')) if not q.get('sport') else q for q in mine if q.get('sport') != sp]
+        QUIZ[lvl] = keep + by.get('baseball', []) + by.get('softball', [])
+    global BOOKLET_DOCS
+    BOOKLET_DOCS = crew_booklet
     skill_ids = {s[0] for s in SKILLS}
     by_id = {d['id']: d for d in DRILLS}
     assert len(by_id) == len(DRILLS), 'duplicate drill id'
@@ -727,11 +941,14 @@ def build():
     report = []
     for lv in LEVELS:
         req = tiers[lv['towardTier']]['requires'] if lv['towardTier'] else [s[0] for s in SKILLS]
-        work = list(dict.fromkeys(req + lv['alsoHere'] + lv['headStart']))
+        work = list(dict.fromkeys(lv['core'] + req + lv['alsoHere'] + lv['headStart']))
         for s in work:
             n = [d['id'] for d in DRILLS if s in d['skills'] and lv['id'] in d['levels'] and not d['id'].startswith('ev_')]
             report.append((lv['id'], s, len(n)))
-            assert len(n) >= 2, (lv['id'], s, n)
+            assert len(n) >= (1 if s in lv['headStart'] else 2), (lv['id'], s, n)
+        for s in lv['core']:
+            n = [d['id'] for d in DRILLS if s in d['skills'] and lv['id'] in d['levels']]
+            assert len(n) >= 3, ('core needs 3+', lv['id'], s, n)
     for lv, b in BOOKLET.items():
         for x in b['offSeason']:
             assert x in by_id and lv in by_id[x]['levels'], (lv, x)
@@ -755,6 +972,7 @@ def build():
         'guide': GUIDE,
         'quiz': QUIZ,
         'booklet': BOOKLET,
+        'bookletDocs': BOOKLET_DOCS,
     }, report
 
 
@@ -765,3 +983,12 @@ if __name__ == '__main__':
     print(out, len(data['drills']), 'drills')
     lo = min(r[2] for r in report)
     print('fewest drills for any level skill:', lo, [r for r in report if r[2] == lo][:6])
+    from collections import Counter
+    print('drills by sport:', Counter(d['sport'] for d in data['drills']), 'crew drills:', Counter(d.get('crew') for d in data['drills'] if d.get('crew')))
+    print('skipped:', len(SKIPPED), SKIPPED[:8])
+    for lv in data['levels']:
+        for sp in ('baseball', 'softball'):
+            ds = [d for d in data['drills'] if lv['id'] in d['levels'] and d['sport'] in (sp, 'both')]
+            core = {c: sum(1 for d in ds if c in d['skills']) for c in lv['core']}
+            thin = [x['id'] for x in data['skills'] if sum(1 for d in ds if x['id'] in d['skills']) < 2]
+            print(f"  {lv['id']:8} {sp:8} drills {len(ds):3}  core {core}  under-2 skills: {thin}")
