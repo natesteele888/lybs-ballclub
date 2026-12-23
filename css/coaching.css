@@ -200,3 +200,35 @@
 .cz .dfCount .link { padding: 2px; }
 .cz .hwSent { background: var(--bg); border-radius: 10px; padding: 10px 12px; font-weight: 600; margin: 8px 0; }
 .cz .tourney { border-left: 4px solid var(--gold, #E0A82E); }
+
+/* 2027 winter clinics */
+.cz .clList { display: grid; gap: 8px; margin-bottom: 14px; }
+.cz .clRow { display: flex; gap: 12px; align-items: center; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; cursor: pointer; color: inherit; width: 100%; }
+.cz .clDay { display: flex; flex-direction: column; align-items: center; min-width: 44px; color: var(--blue); font-weight: 700; font-size: .8rem; text-transform: uppercase; }
+.cz .clDay b { font-size: 1.5rem; line-height: 1; color: var(--text); }
+.cz .clBody { display: flex; flex-direction: column; gap: 3px; min-width: 0; align-items: flex-start; }
+.cz .clBadge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: .75rem; font-weight: 700; }
+.cz .clBadge.matt { background: #e3f4e8; color: #1f6b3a; }
+.cz .clBadge.draft { background: #fdf0d5; color: #8a5a00; }
+.cz .clQ summary { cursor: pointer; }
+.cz .clQ ol { padding-left: 20px; margin: 8px 0 0; }
+.cz .clQ li { margin: 6px 0; }
+.cz .clTime { display: flex; height: 18px; border-radius: 9px; overflow: hidden; gap: 2px; margin: 8px 0 10px; }
+.cz .clHour { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.cz .clHour li { display: grid; grid-template-columns: 10px 40px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; }
+.cz .clHour i { width: 10px; height: 10px; border-radius: 3px; flex: none; align-self: center; }
+.cz .clBays { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.cz .clBay { border-radius: 10px; height: 54px; background: color-mix(in srgb, var(--bc, #999) 16%, var(--card)); border: 2px solid var(--bc, var(--line)); display: grid; place-items: center; }
+.cz .clBay b { font-size: 1.15rem; color: var(--bc, var(--muted)); }
+.cz .clBayKey { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
+.cz .clBayKey li { display: flex; gap: 8px; align-items: baseline; }
+.cz .clBayKey i { width: 10px; height: 10px; border-radius: 3px; background: var(--bc); flex: none; align-self: center; }
+.cz .clBayKey i.none { background: none; border: 1.5px dashed var(--line); }
+.cz .clBay.empty { border-style: dashed; background: none; color: var(--muted); }
+.cz .clDrills { display: grid; gap: 8px; }
+.cz .clDrill { display: flex; gap: 10px; align-items: flex-start; text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px; cursor: pointer; color: inherit; width: 100%; }
+.cz .clDrill .thumb { flex: none; width: 76px; }
+.cz .clGoal { display: block; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cz .clPrintDrill { break-inside: avoid; margin-bottom: 10px; }
+.cz .clPrintDrill .diag svg { max-width: 220px; }
+.cz .clDrill .thumb { float: none; order: 2; margin: 0 0 0 auto; }

@@ -1,0 +1,6007 @@
+{
+ "name": "2027 winter clinics",
+ "place": "Fielder’s Choice",
+ "sport": "baseball",
+ "source": "Majors Clinics 1 to 3 are Matt Gilman’s plans. Clinics 4 to 9, and the Minors and Rookies versions of every clinic, are drafts for Matt to review. Softball plans are Katlyn’s and are not in here.",
+ "evaluation": "Mar 21",
+ "questions": [
+  "Clinic 1’s throwing block says 6:10 to 6:20, and Clinics 2 and 3 say 6:10 to 6:18. The reps add up to 8 minutes. Is 6:18 to 6:20 meant as time to move into the next drill?",
+  "Clinic 1, Drill 1 ends mid-sentence: “Can adjust where receiving player is w…” What was the rest?",
+  "Clinic 1, Drill 1, step 2 says “roll ball from to receive.” Where does the ball roll from?",
+  "Clinic 1 has no rotation note for the bays. Should it use the same one as Clinic 2?",
+  "Clinic 2’s Turn 2 rotation sends the SS to the 2nd base line and the 2nd baseman to the SS line, then 1st to SS. Did Matt mean the 2nd baseman goes to the 1st base line?",
+  "Clinic 2 doesn’t say who moves from Bay 3 to Bay 4. Is it straight down the bays, 3 to 4 to 5?",
+  "Clinic 3 lists Bays 1, 4 and 5 only. What goes in Bays 2 and 3? Tee work and soft toss, as in the first two clinics?",
+  "Clinic 3, Infield communication: “Catchers alternate back up 1st base by yelling to pitcher get over there.” Does that mean the catcher backs up 1st while yelling for the pitcher to cover?",
+  "What is the closing game for Clinic 3?",
+  "Can Minors runners lead off, or do they leave when the pitch reaches the batter? The Minors plan assumes no leads until that’s confirmed.",
+  "Rookies and Minors share the 5:00 to 6:00 PM hour. How should the five bays split between them?",
+  "There are three plans and nine-plus clinic Sundays. Do the plans repeat in order (1, 2, 3, 1, 2, 3), or will Matt write more?"
+ ],
+ "fixes": [
+  "Clinic 1, Drill 2 (backhand grid): the steps were a copy of the forehand steps. They are rewritten as the mirror of Drill 1, matching the diagram: start on the right for lefties and on the left for righties, every ball to the backhand side.",
+  "Clinic 3, machine rotation: the note sent batters to Bays 1 and 2, but infield is in Bays 1 and 4. It now sends them to Bays 1 and 4.",
+  "Clinic 3, closing game: the heading had nothing under it. A marked placeholder holds the spot for Matt.",
+  "Clinic 2, Turn 2 list: the numbers started at 2 and ended on an empty “a.” They are renumbered from 1 and the empty line is gone.",
+  "Wording: “Worm Up” to Warm-up, “6:00 PM PM” to 6:00 PM, “Angel feet” to angle the feet, “athletics stance” to athletic stance, “elbow slightly best” to slightly bent, “thrown” to throw, “live up” to line up, “Back pedal” to backpedal, “Bays 3” to Bay 3, “group of 4 player” to groups of 4, “under hand’s” to underhands, “2nd basement” to 2nd baseman, “hunted” to bunted, “drop 3rd balls” to dropped third strikes, “push of the base” to push off the base."
+ ],
+ "plans": [
+  {
+   "level": "majors",
+   "num": 1,
+   "title": "Glove work",
+   "when": "Sun, Jan 10, 6–7 PM",
+   "status": "matt",
+   "notes": [
+    "Set-up: For Majors, we start with the facility wide open.",
+    "The throwing block says 6:10 to 6:20; the reps add up to 8 minutes (question 1 for Matt)."
+   ],
+   "hour": [
+    {
+     "t": "6:00",
+     "label": "Welcome and introductions (Matt)",
+     "min": 5
+    },
+    {
+     "t": "6:05",
+     "label": "Group-wide warm-up",
+     "min": 5
+    },
+    {
+     "t": "6:10",
+     "label": "Throwing warm-up",
+     "min": 10
+    },
+    {
+     "t": "6:20",
+     "label": "Partner semicircle glove progressions",
+     "min": 10
+    },
+    {
+     "t": "6:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1 and 2",
+     "what": "Infield work (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Tee work with a heavy bat"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Soft toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine, 12 to 15 balls per player"
+    }
+   ],
+   "rotation": "",
+   "rotationNote": "No rotation note in Matt’s plan (question 4 for Matt).",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Group-wide warm-up",
+     "tag": "6:05 · everyone",
+     "goal": "",
+     "keys": [
+      "Jog",
+      "High knees",
+      "Slide shuffles",
+      "Karaoke",
+      "Sprints"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "name": "Throwing warm-up",
+     "tag": "6:10 to 6:20 · partners",
+     "goal": "",
+     "keys": [],
+     "steps": [
+      "1 minute: feet perpendicular to throwing partner, rotate the upper body and throw, 15 feet",
+      "1 minute: feet perpendicular to partner, figure 8s with the hands and throw, 15 feet",
+      "1 minute: feet apart, rock forward and back, 20 feet",
+      "1 minute: step and throw, 30 feet",
+      "1 minute: shuffle and throw, 40 feet",
+      "2 minutes: shuffle and throw, 50 feet",
+      "1 minute: max distance"
+     ],
+     "extra": [],
+     "n": 2
+    },
+    {
+     "name": "Partner semicircle glove progressions",
+     "tag": "6:20 · focus · partners",
+     "goal": "Draw a semicircle in front of the feet with the ball, in an athletic stance. The partner throws short hops; the receiver gets the ball out in front of the circle, glove tip down, chest low to the ground.",
+     "keys": [
+      "Center, 10 each: glove on the ground, so the ball has the least movement to cover, as quickly as possible.",
+      "Forehand, 10 each: angle the feet open to get forehands, good posture, receive the ball in front.",
+      "Backhand: glove-side elbow slightly bent."
+     ],
+     "steps": [],
+     "extra": [],
+     "n": 3,
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "player",
+        "x": 50,
+        "y": 75,
+        "label": "Re"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 20,
+        "label": "Pa"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         23
+        ],
+        "to": [
+         50,
+         66
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         50,
+         66
+        ],
+        "to": [
+         50,
+         70
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "Re",
+        "Receiver"
+       ],
+       [
+        "Pa",
+        "Partner"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Drill 1: Forehand grid",
+     "tag": "Bays 1 and 2",
+     "goal": "Get low, hop, use proper footwork receiving the ball, and make a strong throw to the target. Players line up at the back of the bay. The coach can adjust where the receiving player is. (The rest of this line is cut off in Matt’s copy.)",
+     "keys": [],
+     "steps": [
+      "Set up the starting cone on the left side for lefties (right side for righties), with another cone 10 feet away and slightly in front of it. Hop step; roll the ball to the first cone. The player retrieves it, throws to the coach or player up front, and backpedals to the starting cone.",
+      "Set a cone 10 feet across from the starting cone. Roll the ball for the player to receive, throw back, and backpedal to the starting cone.",
+      "Set up a cone slightly behind the second cone and repeat.",
+      "Set up a cone two feet behind the third cone and repeat."
+     ],
+     "extra": [],
+     "n": 4,
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "player",
+        "x": 25,
+        "y": 55,
+        "label": "Pl"
+       },
+       {
+        "t": "cone",
+        "x": 25,
+        "y": 62,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 70,
+        "y": 30,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 70,
+        "y": 45,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 70,
+        "y": 60,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 70,
+        "y": 75,
+        "label": ""
+       },
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 12,
+        "label": "Co"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         15
+        ],
+        "to": [
+         69,
+         44
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         26,
+         55
+        ],
+        "to": [
+         68,
+         46
+        ],
+        "kind": "run"
+       },
+       {
+        "from": [
+         70,
+         43
+        ],
+        "to": [
+         51,
+         15
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "Pl",
+        "Player"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Drill 2: Backhand grid",
+     "tag": "Bays 1 and 2",
+     "goal": "Same goal: get low, hop, use proper footwork receiving the ball, and make a strong throw to the target. This is Drill 1 mirrored, so every ball goes to the player’s backhand side.",
+     "keys": [],
+     "steps": [
+      "Set up the starting cone on the right side for lefties (left side for righties), with another cone 10 feet away and slightly in front of it, on the backhand side. Hop step; roll the ball to that cone. The player crosses over, takes it backhand with the glove-side elbow slightly bent, as in the warm-up, plants, throws to the coach or player up front, and backpedals to the starting cone.",
+      "Set a cone 10 feet across from the starting cone on the backhand side. Roll the ball there for the player to take backhand, throw back, and backpedal to the starting cone.",
+      "Set up a cone slightly behind the second cone and repeat.",
+      "Set up a cone two feet behind the third cone and repeat."
+     ],
+     "extra": [],
+     "n": 5,
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "player",
+        "x": 75,
+        "y": 55,
+        "label": "Pl"
+       },
+       {
+        "t": "cone",
+        "x": 75,
+        "y": 62,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 30,
+        "y": 30,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 30,
+        "y": 45,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 30,
+        "y": 60,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 30,
+        "y": 75,
+        "label": ""
+       },
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 12,
+        "label": "Co"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         15
+        ],
+        "to": [
+         31,
+         44
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         74,
+         55
+        ],
+        "to": [
+         32,
+         46
+        ],
+        "kind": "run"
+       },
+       {
+        "from": [
+         30,
+         43
+        ],
+        "to": [
+         49,
+         15
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "Pl",
+        "Player"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Drill 3 (time permitting): First base footwork",
+     "tag": "Bays 1 and 2",
+     "goal": "The player faces the coach with feet straddling the side of the base. Three cones go in front of the base, a full leg length away: one straight in front, one at the right corner and one at the left corner.",
+     "keys": [
+      "The coach throws or tosses to one of the three cone areas and calls out the color.",
+      "The player steps with the glove-hand foot to get the ball, glove out front."
+     ],
+     "steps": [
+      "Repeat several times. After each throw, the player resets their feet."
+     ],
+     "extra": [],
+     "n": 6,
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "base",
+        "x": 50,
+        "y": 70,
+        "label": ""
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 76,
+        "label": "Pl"
+       },
+       {
+        "t": "cone",
+        "x": 50,
+        "y": 52,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 36,
+        "y": 56,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 64,
+        "y": 56,
+        "label": ""
+       },
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 15,
+        "label": "Co"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         18
+        ],
+        "to": [
+         37,
+         55
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "Pl",
+        "Player"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    }
+   ],
+   "common": [],
+   "id": "cl27-majors-1",
+   "date": "2027-01-10"
+  },
+  {
+   "level": "minors",
+   "num": 1,
+   "title": "Glove work",
+   "when": "Sun, Jan 10, 5–6 PM",
+   "status": "draft",
+   "notes": [
+    "Minors runs in the 5:00 to 6:00 PM hour with Rookies, so every Majors time moves one hour earlier. How the bays split is a question for Matt."
+   ],
+   "common": [
+    "Throwing build-up: same seven reps at shorter distances: 10, 10, 15, 20, 30 and 35 feet, then max distance capped at 60 feet (a Minors base path). Younger arms need accuracy before distance.",
+    "Softer balls first: start glove work with safety or soft-core baseballs, then move to real balls once kids are catching cleanly.",
+    "Rolled before hit: coaches roll grounders before they hit them, and drop the hop step until kids have the footwork.",
+    "Bay 3: tee work with each kid’s own bat, no heavy bat. A heavy bat at this age tends to slow the swing and change mechanics.",
+    "Bay 5: machine at a slower kid-pitch speed, 10 to 12 balls per player, helmets on.",
+    "Goals: smaller targets to hit, such as 20 in a row in place of 40."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome, warm-up and the shorter throwing build-up",
+     "min": 18
+    },
+    {
+     "t": "5:18",
+     "label": "",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "Semicircle glove progressions",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1 and 2",
+     "what": "Infield work"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Tee work, own bat"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Soft toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine, slower, 10 to 12 balls"
+    }
+   ],
+   "rotation": "",
+   "drills": [
+    {
+     "name": "Semicircle glove progressions",
+     "tag": "5:20 · focus · partners",
+     "goal": "Same drill as Majors, partners 10 to 15 feet apart, with tossed short hops. 10 each: center, forehand, backhand.",
+     "keys": [],
+     "steps": [],
+     "extra": [],
+     "n": 1,
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "player",
+        "x": 50,
+        "y": 75,
+        "label": "Re"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 20,
+        "label": "Pa"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         23
+        ],
+        "to": [
+         50,
+         66
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         50,
+         66
+        ],
+        "to": [
+         50,
+         70
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "Re",
+        "Receiver"
+       ],
+       [
+        "Pa",
+        "Partner"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Drill 1: Forehand grid",
+     "tag": "Bays 1 and 2",
+     "goal": "Matt’s grid with cones about 8 feet apart and rolled balls only.",
+     "keys": [],
+     "steps": [],
+     "extra": [],
+     "n": 2,
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "player",
+        "x": 25,
+        "y": 55,
+        "label": "Pl"
+       },
+       {
+        "t": "cone",
+        "x": 25,
+        "y": 62,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 70,
+        "y": 30,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 70,
+        "y": 45,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 70,
+        "y": 60,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 70,
+        "y": 75,
+        "label": ""
+       },
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 12,
+        "label": "Co"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         15
+        ],
+        "to": [
+         69,
+         44
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         26,
+         55
+        ],
+        "to": [
+         68,
+         46
+        ],
+        "kind": "run"
+       },
+       {
+        "from": [
+         70,
+         43
+        ],
+        "to": [
+         51,
+         15
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "Pl",
+        "Player"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Drill 2: Backhand grid",
+     "tag": "Bays 1 and 2",
+     "goal": "The mirrored grid, rolled balls, no hop step until the footwork is there.",
+     "keys": [],
+     "steps": [],
+     "extra": [],
+     "n": 3,
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "player",
+        "x": 75,
+        "y": 55,
+        "label": "Pl"
+       },
+       {
+        "t": "cone",
+        "x": 75,
+        "y": 62,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 30,
+        "y": 30,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 30,
+        "y": 45,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 30,
+        "y": 60,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 30,
+        "y": 75,
+        "label": ""
+       },
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 12,
+        "label": "Co"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         15
+        ],
+        "to": [
+         31,
+         44
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         74,
+         55
+        ],
+        "to": [
+         32,
+         46
+        ],
+        "kind": "run"
+       },
+       {
+        "from": [
+         30,
+         43
+        ],
+        "to": [
+         49,
+         15
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "Pl",
+        "Player"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Drill 3 (time permitting): First base footwork",
+     "tag": "Bays 1 and 2",
+     "goal": "Same three cones, soft tosses from about 15 feet.",
+     "keys": [],
+     "steps": [],
+     "extra": [],
+     "n": 4,
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "base",
+        "x": 50,
+        "y": 70,
+        "label": ""
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 76,
+        "label": "Pl"
+       },
+       {
+        "t": "cone",
+        "x": 50,
+        "y": 52,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 36,
+        "y": 56,
+        "label": ""
+       },
+       {
+        "t": "cone",
+        "x": 64,
+        "y": 56,
+        "label": ""
+       },
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 15,
+        "label": "Co"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         18
+        ],
+        "to": [
+         37,
+         55
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "Pl",
+        "Player"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    }
+   ],
+   "rotationNote": "",
+   "id": "cl27-minors-1",
+   "date": "2027-01-10"
+  },
+  {
+   "level": "rookies",
+   "num": 1,
+   "title": "Ready position and fielding",
+   "when": "Sun, Jan 10, 5–6 PM",
+   "status": "draft",
+   "notes": [
+    "Rookies clinics follow Tom’s idea from the Dec 22 meeting: most reps are dry, with simulated throws and fielding and no ball or glove. Real balls come in only at the end of a drill, and only soft ones. Rookies shares the 5:00 to 6:00 PM hour with Minors, so the two groups split the bays."
+   ],
+   "common": [
+    "Warm-up: jog, high knees, side shuffles, skips and short sprints. Karaoke is swapped for skips, which are easier at this age.",
+    "Stations: small groups with a coach in each bay, plenty of space between kids, and helmets on in every hitting bay.",
+    "Bay 3: tee work with their own bat, aiming at a spot on the net.",
+    "Bay 4: dry swings: stance, load, stride and swing with no ball, then a few soft-toss swings with light balls.",
+    "Bay 5: coach pitch with soft balls, 8 to 10 swings each, in place of the machine."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome and warm-up",
+     "min": 10
+    },
+    {
+     "t": "5:10",
+     "label": "Dry throwing build-up",
+     "min": 8
+    },
+    {
+     "t": "5:18",
+     "label": "",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "Alligator fielding, no ball",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1 and 2",
+     "what": "Shadow fielding"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Tee work, own bat"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Dry swings + soft toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Coach pitch, soft balls, 8 to 10 swings"
+    }
+   ],
+   "rotation": "",
+   "drills": [
+    {
+     "name": "Dry throwing build-up",
+     "tag": "5:10 to 5:18 · no ball",
+     "goal": "The same every clinic.",
+     "keys": [],
+     "steps": [
+      "Make an L: throwing arm up in an L with the elbow at shoulder height, then hold it. 1 minute.",
+      "Point, step, throw: point the glove-side hand at the partner, step toward them, throw with no ball. 2 minutes.",
+      "One-knee throws: throwing-side knee down, rotate the upper body and throw with no ball. 1 minute.",
+      "Towel drill: hold a small towel and snap it at a target in front of them with a full throwing motion. 2 minutes.",
+      "Soft-ball catch: a few real throws with soft balls to a partner 15 feet away. 2 minutes."
+     ],
+     "extra": [],
+     "n": 1
+    },
+    {
+     "name": "Alligator fielding, no ball",
+     "tag": "5:20 · focus · everyone",
+     "goal": "Kids get in ready position. On “Go,” they field an imaginary ground ball: glove hand low like an alligator’s bottom jaw, top hand over it like the top jaw, chest down. Then the coach points left or right, and they shuffle and field again.",
+     "keys": [],
+     "steps": [],
+     "extra": [],
+     "n": 2
+    },
+    {
+     "name": "Shadow fielding",
+     "tag": "Bays 1 and 2",
+     "goal": "The same forehand and backhand directions as Matt’s grids, with no ball. Kids shuffle to the cone, “alligator” the ball, then crow hop and make a dry throw. Finish with five rolled soft balls each.",
+     "keys": [],
+     "steps": [],
+     "extra": [],
+     "n": 3
+    }
+   ],
+   "rotationNote": "",
+   "id": "cl27-rookies-1",
+   "date": "2027-01-10"
+  },
+  {
+   "level": "majors",
+   "num": 2,
+   "title": "Short hops and the double play",
+   "when": "Sun, Jan 17, 6–7 PM",
+   "status": "matt",
+   "notes": [
+    "Set-up: For Majors, we start with the facility wide open."
+   ],
+   "hour": [
+    {
+     "t": "6:00",
+     "label": "Welcome and introductions (Matt)",
+     "min": 5
+    },
+    {
+     "t": "6:05",
+     "label": "Group-wide warm-up",
+     "min": 5
+    },
+    {
+     "t": "6:10",
+     "label": "Throwing warm-up",
+     "min": 8
+    },
+    {
+     "t": "6:18",
+     "label": "",
+     "min": 2
+    },
+    {
+     "t": "6:20",
+     "label": "On-knee group one hop",
+     "min": 10
+    },
+    {
+     "t": "6:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1 and 2",
+     "what": "Infield work (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Tee work with a heavy bat"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Soft toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine, 12 to 15 balls per player"
+    }
+   ],
+   "rotation": "As a batter leaves the machine, they go to Bays 1 and 2, and the batter from Bay 4 moves into the cage line.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Group-wide warm-up",
+     "tag": "6:05 · everyone",
+     "goal": "",
+     "keys": [
+      "Jog",
+      "High knees",
+      "Slide shuffles",
+      "Karaoke",
+      "Sprints"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "name": "Throwing warm-up",
+     "tag": "6:10 to 6:18 · partners",
+     "goal": "",
+     "keys": [],
+     "steps": [
+      "1 minute: feet perpendicular to throwing partner, rotate the upper body and throw, 15 feet",
+      "1 minute: feet perpendicular to partner, figure 8s with the hands and throw, 15 feet",
+      "1 minute: feet apart, rock forward and back, 20 feet",
+      "1 minute: step and throw, 30 feet",
+      "1 minute: shuffle and throw, 40 feet",
+      "2 minutes: shuffle and throw, 50 feet",
+      "1 minute: max distance"
+     ],
+     "extra": [],
+     "n": 2
+    },
+    {
+     "name": "On-knee group one hop",
+     "tag": "6:20 · focus · groups of 4",
+     "goal": "Repeat until the group can get 40 in a row.",
+     "keys": [],
+     "steps": [
+      "Divide players into groups of 4 (there can be several groups at once).",
+      "All players go down on both knees in a diamond.",
+      "Players throw a short hop, or low to the ground, in this order: catcher to second, second to first, first to third, third to catcher."
+     ],
+     "extra": [],
+     "n": 3,
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "player",
+        "x": 50,
+        "y": 82,
+        "label": "C"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 22,
+        "label": "2B"
+       },
+       {
+        "t": "player",
+        "x": 80,
+        "y": 52,
+        "label": "1B"
+       },
+       {
+        "t": "player",
+        "x": 20,
+        "y": 52,
+        "label": "3B"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         78
+        ],
+        "to": [
+         50,
+         26
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         53,
+         25
+        ],
+        "to": [
+         77,
+         49
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         76,
+         52
+        ],
+        "to": [
+         24,
+         52
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         23,
+         55
+        ],
+        "to": [
+         47,
+         80
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "C",
+        "Catcher"
+       ],
+       [
+        "2B",
+        "Second"
+       ],
+       [
+        "1B",
+        "First"
+       ],
+       [
+        "3B",
+        "Third"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Turn 2, “Monkey in the Cage”",
+     "tag": "Bays 1 and 2",
+     "goal": "The coach gives a smooth grounder to the “SS,” who underhands it to the 2nd baseman, who turns and throws to the player at “1st base.” Change the distances so the SS has to move.",
+     "keys": [],
+     "steps": [
+      "Divide players into three lines: against the wall, to serve as SS; 2nd base; 1st base.",
+      "Work with the second baseman on the right footwork: (a) retrieve the ball, (b) touch the top rear corner of the bag, (c) throw to the 1st baseman.",
+      "After the throw to 2nd, the SS moves into the 2nd baseman line. After receiving the toss, the 2nd baseman moves into the SS line. Then rotate so the 1st baseman becomes SS. (Matt’s wording; see question 5 for Matt.)"
+     ],
+     "extra": [],
+     "n": 4,
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 85,
+        "label": "Co"
+       },
+       {
+        "t": "player",
+        "x": 20,
+        "y": 25,
+        "label": "SS"
+       },
+       {
+        "t": "base",
+        "x": 48,
+        "y": 30,
+        "label": ""
+       },
+       {
+        "t": "player",
+        "x": 52,
+        "y": 26,
+        "label": "2B"
+       },
+       {
+        "t": "player",
+        "x": 85,
+        "y": 55,
+        "label": "1B"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         48,
+         82
+        ],
+        "to": [
+         22,
+         28
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         23,
+         26
+        ],
+        "to": [
+         49,
+         27
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         55,
+         28
+        ],
+        "to": [
+         83,
+         53
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "SS",
+        "SS (against the wall)"
+       ],
+       [
+        "2B",
+        "2nd baseman"
+       ],
+       [
+        "1B",
+        "1st baseman"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    }
+   ],
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-majors-2",
+   "date": "2027-01-17"
+  },
+  {
+   "level": "minors",
+   "num": 2,
+   "title": "Short hops and the force at second",
+   "when": "Sun, Jan 17, 5–6 PM",
+   "status": "draft",
+   "notes": [
+    "Minors runs in the 5:00 to 6:00 PM hour with Rookies, so every Majors time moves one hour earlier. How the bays split is a question for Matt."
+   ],
+   "common": [
+    "Throwing build-up: same seven reps at shorter distances: 10, 10, 15, 20, 30 and 35 feet, then max distance capped at 60 feet (a Minors base path). Younger arms need accuracy before distance.",
+    "Softer balls first: start glove work with safety or soft-core baseballs, then move to real balls once kids are catching cleanly.",
+    "Rolled before hit: coaches roll grounders before they hit them, and drop the hop step until kids have the footwork.",
+    "Bay 3: tee work with each kid’s own bat, no heavy bat. A heavy bat at this age tends to slow the swing and change mechanics.",
+    "Bay 5: machine at a slower kid-pitch speed, 10 to 12 balls per player, helmets on.",
+    "Goals: smaller targets to hit, such as 20 in a row in place of 40."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome, warm-up and the shorter throwing build-up",
+     "min": 18
+    },
+    {
+     "t": "5:18",
+     "label": "",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "On-knee group one hop",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1 and 2",
+     "what": "Infield work"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Tee work, own bat"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Soft toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine, slower, 10 to 12 balls"
+    }
+   ],
+   "rotation": "Machine batters go to Bays 1 and 2, and the Bay 4 batter moves into the cage line.",
+   "drills": [
+    {
+     "name": "On-knee group one hop",
+     "tag": "5:20 · focus · groups of 4",
+     "goal": "Same diamond of 4 on both knees, about 20 feet apart, soft balls. Goal: 20 in a row.",
+     "keys": [],
+     "steps": [],
+     "extra": [],
+     "n": 1,
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "player",
+        "x": 50,
+        "y": 82,
+        "label": "C"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 22,
+        "label": "2B"
+       },
+       {
+        "t": "player",
+        "x": 80,
+        "y": 52,
+        "label": "1B"
+       },
+       {
+        "t": "player",
+        "x": 20,
+        "y": 52,
+        "label": "3B"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         78
+        ],
+        "to": [
+         50,
+         26
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         53,
+         25
+        ],
+        "to": [
+         77,
+         49
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         76,
+         52
+        ],
+        "to": [
+         24,
+         52
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         23,
+         55
+        ],
+        "to": [
+         47,
+         80
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "C",
+        "Catcher"
+       ],
+       [
+        "2B",
+        "Second"
+       ],
+       [
+        "1B",
+        "First"
+       ],
+       [
+        "3B",
+        "Third"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Force at second",
+     "tag": "Bays 1 and 2",
+     "goal": "The coach rolls a grounder to the SS, who underhands it to the 2nd baseman covering the bag. The 2nd baseman catches it with a foot on the bag. Add the throw to 1st only once the feed and the catch are steady. Same three lines and rotation as Matt’s Turn 2 drill.",
+     "keys": [],
+     "steps": [],
+     "extra": [],
+     "n": 2,
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 85,
+        "label": "Co"
+       },
+       {
+        "t": "player",
+        "x": 22,
+        "y": 30,
+        "label": "SS"
+       },
+       {
+        "t": "base",
+        "x": 50,
+        "y": 30,
+        "label": ""
+       },
+       {
+        "t": "player",
+        "x": 52,
+        "y": 26,
+        "label": "2B"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         48,
+         82
+        ],
+        "to": [
+         24,
+         33
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         25,
+         29
+        ],
+        "to": [
+         49,
+         27
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "SS",
+        "SS"
+       ],
+       [
+        "2B",
+        "2nd baseman"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    }
+   ],
+   "rotationNote": "",
+   "id": "cl27-minors-2",
+   "date": "2027-01-17"
+  },
+  {
+   "level": "rookies",
+   "num": 2,
+   "title": "Throwing and the force out",
+   "when": "Sun, Jan 17, 5–6 PM",
+   "status": "draft",
+   "notes": [
+    "Rookies clinics follow Tom’s idea from the Dec 22 meeting: most reps are dry, with simulated throws and fielding and no ball or glove. Real balls come in only at the end of a drill, and only soft ones. Rookies shares the 5:00 to 6:00 PM hour with Minors, so the two groups split the bays."
+   ],
+   "common": [
+    "Warm-up: jog, high knees, side shuffles, skips and short sprints. Karaoke is swapped for skips, which are easier at this age.",
+    "Stations: small groups with a coach in each bay, plenty of space between kids, and helmets on in every hitting bay.",
+    "Bay 3: tee work with their own bat, aiming at a spot on the net.",
+    "Bay 4: dry swings: stance, load, stride and swing with no ball, then a few soft-toss swings with light balls.",
+    "Bay 5: coach pitch with soft balls, 8 to 10 swings each, in place of the machine."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome and warm-up",
+     "min": 10
+    },
+    {
+     "t": "5:10",
+     "label": "Dry throwing build-up",
+     "min": 8
+    },
+    {
+     "t": "5:18",
+     "label": "",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "Towel throwing relay",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1 and 2",
+     "what": "Step on the bag"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Tee work, own bat"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Dry swings + soft toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Coach pitch, soft balls, 8 to 10 swings"
+    }
+   ],
+   "rotation": "",
+   "drills": [
+    {
+     "name": "Dry throwing build-up",
+     "tag": "5:10 to 5:18 · no ball",
+     "goal": "The same every clinic.",
+     "keys": [],
+     "steps": [
+      "Make an L: throwing arm up in an L with the elbow at shoulder height, then hold it. 1 minute.",
+      "Point, step, throw: point the glove-side hand at the partner, step toward them, throw with no ball. 2 minutes.",
+      "One-knee throws: throwing-side knee down, rotate the upper body and throw with no ball. 1 minute.",
+      "Towel drill: hold a small towel and snap it at a target in front of them with a full throwing motion. 2 minutes.",
+      "Soft-ball catch: a few real throws with soft balls to a partner 15 feet away. 2 minutes."
+     ],
+     "extra": [],
+     "n": 1
+    },
+    {
+     "name": "Towel throwing relay",
+     "tag": "5:20 · focus · groups of 4",
+     "goal": "Groups of 4 stand in a diamond on their feet. Each kid makes a towel throw toward the next player around the diamond, in Matt’s order: catcher to 2nd, 2nd to 1st, 1st to 3rd, 3rd to catcher. Goal: every kid gets 10 good throws.",
+     "keys": [],
+     "steps": [],
+     "extra": [],
+     "n": 2,
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "player",
+        "x": 50,
+        "y": 82,
+        "label": "C"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 22,
+        "label": "2B"
+       },
+       {
+        "t": "player",
+        "x": 80,
+        "y": 52,
+        "label": "1B"
+       },
+       {
+        "t": "player",
+        "x": 20,
+        "y": 52,
+        "label": "3B"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         78
+        ],
+        "to": [
+         50,
+         26
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         53,
+         25
+        ],
+        "to": [
+         77,
+         49
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         76,
+         52
+        ],
+        "to": [
+         24,
+         52
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         23,
+         55
+        ],
+        "to": [
+         47,
+         80
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "C",
+        "Catcher"
+       ],
+       [
+        "2B",
+        "2nd"
+       ],
+       [
+        "1B",
+        "1st"
+       ],
+       [
+        "3B",
+        "3rd"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Step on the bag",
+     "tag": "Bays 1 and 2",
+     "goal": "The coach rolls a soft ball to a fielder near 2nd, who carries it and steps on the bag for a force out. Then they do it with a short underhand toss to a partner on the bag. This builds the idea behind Matt’s Turn 2 drill without a long throw.",
+     "keys": [],
+     "steps": [],
+     "extra": [],
+     "n": 3,
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 85,
+        "label": "Co"
+       },
+       {
+        "t": "base",
+        "x": 50,
+        "y": 35,
+        "label": ""
+       },
+       {
+        "t": "player",
+        "x": 38,
+        "y": 42,
+        "label": "F"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         82
+        ],
+        "to": [
+         40,
+         46
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         38,
+         42
+        ],
+        "to": [
+         48,
+         36
+        ],
+        "kind": "run"
+       }
+      ],
+      "legend": [
+       [
+        "F",
+        "Fielder"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    }
+   ],
+   "rotationNote": "",
+   "id": "cl27-rookies-2",
+   "date": "2027-01-17"
+  },
+  {
+   "level": "majors",
+   "num": 3,
+   "title": "Baserunning and infield talk",
+   "when": "Sun, Jan 24, 6–7 PM",
+   "status": "matt",
+   "notes": [
+    "Set-up: For Majors, we start with the facility wide open."
+   ],
+   "hour": [
+    {
+     "t": "6:00",
+     "label": "Welcome and introductions (Matt)",
+     "min": 5
+    },
+    {
+     "t": "6:05",
+     "label": "Group-wide warm-up",
+     "min": 5
+    },
+    {
+     "t": "6:10",
+     "label": "Throwing warm-up",
+     "min": 8
+    },
+    {
+     "t": "6:18",
+     "label": "",
+     "min": 2
+    },
+    {
+     "t": "6:20",
+     "label": "Baserunning and leading",
+     "min": 10
+    },
+    {
+     "t": "6:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1 and 4",
+     "what": "Infield work (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bays 2 and 3",
+     "what": "Not in Matt’s plan yet (question 7 for Matt)"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine, 12 to 15 balls per player"
+    }
+   ],
+   "rotation": "As a batter leaves the machine, they go to the infield in Bays 1 and 4, and the next player from the infield moves into the cage line.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Group-wide warm-up",
+     "tag": "6:05 · everyone",
+     "goal": "",
+     "keys": [
+      "Jog",
+      "High knees",
+      "Slide shuffles",
+      "Karaoke",
+      "Sprints"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "name": "Throwing warm-up",
+     "tag": "6:10 to 6:18 · partners",
+     "goal": "",
+     "keys": [],
+     "steps": [
+      "1 minute: feet perpendicular to throwing partner, rotate the upper body and throw, 15 feet",
+      "1 minute: feet perpendicular to partner, figure 8s with the hands and throw, 15 feet",
+      "1 minute: feet apart, rock forward and back, 20 feet",
+      "1 minute: step and throw, 30 feet",
+      "1 minute: shuffle and throw, 40 feet",
+      "2 minutes: shuffle and throw, 50 feet",
+      "1 minute: max distance"
+     ],
+     "extra": [],
+     "n": 2
+    },
+    {
+     "name": "Baserunning",
+     "tag": "6:20 · focus · everyone",
+     "goal": "Make players run and see if they turn and locate the ball area.",
+     "keys": [
+      "Baserunning starts with the crack of the bat. Don’t worry about watching the ball; concentrate on a great jump out of the box.",
+      "Don’t be concerned with where the ball was hit. The first 4 or 5 steps build acceleration. Stay low out of the box like a sprinter out of the blocks, gradually rise up, then locate the ball out of the corner of the eye.",
+      "Run to 1st base in a straight line.",
+      "If the ball is hit or bunted in front of the plate, the runner stays on the baseline all the way to 1st. This limits the catcher’s view (it applies to dropped third strikes as well).",
+      "On balls hit to the 3rd baseman, runners look to the 1st base coach, who tells them whether to run through the bag, make a turn or go to 2nd.",
+      "The goal is to touch the front of 1st base."
+     ],
+     "steps": [],
+     "extra": [],
+     "n": 3
+    },
+    {
+     "name": "Leading",
+     "tag": "6:20 · focus · everyone",
+     "goal": "",
+     "keys": [
+      "Review the situation with the coach (outs, inning, score and hitter at the plate). Look to the 3rd base coach for signs.",
+      "Never make a move off the base until you know the pitcher has the ball.",
+      "The primary lead is when the pitcher is receiving the sign from the catcher: push off the base, left foot in front of right foot, step the right foot in front of the left foot, and a large shuffle."
+     ],
+     "steps": [],
+     "extra": [],
+     "n": 4
+    },
+    {
+     "name": "Infield communication",
+     "tag": "Bays 1 and 4",
+     "goal": "Pitchers, 1st basemen, 2nd basemen and catchers.",
+     "keys": [
+      "The coach hits ground balls from the 1st base side of home plate to the right side of the infield. P, 2nd and 1st work on ground ball communication. Catchers alternate backing up 1st base, yelling to the pitcher to get over there.",
+      "The coach hits all types of ground balls to the right side of the infield. The pitcher makes sure to call it when they can get the ball: “I’ve got it.”",
+      "Runners can be added to the situation."
+     ],
+     "steps": [],
+     "extra": [],
+     "n": 5,
+     "diagram": {
+      "field": "diamond",
+      "items": [
+       {
+        "t": "coach",
+        "x": 56,
+        "y": 88,
+        "label": "Co"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 60,
+        "label": "P"
+       },
+       {
+        "t": "player",
+        "x": 68,
+        "y": 42,
+        "label": "2B"
+       },
+       {
+        "t": "player",
+        "x": 80,
+        "y": 58,
+        "label": "1B"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 92,
+        "label": "C"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         56,
+         85
+        ],
+        "to": [
+         72,
+         52
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         50,
+         92
+        ],
+        "to": [
+         78,
+         66
+        ],
+        "kind": "run"
+       }
+      ],
+      "legend": [
+       [
+        "P",
+        "Pitcher"
+       ],
+       [
+        "2B",
+        "2nd baseman"
+       ],
+       [
+        "1B",
+        "1st baseman"
+       ],
+       [
+        "C",
+        "Catcher"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Closing game",
+     "tag": "End of the hour",
+     "goal": "For Matt to fill in. His plan has the heading with nothing under it yet.",
+     "keys": [],
+     "steps": [],
+     "extra": [],
+     "n": 6
+    }
+   ],
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-majors-3",
+   "date": "2027-01-24"
+  },
+  {
+   "level": "minors",
+   "num": 3,
+   "title": "Baserunning and infield talk",
+   "when": "Sun, Jan 24, 5–6 PM",
+   "status": "draft",
+   "notes": [
+    "Minors runs in the 5:00 to 6:00 PM hour with Rookies, so every Majors time moves one hour earlier. How the bays split is a question for Matt."
+   ],
+   "common": [
+    "Throwing build-up: same seven reps at shorter distances: 10, 10, 15, 20, 30 and 35 feet, then max distance capped at 60 feet (a Minors base path). Younger arms need accuracy before distance.",
+    "Softer balls first: start glove work with safety or soft-core baseballs, then move to real balls once kids are catching cleanly.",
+    "Rolled before hit: coaches roll grounders before they hit them, and drop the hop step until kids have the footwork.",
+    "Bay 3: tee work with each kid’s own bat, no heavy bat. A heavy bat at this age tends to slow the swing and change mechanics.",
+    "Bay 5: machine at a slower kid-pitch speed, 10 to 12 balls per player, helmets on.",
+    "Goals: smaller targets to hit, such as 20 in a row in place of 40."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome, warm-up and the shorter throwing build-up",
+     "min": 18
+    },
+    {
+     "t": "5:18",
+     "label": "",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "Baserunning",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1 and 4",
+     "what": "Infield communication"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine, slower, 10 to 12 balls"
+    }
+   ],
+   "rotation": "Machine batters go to the infield in Bays 1 and 4, and the next infielder moves into the cage line.",
+   "drills": [
+    {
+     "name": "Baserunning",
+     "tag": "5:20 · focus · everyone",
+     "goal": "Matt’s points on running to 1st stay as written: a great jump out of the box, a straight line, stay on the baseline on balls in front of the plate, touch the front of the bag, and look to the 1st base coach.",
+     "keys": [],
+     "steps": [],
+     "extra": [],
+     "n": 1
+    },
+    {
+     "name": "Leaving the base in place of leading",
+     "tag": "5:20 · focus · everyone",
+     "goal": "The runner stands in a ready stance with a foot on the bag and goes when the pitch reaches the batter. A coach pitches so kids practice the timing. This swaps out Matt’s primary lead until the Minors rule on leads is confirmed.",
+     "keys": [],
+     "steps": [],
+     "extra": [],
+     "n": 2
+    },
+    {
+     "name": "Infield communication",
+     "tag": "Bays 1 and 4",
+     "goal": "The coach rolls or softly hits balls to the right side. P, 2nd and 1st call “Ball!” then “Mine!” or “I’ve got it.” The pitcher practices running to cover 1st. Add runners later.",
+     "keys": [],
+     "steps": [],
+     "extra": [],
+     "n": 3,
+     "diagram": {
+      "field": "diamond",
+      "items": [
+       {
+        "t": "coach",
+        "x": 56,
+        "y": 88,
+        "label": "Co"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 60,
+        "label": "P"
+       },
+       {
+        "t": "player",
+        "x": 68,
+        "y": 42,
+        "label": "2B"
+       },
+       {
+        "t": "player",
+        "x": 80,
+        "y": 58,
+        "label": "1B"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 92,
+        "label": "C"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         56,
+         85
+        ],
+        "to": [
+         72,
+         52
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         50,
+         92
+        ],
+        "to": [
+         78,
+         66
+        ],
+        "kind": "run"
+       }
+      ],
+      "legend": [
+       [
+        "P",
+        "Pitcher"
+       ],
+       [
+        "2B",
+        "2nd baseman"
+       ],
+       [
+        "1B",
+        "1st baseman"
+       ],
+       [
+        "C",
+        "Catcher"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Closing game",
+     "tag": "End of the hour",
+     "goal": "To match Matt’s Majors game once he fills it in.",
+     "keys": [],
+     "steps": [],
+     "extra": [],
+     "n": 4
+    }
+   ],
+   "rotationNote": "",
+   "id": "cl27-minors-3",
+   "date": "2027-01-24"
+  },
+  {
+   "level": "rookies",
+   "num": 3,
+   "title": "Running the bases and calling the ball",
+   "when": "Sun, Jan 24, 5–6 PM",
+   "status": "draft",
+   "notes": [
+    "Rookies clinics follow Tom’s idea from the Dec 22 meeting: most reps are dry, with simulated throws and fielding and no ball or glove. Real balls come in only at the end of a drill, and only soft ones. Rookies shares the 5:00 to 6:00 PM hour with Minors, so the two groups split the bays."
+   ],
+   "common": [
+    "Warm-up: jog, high knees, side shuffles, skips and short sprints. Karaoke is swapped for skips, which are easier at this age.",
+    "Stations: small groups with a coach in each bay, plenty of space between kids, and helmets on in every hitting bay.",
+    "Bay 3: tee work with their own bat, aiming at a spot on the net.",
+    "Bay 4: dry swings: stance, load, stride and swing with no ball, then a few soft-toss swings with light balls.",
+    "Bay 5: coach pitch with soft balls, 8 to 10 swings each, in place of the machine."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome and warm-up",
+     "min": 10
+    },
+    {
+     "t": "5:10",
+     "label": "Dry throwing build-up",
+     "min": 8
+    },
+    {
+     "t": "5:18",
+     "label": "",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "Run through 1st",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1 and 4",
+     "what": "“Mine!”"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Coach pitch, soft balls"
+    }
+   ],
+   "rotation": "Batters go to the infield in Bays 1 and 4 afterward.",
+   "drills": [
+    {
+     "name": "Dry throwing build-up",
+     "tag": "5:10 to 5:18 · no ball",
+     "goal": "The same every clinic.",
+     "keys": [],
+     "steps": [
+      "Make an L: throwing arm up in an L with the elbow at shoulder height, then hold it. 1 minute.",
+      "Point, step, throw: point the glove-side hand at the partner, step toward them, throw with no ball. 2 minutes.",
+      "One-knee throws: throwing-side knee down, rotate the upper body and throw with no ball. 1 minute.",
+      "Towel drill: hold a small towel and snap it at a target in front of them with a full throwing motion. 2 minutes.",
+      "Soft-ball catch: a few real throws with soft balls to a partner 15 feet away. 2 minutes."
+     ],
+     "extra": [],
+     "n": 1
+    },
+    {
+     "name": "Run through 1st",
+     "tag": "5:20 · focus · everyone",
+     "goal": "From a batting stance, kids drop a pretend bat (never throw it), sprint to 1st in a straight line, run through the bag and touch its front. They look to the 1st base coach after crossing. Then add “round the bag” when the coach waves them on.",
+     "keys": [
+      "No leads in Rookies. Runners keep a foot on the bag until the ball is hit."
+     ],
+     "steps": [],
+     "extra": [],
+     "n": 2,
+     "diagram": {
+      "field": "diamond",
+      "items": [
+       {
+        "t": "player",
+        "x": 50,
+        "y": 88,
+        "label": "K"
+       },
+       {
+        "t": "coach",
+        "x": 88,
+        "y": 64,
+        "label": "Co"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         53,
+         86
+        ],
+        "to": [
+         82,
+         56
+        ],
+        "kind": "run"
+       },
+       {
+        "from": [
+         82,
+         56
+        ],
+        "to": [
+         88,
+         50
+        ],
+        "kind": "run"
+       }
+      ],
+      "legend": [
+       [
+        "K",
+        "Kid"
+       ],
+       [
+        "Co",
+        "1st base coach"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "“Mine!”",
+     "tag": "Bays 1 and 4",
+     "goal": "The coach rolls a soft ball between two kids. Whoever can get it calls “Mine!” and the other backs off. This is the same call Matt teaches in Infield communication.",
+     "keys": [],
+     "steps": [],
+     "extra": [],
+     "n": 3,
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 85,
+        "label": "Co"
+       },
+       {
+        "t": "player",
+        "x": 35,
+        "y": 35,
+        "label": "K"
+       },
+       {
+        "t": "player",
+        "x": 65,
+        "y": 35,
+        "label": "K"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         82
+        ],
+        "to": [
+         50,
+         40
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "K",
+        "Kid"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "name": "Closing game",
+     "tag": "End of the hour",
+     "goal": "To match Matt’s Majors game once he fills it in.",
+     "keys": [],
+     "steps": [],
+     "extra": [],
+     "n": 4
+    }
+   ],
+   "rotationNote": "",
+   "id": "cl27-rookies-3",
+   "date": "2027-01-24"
+  },
+  {
+   "level": "majors",
+   "num": 4,
+   "title": "Hitting: load and stride",
+   "when": "Sun, Jan 31, 6–7 PM",
+   "notes": [],
+   "hour": [
+    {
+     "t": "6:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "6:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "6:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "6:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "6:20",
+     "label": "Hitting",
+     "min": 10
+    },
+    {
+     "t": "6:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Fly balls (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "High tee"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Front toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine (12-15 balls each)"
+    }
+   ],
+   "rotation": "Machine → Bays 1-2; Bay 4 → Machine.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Throwing build-up",
+     "tag": "6:10 · partners",
+     "goal": "Warm the arm from short and easy to long.",
+     "keys": [
+      "Feet perpendicular to start",
+      "Step, then shuffle, as it gets longer",
+      "Max distance only at the end"
+     ],
+     "steps": [
+      "1 minute: feet perpendicular to partner, rotate the upper body and throw, 15 feet",
+      "1 minute: figure 8s with the hands and throw, 15 feet",
+      "1 minute: feet apart, rock forward and back, 20 feet",
+      "1 minute: step and throw, 30 feet",
+      "1 minute: shuffle and throw, 40 feet",
+      "2 minutes: shuffle and throw, 50 feet",
+      "1 minute: max distance"
+     ],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Dry swing line",
+     "tag": "6:20 · focus · everyone",
+     "goal": "Same swing, every time, before a ball is in the air.",
+     "keys": [
+      "Load back, small stride",
+      "Swing level through the zone",
+      "Hold the finish for 2 seconds"
+     ],
+     "steps": [
+      "Players in a line, an arm and a bat apart, all facing the same way.",
+      "Coach calls “Stance, load, stride, swing.” Players move on each word.",
+      "Then 10 full dry swings at game speed, holding the finish."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "player",
+        "x": 20,
+        "y": 55,
+        "label": "Pl"
+       },
+       {
+        "t": "player",
+        "x": 40,
+        "y": 55,
+        "label": "Pl"
+       },
+       {
+        "t": "player",
+        "x": 60,
+        "y": 55,
+        "label": "Pl"
+       },
+       {
+        "t": "player",
+        "x": 80,
+        "y": 55,
+        "label": "Pl"
+       },
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 20,
+        "label": "Co"
+       }
+      ],
+      "arrows": [],
+      "legend": [
+       [
+        "Pl",
+        "Player"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "Fly balls",
+     "tag": "Bays 1-2",
+     "goal": "Get behind it, catch it above the throwing shoulder.",
+     "keys": [
+      "Drop step first, then run",
+      "Two hands above the throwing shoulder",
+      "Crow hop and throw"
+     ],
+     "steps": [
+      "Coach tosses or hits a fly ball over the fielder’s shoulder.",
+      "Fielder drop-steps, runs, and catches above the throwing shoulder.",
+      "Crow hop and throw back to the coach. Switch sides each turn."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 85,
+        "label": "Co"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 45,
+        "label": "F"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         82
+        ],
+        "to": [
+         68,
+         22
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         50,
+         45
+        ],
+        "to": [
+         66,
+         25
+        ],
+        "kind": "run"
+       },
+       {
+        "from": [
+         66,
+         25
+        ],
+        "to": [
+         52,
+         82
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "F",
+        "Fielder"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "name": "High tee",
+     "tag": "Bay 3",
+     "goal": "Stay on top of the ball and hit a line drive.",
+     "keys": [
+      "Tee set at the top of the zone",
+      "Hit the top half of the ball",
+      "Line drive to the back net"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 5,
+     "name": "Front toss",
+     "tag": "Bay 4",
+     "goal": "Time a moving ball.",
+     "keys": [
+      "Coach tosses from behind the L-screen",
+      "Load as the coach’s arm comes forward",
+      "Back of the net, not the roof"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-majors-4",
+   "date": "2027-01-31"
+  },
+  {
+   "level": "minors",
+   "num": 4,
+   "title": "Hitting: load and stride",
+   "when": "Sun, Jan 31, 5–6 PM",
+   "notes": [
+    "Shares the 5-6 PM hour with Rookies. How the bays split is a question for Matt."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "5:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "5:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "5:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "Hitting",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Fly balls (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Tee, own bat"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Front toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine (slower, 10-12 balls)"
+    }
+   ],
+   "rotation": "Machine → Bays 1-2; Bay 4 → Machine.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Throwing build-up, shorter",
+     "tag": "5:10 · partners",
+     "goal": "Same seven reps as Majors, closer together.",
+     "keys": [
+      "Accuracy before distance",
+      "Soft balls first if catching is shaky",
+      "Stop at 60 feet"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Dry swing line",
+     "tag": "5:20 · focus · everyone",
+     "goal": "Same swing, every time, before a ball is in the air.",
+     "keys": [
+      "Load back, small stride",
+      "Swing level through the zone",
+      "Hold the finish for 2 seconds"
+     ],
+     "steps": [
+      "Players in a line, an arm and a bat apart, all facing the same way.",
+      "Coach calls “Stance, load, stride, swing.” Players move on each word.",
+      "Then 10 full dry swings at game speed, holding the finish."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "player",
+        "x": 20,
+        "y": 55,
+        "label": "Pl"
+       },
+       {
+        "t": "player",
+        "x": 40,
+        "y": 55,
+        "label": "Pl"
+       },
+       {
+        "t": "player",
+        "x": 60,
+        "y": 55,
+        "label": "Pl"
+       },
+       {
+        "t": "player",
+        "x": 80,
+        "y": 55,
+        "label": "Pl"
+       },
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 20,
+        "label": "Co"
+       }
+      ],
+      "arrows": [],
+      "legend": [
+       [
+        "Pl",
+        "Player"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "Fly balls",
+     "tag": "Bays 1-2",
+     "goal": "Get behind it, catch it above the throwing shoulder.",
+     "keys": [
+      "Tennis balls or soft balls first",
+      "Drop step, then run",
+      "Two hands above the throwing shoulder"
+     ],
+     "steps": [
+      "Coach tosses or hits a fly ball over the fielder’s shoulder.",
+      "Fielder drop-steps, runs, and catches above the throwing shoulder.",
+      "Crow hop and throw back to the coach. Switch sides each turn."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 85,
+        "label": "Co"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 45,
+        "label": "F"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         82
+        ],
+        "to": [
+         68,
+         22
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         50,
+         45
+        ],
+        "to": [
+         66,
+         25
+        ],
+        "kind": "run"
+       },
+       {
+        "from": [
+         66,
+         25
+        ],
+        "to": [
+         52,
+         82
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "F",
+        "Fielder"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "name": "Tee work",
+     "tag": "Bay 3",
+     "goal": "Line drives off the tee with your own bat.",
+     "keys": [
+      "Tee in the middle of the zone",
+      "Hit the back of the ball",
+      "Line drive to the net"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 5,
+     "name": "Front toss",
+     "tag": "Bay 4",
+     "goal": "Time a moving ball.",
+     "keys": [
+      "Coach tosses from behind the L-screen",
+      "Load as the coach’s arm comes forward",
+      "Back of the net, not the roof"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-minors-4",
+   "date": "2027-01-31"
+  },
+  {
+   "level": "rookies",
+   "num": 4,
+   "title": "Hitting: load and stride",
+   "when": "Sun, Jan 31, 5–6 PM",
+   "notes": [
+    "Shares the 5-6 PM hour with Minors. Mostly dry reps and soft balls."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "5:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "5:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "5:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "Hitting",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Catching pop-ups (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Tee, own bat"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Dry swings + soft toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Coach pitch (soft balls, 8-10 swings)"
+    }
+   ],
+   "rotation": "Coach pitch → Bays 1-2.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Dry throwing build-up",
+     "tag": "5:10 · no ball",
+     "goal": "Lots of safe throwing reps with no ball.",
+     "keys": [
+      "Arm up in an L",
+      "Point, step, throw",
+      "Real throws only at the end, soft balls"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Dry swing line",
+     "tag": "5:20 · focus · no ball",
+     "goal": "Stance, load, swing, with lots of space.",
+     "keys": [
+      "An arm and a bat apart",
+      "“Stance, load, swing” on the coach’s word",
+      "Hold the finish"
+     ],
+     "steps": [],
+     "extra": [],
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "player",
+        "x": 20,
+        "y": 55,
+        "label": "Pl"
+       },
+       {
+        "t": "player",
+        "x": 40,
+        "y": 55,
+        "label": "Pl"
+       },
+       {
+        "t": "player",
+        "x": 60,
+        "y": 55,
+        "label": "Pl"
+       },
+       {
+        "t": "player",
+        "x": 80,
+        "y": 55,
+        "label": "Pl"
+       },
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 20,
+        "label": "Co"
+       }
+      ],
+      "arrows": [],
+      "legend": [
+       [
+        "Pl",
+        "Player"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "Catching pop-ups",
+     "tag": "Bays 1-2",
+     "goal": "Two hands, catch it up high.",
+     "keys": [
+      "Soft ball tossed up from 10 feet",
+      "Thumbs together above the head",
+      "Watch it into the glove"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-rookies-4",
+   "date": "2027-01-31"
+  },
+  {
+   "level": "majors",
+   "num": 5,
+   "title": "Pitching and catching",
+   "when": "Sun, Feb 7, 6–7 PM",
+   "notes": [],
+   "hour": [
+    {
+     "t": "6:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "6:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "6:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "6:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "6:20",
+     "label": "Pitching",
+     "min": 10
+    },
+    {
+     "t": "6:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Catchers + pitchers (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Tee, inside and outside"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Soft toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine (12-15 balls each)"
+    }
+   ],
+   "rotation": "Machine → Bays 1-2; Bay 4 → Machine.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Throwing build-up",
+     "tag": "6:10 · partners",
+     "goal": "Warm the arm from short and easy to long.",
+     "keys": [
+      "Feet perpendicular to start",
+      "Step, then shuffle, as it gets longer",
+      "Max distance only at the end"
+     ],
+     "steps": [
+      "1 minute: feet perpendicular to partner, rotate the upper body and throw, 15 feet",
+      "1 minute: figure 8s with the hands and throw, 15 feet",
+      "1 minute: feet apart, rock forward and back, 20 feet",
+      "1 minute: step and throw, 30 feet",
+      "1 minute: shuffle and throw, 40 feet",
+      "2 minutes: shuffle and throw, 50 feet",
+      "1 minute: max distance"
+     ],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Towel pitching drill",
+     "tag": "6:20 · focus · everyone",
+     "goal": "Repeat the delivery with no ball and no arm stress.",
+     "keys": [
+      "Balance point: knee up, hold it",
+      "Stride straight at the target",
+      "Finish with the towel past the front knee"
+     ],
+     "steps": [
+      "Each player holds a small towel by one end, like a ball.",
+      "A partner holds a glove out at chest height about one stride past where the front foot lands.",
+      "Full delivery: the towel should snap the glove. 10 reps, then switch."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "player",
+        "x": 50,
+        "y": 80,
+        "label": "Pl"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 40,
+        "label": "Pa"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         77
+        ],
+        "to": [
+         50,
+         46
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "Pl",
+        "Player with the towel"
+       ],
+       [
+        "Pa",
+        "Partner holding the glove"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "Catchers: blocking",
+     "tag": "Bays 1-2 · catchers",
+     "goal": "Keep the ball in front.",
+     "keys": [
+      "Drop to both knees",
+      "Glove between the knees",
+      "Chest over the ball, chin down"
+     ],
+     "steps": [
+      "Catchers in gear, in their stance.",
+      "Coach rolls or tosses soft balls into the dirt in front of them.",
+      "Block and keep it in front. Start straight on, then to each side."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "plate",
+      "items": [
+       {
+        "t": "player",
+        "x": 50,
+        "y": 75,
+        "label": "C"
+       },
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 25,
+        "label": "Co"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         28
+        ],
+        "to": [
+         50,
+         66
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         50,
+         28
+        ],
+        "to": [
+         38,
+         66
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         50,
+         28
+        ],
+        "to": [
+         62,
+         66
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "C",
+        "Catcher"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "name": "Pitchers cover 1st",
+     "tag": "Bays 1-2 · everyone else",
+     "goal": "On a ball to the right side, the pitcher runs to 1st.",
+     "keys": [
+      "Run to a spot a few steps up the line",
+      "Turn and run along the line to the bag",
+      "Catch it, step on the inside of the bag"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 5,
+     "name": "Tee, inside and outside",
+     "tag": "Bay 3",
+     "goal": "Hit the pitch where it’s pitched.",
+     "keys": [
+      "Inside: tee out front",
+      "Outside: let it get deeper",
+      "Line drives either way"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-majors-5",
+   "date": "2027-02-07"
+  },
+  {
+   "level": "minors",
+   "num": 5,
+   "title": "Pitching and catching",
+   "when": "Sun, Feb 7, 5–6 PM",
+   "notes": [
+    "Shares the 5-6 PM hour with Rookies. How the bays split is a question for Matt."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "5:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "5:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "5:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "Pitching",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Catchers + pitchers (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Tee, own bat"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Soft toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine (slower, 10-12 balls)"
+    }
+   ],
+   "rotation": "Machine → Bays 1-2; Bay 4 → Machine.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Throwing build-up, shorter",
+     "tag": "5:10 · partners",
+     "goal": "Same seven reps as Majors, closer together.",
+     "keys": [
+      "Accuracy before distance",
+      "Soft balls first if catching is shaky",
+      "Stop at 60 feet"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Towel pitching drill",
+     "tag": "5:20 · focus · everyone",
+     "goal": "Repeat the delivery with no ball and no arm stress.",
+     "keys": [
+      "Balance point: hold it for 2 seconds",
+      "Stride straight at the target",
+      "Finish past the front knee"
+     ],
+     "steps": [
+      "Each player holds a small towel by one end, like a ball.",
+      "A partner holds a glove out at chest height about one stride past where the front foot lands.",
+      "Full delivery: the towel should snap the glove. 10 reps, then switch."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "player",
+        "x": 50,
+        "y": 80,
+        "label": "Pl"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 40,
+        "label": "Pa"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         77
+        ],
+        "to": [
+         50,
+         46
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "Pl",
+        "Player with the towel"
+       ],
+       [
+        "Pa",
+        "Partner holding the glove"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "Catchers: blocking",
+     "tag": "Bays 1-2 · catchers",
+     "goal": "Keep the ball in front.",
+     "keys": [
+      "Soft balls only",
+      "Drop to both knees, glove between them",
+      "Chest over the ball"
+     ],
+     "steps": [
+      "Catchers in gear, in their stance.",
+      "Coach rolls or tosses soft balls into the dirt in front of them.",
+      "Block and keep it in front. Start straight on, then to each side."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "plate",
+      "items": [
+       {
+        "t": "player",
+        "x": 50,
+        "y": 75,
+        "label": "C"
+       },
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 25,
+        "label": "Co"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         28
+        ],
+        "to": [
+         50,
+         66
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         50,
+         28
+        ],
+        "to": [
+         38,
+         66
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         50,
+         28
+        ],
+        "to": [
+         62,
+         66
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "C",
+        "Catcher"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "name": "Pitchers cover 1st",
+     "tag": "Bays 1-2 · everyone else",
+     "goal": "On a ball to the right side, the pitcher runs to 1st.",
+     "keys": [
+      "Run to a spot a few steps up the line",
+      "Turn and run along the line to the bag",
+      "Catch it, step on the inside of the bag"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 5,
+     "name": "Tee, inside and outside",
+     "tag": "Bay 3",
+     "goal": "Hit the pitch where it’s pitched.",
+     "keys": [
+      "Inside: tee out front",
+      "Outside: let it get deeper",
+      "Line drives either way"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-minors-5",
+   "date": "2027-02-07"
+  },
+  {
+   "level": "rookies",
+   "num": 5,
+   "title": "Pitching and catching",
+   "when": "Sun, Feb 7, 5–6 PM",
+   "notes": [
+    "Shares the 5-6 PM hour with Minors. Mostly dry reps and soft balls."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "5:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "5:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "5:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "Pitching",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Towel throws at a target (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Tee, own bat"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Dry swings + soft toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Coach pitch (soft balls, 8-10 swings)"
+    }
+   ],
+   "rotation": "Coach pitch → Bays 1-2.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Dry throwing build-up",
+     "tag": "5:10 · no ball",
+     "goal": "Lots of safe throwing reps with no ball.",
+     "keys": [
+      "Arm up in an L",
+      "Point, step, throw",
+      "Real throws only at the end, soft balls"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Two-hand catch",
+     "tag": "5:20 · focus · partners",
+     "goal": "Catch with two hands every time.",
+     "keys": [
+      "Thumbs together for a ball up high",
+      "Pinkies together for a ball down low",
+      "Soft ball, 10 feet"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 3,
+     "name": "Towel throws at a target",
+     "tag": "Bays 1-2",
+     "goal": "Point, step and throw with a towel.",
+     "keys": [
+      "Point the glove-side hand at the target",
+      "Step toward it",
+      "Snap the towel at the target"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-rookies-5",
+   "date": "2027-02-07"
+  },
+  {
+   "level": "majors",
+   "num": 6,
+   "title": "Infield, part two",
+   "when": "Sun, Feb 21, 6–7 PM",
+   "notes": [],
+   "hour": [
+    {
+     "t": "6:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "6:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "6:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "6:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "6:20",
+     "label": "Infield",
+     "min": 10
+    },
+    {
+     "t": "6:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Slow rollers (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Two-tee drill"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Front toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine (12-15 balls each)"
+    }
+   ],
+   "rotation": "Machine → Bays 1-2; Bay 4 → Machine.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Throwing build-up",
+     "tag": "6:10 · partners",
+     "goal": "Warm the arm from short and easy to long.",
+     "keys": [
+      "Feet perpendicular to start",
+      "Step, then shuffle, as it gets longer",
+      "Max distance only at the end"
+     ],
+     "steps": [
+      "1 minute: feet perpendicular to partner, rotate the upper body and throw, 15 feet",
+      "1 minute: figure 8s with the hands and throw, 15 feet",
+      "1 minute: feet apart, rock forward and back, 20 feet",
+      "1 minute: step and throw, 30 feet",
+      "1 minute: shuffle and throw, 40 feet",
+      "2 minutes: shuffle and throw, 50 feet",
+      "1 minute: max distance"
+     ],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Four-corner throwing",
+     "tag": "6:20 · focus · groups of 4",
+     "goal": "Catch, turn to the glove side, throw.",
+     "keys": [
+      "Catch it out front",
+      "Turn to the glove side",
+      "Throw at the next player’s chest"
+     ],
+     "steps": [
+      "Four players on the corners of a square about 50 feet across.",
+      "Throw around the square, then reverse.",
+      "Two rounds with no drops before you speed it up."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "player",
+        "x": 22,
+        "y": 22,
+        "label": "Pl"
+       },
+       {
+        "t": "player",
+        "x": 78,
+        "y": 22,
+        "label": "Pl"
+       },
+       {
+        "t": "player",
+        "x": 78,
+        "y": 78,
+        "label": "Pl"
+       },
+       {
+        "t": "player",
+        "x": 22,
+        "y": 78,
+        "label": "Pl"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         26,
+         22
+        ],
+        "to": [
+         74,
+         22
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         78,
+         26
+        ],
+        "to": [
+         78,
+         74
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         74,
+         78
+        ],
+        "to": [
+         26,
+         78
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         22,
+         74
+        ],
+        "to": [
+         22,
+         26
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "Pl",
+        "Player"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "Slow rollers",
+     "tag": "Bays 1-2",
+     "goal": "Charge the ball and throw on the run.",
+     "keys": [
+      "Charge, don’t wait",
+      "Field it off the glove-side foot",
+      "Throw across your body to 1st"
+     ],
+     "steps": [
+      "Coach rolls a slow ball from home plate.",
+      "Fielder charges, fields it with the glove, and throws to 1st on the run.",
+      "Bare hand only after they make it clean with the glove."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "diamond",
+      "items": [
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 90,
+        "label": "Co"
+       },
+       {
+        "t": "player",
+        "x": 36,
+        "y": 60,
+        "label": "F"
+       },
+       {
+        "t": "player",
+        "x": 80,
+        "y": 58,
+        "label": "1B"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         87
+        ],
+        "to": [
+         44,
+         74
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         36,
+         60
+        ],
+        "to": [
+         43,
+         72
+        ],
+        "kind": "run"
+       },
+       {
+        "from": [
+         44,
+         72
+        ],
+        "to": [
+         78,
+         60
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "F",
+        "Fielder"
+       ],
+       [
+        "1B",
+        "1st"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "name": "Two-tee drill",
+     "tag": "Bay 3",
+     "goal": "A short, level path through the ball.",
+     "keys": [
+      "Ball on the front tee",
+      "Miss the back tee",
+      "Line drive to the net"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-majors-6",
+   "date": "2027-02-21"
+  },
+  {
+   "level": "minors",
+   "num": 6,
+   "title": "Infield, part two",
+   "when": "Sun, Feb 21, 5–6 PM",
+   "notes": [
+    "Shares the 5-6 PM hour with Rookies. How the bays split is a question for Matt."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "5:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "5:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "5:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "Infield",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Slow rollers (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Two-tee drill"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Front toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine (slower, 10-12 balls)"
+    }
+   ],
+   "rotation": "Machine → Bays 1-2; Bay 4 → Machine.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Throwing build-up, shorter",
+     "tag": "5:10 · partners",
+     "goal": "Same seven reps as Majors, closer together.",
+     "keys": [
+      "Accuracy before distance",
+      "Soft balls first if catching is shaky",
+      "Stop at 60 feet"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Four-corner throwing",
+     "tag": "5:20 · focus · groups of 4",
+     "goal": "Catch, turn to the glove side, throw.",
+     "keys": [
+      "Square about 30 feet across",
+      "Catch, turn to the glove side",
+      "Throw at the chest"
+     ],
+     "steps": [
+      "Four players on the corners of a square about 50 feet across.",
+      "Throw around the square, then reverse.",
+      "Two rounds with no drops before you speed it up."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "player",
+        "x": 22,
+        "y": 22,
+        "label": "Pl"
+       },
+       {
+        "t": "player",
+        "x": 78,
+        "y": 22,
+        "label": "Pl"
+       },
+       {
+        "t": "player",
+        "x": 78,
+        "y": 78,
+        "label": "Pl"
+       },
+       {
+        "t": "player",
+        "x": 22,
+        "y": 78,
+        "label": "Pl"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         26,
+         22
+        ],
+        "to": [
+         74,
+         22
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         78,
+         26
+        ],
+        "to": [
+         78,
+         74
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         74,
+         78
+        ],
+        "to": [
+         26,
+         78
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         22,
+         74
+        ],
+        "to": [
+         22,
+         26
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "Pl",
+        "Player"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "Slow rollers",
+     "tag": "Bays 1-2",
+     "goal": "Charge the ball and throw on the run.",
+     "keys": [
+      "Coach rolls it, not hit",
+      "Charge and field with the glove",
+      "Set your feet, then throw"
+     ],
+     "steps": [
+      "Coach rolls a slow ball from home plate.",
+      "Fielder charges, fields it with the glove, and throws to 1st on the run.",
+      "Bare hand only after they make it clean with the glove."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "diamond",
+      "items": [
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 90,
+        "label": "Co"
+       },
+       {
+        "t": "player",
+        "x": 36,
+        "y": 60,
+        "label": "F"
+       },
+       {
+        "t": "player",
+        "x": 80,
+        "y": 58,
+        "label": "1B"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         50,
+         87
+        ],
+        "to": [
+         44,
+         74
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         36,
+         60
+        ],
+        "to": [
+         43,
+         72
+        ],
+        "kind": "run"
+       },
+       {
+        "from": [
+         44,
+         72
+        ],
+        "to": [
+         78,
+         60
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "F",
+        "Fielder"
+       ],
+       [
+        "1B",
+        "1st"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "name": "Two-tee drill",
+     "tag": "Bay 3",
+     "goal": "A short, level path through the ball.",
+     "keys": [
+      "Ball on the front tee",
+      "Miss the back tee",
+      "Line drive to the net"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-minors-6",
+   "date": "2027-02-21"
+  },
+  {
+   "level": "rookies",
+   "num": 6,
+   "title": "Infield, part two",
+   "when": "Sun, Feb 21, 5–6 PM",
+   "notes": [
+    "Shares the 5-6 PM hour with Minors. Mostly dry reps and soft balls."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "5:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "5:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "5:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "Infield",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Ground ball to 1st (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Tee, own bat"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Dry swings + soft toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Coach pitch (soft balls, 8-10 swings)"
+    }
+   ],
+   "rotation": "Coach pitch → Bays 1-2.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Dry throwing build-up",
+     "tag": "5:10 · no ball",
+     "goal": "Lots of safe throwing reps with no ball.",
+     "keys": [
+      "Arm up in an L",
+      "Point, step, throw",
+      "Real throws only at the end, soft balls"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Gator rolls",
+     "tag": "5:20 · focus · partners",
+     "goal": "Field a rolled soft ball like an alligator.",
+     "keys": [
+      "Glove low, top hand over",
+      "Chest down",
+      "Bring it to the belly"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 3,
+     "name": "Ground ball to 1st",
+     "tag": "Bays 1-2",
+     "goal": "Field it and throw to the coach at 1st.",
+     "keys": [
+      "Coach rolls it slowly",
+      "Alligator, then point, step, throw",
+      "Aim at the coach’s glove"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-rookies-6",
+   "date": "2027-02-21"
+  },
+  {
+   "level": "majors",
+   "num": 7,
+   "title": "Baserunning, part two",
+   "when": "Sun, Feb 28, 6–7 PM",
+   "notes": [],
+   "hour": [
+    {
+     "t": "6:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "6:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "6:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "6:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "6:20",
+     "label": "Running",
+     "min": 10
+    },
+    {
+     "t": "6:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Rundowns (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Bunting"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Soft toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine (12-15 balls each)"
+    }
+   ],
+   "rotation": "Machine → Bays 1-2; Bay 4 → Machine.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Throwing build-up",
+     "tag": "6:10 · partners",
+     "goal": "Warm the arm from short and easy to long.",
+     "keys": [
+      "Feet perpendicular to start",
+      "Step, then shuffle, as it gets longer",
+      "Max distance only at the end"
+     ],
+     "steps": [
+      "1 minute: feet perpendicular to partner, rotate the upper body and throw, 15 feet",
+      "1 minute: figure 8s with the hands and throw, 15 feet",
+      "1 minute: feet apart, rock forward and back, 20 feet",
+      "1 minute: step and throw, 30 feet",
+      "1 minute: shuffle and throw, 40 feet",
+      "2 minutes: shuffle and throw, 50 feet",
+      "1 minute: max distance"
+     ],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Banana turn at 1st",
+     "tag": "6:20 · focus",
+     "goal": "Round 1st on a hit and be ready for 2nd.",
+     "keys": [
+      "Bow out a few steps before the bag",
+      "Hit the inside corner with either foot",
+      "Look to the 1st base coach"
+     ],
+     "steps": [
+      "Runner starts in the box and swings at a pretend pitch.",
+      "Runs a banana path, hits the inside corner of 1st, and takes a turn.",
+      "Coach calls “Back!” or “Two!” and the runner reacts."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "diamond",
+      "items": [
+       {
+        "t": "player",
+        "x": 50,
+        "y": 88,
+        "label": "R"
+       },
+       {
+        "t": "coach",
+        "x": 88,
+        "y": 64,
+        "label": "Co"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         53,
+         86
+        ],
+        "to": [
+         74,
+         78
+        ],
+        "kind": "run"
+       },
+       {
+        "from": [
+         74,
+         78
+        ],
+        "to": [
+         80,
+         58
+        ],
+        "kind": "run"
+       },
+       {
+        "from": [
+         80,
+         58
+        ],
+        "to": [
+         72,
+         44
+        ],
+        "kind": "run"
+       }
+      ],
+      "legend": [
+       [
+        "R",
+        "Runner"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "Rundowns",
+     "tag": "Bays 1-2",
+     "goal": "Get the out with one throw.",
+     "keys": [
+      "Run the runner back to the base they came from",
+      "Ball up high, no fakes",
+      "One throw, then tag"
+     ],
+     "steps": [
+      "Two fielders, one at each base about 60 feet apart, a runner in the middle.",
+      "The fielder with the ball runs hard at the runner.",
+      "The other calls “Now!”; one throw, catch and tag. Rotate every rep."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "base",
+        "x": 15,
+        "y": 50,
+        "label": ""
+       },
+       {
+        "t": "base",
+        "x": 85,
+        "y": 50,
+        "label": ""
+       },
+       {
+        "t": "player",
+        "x": 18,
+        "y": 44,
+        "label": "F"
+       },
+       {
+        "t": "player",
+        "x": 82,
+        "y": 44,
+        "label": "F"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 50,
+        "label": "R"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         20,
+         47
+        ],
+        "to": [
+         44,
+         50
+        ],
+        "kind": "run"
+       },
+       {
+        "from": [
+         46,
+         54
+        ],
+        "to": [
+         25,
+         54
+        ],
+        "kind": "run"
+       },
+       {
+        "from": [
+         79,
+         46
+        ],
+        "to": [
+         22,
+         46
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "F",
+        "Fielder"
+       ],
+       [
+        "R",
+        "Runner"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "name": "Bunting",
+     "tag": "Bay 3",
+     "goal": "Put the ball down on the ground.",
+     "keys": [
+      "Pivot, bat at the top of the zone",
+      "Catch the ball with the bat",
+      "Bend the knees for low pitches"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-majors-7",
+   "date": "2027-02-28"
+  },
+  {
+   "level": "minors",
+   "num": 7,
+   "title": "Baserunning, part two",
+   "when": "Sun, Feb 28, 5–6 PM",
+   "notes": [
+    "Shares the 5-6 PM hour with Rookies. How the bays split is a question for Matt."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "5:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "5:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "5:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "Running",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Rundowns (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Bunting"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Soft toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine (slower, 10-12 balls)"
+    }
+   ],
+   "rotation": "Machine → Bays 1-2; Bay 4 → Machine.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Throwing build-up, shorter",
+     "tag": "5:10 · partners",
+     "goal": "Same seven reps as Majors, closer together.",
+     "keys": [
+      "Accuracy before distance",
+      "Soft balls first if catching is shaky",
+      "Stop at 60 feet"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Banana turn at 1st",
+     "tag": "5:20 · focus",
+     "goal": "Round 1st on a hit and be ready for 2nd.",
+     "keys": [
+      "Bow out a few steps before the bag",
+      "Hit the inside corner with either foot",
+      "Look to the 1st base coach"
+     ],
+     "steps": [
+      "Runner starts in the box and swings at a pretend pitch.",
+      "Runs a banana path, hits the inside corner of 1st, and takes a turn.",
+      "Coach calls “Back!” or “Two!” and the runner reacts."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "diamond",
+      "items": [
+       {
+        "t": "player",
+        "x": 50,
+        "y": 88,
+        "label": "R"
+       },
+       {
+        "t": "coach",
+        "x": 88,
+        "y": 64,
+        "label": "Co"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         53,
+         86
+        ],
+        "to": [
+         74,
+         78
+        ],
+        "kind": "run"
+       },
+       {
+        "from": [
+         74,
+         78
+        ],
+        "to": [
+         80,
+         58
+        ],
+        "kind": "run"
+       },
+       {
+        "from": [
+         80,
+         58
+        ],
+        "to": [
+         72,
+         44
+        ],
+        "kind": "run"
+       }
+      ],
+      "legend": [
+       [
+        "R",
+        "Runner"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "Rundowns",
+     "tag": "Bays 1-2",
+     "goal": "Get the out with one throw.",
+     "keys": [
+      "Bases 50 feet apart, soft balls first",
+      "Run the runner back",
+      "One throw, then tag"
+     ],
+     "steps": [
+      "Two fielders, one at each base about 60 feet apart, a runner in the middle.",
+      "The fielder with the ball runs hard at the runner.",
+      "The other calls “Now!”; one throw, catch and tag. Rotate every rep."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "base",
+        "x": 15,
+        "y": 50,
+        "label": ""
+       },
+       {
+        "t": "base",
+        "x": 85,
+        "y": 50,
+        "label": ""
+       },
+       {
+        "t": "player",
+        "x": 18,
+        "y": 44,
+        "label": "F"
+       },
+       {
+        "t": "player",
+        "x": 82,
+        "y": 44,
+        "label": "F"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 50,
+        "label": "R"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         20,
+         47
+        ],
+        "to": [
+         44,
+         50
+        ],
+        "kind": "run"
+       },
+       {
+        "from": [
+         46,
+         54
+        ],
+        "to": [
+         25,
+         54
+        ],
+        "kind": "run"
+       },
+       {
+        "from": [
+         79,
+         46
+        ],
+        "to": [
+         22,
+         46
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "F",
+        "Fielder"
+       ],
+       [
+        "R",
+        "Runner"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "name": "Bunting",
+     "tag": "Bay 3",
+     "goal": "Put the ball down on the ground.",
+     "keys": [
+      "Pivot, bat at the top of the zone",
+      "Catch the ball with the bat",
+      "Bend the knees for low pitches"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-minors-7",
+   "date": "2027-02-28"
+  },
+  {
+   "level": "rookies",
+   "num": 7,
+   "title": "Baserunning, part two",
+   "when": "Sun, Feb 28, 5–6 PM",
+   "notes": [
+    "Shares the 5-6 PM hour with Minors. Mostly dry reps and soft balls."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "5:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "5:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "5:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "Running",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Go and freeze (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Tee, own bat"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Dry swings + soft toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Coach pitch (soft balls, 8-10 swings)"
+    }
+   ],
+   "rotation": "Coach pitch → Bays 1-2.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Dry throwing build-up",
+     "tag": "5:10 · no ball",
+     "goal": "Lots of safe throwing reps with no ball.",
+     "keys": [
+      "Arm up in an L",
+      "Point, step, throw",
+      "Real throws only at the end, soft balls"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Round 1st",
+     "tag": "5:20 · focus",
+     "goal": "Run through 1st, or round it when the coach waves.",
+     "keys": [
+      "Drop the pretend bat, never throw it",
+      "Round the bag when the coach waves",
+      "Run through when the coach points"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 3,
+     "name": "Go and freeze",
+     "tag": "Bays 1-2",
+     "goal": "Run on “Go!” and stop on “Freeze!”",
+     "keys": [
+      "Start with a foot on the base",
+      "Run hard on “Go!”",
+      "Freeze on the word"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-rookies-7",
+   "date": "2027-02-28"
+  },
+  {
+   "level": "majors",
+   "num": 8,
+   "title": "Throwing and team defense",
+   "when": "Sun, Mar 7, 6–7 PM",
+   "notes": [],
+   "hour": [
+    {
+     "t": "6:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "6:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "6:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "6:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "6:20",
+     "label": "Throwing",
+     "min": 10
+    },
+    {
+     "t": "6:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Cutoffs and relays (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Tee, opposite field"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Front toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine (12-15 balls each)"
+    }
+   ],
+   "rotation": "Machine → Bays 1-2; Bay 4 → Machine.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Throwing build-up",
+     "tag": "6:10 · partners",
+     "goal": "Warm the arm from short and easy to long.",
+     "keys": [
+      "Feet perpendicular to start",
+      "Step, then shuffle, as it gets longer",
+      "Max distance only at the end"
+     ],
+     "steps": [
+      "1 minute: feet perpendicular to partner, rotate the upper body and throw, 15 feet",
+      "1 minute: figure 8s with the hands and throw, 15 feet",
+      "1 minute: feet apart, rock forward and back, 20 feet",
+      "1 minute: step and throw, 30 feet",
+      "1 minute: shuffle and throw, 40 feet",
+      "2 minutes: shuffle and throw, 50 feet",
+      "1 minute: max distance"
+     ],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Long toss on a line",
+     "tag": "6:20 · focus · partners",
+     "goal": "Build arm strength with throws that stay on a line.",
+     "keys": [
+      "Stop at the distance you can still throw on a line",
+      "Crow hop into every throw",
+      "No rainbow throws"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 3,
+     "name": "Cutoffs and relays",
+     "tag": "Bays 1-2",
+     "goal": "Outfielder hits the cut, the cut turns and throws.",
+     "keys": [
+      "Cut lines up between the ball and the base",
+      "Arms up: “Hit me!”",
+      "Turn to the glove side and throw"
+     ],
+     "steps": [
+      "Three in a line: outfielder, cutoff, player at the base.",
+      "Coach rolls the ball to the outfielder, who throws to the cut.",
+      "Cut catches, turns to the glove side and throws to the base. Rotate."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "coach",
+        "x": 85,
+        "y": 15,
+        "label": "Co"
+       },
+       {
+        "t": "player",
+        "x": 80,
+        "y": 25,
+        "label": "OF"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 50,
+        "label": "Cu"
+       },
+       {
+        "t": "base",
+        "x": 20,
+        "y": 78,
+        "label": ""
+       },
+       {
+        "t": "player",
+        "x": 22,
+        "y": 72,
+        "label": "Pl"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         83,
+         18
+        ],
+        "to": [
+         80,
+         22
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         78,
+         28
+        ],
+        "to": [
+         53,
+         48
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         47,
+         52
+        ],
+        "to": [
+         24,
+         70
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "OF",
+        "Outfielder"
+       ],
+       [
+        "Cu",
+        "Cutoff"
+       ],
+       [
+        "Pl",
+        "Player at the base"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "name": "Tee, opposite field",
+     "tag": "Bay 3",
+     "goal": "Let the outside pitch get deep and hit it the other way.",
+     "keys": [
+      "Tee set outside and a little deep",
+      "Hands lead the barrel",
+      "Line drive to the opposite corner"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-majors-8",
+   "date": "2027-03-07"
+  },
+  {
+   "level": "minors",
+   "num": 8,
+   "title": "Throwing and team defense",
+   "when": "Sun, Mar 7, 5–6 PM",
+   "notes": [
+    "Shares the 5-6 PM hour with Rookies. How the bays split is a question for Matt."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "5:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "5:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "5:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "Throwing",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Cutoffs and relays (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Tee, opposite field"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Front toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine (slower, 10-12 balls)"
+    }
+   ],
+   "rotation": "Machine → Bays 1-2; Bay 4 → Machine.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Throwing build-up, shorter",
+     "tag": "5:10 · partners",
+     "goal": "Same seven reps as Majors, closer together.",
+     "keys": [
+      "Accuracy before distance",
+      "Soft balls first if catching is shaky",
+      "Stop at 60 feet"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Long toss on a line",
+     "tag": "5:20 · focus · partners",
+     "goal": "Build arm strength with throws that stay on a line.",
+     "keys": [
+      "Stop at the distance you can still throw on a line",
+      "Crow hop into every throw",
+      "No rainbow throws"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 3,
+     "name": "Cutoffs and relays",
+     "tag": "Bays 1-2",
+     "goal": "Outfielder hits the cut, the cut turns and throws.",
+     "keys": [
+      "Cut lines up between the ball and the base",
+      "Arms up: “Hit me!”",
+      "Turn to the glove side and throw"
+     ],
+     "steps": [
+      "Three in a line: outfielder, cutoff, player at the base.",
+      "Coach rolls the ball to the outfielder, who throws to the cut.",
+      "Cut catches, turns to the glove side and throws to the base. Rotate."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "open",
+      "items": [
+       {
+        "t": "coach",
+        "x": 85,
+        "y": 15,
+        "label": "Co"
+       },
+       {
+        "t": "player",
+        "x": 80,
+        "y": 25,
+        "label": "OF"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 50,
+        "label": "Cu"
+       },
+       {
+        "t": "base",
+        "x": 20,
+        "y": 78,
+        "label": ""
+       },
+       {
+        "t": "player",
+        "x": 22,
+        "y": 72,
+        "label": "Pl"
+       }
+      ],
+      "arrows": [
+       {
+        "from": [
+         83,
+         18
+        ],
+        "to": [
+         80,
+         22
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         78,
+         28
+        ],
+        "to": [
+         53,
+         48
+        ],
+        "kind": "ball"
+       },
+       {
+        "from": [
+         47,
+         52
+        ],
+        "to": [
+         24,
+         70
+        ],
+        "kind": "ball"
+       }
+      ],
+      "legend": [
+       [
+        "OF",
+        "Outfielder"
+       ],
+       [
+        "Cu",
+        "Cutoff"
+       ],
+       [
+        "Pl",
+        "Player at the base"
+       ],
+       [
+        "Co",
+        "Coach"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 4,
+     "name": "Tee, opposite field",
+     "tag": "Bay 3",
+     "goal": "Let the outside pitch get deep and hit it the other way.",
+     "keys": [
+      "Tee set outside and a little deep",
+      "Hands lead the barrel",
+      "Line drive to the opposite corner"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-minors-8",
+   "date": "2027-03-07"
+  },
+  {
+   "level": "rookies",
+   "num": 8,
+   "title": "Throwing and team defense",
+   "when": "Sun, Mar 7, 5–6 PM",
+   "notes": [
+    "Shares the 5-6 PM hour with Minors. Mostly dry reps and soft balls."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "5:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "5:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "5:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "Throwing",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Relay race line (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Tee, own bat"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Dry swings + soft toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Coach pitch (soft balls, 8-10 swings)"
+    }
+   ],
+   "rotation": "Coach pitch → Bays 1-2.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Dry throwing build-up",
+     "tag": "5:10 · no ball",
+     "goal": "Lots of safe throwing reps with no ball.",
+     "keys": [
+      "Arm up in an L",
+      "Point, step, throw",
+      "Real throws only at the end, soft balls"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Throw to the glove",
+     "tag": "5:20 · focus · partners",
+     "goal": "Point, step and throw a soft ball to a partner’s glove.",
+     "keys": [
+      "Point the glove at the target",
+      "Step and throw",
+      "Partner catches with two hands"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 3,
+     "name": "Relay race line",
+     "tag": "Bays 1-2",
+     "goal": "Catch, turn and throw to the next kid in line.",
+     "keys": [
+      "Lines of 4, 15 feet apart",
+      "Catch with two hands, turn, throw",
+      "First line to get it back wins"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-rookies-8",
+   "date": "2027-03-07"
+  },
+  {
+   "level": "majors",
+   "num": 9,
+   "title": "Game day: putting it together",
+   "when": "Sun, Mar 14, 6–7 PM",
+   "notes": [
+    "Last baseball clinic before the evaluation on Mar 21."
+   ],
+   "hour": [
+    {
+     "t": "6:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "6:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "6:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "6:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "6:20",
+     "label": "Situations",
+     "min": 10
+    },
+    {
+     "t": "6:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Live situations (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Line drive contest"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Front toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine (2 strikes: battle)"
+    }
+   ],
+   "rotation": "Machine → Bays 1-2; Bay 4 → Machine.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Throwing build-up",
+     "tag": "6:10 · partners",
+     "goal": "Warm the arm from short and easy to long.",
+     "keys": [
+      "Feet perpendicular to start",
+      "Step, then shuffle, as it gets longer",
+      "Max distance only at the end"
+     ],
+     "steps": [
+      "1 minute: feet perpendicular to partner, rotate the upper body and throw, 15 feet",
+      "1 minute: figure 8s with the hands and throw, 15 feet",
+      "1 minute: feet apart, rock forward and back, 20 feet",
+      "1 minute: step and throw, 30 feet",
+      "1 minute: shuffle and throw, 40 feet",
+      "2 minutes: shuffle and throw, 50 feet",
+      "1 minute: max distance"
+     ],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Where do I go?",
+     "tag": "6:20 · focus · everyone",
+     "goal": "Know your job before every pitch.",
+     "keys": [
+      "Coach calls outs and runners",
+      "Every player points to where they go",
+      "Say it out loud"
+     ],
+     "steps": [
+      "Players at their positions, a coach at home.",
+      "Coach calls the situation: “One out, runner on 1st.”",
+      "Coach says where the ball goes; every player points or walks to where they go. Next situation."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "diamond",
+      "items": [
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 93,
+        "label": "Co"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 60,
+        "label": "P"
+       },
+       {
+        "t": "player",
+        "x": 80,
+        "y": 58,
+        "label": "1B"
+       },
+       {
+        "t": "player",
+        "x": 66,
+        "y": 44,
+        "label": "2B"
+       },
+       {
+        "t": "player",
+        "x": 34,
+        "y": 44,
+        "label": "SS"
+       },
+       {
+        "t": "player",
+        "x": 20,
+        "y": 58,
+        "label": "3B"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 84,
+        "label": "C"
+       },
+       {
+        "t": "player",
+        "x": 22,
+        "y": 22,
+        "label": "LF"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 15,
+        "label": "CF"
+       },
+       {
+        "t": "player",
+        "x": 78,
+        "y": 22,
+        "label": "RF"
+       }
+      ],
+      "arrows": [],
+      "legend": [
+       [
+        "Co",
+        "Coach at home"
+       ],
+       [
+        "P",
+        "Pitcher"
+       ],
+       [
+        "C",
+        "Catcher"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "Live situations",
+     "tag": "Bays 1-2",
+     "goal": "Coach hits, runners go, the defense plays it.",
+     "keys": [
+      "Runners on, coach calls the outs",
+      "Play it to the end",
+      "Talk: “Two! Two!”"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 4,
+     "name": "Line drive contest",
+     "tag": "Bay 3",
+     "goal": "Points for line drives.",
+     "keys": [
+      "Line drive to the back net: 2 points",
+      "Ground ball: 1 point",
+      "Pop-up: 0"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-majors-9",
+   "date": "2027-03-14"
+  },
+  {
+   "level": "minors",
+   "num": 9,
+   "title": "Game day: putting it together",
+   "when": "Sun, Mar 14, 5–6 PM",
+   "notes": [
+    "Shares the 5-6 PM hour with Rookies. How the bays split is a question for Matt.",
+    "Last baseball clinic before the evaluation on Mar 21."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "5:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "5:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "5:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "Situations",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Live situations (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Line drive contest"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Front toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Machine (slower, 10-12 balls)"
+    }
+   ],
+   "rotation": "Machine → Bays 1-2; Bay 4 → Machine.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Throwing build-up, shorter",
+     "tag": "5:10 · partners",
+     "goal": "Same seven reps as Majors, closer together.",
+     "keys": [
+      "Accuracy before distance",
+      "Soft balls first if catching is shaky",
+      "Stop at 60 feet"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Where do I go?",
+     "tag": "5:20 · focus · everyone",
+     "goal": "Know your job before every pitch.",
+     "keys": [
+      "Coach calls outs and runners",
+      "Every player points to where they go",
+      "Say it out loud"
+     ],
+     "steps": [
+      "Players at their positions, a coach at home.",
+      "Coach calls the situation: “One out, runner on 1st.”",
+      "Coach says where the ball goes; every player points or walks to where they go. Next situation."
+     ],
+     "extra": [],
+     "diagram": {
+      "field": "diamond",
+      "items": [
+       {
+        "t": "coach",
+        "x": 50,
+        "y": 93,
+        "label": "Co"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 60,
+        "label": "P"
+       },
+       {
+        "t": "player",
+        "x": 80,
+        "y": 58,
+        "label": "1B"
+       },
+       {
+        "t": "player",
+        "x": 66,
+        "y": 44,
+        "label": "2B"
+       },
+       {
+        "t": "player",
+        "x": 34,
+        "y": 44,
+        "label": "SS"
+       },
+       {
+        "t": "player",
+        "x": 20,
+        "y": 58,
+        "label": "3B"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 84,
+        "label": "C"
+       },
+       {
+        "t": "player",
+        "x": 22,
+        "y": 22,
+        "label": "LF"
+       },
+       {
+        "t": "player",
+        "x": 50,
+        "y": 15,
+        "label": "CF"
+       },
+       {
+        "t": "player",
+        "x": 78,
+        "y": 22,
+        "label": "RF"
+       }
+      ],
+      "arrows": [],
+      "legend": [
+       [
+        "Co",
+        "Coach at home"
+       ],
+       [
+        "P",
+        "Pitcher"
+       ],
+       [
+        "C",
+        "Catcher"
+       ]
+      ]
+     }
+    },
+    {
+     "n": 3,
+     "name": "Live situations",
+     "tag": "Bays 1-2",
+     "goal": "Coach hits, runners go, the defense plays it.",
+     "keys": [
+      "Runners on, coach calls the outs",
+      "Play it to the end",
+      "Talk: “Two! Two!”"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 4,
+     "name": "Line drive contest",
+     "tag": "Bay 3",
+     "goal": "Points for line drives.",
+     "keys": [
+      "Line drive to the back net: 2 points",
+      "Ground ball: 1 point",
+      "Pop-up: 0"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-minors-9",
+   "date": "2027-03-14"
+  },
+  {
+   "level": "rookies",
+   "num": 9,
+   "title": "Game day: putting it together",
+   "when": "Sun, Mar 14, 5–6 PM",
+   "notes": [
+    "Shares the 5-6 PM hour with Minors. Mostly dry reps and soft balls.",
+    "Last clinic before the season."
+   ],
+   "hour": [
+    {
+     "t": "5:00",
+     "label": "Welcome",
+     "min": 5
+    },
+    {
+     "t": "5:05",
+     "label": "Warm-up",
+     "min": 5
+    },
+    {
+     "t": "5:10",
+     "label": "Throwing",
+     "min": 8
+    },
+    {
+     "t": "5:18",
+     "label": "Move",
+     "min": 2
+    },
+    {
+     "t": "5:20",
+     "label": "Situations",
+     "min": 10
+    },
+    {
+     "t": "5:30",
+     "label": "Stations",
+     "min": 30
+    }
+   ],
+   "bays": [
+    {
+     "bay": "Bays 1-2",
+     "what": "Mini game (Groups 1 and 2)"
+    },
+    {
+     "bay": "Bay 3",
+     "what": "Tee, own bat"
+    },
+    {
+     "bay": "Bay 4",
+     "what": "Dry swings + soft toss"
+    },
+    {
+     "bay": "Bay 5",
+     "what": "Coach pitch (soft balls, 8-10 swings)"
+    }
+   ],
+   "rotation": "Coach pitch → Bays 1-2.",
+   "drills": [
+    {
+     "n": 1,
+     "name": "Dry throwing build-up",
+     "tag": "5:10 · no ball",
+     "goal": "Lots of safe throwing reps with no ball.",
+     "keys": [
+      "Arm up in an L",
+      "Point, step, throw",
+      "Real throws only at the end, soft balls"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 2,
+     "name": "Where do I throw it?",
+     "tag": "5:20 · focus",
+     "goal": "Ball to me: throw it to 1st.",
+     "keys": [
+      "Coach rolls a soft ball",
+      "Field it like an alligator",
+      "Throw to the coach at 1st"
+     ],
+     "steps": [],
+     "extra": []
+    },
+    {
+     "n": 3,
+     "name": "Mini game",
+     "tag": "Bays 1-2",
+     "goal": "Hit off the tee, run to 1st, the fielders get the ball in.",
+     "keys": [
+      "Hit, drop the bat, run",
+      "Fielders call “Mine!”",
+      "Everyone gets a turn at each spot"
+     ],
+     "steps": [],
+     "extra": []
+    }
+   ],
+   "status": "draft",
+   "common": [],
+   "rotationNote": "",
+   "id": "cl27-rookies-9",
+   "date": "2027-03-14"
+  }
+ ]
+}

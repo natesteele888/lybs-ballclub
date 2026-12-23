@@ -458,14 +458,93 @@
   // ---------- practices ----------
   function renderPlans() {
     const lv = level();
-    const seg = [['season', 'Season plan'], ['build', 'Build'], ['mine', 'My practices'], ['track', 'This season']];
+    const seg = [['season', 'Season plan']].concat(clinicsHere(lv).length ? [['clinics', 'Winter clinics']] : [], [['build', 'Build'], ['mine', 'My practices'], ['track', 'This season']]);
     let body = '';
     if (view.editing) body = renderEditor();
+    else if (view.plans === 'clinics' && clinicsHere(lv).length) body = view.clinic ? renderClinic(clinicById(view.clinic)) : renderClinics(lv);
     else if (view.plans === 'build') body = renderBuild();
     else if (view.plans === 'mine') body = renderMine();
     else if (view.plans === 'track') body = renderTrack();
     else body = renderSeason();
     return `${view.editing ? '' : `<div class="seg">${seg.map(([k, n]) => `<button data-seg="${k}" aria-pressed="${view.plans === k}">${n}</button>`).join('')}</div>`}${body}`;
+  }
+  // ---------- 2027 winter clinics (the board's plans, loaded Dec 23) ----------
+  // Majors 1-3 are Matt's; every other plan is a draft for Matt to review.
+  const CL = () => D.clinics || { plans: [] };
+  const clinicsHere = lv => sport() === 'baseball' ? CL().plans.filter(p => p.level === lv.id) : [];
+  const clinicById = id => CL().plans.find(p => p.id === id) || null;
+  const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const clDate = iso => { const [y, m, d] = iso.split('-').map(Number); return { mon: MONS[m - 1], day: d }; };
+  const clBadge = p => p.status === 'matt' ? '<span class="clBadge matt">Matt’s plan</span>' : '<span class="clBadge draft">Draft for Matt to review</span>';
+  const clTimeOf = w => String(w || '').split(', ').slice(2).join(', ');
+  function renderClinics(lv) {
+    const list = clinicsHere(lv), c = CL();
+    return `<section class="card">
+        <div class="kicker">${esc(c.place)} · Sundays</div>
+        <h2>${esc(c.name.replace(/^\w/, x => x.toUpperCase()))}: ${esc(lv.label)}</h2>
+        <p class="muted small" style="margin:6px 0 0">${esc(c.source)}</p>
+      </section>
+      <div class="clList">${list.map(p => { const dt = clDate(p.date); return `<button class="clRow" data-clinic="${p.id}">
+        <span class="clDay"><span>${dt.mon}</span><b>${dt.day}</b></span>
+        <span class="clBody"><b>Clinic ${p.num}: ${esc(p.title)}</b><span class="muted small">${esc(clTimeOf(p.when))} · ${p.drills.length} drills</span>${clBadge(p)}</span></button>`; }).join('')}</div>
+      ${c.questions.length ? `<details class="card clQ"><summary><b>Questions for Matt</b> <span class="muted small">(${c.questions.length}, still open)</span></summary><ol>${c.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ol></details>` : ''}
+      ${c.fixes.length ? `<details class="card clQ"><summary><b>Fixes made to Matt’s Majors plans</b></summary><ul class="plain">${c.fixes.map(q => `<li>${esc(q)}</li>`).join('')}</ul></details>` : ''}`;
+  }
+  const bayNums = s => { const n = (s.match(/\d/g) || []).map(Number); return /-/.test(s) && n.length === 2 ? Array.from({ length: n[1] - n[0] + 1 }, (_, i) => n[0] + i) : n; };
+  const CLCOL = ['#2E52E8', '#2f8a4c', '#E0A82E', '#c2410c', '#7c3aed', '#0e7490'];
+  function clTimeline(p) {
+    const tot = p.hour.reduce((a, h) => a + h.min, 0) || 60;
+    return `<div class="clTime" role="img" aria-label="The hour">${p.hour.map((h, i) => `<span style="flex:${h.min};background:${h.label ? CLCOL[i % CLCOL.length] : 'var(--line)'}" title="${esc(h.t + ' ' + (h.label || 'Gap'))}"></span>`).join('')}</div>
+      <ul class="clHour">${p.hour.map((h, i) => `<li><i style="background:${h.label ? CLCOL[i % CLCOL.length] : 'var(--line)'}"></i><b>${esc(h.t)}</b><span>${h.label ? esc(h.label) : '<span class="muted">Not set in the plan</span>'}</span><span class="muted small">${h.min} min</span></li>`).join('')}</ul>`;
+  }
+  function clBays(p) {
+    const cell = {}; p.bays.forEach((b, i) => bayNums(b.bay).forEach(n => { if (n >= 1 && n <= 5) cell[n] = { b, i }; }));
+    return `<div class="clBays" role="img" aria-label="Bay map">${[1, 2, 3, 4, 5].map(n => { const c = cell[n]; return `<div class="clBay ${c ? '' : 'empty'}" style="${c ? `--bc:${CLCOL[c.i % CLCOL.length]}` : ''}"><b>${n}</b></div>`; }).join('')}</div>
+      <ul class="clBayKey">${p.bays.map((b, i) => `<li style="--bc:${CLCOL[i % CLCOL.length]}"><i></i><span><b>${esc(b.bay)}:</b> ${esc(b.what)}</span></li>`).join('')}${[1, 2, 3, 4, 5].filter(n => !cell[n]).length ? `<li class="muted"><i class="none"></i><span>Bay ${[1, 2, 3, 4, 5].filter(n => !cell[n]).join(' and ')}: not in the plan</span></li>` : ''}</ul>
+      ${p.rotation ? `<p class="small" style="margin:8px 0 0"><b>Rotation:</b> ${esc(p.rotation)}</p>` : ''}${p.rotationNote ? `<p class="muted small" style="margin:6px 0 0">${esc(p.rotationNote)}</p>` : ''}`;
+  }
+  function renderClinic(p) {
+    if (!p) { view.clinic = null; return renderClinics(level()); }
+    const dt = clDate(p.date), lvName = levelLabel(p.level);
+    return `<button class="link" data-clinicback>‹ All ${esc(lvName)} clinics</button>
+      <section class="card">
+        <div class="kicker">${dt.mon} ${dt.day} · ${esc(clTimeOf(p.when))} · ${esc(CL().place)}</div>
+        <h2>${esc(lvName)} Clinic ${p.num}: ${esc(p.title)}</h2>
+        <div style="margin:8px 0">${clBadge(p)}</div>
+        ${p.notes.map(n => `<p class="muted small" style="margin:4px 0">${esc(n)}</p>`).join('')}
+        <div class="row" style="margin-top:10px"><button class="btn small" data-clprint>Print this plan</button></div>
+      </section>
+      ${p.common.length ? `<details class="card clQ"><summary><b>What changes for every ${esc(lvName)} clinic</b></summary><ul class="plain">${p.common.map(c => `<li>${esc(c)}</li>`).join('')}</ul></details>` : ''}
+      <section class="card"><div class="kicker">The hour</div>${clTimeline(p)}</section>
+      <section class="card"><div class="kicker">The bays</div>${clBays(p)}</section>
+      <section class="card"><div class="kicker">The drills</div><p class="muted small" style="margin:2px 0 8px">Tap a drill for its full steps.</p>
+        <div class="clDrills">${p.drills.map((d, i) => `<button class="clDrill" data-cldrill="${i}">
+          ${d.diagram ? `<span class="thumb">${diagramSvg(d.diagram, true)}</span>` : ''}
+          <span><b>${esc(d.name)}</b><span class="muted small" style="display:block">${esc(d.tag)}</span>${d.goal ? `<span class="small clGoal">${esc(d.goal)}</span>` : ''}</span></button>`).join('')}</div>
+      </section>`;
+  }
+  function clDrillHtml(d, forPrint) {
+    return `${d.diagram ? `<div class="diag">${diagramSvg(d.diagram)}${forPrint ? '' : diagramKey(d.diagram)}</div>` : ''}
+      ${d.goal ? `<p>${esc(d.goal)}</p>` : ''}
+      ${d.keys.length ? `<ul class="plain">${d.keys.map(k => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}
+      ${d.steps.length ? `<ol>${d.steps.map(k => `<li>${esc(k)}</li>`).join('')}</ol>` : ''}
+      ${d.extra.map(x => `<p>${esc(x)}</p>`).join('')}`;
+  }
+  function showClinicDrill(p, i) {
+    const d = p && p.drills[i]; if (!d) return;
+    openSheet(`<div class="kicker">${esc(levelLabel(p.level))} Clinic ${p.num} · ${esc(d.tag)}</div><h2>${esc(d.name)}</h2>${clDrillHtml(d)}
+      <p class="muted small src">From the 2027 winter clinic plans. ${p.status === 'matt' ? 'Matt’s plan.' : 'Draft for Matt to review.'}</p>`);
+  }
+  function clinicPrintHtml(p) {
+    const dt = clDate(p.date);
+    return `<div class="page" style="max-width:none;margin:0"><h2>${esc(levelLabel(p.level))} Clinic ${p.num}: ${esc(p.title)}</h2>
+      <p>${dt.mon} ${dt.day} · ${esc(clTimeOf(p.when))} · ${esc(CL().place)} · <b>${p.status === 'matt' ? 'Matt’s plan' : 'Draft for Matt to review'}</b></p>
+      ${p.notes.map(n => `<p class="small">${esc(n)}</p>`).join('')}
+      <h3>The hour</h3><ul class="plain">${p.hour.map(h => `<li><b>${esc(h.t)}</b> ${esc(h.label || 'Not set in the plan')} (${h.min} min)</li>`).join('')}</ul>
+      <h3>The bays</h3><ul class="plain">${p.bays.map(b => `<li><b>${esc(b.bay)}:</b> ${esc(b.what)}</li>`).join('')}</ul>${p.rotation ? `<p class="small"><b>Rotation:</b> ${esc(p.rotation)}</p>` : ''}
+      ${p.common.length ? `<h3>For every ${esc(levelLabel(p.level))} clinic</h3><ul class="plain">${p.common.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
+      <h3>The drills</h3>${p.drills.map(d => `<div class="clPrintDrill"><h4>${d.n}. ${esc(d.name)} <span style="font-weight:400;color:#5B6482">(${esc(d.tag)})</span></h4>${clDrillHtml(d, true)}</div>`).join('')}
+      <div class="foot">LYBS · 2027 winter clinics</div></div>`;
   }
   function seasonPlans(lv) {
     const len = view.seasonLen || lv.length;
@@ -864,7 +943,11 @@
     if ('tagf' in ds) { view.drills.tag = ds.tagf; render(); return; }
     if ('allv' in ds) { view.drills.all = !view.drills.all; render(); return; }
     if ('dfclear' in ds) { view.drills.domain = ''; view.drills.tag = ''; view.drills.q = ''; render(); return; }
-    if (ds.seg) { closeSheet(); view.plans = ds.seg; view.editing = null; view.tab = 'plans'; render(); return; }
+    if (ds.seg) { closeSheet(); view.plans = ds.seg; view.editing = null; view.clinic = null; view.tab = 'plans'; render(); return; }
+    if (ds.clinic) { view.clinic = ds.clinic; render(); window.scrollTo(0, 0); return; }
+    if ('clinicback' in ds) { view.clinic = null; render(); return; }
+    if (ds.cldrill != null) { showClinicDrill(clinicById(view.clinic), +ds.cldrill); return; }
+    if ('clprint' in ds) { const p = clinicById(view.clinic); if (p) { $('#czPrint').innerHTML = clinicPrintHtml(p); doPrint('clinic plan'); } return; }
     if (ds.useseason != null) { const p = seasonPlans(level())[+ds.useseason]; view.editing = p; render(); window.scrollTo(0, 0); return; }
     if ('build' in ds) {
       const ids = [...document.querySelectorAll('input[name="bf"]:checked')].map(x => x.value);

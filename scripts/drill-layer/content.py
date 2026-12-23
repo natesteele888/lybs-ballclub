@@ -990,6 +990,8 @@ def build():
         'booklet': BOOKLET,
         'bookletDocs': BOOKLET_DOCS,
         # All-Star tournament play where it differs from the regular season (tourney.json).
+        # 2027 winter clinic plans (clinic/build.py writes clinics-2027.json).
+        'clinics': json.loads((pathlib.Path(__file__).resolve().parent / 'clinics-2027.json').read_text()),
         'tourney': {k: v for k, v in json.loads((pathlib.Path(__file__).resolve().parent / 'tourney.json').read_text()).items() if not k.startswith('_')},
     }, report
 
