@@ -1,0 +1,3439 @@
+{
+ "version": 1,
+ "source": "Skills and tiers: LYBS Dashboard, Season > Development (starter catalogue, word for word). Rules: MAC League division rules in data/rules-seed.json. Drills: first drafts for the Director of Development to replace.",
+ "domains": [
+  {
+   "key": "fielding",
+   "label": "Fielding",
+   "icon": "🧤"
+  },
+  {
+   "key": "hitting",
+   "label": "Hitting",
+   "icon": "🏏"
+  },
+  {
+   "key": "baserunning",
+   "label": "Baserunning",
+   "icon": "👟"
+  },
+  {
+   "key": "battery",
+   "label": "Pitching & Catching",
+   "icon": "⚾"
+  },
+  {
+   "key": "awareness",
+   "label": "Game awareness",
+   "icon": "🧠"
+  },
+  {
+   "key": "approach",
+   "label": "Approach & commitment",
+   "icon": "🤝"
+  }
+ ],
+ "skills": [
+  {
+   "id": "f_slow_roller",
+   "domain": "fielding",
+   "label": "Charges a slow ground ball",
+   "look": "Moves in on it rather than waiting, and fields it moving forward."
+  },
+  {
+   "id": "f_clean_field",
+   "domain": "fielding",
+   "label": "Fields a routine ground ball cleanly",
+   "look": "Glove down early, body in front, ball secured before the throw."
+  },
+  {
+   "id": "f_throw_target",
+   "domain": "fielding",
+   "label": "Throws to the right base",
+   "look": "Knows where the play is before the ball arrives."
+  },
+  {
+   "id": "f_fly_ball",
+   "domain": "fielding",
+   "label": "Settles under a fly ball",
+   "look": "Gets to the spot and camps, rather than reaching at the last moment."
+  },
+  {
+   "id": "h_contact",
+   "domain": "hitting",
+   "label": "Puts the ball in play",
+   "look": "Makes contact in live at-bats, not only off a tee or front toss."
+  },
+  {
+   "id": "h_strike_zone",
+   "domain": "hitting",
+   "label": "Lays off pitches out of the zone",
+   "look": "Takes a ball that is clearly high, low or wide."
+  },
+  {
+   "id": "h_two_strike",
+   "domain": "hitting",
+   "label": "Battles with two strikes",
+   "look": "Shortens up and keeps the at-bat alive rather than swinging bigger."
+  },
+  {
+   "id": "b_run_through",
+   "domain": "baserunning",
+   "label": "Runs out a single",
+   "look": "Runs hard through the bag every time, including on a routine ground ball."
+  },
+  {
+   "id": "b_read_ball",
+   "domain": "baserunning",
+   "label": "Picks up the ball in play",
+   "look": "Finds the ball rather than watching the base coach the whole way."
+  },
+  {
+   "id": "b_secondary",
+   "domain": "baserunning",
+   "label": "Takes a secondary lead",
+   "look": "Moves with the pitch and is ready to advance on a passed ball."
+  },
+  {
+   "id": "p_strikes",
+   "domain": "battery",
+   "label": "Throws strikes from the mound",
+   "look": "Can put the ball in the zone when asked to, over an inning."
+  },
+  {
+   "id": "c_blocks",
+   "domain": "battery",
+   "label": "Keeps the ball in front behind the plate",
+   "look": "Drops and blocks rather than reaching, on a ball in the dirt."
+  },
+  {
+   "id": "a_signs",
+   "domain": "awareness",
+   "label": "Looks for signs from the coach",
+   "look": "Checks the third-base coach before stepping in and between pitches."
+  },
+  {
+   "id": "a_backup",
+   "domain": "awareness",
+   "label": "Backs up the play",
+   "look": "Moves to back up a base or the throw without being told."
+  },
+  {
+   "id": "a_count",
+   "domain": "awareness",
+   "label": "Knows the situation",
+   "look": "Can say the count, the outs and where the play is if asked."
+  },
+  {
+   "id": "x_attendance",
+   "domain": "approach",
+   "label": "Comes to practice",
+   "look": "Turns up to the sessions they can, and lets the coach know when they cannot."
+  },
+  {
+   "id": "x_coachable",
+   "domain": "approach",
+   "label": "Takes a coaching point and tries it",
+   "look": "Has a go at the adjustment in the next rep rather than the next week."
+  },
+  {
+   "id": "x_teammate",
+   "domain": "approach",
+   "label": "Supports teammates",
+   "look": "On the rail, first out of the dugout, encourages after a mistake."
+  }
+ ],
+ "tiers": [
+  {
+   "id": "tier_rookies",
+   "division": "Rookies",
+   "label": "Ready for Rookies",
+   "note": "Coach-pitch fundamentals and being part of a team.",
+   "requires": [
+    "f_clean_field",
+    "h_contact",
+    "b_run_through",
+    "x_attendance",
+    "x_coachable"
+   ]
+  },
+  {
+   "id": "tier_minors",
+   "division": "Minors",
+   "label": "Ready for Minors",
+   "note": "Live pitching, and knowing where the play is.",
+   "requires": [
+    "f_clean_field",
+    "f_slow_roller",
+    "f_throw_target",
+    "h_contact",
+    "h_strike_zone",
+    "b_run_through",
+    "b_read_ball",
+    "a_signs",
+    "x_attendance"
+   ]
+  },
+  {
+   "id": "tier_majors",
+   "division": "Majors",
+   "label": "Ready for Majors",
+   "note": "Full game, faster pitching, and playing without prompts.",
+   "requires": [
+    "f_clean_field",
+    "f_slow_roller",
+    "f_throw_target",
+    "f_fly_ball",
+    "h_contact",
+    "h_strike_zone",
+    "h_two_strike",
+    "b_run_through",
+    "b_read_ball",
+    "b_secondary",
+    "a_signs",
+    "a_backup",
+    "a_count",
+    "x_attendance",
+    "x_coachable"
+   ]
+  }
+ ],
+ "levels": [
+  {
+   "id": "tball",
+   "label": "T-Ball",
+   "ages": "about 4 to 6",
+   "towardTier": "tier_rookies",
+   "nextLevel": "rookies",
+   "length": 60,
+   "block": "Keep each drill to 8 to 10 minutes. Short and moving beats long and perfect.",
+   "alsoHere": [
+    "f_slow_roller",
+    "x_teammate"
+   ],
+   "unlocks": [
+    "Hitting off a tee, and everyone bats",
+    "Runners go one base at a time",
+    "Learning where first base is, which way to run, and to run through it"
+   ],
+   "headStart": [
+    "f_slow_roller",
+    "b_read_ball",
+    "a_signs"
+   ],
+   "headStartDrills": [
+    "u_turn_first"
+   ],
+   "headStartNote": "Late in the season, kids moving up to Rookies can start on turns at first, charging slow rollers and checking the coach."
+  },
+  {
+   "id": "rookies",
+   "label": "Rookies",
+   "ages": "about 6 to 8",
+   "towardTier": "tier_minors",
+   "nextLevel": "minors",
+   "length": 75,
+   "block": "Drills of 10 to 12 minutes. Get every kid a lot of touches.",
+   "alsoHere": [
+    "p_strikes",
+    "x_coachable",
+    "x_teammate"
+   ],
+   "unlocks": [
+    "Coach pitch the first half of the season, kid pitch from the midpoint (42 feet in baseball, one inning, 25 to 30 pitches)",
+    "Runners can take up to 2 bases on a hit; from week 5 they can keep going on a ball to the outfield until it is thrown in",
+    "Running through first, and turns at first",
+    "No stealing or leading yet; bunting is allowed and taught"
+   ],
+   "headStart": [
+    "b_secondary",
+    "c_blocks",
+    "f_fly_ball"
+   ],
+   "headStartDrills": [
+    "u_slide",
+    "u_catcher"
+   ],
+   "headStartNote": "Late in the season, kids moving up to Minors can start on leaving when the pitch crosses the plate, sliding, and catching in gear."
+  },
+  {
+   "id": "minors",
+   "label": "Minors",
+   "ages": "about 8 to 10",
+   "towardTier": "tier_majors",
+   "nextLevel": "majors",
+   "length": 90,
+   "block": "Drills of 12 to 15 minutes. With 3 or more coaches, run stations.",
+   "alsoHere": [
+    "p_strikes",
+    "c_blocks",
+    "x_coachable",
+    "x_teammate"
+   ],
+   "unlocks": [
+    "Kid pitch from 46 feet in baseball (35 in softball), 60-foot base paths",
+    "Runners can leave once the pitch crosses the plate, and steal any base but first",
+    "Slide or avoid on a close play at second, third or home",
+    "Catchers in full gear"
+   ],
+   "headStart": [
+    "b_secondary",
+    "a_count"
+   ],
+   "headStartDrills": [
+    "u_leads",
+    "u_dropped_third"
+   ],
+   "headStartNote": "Late in the season, kids moving up to Majors can start on leads, the dropped third strike and playing without prompts."
+  },
+  {
+   "id": "majors",
+   "label": "Majors",
+   "ages": "about 10 to 12",
+   "towardTier": null,
+   "nextLevel": null,
+   "length": 90,
+   "block": "Drills of 15 minutes. Run stations, and let players lead the warm-up.",
+   "alsoHere": [
+    "p_strikes",
+    "c_blocks",
+    "x_teammate"
+   ],
+   "unlocks": [
+    "Leads allowed, and steals of any base but first",
+    "Dropped third strike and the infield fly rule",
+    "50-foot mound and 70-foot base paths in baseball",
+    "Headfirst slides allowed"
+   ],
+   "headStart": [],
+   "headStartDrills": [],
+   "headStartNote": ""
+  }
+ ],
+ "drills": [
+  {
+   "id": "ev_warmup",
+   "title": "Dynamic warm-up lines",
+   "skills": [],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 8,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Cones"
+   ],
+   "setup": "Two or three lines on the foul line, cones 20 yards out.",
+   "run": [
+    "Jog out and back.",
+    "High knees, butt kicks, side shuffles both ways, karaoke.",
+    "Arm circles small to big, forward and back.",
+    "Finish with two short sprints."
+   ],
+   "points": [
+    "Keep it moving, no standing in line.",
+    "Loud and fast beats slow and quiet."
+   ],
+   "game": "Last line to the cone picks up the cones.",
+   "byLevel": {
+    "tball": "Call it \"animal walks\": bear crawl, frog jumps, crab walk. 5 minutes is plenty.",
+    "rookies": "Coach leads every move and counts out loud.",
+    "minors": "Add a lunge walk with a twist before throwing.",
+    "majors": "A player leads it. The coach just watches."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "ev_catch",
+   "title": "Catch play progression",
+   "skills": [],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Pairs",
+   "coaches": 1,
+   "equipment": [
+    "A ball for every pair"
+   ],
+   "setup": "Partners face each other in two lines, 15 to 20 feet apart to start.",
+   "run": [
+    "Wrist flicks: elbow up, flick the ball with the wrist only (10).",
+    "One knee: throwing-side knee down, turn and throw (10).",
+    "Feet set: point the glove at the target, step and throw (10).",
+    "Back up a few steps each round."
+   ],
+   "points": [
+    "Four-seam grip across the seams.",
+    "Point the glove at your partner, then step toward them.",
+    "Catch with two hands, thumbs together above the waist."
+   ],
+   "game": "Pairs count catches in a row. Drop it and start over.",
+   "byLevel": {
+    "tball": "Use soft balls and stay 10 to 15 feet apart. Big target: hands up by your face.",
+    "rookies": "Work up to 30 to 40 feet. Name the grip every round.",
+    "minors": "Finish with 5 quick-feet throws: catch, turn and throw fast.",
+    "majors": "Add long toss out to 100 to 120 feet on an arc, then come back in on a line."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "ev_huddle",
+   "title": "Close-out huddle",
+   "skills": [
+    "x_teammate",
+    "x_attendance"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 4,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [],
+   "setup": "Everyone takes a knee in a circle.",
+   "run": [
+    "One thing we did well today.",
+    "One thing we work on next time.",
+    "Two shout-outs for a good teammate moment.",
+    "When and where the next practice or game is."
+   ],
+   "points": [
+    "Praise the effort and the try, not only the result.",
+    "Keep it under 5 minutes."
+   ],
+   "game": "Break on \"1, 2, 3, team!\"",
+   "byLevel": {
+    "tball": "One thing only, and lots of high fives.",
+    "rookies": "Ask a player to say the shout-out.",
+    "minors": "Players give the shout-outs. The coach adds the plan for next time.",
+    "majors": "A captain runs it. The coach adds anything left."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "ev_scrimmage",
+   "title": "Controlled scrimmage",
+   "skills": [
+    "h_contact",
+    "a_count",
+    "a_backup"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Helmets",
+    "Buckets of balls"
+   ],
+   "setup": "Half the team bats, half fields, coaches pitch. Switch every 6 batters.",
+   "run": [
+    "Each batter gets 3 to 5 pitches.",
+    "Stop the play to teach, then replay it.",
+    "Rotate fielders a spot every switch."
+   ],
+   "points": [
+    "Pick one thing to coach today and let the rest go.",
+    "Keep the next batter on deck so nobody waits."
+   ],
+   "game": "Fielders score a point for every out, batters for every ball in play.",
+   "byLevel": {
+    "rookies": "Coach pitches. Runners take up to 2 bases on a hit, like in games.",
+    "minors": "Start some at-bats with runners on to practice where the play is.",
+    "majors": "Kid pitchers throw, inside their pitch counts. Leads and steals are on."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "ev_relay",
+   "title": "Run the bases relay",
+   "skills": [
+    "b_run_through"
+   ],
+   "levels": [
+    "tball",
+    "rookies"
+   ],
+   "minutes": 8,
+   "group": "Two teams",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Cones"
+   ],
+   "setup": "Split into two teams, one at home and one at second.",
+   "run": [
+    "On \"go\", the first runner from each team runs all the bases back to where they started.",
+    "Tag the next runner's hand.",
+    "First team done wins."
+   ],
+   "points": [
+    "Touch every base with your foot.",
+    "Run on the inside of the base path."
+   ],
+   "game": "Losing team picks up the bases.",
+   "byLevel": {
+    "tball": "Coaches stand on each base and point which way to go.",
+    "rookies": "Make a banana turn at every base, not a square corner."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "f1_alligator",
+   "title": "Alligator hands",
+   "skills": [
+    "f_clean_field"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Pairs or lines",
+   "coaches": 1,
+   "equipment": [
+    "A ball for every pair",
+    "Soft balls for T-Ball"
+   ],
+   "setup": "Partners 10 to 15 feet apart, one rolls and one fields.",
+   "run": [
+    "Start from the knees: glove open on the ground, out in front.",
+    "Partner rolls it in. Glove is the bottom jaw, throwing hand the top jaw: chomp.",
+    "Bring the ball to the belly button.",
+    "Move up to the feet in a wide ready stance."
+   ],
+   "points": [
+    "Glove down early, fingers touching the dirt.",
+    "Eyes watch the ball all the way into the glove.",
+    "Ball to the belly before anything else."
+   ],
+   "game": "Ten clean chomps in a row and the pair switches.",
+   "byLevel": {
+    "tball": "Stay on the knees most of the time. Say \"alligator\" out loud.",
+    "rookies": "Half on knees, half on feet. Roll a little harder.",
+    "minors": "Feet only, with a shuffle step to the ball before the chomp.",
+    "majors": "Coach hits short fungoes. Field, chomp, and come up throwing."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "f1_ready_field",
+   "title": "Ready, creep, field",
+   "skills": [
+    "f_clean_field"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 12,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Bucket of balls",
+    "Cones"
+   ],
+   "setup": "Fielders in a line at shortstop, coach 30 feet in front.",
+   "run": [
+    "Ready: feet wide, knees bent, glove out.",
+    "Creep: two small steps in as the coach rolls or hits.",
+    "Field it out front of the body, between the feet.",
+    "Throw to a coach at first, go to the back of the line."
+   ],
+   "points": [
+    "Body in front of the ball, not beside it.",
+    "Field it out in front, where the eyes can see it.",
+    "Secure the ball before the throw."
+   ],
+   "game": "Count clean fields as a team. Beat the team score from last practice.",
+   "byLevel": {
+    "tball": "Coach rolls it slow. Field it and run it to the coach instead of throwing.",
+    "rookies": "Roll and short hops. Throw to a coach at first.",
+    "minors": "Fungo ground balls, some to the glove side and some to the backhand.",
+    "majors": "Full fungo from home, throw across to first with a real first baseman."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "f1_gate",
+   "title": "Gate drill",
+   "skills": [
+    "f_clean_field"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Two cones per line",
+    "Bucket of balls"
+   ],
+   "setup": "Set two cones 3 to 4 feet apart as a gate. Fielder stands behind it.",
+   "run": [
+    "Coach rolls the ball through the gate.",
+    "Fielder shuffles to stay in front and fields it in the gate.",
+    "Nothing gets through."
+   ],
+   "points": [
+    "Move the feet, not just the glove.",
+    "Stay low the whole way."
+   ],
+   "game": "Every ball that gets through is a point for the coach. Beat the coach.",
+   "byLevel": {
+    "tball": "Wide gate, slow rolls.",
+    "rookies": "Narrow the gate as they get it.",
+    "minors": "Roll it to either side so they shuffle before fielding.",
+    "majors": "Hit them, and make the gate narrow. Add the throw to first."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "f2_charge_cone",
+   "title": "Charge the cone",
+   "skills": [
+    "f_slow_roller"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Cones",
+    "Bucket of balls"
+   ],
+   "setup": "Cone halfway between the fielder and the coach.",
+   "run": [
+    "Coach rolls a slow one.",
+    "Fielder runs in past the cone, fields it with two hands moving forward.",
+    "Throw to a coach at first."
+   ],
+   "points": [
+    "Go get it. Don't wait for it.",
+    "Slow down just before the ball, then field it out front.",
+    "Two hands unless the coach says otherwise."
+   ],
+   "game": "A point for every ball fielded past the cone.",
+   "byLevel": {
+    "tball": "Head start only. Roll it slow and just run in and pick it up with two hands.",
+    "rookies": "Run in, two hands, then throw to the coach at first.",
+    "minors": "Add the runner from home so there is a reason to hurry.",
+    "majors": "On a ball that has stopped dead, show the barehand pick-up. Everything rolling is still two hands."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "f2_beat_runner",
+   "title": "Beat the runner",
+   "skills": [
+    "f_slow_roller",
+    "b_run_through"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 12,
+   "group": "Two groups",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Helmets",
+    "Bucket of balls"
+   ],
+   "setup": "Fielders at third and short. Runners in helmets at home. Coach next to home with balls.",
+   "run": [
+    "Coach rolls a slow one and the runner goes on the roll.",
+    "Fielder charges, fields and throws to first.",
+    "Safe or out, then switch groups."
+   ],
+   "points": [
+    "Fielders: hurry the feet, not the throw.",
+    "Runners: run through the bag every time."
+   ],
+   "game": "Fielders get a point for every out, runners for every safe.",
+   "byLevel": {
+    "rookies": "Use a coach at first to catch. Move the runner back a few steps if the fielders never win.",
+    "minors": "Real first baseman. Mix in a few slow ones to the pitcher.",
+    "majors": "Add bunts so the corners and pitcher learn who takes it."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "f3_call_it",
+   "title": "Call it before it comes",
+   "skills": [
+    "f_throw_target",
+    "a_count"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 12,
+   "group": "Infield",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Bucket of balls"
+   ],
+   "setup": "Fielders at their spots. A coach or player stands on each base.",
+   "run": [
+    "Coach calls the situation: \"Runner on first, one out.\"",
+    "Every fielder says out loud where the throw goes.",
+    "Coach hits or rolls it, they make the play."
+   ],
+   "points": [
+    "Know it before the ball comes.",
+    "If you are not sure, the easy out is at first."
+   ],
+   "game": "Team point for every right call and right throw.",
+   "byLevel": {
+    "rookies": "Two choices only: first or the lead runner. Keep it to rolls.",
+    "minors": "Add \"where's the force?\" and runners on first and second.",
+    "majors": "Add double plays and cuts. Fielders call it to each other, not to the coach."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "f3_color_bases",
+   "title": "Color bases",
+   "skills": [
+    "f_throw_target"
+   ],
+   "levels": [
+    "tball",
+    "rookies"
+   ],
+   "minutes": 10,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Colored cones or bases",
+    "Soft balls"
+   ],
+   "setup": "A colored cone on each base. Fielders in a line at shortstop.",
+   "run": [
+    "Coach rolls the ball and shouts a color.",
+    "Fielder fields and throws (or runs) to that base."
+   ],
+   "points": [
+    "Find the base with your eyes before you throw.",
+    "Point your glove at the base, then throw."
+   ],
+   "game": "Right base is a point. Most points wins.",
+   "byLevel": {
+    "tball": "Head start only. Run the ball to the base instead of throwing.",
+    "rookies": "Throw it. Shout the color later and later to make them think fast."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "f3_four_corner",
+   "title": "Four corners",
+   "skills": [
+    "f_throw_target",
+    "f_clean_field"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Infield",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Two balls"
+   ],
+   "setup": "A player on each base, extras in line behind them.",
+   "run": [
+    "Throw around the bases: home, first, second, third, home.",
+    "Follow your throw to the back of the next line.",
+    "Switch directions after a few rounds."
+   ],
+   "points": [
+    "Turn the glove side to the target before throwing.",
+    "Catch it ready to throw."
+   ],
+   "game": "Time three laps. Beat the time.",
+   "byLevel": {
+    "rookies": "Short bases if needed. One ball only.",
+    "minors": "Add a second ball going the other way once they are good.",
+    "majors": "Two balls at once, and full 70-foot bases."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "f4_drop_step",
+   "title": "Drop step and go",
+   "skills": [
+    "f_fly_ball"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Tennis balls or soft balls"
+   ],
+   "setup": "Fielders in a line facing the coach, 15 feet away.",
+   "run": [
+    "Coach points left or right.",
+    "Fielder opens the hip that way and runs back on an angle.",
+    "Coach tosses it over the shoulder to catch on the run."
+   ],
+   "points": [
+    "First step is back, not in.",
+    "Run on the balls of the feet so the eyes don't bounce."
+   ],
+   "game": "Catch three in a row and step back a spot.",
+   "byLevel": {
+    "rookies": "Head start only. Tennis balls, short tosses.",
+    "minors": "Real balls once they are catching the soft ones.",
+    "majors": "Longer tosses, and call \"ball!\" before the catch."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "f4_camp",
+   "title": "Get there and camp",
+   "skills": [
+    "f_fly_ball"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 12,
+   "group": "Outfield",
+   "coaches": 1,
+   "equipment": [
+    "Bucket of balls",
+    "Soft balls"
+   ],
+   "setup": "Outfielders in a line, coach throws or hits high flies.",
+   "run": [
+    "Run to where it is coming down.",
+    "Get there, stop the feet, glove up.",
+    "Catch it above the head on the throwing-hand side."
+   ],
+   "points": [
+    "Feet stopped before the ball comes down.",
+    "Two hands up, thumbs together."
+   ],
+   "game": "A point for being stopped and set before the catch, catch or not.",
+   "byLevel": {
+    "rookies": "Head start only. Tennis balls tossed high but short.",
+    "minors": "Coach throws them high. Move to fungo when they are ready.",
+    "majors": "Fungo deep and shallow, and throw to the cutoff after the catch."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "f4_two_call",
+   "title": "Two-ball communication",
+   "skills": [
+    "f_fly_ball",
+    "a_backup"
+   ],
+   "levels": [
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Outfield pairs",
+   "coaches": 1,
+   "equipment": [
+    "Bucket of balls"
+   ],
+   "setup": "Two fielders 30 feet apart. Coach hits or throws between them.",
+   "run": [
+    "Whoever has it calls \"Ball! Ball!\".",
+    "The other says \"Take it!\" and backs up behind.",
+    "Switch spots."
+   ],
+   "points": [
+    "Call it loud and early.",
+    "The one not catching still runs, to back up."
+   ],
+   "game": "Lose a point for any ball nobody called.",
+   "byLevel": {
+    "minors": "Throw them so both kids can get there.",
+    "majors": "Teach that the center fielder has priority."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "h1_tee_target",
+   "title": "Tee to target",
+   "skills": [
+    "h_contact"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 12,
+   "group": "Stations",
+   "coaches": 1,
+   "equipment": [
+    "Tees",
+    "Net or fence",
+    "Bucket of balls",
+    "Helmets"
+   ],
+   "setup": "Tees 10 feet from a net or fence with a target taped on it.",
+   "run": [
+    "Feet even, knuckles lined up, bat on the shoulder.",
+    "Eyes on the ball, swing level, hit the target.",
+    "Five swings, then switch."
+   ],
+   "points": [
+    "Keep the head still and watch the ball off the tee.",
+    "Finish the swing all the way around."
+   ],
+   "game": "A point for every swing that hits the target.",
+   "byLevel": {
+    "tball": "Start at the tee they use in games. Run to a cone after every hit.",
+    "rookies": "Move the tee to inside and outside spots.",
+    "minors": "Tee work is a warm-up, then go live.",
+    "majors": "Use the tee for a one-thing fix, then go live."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "h1_front_toss",
+   "title": "Front toss",
+   "skills": [
+    "h_contact"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 12,
+   "group": "Stations",
+   "coaches": 1,
+   "equipment": [
+    "Screen",
+    "Bucket of balls",
+    "Helmets"
+   ],
+   "setup": "Coach sits behind a screen 15 to 20 feet away and tosses underhand.",
+   "run": [
+    "Toss to the middle of the plate.",
+    "Five swings, then rotate.",
+    "Mix in a few that should be taken."
+   ],
+   "points": [
+    "See the ball, hit the ball.",
+    "Short, quick swing."
+   ],
+   "game": "Ball in play is a point.",
+   "byLevel": {
+    "tball": "Head start only. Toss from 10 feet, slow.",
+    "rookies": "This is the step to coach pitch. Toss from the screen, nice and easy.",
+    "minors": "Toss a bit firmer and move the location.",
+    "majors": "Firm tosses, and call the count before each one."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "h1_live_rounds",
+   "title": "Live rounds with a goal",
+   "skills": [
+    "h_contact",
+    "x_coachable"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Helmets",
+    "Bucket of balls"
+   ],
+   "setup": "One batter in, one on deck, everyone else in the field.",
+   "run": [
+    "Each batter gets 5 pitches, the way pitches come in games.",
+    "Give one coaching point after the round, not between every pitch."
+   ],
+   "points": [
+    "Contact in live at-bats is the goal, not distance.",
+    "Same swing from the tee to the field."
+   ],
+   "game": "Team point for every ball in play. Beat the last practice.",
+   "byLevel": {
+    "rookies": "Coach pitch the first half of the season, then kid pitch from the midpoint.",
+    "minors": "Kid pitchers throw, inside their pitch counts.",
+    "majors": "Kid pitchers, and start some at-bats with a count like 1-1."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "h2_yes_no",
+   "title": "Yes or no",
+   "skills": [
+    "h_strike_zone"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Stations",
+   "coaches": 1,
+   "equipment": [
+    "Screen",
+    "Bucket of balls",
+    "Helmets"
+   ],
+   "setup": "Front toss or coach pitch.",
+   "run": [
+    "Batter says \"yes\" or \"no\" out loud as each pitch comes in.",
+    "Swing only on \"yes\".",
+    "Coach mixes in balls that are clearly high, low or wide."
+   ],
+   "points": [
+    "Decide early.",
+    "A good take is as good as a good swing."
+   ],
+   "game": "A point for every right yes or no, swing or take.",
+   "byLevel": {
+    "rookies": "Use it in the kid-pitch half of the season. Keep the bad ones very clearly bad.",
+    "minors": "Mix in a few on the edges.",
+    "majors": "Call the count first. Ahead, swing only at your pitch."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "h2_hoop",
+   "title": "Hula hoop zone",
+   "skills": [
+    "h_strike_zone",
+    "p_strikes"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 12,
+   "group": "Pitchers and batters",
+   "coaches": 1,
+   "equipment": [
+    "Hula hoop or tape box",
+    "Bucket of balls",
+    "Helmets"
+   ],
+   "setup": "Hang a hoop or tape a box on the backstop the size of the zone.",
+   "run": [
+    "A pitcher throws at the hoop.",
+    "A batter stands in without swinging and calls ball or strike.",
+    "Switch after 10."
+   ],
+   "points": [
+    "Batters: track the ball all the way.",
+    "Pitchers: aim for the middle of the hoop."
+   ],
+   "game": "Pitcher and batter both score when the call is right.",
+   "byLevel": {
+    "rookies": "Use it once kid pitch starts at the midpoint.",
+    "minors": "Good every week for pitchers and hitters at once.",
+    "majors": "Tape a smaller box inside for the pitchers."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "h2_two_color",
+   "title": "Two-color balls",
+   "skills": [
+    "h_strike_zone"
+   ],
+   "levels": [
+    "rookies",
+    "minors"
+   ],
+   "minutes": 10,
+   "group": "Stations",
+   "coaches": 1,
+   "equipment": [
+    "Balls in two colors",
+    "Screen",
+    "Helmets"
+   ],
+   "setup": "Coach tosses from behind a screen, mixing two colors of balls.",
+   "run": [
+    "Before the round, say which color to swing at.",
+    "Batter only swings at that color."
+   ],
+   "points": [
+    "See it early so you can decide.",
+    "Hold the swing if it is the wrong color."
+   ],
+   "game": "A point for every right swing and right take.",
+   "byLevel": {
+    "rookies": "A good first step before the hoop.",
+    "minors": "Swap colors in the middle of a round."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "h3_start_02",
+   "title": "Start at 0-2",
+   "skills": [
+    "h_two_strike"
+   ],
+   "levels": [
+    "minors",
+    "majors"
+   ],
+   "minutes": 12,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Helmets",
+    "Bucket of balls"
+   ],
+   "setup": "Live pitching or coach pitch. Every at-bat starts 0-2.",
+   "run": [
+    "Batter has to put it in play or foul it off.",
+    "Strike out and the next batter is up."
+   ],
+   "points": [
+    "Choke up and widen out a little.",
+    "Protect the plate. Anything close, swing."
+   ],
+   "game": "A point for a ball in play or a foul. Two for a hit.",
+   "byLevel": {
+    "minors": "Coach pitches it firm so they get the right timing.",
+    "majors": "Kid pitchers, and runners on base so it counts."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "h3_spoil",
+   "title": "Spoil it",
+   "skills": [
+    "h_two_strike",
+    "h_contact"
+   ],
+   "levels": [
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Stations",
+   "coaches": 1,
+   "equipment": [
+    "Screen",
+    "Bucket of balls",
+    "Helmets"
+   ],
+   "setup": "Front toss from behind a screen, with tough ones mixed in.",
+   "run": [
+    "Batter chokes up and shortens the swing.",
+    "Coach tosses some on the edges.",
+    "Foul it off or put it in play."
+   ],
+   "points": [
+    "A foul is a win with two strikes.",
+    "Short swing, not a big one."
+   ],
+   "game": "Count fouls and balls in play as one. Ten and switch.",
+   "byLevel": {
+    "minors": "Easy edges at first.",
+    "majors": "Faster tosses and tougher spots."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "b1_through",
+   "title": "Through the bag",
+   "skills": [
+    "b_run_through"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 8,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Cones",
+    "Helmets"
+   ],
+   "setup": "Cone 10 to 15 feet past first base, runners at home in a line.",
+   "run": [
+    "Swing an empty bat (or hit off a tee), then run.",
+    "Run hard through first all the way to the cone.",
+    "Look right for a ball that got away."
+   ],
+   "points": [
+    "Hit the front of the bag, don't jump at it.",
+    "Run past the bag, don't stop on it."
+   ],
+   "game": "Coach times them. Beat your own time.",
+   "byLevel": {
+    "tball": "Coach stands at first. Run to the cone past the bag, then walk back.",
+    "rookies": "Look right at the cone: is the ball loose?",
+    "minors": "Run it out on every ground ball in practice, no matter what.",
+    "majors": "Add the turn on a ball to the outfield."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "b1_hit_run",
+   "title": "Hit and run it out",
+   "skills": [
+    "b_run_through",
+    "h_contact"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Tee or screen",
+    "Bases",
+    "Helmets"
+   ],
+   "setup": "Hitting station near home. Every swing ends with a run.",
+   "run": [
+    "Hit off the tee or front toss.",
+    "Drop the bat in the box, don't throw it.",
+    "Run hard through first."
+   ],
+   "points": [
+    "It is a habit: every hit, every time.",
+    "Drop the bat, eyes on first."
+   ],
+   "game": "Every runner who runs through the bag gets a point for the team.",
+   "byLevel": {
+    "tball": "One base at a time. Stop at first and wait for the next hit.",
+    "rookies": "Run through first. A coach yells \"two!\" when they can turn and go.",
+    "minors": "Add a fielder so there is a throw to beat.",
+    "majors": "Add live fielders and make it a race."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "b2_find_ball",
+   "title": "Find the ball",
+   "skills": [
+    "b_read_ball"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Bucket of balls",
+    "Helmets"
+   ],
+   "setup": "Runners on first. Coach at home with balls.",
+   "run": [
+    "Coach hits or throws a ball somewhere.",
+    "Runner points at the ball, then decides: go or stay.",
+    "Base coach only helps once the ball is behind the runner."
+   ],
+   "points": [
+    "Find the ball yourself when it is in front of you.",
+    "Use the base coach when it is behind you."
+   ],
+   "game": "Right choice is a point. Most points wins.",
+   "byLevel": {
+    "rookies": "Up to 2 bases on a hit. From week 5, they can keep going until the outfielder throws it in.",
+    "minors": "Add fly balls: go halfway, wait and read.",
+    "majors": "Add tags on fly balls and going first to third."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "u_turn_first",
+   "title": "Banana turn at first",
+   "skills": [
+    "b_read_ball",
+    "b_run_through"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 8,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Cones",
+    "Helmets"
+   ],
+   "setup": "Cone 10 feet before first and a step into foul ground, to make the curve.",
+   "run": [
+    "Runner curves out around the cone, hits the inside of first.",
+    "Turns toward second, finds the ball, then goes or comes back."
+   ],
+   "points": [
+    "Curve early, cut the corner on the bag.",
+    "Look for the ball after the turn."
+   ],
+   "game": "Make the turn without slowing down and get a point.",
+   "byLevel": {
+    "tball": "Head start only, for kids moving up. Walk it first.",
+    "rookies": "A new skill at this level. Walk it, jog it, then run it.",
+    "minors": "Every ball to the outfield gets a turn.",
+    "majors": "Read the outfielder: bobble means go."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "b2_coach_or_ball",
+   "title": "Ball in front, coach behind",
+   "skills": [
+    "b_read_ball",
+    "a_signs"
+   ],
+   "levels": [
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Bucket of balls",
+    "Helmets"
+   ],
+   "setup": "Runners at second. Coach at third waves or holds.",
+   "run": [
+    "Coach hits it to the left side or the right side.",
+    "Ball in front: runner reads it. Ball behind: runner looks to the third-base coach."
+   ],
+   "points": [
+    "Ball in front, it is your call.",
+    "Ball behind, the coach makes the call."
+   ],
+   "game": "Point for every runner who reads and listens right.",
+   "byLevel": {
+    "minors": "Keep it to ground balls first.",
+    "majors": "Add fly balls and the tag from second."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "b3_cross",
+   "title": "Go on the cross",
+   "skills": [
+    "b_secondary"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Helmets",
+    "Catcher's gear"
+   ],
+   "setup": "Runners on first, a pitcher and a catcher.",
+   "run": [
+    "Runner gets set with the left foot on the base, knees bent.",
+    "Shuffle two steps when the pitch reaches the plate.",
+    "Ball in the dirt: go. Caught: get back."
+   ],
+   "points": [
+    "Ready before the pitch, not after.",
+    "Weight on the balls of the feet."
+   ],
+   "game": "A point for every right go or back.",
+   "byLevel": {
+    "rookies": "Head start only. In Minors, runners can leave once the pitch crosses the plate.",
+    "minors": "Runners can't leave until the pitch crosses the plate. Practice the timing so nobody leaves early.",
+    "majors": "Leads are on: take a primary lead, then shuffle as the pitch is thrown."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "b3_dirt",
+   "title": "Dirt ball read",
+   "skills": [
+    "b_secondary",
+    "c_blocks"
+   ],
+   "levels": [
+    "minors",
+    "majors"
+   ],
+   "minutes": 12,
+   "group": "Battery and runners",
+   "coaches": 1,
+   "equipment": [
+    "Catcher's gear",
+    "Bases",
+    "Bucket of balls",
+    "Helmets"
+   ],
+   "setup": "Catcher in gear, runners on third and first. Coach throws balls in the dirt.",
+   "run": [
+    "Catcher blocks every ball.",
+    "Runners go if it gets away, stay if it stays in front."
+   ],
+   "points": [
+    "Catcher: keep it in front, then find it.",
+    "Runner: go the moment it gets past the catcher."
+   ],
+   "game": "Catcher and runners keep score against each other.",
+   "byLevel": {
+    "minors": "Soft balls in the dirt to start.",
+    "majors": "Real balls and full secondary leads."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "p1_target",
+   "title": "Target catch",
+   "skills": [
+    "p_strikes"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Pitchers and catchers",
+   "coaches": 1,
+   "equipment": [
+    "Catcher's gear",
+    "Balls"
+   ],
+   "setup": "Flat ground first, then the mound at the game distance.",
+   "run": [
+    "Catcher sets a target.",
+    "Pitcher throws 10 and counts the strikes.",
+    "Every throw counts toward the day's pitch count."
+   ],
+   "points": [
+    "Eyes on the glove the whole time.",
+    "Finish toward the target with the chest."
+   ],
+   "game": "Beat your strike count from last time.",
+   "byLevel": {
+    "rookies": "From the midpoint of the season, at 42 feet. Keep it short: one inning in games is 25 to 30 pitches.",
+    "minors": "From 46 feet. Count every throw. Follow the pitch count rules.",
+    "majors": "From 50 feet. Move the target in and out."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "p1_balance",
+   "title": "Balance point holds",
+   "skills": [
+    "p_strikes"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 8,
+   "group": "Pitchers",
+   "coaches": 1,
+   "equipment": [
+    "Balls"
+   ],
+   "setup": "No mound needed.",
+   "run": [
+    "Lift the front knee and hold for 2 seconds.",
+    "Then stride toward the target and throw to a partner.",
+    "Ten throws, easy effort."
+   ],
+   "points": [
+    "Stand tall at the top.",
+    "Stride straight at the target."
+   ],
+   "game": "Hold it without wobbling and get a point.",
+   "byLevel": {
+    "rookies": "Ten easy throws. This is about balance, not speed.",
+    "minors": "Ten throws, then five more from the mound.",
+    "majors": "Add the stretch, for when runners are on."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "p1_21",
+   "title": "Strike 21",
+   "skills": [
+    "p_strikes"
+   ],
+   "levels": [
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Pitchers and catchers",
+   "coaches": 1,
+   "equipment": [
+    "Catcher's gear",
+    "Balls"
+   ],
+   "setup": "Pitcher against the zone.",
+   "run": [
+    "Strike is 1 point, a ball is minus 1.",
+    "First to 21 wins, or stop at the pitch limit for the day."
+   ],
+   "points": [
+    "Every pitch is a real pitch, with a plan.",
+    "Make the zone the target, not the catcher's face."
+   ],
+   "game": "Play against a teammate or against your best score.",
+   "byLevel": {
+    "minors": "Stop at 25 pitches.",
+    "majors": "Call a spot before each pitch."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "u_kid_pitch",
+   "title": "First mound day",
+   "skills": [
+    "p_strikes"
+   ],
+   "levels": [
+    "rookies"
+   ],
+   "minutes": 10,
+   "group": "Pitchers and catchers",
+   "coaches": 1,
+   "equipment": [
+    "Catcher's gear",
+    "Balls"
+   ],
+   "setup": "For the midpoint of the Rookies season, when kid pitch starts.",
+   "run": [
+    "Measure 42 feet.",
+    "Every kid who wants to try gets 10 throws.",
+    "Show how to step off the rubber and reset."
+   ],
+   "points": [
+    "Easy throws, aim for the catcher.",
+    "One inning is 25 to 30 pitches. Keep practice throws short."
+   ],
+   "game": "Everyone who throws 3 strikes gets a cheer from the team.",
+   "byLevel": {
+    "rookies": "Kid pitch is required from the midpoint of the season, to get ready for Minors."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "c1_drop",
+   "title": "Drop and smother",
+   "skills": [
+    "c_blocks"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Catchers",
+   "coaches": 1,
+   "equipment": [
+    "Catcher's gear",
+    "Soft balls"
+   ],
+   "setup": "Catcher in full gear in the crouch.",
+   "run": [
+    "Coach says \"block\".",
+    "Catcher drops to both knees, glove between the legs, chin down.",
+    "Then the coach tosses soft balls into the dirt."
+   ],
+   "points": [
+    "Chin down so the mask covers the throat.",
+    "Glove in the gap between the knees.",
+    "Round the shoulders so the ball drops in front."
+   ],
+   "game": "Five blocks in a row that stay in front.",
+   "byLevel": {
+    "rookies": "Head start only. Gear on, no balls, just the drop.",
+    "minors": "Soft balls first, then real ones.",
+    "majors": "Throw them to both sides so they have to move to block."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "c1_block_find",
+   "title": "Block and find it",
+   "skills": [
+    "c_blocks",
+    "b_secondary"
+   ],
+   "levels": [
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Catchers and runners",
+   "coaches": 1,
+   "equipment": [
+    "Catcher's gear",
+    "Balls",
+    "Bases",
+    "Helmets"
+   ],
+   "setup": "Catcher in gear, a runner on third.",
+   "run": [
+    "Coach throws one in the dirt.",
+    "Catcher blocks, pops up, finds the ball.",
+    "Runner goes if it gets away."
+   ],
+   "points": [
+    "Block first, then find it.",
+    "Look at the runner after you have the ball."
+   ],
+   "game": "Keep the runner at third and score a point.",
+   "byLevel": {
+    "minors": "A couple of runners only.",
+    "majors": "Make the throw to the pitcher covering home."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "u_catcher",
+   "title": "Catcher first day: gear and stance",
+   "skills": [
+    "c_blocks"
+   ],
+   "levels": [
+    "rookies",
+    "minors"
+   ],
+   "minutes": 10,
+   "group": "Catchers",
+   "coaches": 1,
+   "equipment": [
+    "Catcher's gear"
+   ],
+   "setup": "For any kid who wants to try catching.",
+   "run": [
+    "Put the gear on right, and check the fit.",
+    "Show the stance: feet wide, weight on the toes.",
+    "Catch soft tosses with the throwing hand behind the back."
+   ],
+   "points": [
+    "Throwing hand behind the back or behind the glove.",
+    "Gear has to fit snug to be safe."
+   ],
+   "game": "Everyone who tries it gets a cheer.",
+   "byLevel": {
+    "rookies": "Head start only. Catchers come in Minors.",
+    "minors": "Catchers are in full gear at this level."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "a1_look",
+   "title": "Look, touch, nod",
+   "skills": [
+    "a_signs"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Helmets"
+   ],
+   "setup": "During batting practice, a coach stands at third base.",
+   "run": [
+    "Before stepping in, the batter looks at the coach.",
+    "Coach gives a sign: take, swing or bunt.",
+    "Batter nods, then does it."
+   ],
+   "points": [
+    "Look before every pitch, not only the first.",
+    "Keep the signs simple."
+   ],
+   "game": "A point for every look. Lose one for a missed sign.",
+   "byLevel": {
+    "tball": "Head start only. Before each swing, look at the coach and get a thumbs up.",
+    "rookies": "Two signs only: swing and bunt.",
+    "minors": "Three signs: swing, bunt, take.",
+    "majors": "Add a steal sign for runners, and a wipe-off."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "a1_simon",
+   "title": "Coach says",
+   "skills": [
+    "a_signs",
+    "x_coachable"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors"
+   ],
+   "minutes": 6,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [],
+   "setup": "Everyone on the foul line facing the coach.",
+   "run": [
+    "Coach touches the cap, the belt or the arm.",
+    "Each one means a move: jog, freeze, jump.",
+    "Only do it when the coach says \"coach says\" first."
+   ],
+   "points": [
+    "Watch the coach, not the kid next to you."
+   ],
+   "game": "Last one standing wins.",
+   "byLevel": {
+    "tball": "Head start only. Pure fun with one sign.",
+    "rookies": "Make the signs the real ones you use in games.",
+    "minors": "Go faster, and use a wipe-off sign."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "a2_where",
+   "title": "Where do I go?",
+   "skills": [
+    "a_backup",
+    "a_count"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 12,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Bases"
+   ],
+   "setup": "Everyone at their spots on the field, no ball yet.",
+   "run": [
+    "Coach calls where the ball is hit: \"ground ball to left.\"",
+    "Every player jogs to where they go: field it, cover a base or back it up.",
+    "Freeze, check, then reset."
+   ],
+   "points": [
+    "Everyone has a job on every play.",
+    "Back up behind the base, in line with the throw."
+   ],
+   "game": "Team point when all nine are in the right spot.",
+   "byLevel": {
+    "rookies": "Two or three plays only, and no runners.",
+    "minors": "Add a runner on first.",
+    "majors": "Add cuts and relays. The Where Do I Go trainer in the Coaches app has these plays drawn out."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "a2_overthrow",
+   "title": "Overthrow alert",
+   "skills": [
+    "a_backup"
+   ],
+   "levels": [
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Infield and outfield",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Bucket of balls"
+   ],
+   "setup": "Players at their spots. Coach throws to bases, some on purpose past the base.",
+   "run": [
+    "The backup has to be there before the throw.",
+    "Field the overthrow and throw it in."
+   ],
+   "points": [
+    "Run to back up the moment the ball is in play.",
+    "Stay deep enough that the ball can't get by you too."
+   ],
+   "game": "A point every time the backup stops the ball.",
+   "byLevel": {
+    "minors": "Start with first base backups from the right fielder and catcher.",
+    "majors": "Every base, every time."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "a3_tell_me",
+   "title": "Tell me the situation",
+   "skills": [
+    "a_count"
+   ],
+   "levels": [
+    "minors",
+    "majors"
+   ],
+   "minutes": 6,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [],
+   "setup": "Use it during any scrimmage or game-like drill.",
+   "run": [
+    "Between pitches, the coach points at a player.",
+    "They say the count, the outs and where the play is."
+   ],
+   "points": [
+    "Know it before the pitch.",
+    "Outs, count, where is the play."
+   ],
+   "game": "Team point for every right answer.",
+   "byLevel": {
+    "minors": "Outs and where the play is.",
+    "majors": "Add the count and what to do if the ball is hit to you."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "a3_cards",
+   "title": "Situation cards",
+   "skills": [
+    "a_count",
+    "f_throw_target"
+   ],
+   "levels": [
+    "minors",
+    "majors"
+   ],
+   "minutes": 12,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Index cards",
+    "Bases",
+    "Helmets"
+   ],
+   "setup": "Write situations on cards: runner on second, one out.",
+   "run": [
+    "Draw a card and set the runners.",
+    "Coach hits it, the team plays it out.",
+    "Talk about it for 30 seconds, then the next card."
+   ],
+   "points": [
+    "Think about it before the pitch.",
+    "Talk to each other."
+   ],
+   "game": "Defense scores for the right play, offense for a run.",
+   "byLevel": {
+    "minors": "Easy cards: one runner.",
+    "majors": "Tougher cards: first and third, two outs."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "x1_first_five",
+   "title": "First five game",
+   "skills": [
+    "x_attendance",
+    "x_teammate"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 6,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Balls",
+    "Cones"
+   ],
+   "setup": "A fun game that starts the minute kids get there.",
+   "run": [
+    "Pick one the kids love: pickle, around the horn race, or hot potato.",
+    "Start it the minute the first kids arrive."
+   ],
+   "points": [
+    "Kids want to come early when the start is fun."
+   ],
+   "game": "Winner picks the game for next time.",
+   "byLevel": {
+    "tball": "Hot potato or a bucket race.",
+    "rookies": "Pickle between two bases with soft balls.",
+    "minors": "Around the horn race.",
+    "majors": "Players run it themselves."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "x1_preview",
+   "title": "Next time preview",
+   "skills": [
+    "x_attendance"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 2,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [],
+   "setup": "The last minute of the huddle.",
+   "run": [
+    "Tell them one fun thing coming next practice.",
+    "Remind them to tell the coach if they can't make it.",
+    "Families can mark Going or Not going on the practice in Team Schedule."
+   ],
+   "points": [
+    "Make next time something to look forward to."
+   ],
+   "game": "None needed.",
+   "byLevel": {
+    "tball": "Tell the families too.",
+    "rookies": "Tell the families too.",
+    "minors": "Players should tell the coach themselves.",
+    "majors": "Players tell the coach themselves."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "x2_one_point",
+   "title": "One point, next rep",
+   "skills": [
+    "x_coachable"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 8,
+   "group": "Inside any drill",
+   "coaches": 1,
+   "equipment": [],
+   "setup": "Use it inside any drill.",
+   "run": [
+    "Give one short coaching point, in 5 words or fewer.",
+    "Player says it back.",
+    "Next rep, they try it. Praise the try."
+   ],
+   "points": [
+    "One point at a time.",
+    "Praise the try, not the result."
+   ],
+   "game": "High five for every try, even when it doesn't work yet.",
+   "byLevel": {
+    "tball": "Show it, don't tell it.",
+    "rookies": "Show it, then say it in 3 words.",
+    "minors": "They say it back before trying.",
+    "majors": "They pick the cue themselves."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "x2_teach_back",
+   "title": "Teach it back",
+   "skills": [
+    "x_coachable",
+    "x_teammate"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 8,
+   "group": "Pairs",
+   "coaches": 1,
+   "equipment": [
+    "Balls"
+   ],
+   "setup": "After a drill, pair up.",
+   "run": [
+    "One player teaches the partner the point from today.",
+    "Then they switch."
+   ],
+   "points": [
+    "If you can teach it, you know it."
+   ],
+   "game": "Coach picks the best teacher of the day.",
+   "byLevel": {
+    "rookies": "Coach helps the pairs.",
+    "minors": "Pairs on their own.",
+    "majors": "Older players teach a younger station."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "x3_rail",
+   "title": "Rail captain",
+   "skills": [
+    "x_teammate"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 2,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [],
+   "setup": "Use it in scrimmages and games.",
+   "run": [
+    "Pick a different rail captain each time.",
+    "They start the cheers and are first out of the dugout."
+   ],
+   "points": [
+    "Everyone gets a turn."
+   ],
+   "game": "The team picks the best captain of the week.",
+   "byLevel": {
+    "tball": "Captain leads the line out to the field.",
+    "rookies": "Captain starts the cheers.",
+    "minors": "Captain picks up the gear too.",
+    "majors": "Captain runs the warm-up."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "x3_pick_me_up",
+   "title": "Pick-me-up",
+   "skills": [
+    "x_teammate"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 2,
+   "group": "Inside any drill",
+   "coaches": 1,
+   "equipment": [],
+   "setup": "Use it inside any drill.",
+   "run": [
+    "When a ball gets missed, the nearest teammate says \"next one!\"."
+   ],
+   "points": [
+    "Say it every time, to everyone."
+   ],
+   "game": "Team point every time someone does it without being told.",
+   "byLevel": {
+    "tball": "Coach models it first.",
+    "rookies": "Coach models it, then lets them do it.",
+    "minors": "Players do it on their own.",
+    "majors": "Players do it on their own."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "u_one_base",
+   "title": "One base at a time",
+   "skills": [
+    "b_run_through",
+    "b_read_ball"
+   ],
+   "levels": [
+    "tball"
+   ],
+   "minutes": 8,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Helmets"
+   ],
+   "setup": "Coaches on every base.",
+   "run": [
+    "Runner hits off the tee and runs to first.",
+    "Stop on the base and listen to the coach.",
+    "Next hit, go one more base."
+   ],
+   "points": [
+    "Run to the base, stop on it, listen.",
+    "Which way? Point first, then run."
+   ],
+   "game": "Every runner who stops on the base gets a high five.",
+   "byLevel": {
+    "tball": "In T-Ball runners go one base at a time."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "u_slide",
+   "title": "Bent-leg slide",
+   "skills": [
+    "b_secondary",
+    "b_read_ball"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "A wet tarp or grass",
+    "Bases",
+    "Helmets"
+   ],
+   "setup": "Use wet grass or a tarp, with shoes off for the first try.",
+   "run": [
+    "Sit on the grass: one leg bent under the other, like a 4.",
+    "Then jog in and sit into it.",
+    "Then run in and slide."
+   ],
+   "points": [
+    "Start the slide a body length before the base.",
+    "Hands up, chin up.",
+    "Slide or avoid on a close play."
+   ],
+   "game": "Best slide of the day gets a cheer.",
+   "byLevel": {
+    "rookies": "Head start only. Slide or avoid comes in Minors.",
+    "minors": "Slide or avoid is the rule on a close play at second, third or home.",
+    "majors": "Headfirst slides are allowed, but teach feet first first."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "u_leads",
+   "title": "Primary lead and back",
+   "skills": [
+    "b_secondary"
+   ],
+   "levels": [
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Helmets"
+   ],
+   "setup": "Runners on first, a pitcher on the mound.",
+   "run": [
+    "Take two and a half steps off.",
+    "Pitcher looks over or throws over.",
+    "Get back with a dive or a step to the back of the bag."
+   ],
+   "points": [
+    "Know how far to go before you step off.",
+    "Eyes on the pitcher."
+   ],
+   "game": "Pitcher scores for every pick-off, runners for every safe.",
+   "byLevel": {
+    "minors": "Head start only. Leads come in Majors.",
+    "majors": "Leads are allowed in Majors."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "u_dropped_third",
+   "title": "Dropped third strike",
+   "skills": [
+    "b_run_through",
+    "a_count"
+   ],
+   "levels": [
+    "minors",
+    "majors"
+   ],
+   "minutes": 8,
+   "group": "Battery and batters",
+   "coaches": 1,
+   "equipment": [
+    "Catcher's gear",
+    "Bases",
+    "Helmets"
+   ],
+   "setup": "Batter in, catcher in gear.",
+   "run": [
+    "Coach rolls a ball past the catcher on strike three.",
+    "Batter runs hard to first.",
+    "Catcher tags or throws to first."
+   ],
+   "points": [
+    "Batter: if it gets away and first is open, run.",
+    "Catcher: tag or throw, don't stand there."
+   ],
+   "game": "Batter scores if safe, catcher if out.",
+   "byLevel": {
+    "minors": "Head start only. The dropped third strike is in Majors.",
+    "majors": "In Majors, run on a dropped third strike when first is open, or with two outs."
+   },
+   "links": [],
+   "tags": []
+  },
+  {
+   "id": "k_pvc_steps",
+   "title": "PVC step-overs into the field",
+   "skills": [
+    "f_clean_field",
+    "f_slow_roller"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "4 or 5 short PVC pipes or sticks",
+    "Tennis balls"
+   ],
+   "setup": "Lay short PVC pipes on the grass about two steps apart, like a ladder. Coach at the end with tennis balls.",
+   "run": [
+    "Step over each pipe with high knees, right foot then left.",
+    "After the last pipe, drop into a wide fielding stance.",
+    "Coach rolls a tennis ball, field it with two hands."
+   ],
+   "points": [
+    "Little quick steps, not big jumps.",
+    "Land wide and low, glove out front."
+   ],
+   "game": "Clean feet over every pipe and a clean field is a point.",
+   "byLevel": {
+    "tball": "Pipes far apart, walk it first.",
+    "rookies": "Jog it, then field.",
+    "minors": "Fast feet, then a slow roller to charge.",
+    "majors": "Side shuffle over the pipes too, then field to the backhand."
+   },
+   "links": [],
+   "tags": [
+    "clinic"
+   ]
+  },
+  {
+   "id": "k_tennis_knees",
+   "title": "Tennis ball soft hands",
+   "skills": [
+    "f_clean_field"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 8,
+   "group": "Pairs",
+   "coaches": 1,
+   "equipment": [
+    "Tennis balls"
+   ],
+   "setup": "Partners on their knees 8 to 10 feet apart, no gloves.",
+   "run": [
+    "Roll a tennis ball. Catch it with two bare hands, fingers down.",
+    "Give with the hands, like catching an egg.",
+    "Then bounce it so they catch short hops."
+   ],
+   "points": [
+    "Soft hands that give, not hard ones that stab.",
+    "Fingers point down on a ground ball."
+   ],
+   "game": "Catches in a row. Drop it and start over.",
+   "byLevel": {
+    "tball": "Rolls only.",
+    "rookies": "Rolls, then easy bounces.",
+    "minors": "Short hops, from the knees and then from the feet.",
+    "majors": "Off a wall, faster."
+   },
+   "links": [],
+   "tags": [
+    "clinic"
+   ]
+  },
+  {
+   "id": "k_wall_tennis",
+   "title": "Wall ball",
+   "skills": [
+    "f_clean_field",
+    "f_fly_ball"
+   ],
+   "levels": [
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Lines or alone",
+   "coaches": 1,
+   "equipment": [
+    "Tennis balls",
+    "A wall or a pitch-back net"
+   ],
+   "setup": "Each player stands 10 to 15 feet from a wall or net with a tennis ball.",
+   "run": [
+    "Throw it at the wall low, field the bounce.",
+    "Then throw it high, catch it like a fly ball.",
+    "Count 20 clean ones."
+   ],
+   "points": [
+    "Feet moving to the ball.",
+    "Two hands on every catch."
+   ],
+   "game": "Most clean catches in a minute.",
+   "byLevel": {
+    "rookies": "Use a glove with the tennis ball, short distance.",
+    "minors": "Mix low and high without saying which.",
+    "majors": "One-minute rounds, backhands included."
+   },
+   "links": [],
+   "tags": [
+    "clinic",
+    "at home"
+   ]
+  },
+  {
+   "id": "k_tennis_flies",
+   "title": "Tennis ball fly balls",
+   "skills": [
+    "f_fly_ball"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors"
+   ],
+   "minutes": 10,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Tennis balls",
+    "Tennis racket (optional)"
+   ],
+   "setup": "Coach 20 feet away tosses tennis balls up, or hits them with a racket.",
+   "run": [
+    "Call \"mine!\", run under it, catch it with two hands above the head.",
+    "Start short, then go higher."
+   ],
+   "points": [
+    "Get under it first, then put the glove up.",
+    "Tennis balls take the fear out of it."
+   ],
+   "game": "Three in a row and back up a step.",
+   "byLevel": {
+    "tball": "Head start only. Short, soft tosses, no glove needed.",
+    "rookies": "With the glove. Higher as they get it.",
+    "minors": "Use the racket for real height."
+   },
+   "links": [],
+   "tags": [
+    "clinic"
+   ]
+  },
+  {
+   "id": "home_tee",
+   "title": "Wiffle balls at home",
+   "skills": [
+    "h_contact"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "At home",
+   "coaches": 1,
+   "equipment": [
+    "Wiffle balls or sock balls",
+    "A tee or a bucket to set the ball on"
+   ],
+   "setup": "In the yard or garage, with a grown-up.",
+   "run": [
+    "Set the ball on a tee or a bucket.",
+    "20 swings, then pick them up.",
+    "Then a grown-up tosses 20 from the side."
+   ],
+   "points": [
+    "Same swing every time: eyes on the ball, finish the swing."
+   ],
+   "game": "Count how many go past a line, and beat it next time.",
+   "byLevel": {
+    "tball": "10 minutes, a few times a week.",
+    "rookies": "Add front toss from a grown-up.",
+    "minors": "Pick an inside or outside spot on the tee.",
+    "majors": "Front toss with tougher spots."
+   },
+   "links": [],
+   "tags": [
+    "at home"
+   ]
+  },
+  {
+   "id": "home_self_toss",
+   "title": "Toss to yourself",
+   "skills": [
+    "f_fly_ball"
+   ],
+   "levels": [
+    "tball",
+    "rookies",
+    "minors",
+    "majors"
+   ],
+   "minutes": 5,
+   "group": "At home",
+   "coaches": 1,
+   "equipment": [
+    "A ball",
+    "Glove"
+   ],
+   "setup": "Anywhere with a little room.",
+   "run": [
+    "Toss the ball up and catch it with two hands.",
+    "Then higher. Then turn around once before the catch."
+   ],
+   "points": [
+    "Eyes on the ball the whole way up and down."
+   ],
+   "game": "Catches in a row.",
+   "byLevel": {
+    "tball": "Use a soft ball.",
+    "rookies": "With the glove.",
+    "minors": "Higher, and call \"mine!\".",
+    "majors": "Toss it over your own head and turn to catch it."
+   },
+   "links": [],
+   "tags": [
+    "at home"
+   ]
+  },
+  {
+   "id": "r_hit_bucket",
+   "title": "Hit the bucket",
+   "skills": [
+    "f_throw_target"
+   ],
+   "levels": [
+    "tball"
+   ],
+   "minutes": 8,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "A bucket",
+    "Soft balls"
+   ],
+   "setup": "Players in a big circle around a bucket.",
+   "run": [
+    "Take turns throwing a ball at the bucket.",
+    "Hitting the bucket is a point, landing it inside is three."
+   ],
+   "points": [
+    "Point the glove at the bucket, step and throw."
+   ],
+   "game": "Team tries to beat its score.",
+   "byLevel": {
+    "tball": "From the league's T-Ball resource hub. Move the circle in or out to fit the kids."
+   },
+   "links": [
+    {
+     "label": "Little League drill page",
+     "url": "https://www.littleleague.org/university/articles/tee-ball-drills-hit-the-bucket/"
+    },
+    {
+     "label": "LYBS T-Ball resource hub",
+     "url": "https://www.lunenburgybs.com/coaching-resources/t-ball-coaches-resource-hub/165055"
+    }
+   ],
+   "tags": [
+    "league hub"
+   ]
+  },
+  {
+   "id": "r_team_throw",
+   "title": "Team throwing through the hoop",
+   "skills": [
+    "f_throw_target"
+   ],
+   "levels": [
+    "tball"
+   ],
+   "minutes": 8,
+   "group": "Teams",
+   "coaches": 1,
+   "equipment": [
+    "Hula hoops",
+    "Soft balls"
+   ],
+   "setup": "Split into teams, each in a line facing a hoop.",
+   "run": [
+    "On \"go\", the first player throws through or into the hoop.",
+    "Every success is an out for the team. First to three outs wins."
+   ],
+   "points": [
+    "Step toward the hoop when you throw."
+   ],
+   "game": "First team to three outs wins.",
+   "byLevel": {
+    "tball": "From the league's T-Ball resource hub."
+   },
+   "links": [
+    {
+     "label": "Little League drill page",
+     "url": "https://www.littleleague.org/university/articles/tee-ball-drills-team-throwing/"
+    },
+    {
+     "label": "LYBS T-Ball resource hub",
+     "url": "https://www.lunenburgybs.com/coaching-resources/t-ball-coaches-resource-hub/165055"
+    }
+   ],
+   "tags": [
+    "league hub"
+   ]
+  },
+  {
+   "id": "r_off_def",
+   "title": "Offense and defense",
+   "skills": [
+    "h_contact",
+    "f_clean_field"
+   ],
+   "levels": [
+    "tball"
+   ],
+   "minutes": 12,
+   "group": "Two teams",
+   "coaches": 1,
+   "equipment": [
+    "Tees",
+    "Soft balls",
+    "Cones",
+    "A bucket"
+   ],
+   "setup": "One team hits off tees, the other fields behind a cone line.",
+   "run": [
+    "Hitters hit every ball into the field.",
+    "Fielders get the balls and run them to the bucket.",
+    "Switch when the balls run out."
+   ],
+   "points": [
+    "Hitters: watch the ball off the tee.",
+    "Fielders: two hands, then run it in."
+   ],
+   "game": "Count balls in the bucket. Beat the other team.",
+   "byLevel": {
+    "tball": "From the league's T-Ball resource hub."
+   },
+   "links": [
+    {
+     "label": "Little League drill page",
+     "url": "https://www.littleleague.org/university/articles/tee-ball-drills-offense-and-defense-progression-3/"
+    },
+    {
+     "label": "LYBS T-Ball resource hub",
+     "url": "https://www.lunenburgybs.com/coaching-resources/t-ball-coaches-resource-hub/165055"
+    }
+   ],
+   "tags": [
+    "league hub"
+   ]
+  },
+  {
+   "id": "r_lcr",
+   "title": "Left, center, right",
+   "skills": [
+    "f_fly_ball",
+    "a_backup"
+   ],
+   "levels": [
+    "tball",
+    "rookies"
+   ],
+   "minutes": 6,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Cones"
+   ],
+   "setup": "Cones in left, center and right field. Players start in left.",
+   "run": [
+    "Coach calls a position.",
+    "Players sprint to that cone, even if they are already running to another one."
+   ],
+   "points": [
+    "Listen and change direction fast.",
+    "Learn where each spot is."
+   ],
+   "game": "Last one to the cone does 5 jumping jacks with the coach.",
+   "byLevel": {
+    "tball": "From the league's T-Ball resource hub. Great for learning the field.",
+    "rookies": "Add first, second and third base too."
+   },
+   "links": [
+    {
+     "label": "Little League drill page",
+     "url": "https://www.littleleague.org/university/articles/tee-ball-drills-left-field-center-field-right-field/"
+    },
+    {
+     "label": "LYBS T-Ball resource hub",
+     "url": "https://www.lunenburgybs.com/coaching-resources/t-ball-coaches-resource-hub/165055"
+    }
+   ],
+   "tags": [
+    "league hub"
+   ]
+  }
+ ],
+ "season": {
+  "tball": [
+   {
+    "title": "Practice 1: glove and tee",
+    "focus": [
+     "f_clean_field",
+     "h_contact",
+     "b_run_through"
+    ]
+   },
+   {
+    "title": "Practice 2: run it out",
+    "focus": [
+     "b_run_through",
+     "f_clean_field",
+     "h_contact"
+    ]
+   },
+   {
+    "title": "Practice 3: listen and try",
+    "focus": [
+     "x_coachable",
+     "h_contact",
+     "f_clean_field"
+    ]
+   },
+   {
+    "title": "Practice 4: team day",
+    "focus": [
+     "f_clean_field",
+     "b_run_through",
+     "x_teammate"
+    ]
+   },
+   {
+    "title": "Practice 5: contact",
+    "focus": [
+     "h_contact",
+     "f_clean_field",
+     "b_run_through"
+    ]
+   },
+   {
+    "title": "Practice 6: one base at a time",
+    "focus": [
+     "b_run_through",
+     "h_contact",
+     "x_coachable"
+    ]
+   },
+   {
+    "title": "Practice 7: head start",
+    "focus": [
+     "f_clean_field",
+     "h_contact",
+     "f_slow_roller"
+    ],
+    "headStart": true
+   },
+   {
+    "title": "Practice 8: head start",
+    "focus": [
+     "h_contact",
+     "b_run_through",
+     "b_read_ball"
+    ],
+    "headStart": true
+   }
+  ],
+  "rookies": [
+   {
+    "title": "Practice 1: fundamentals",
+    "focus": [
+     "f_clean_field",
+     "h_contact",
+     "b_run_through"
+    ]
+   },
+   {
+    "title": "Practice 2: charge it",
+    "focus": [
+     "f_slow_roller",
+     "h_contact",
+     "a_signs"
+    ]
+   },
+   {
+    "title": "Practice 3: right base",
+    "focus": [
+     "f_throw_target",
+     "h_contact",
+     "b_read_ball"
+    ]
+   },
+   {
+    "title": "Practice 4: find the ball",
+    "focus": [
+     "b_read_ball",
+     "f_clean_field",
+     "h_strike_zone"
+    ]
+   },
+   {
+    "title": "Practice 5: kid pitch starts",
+    "focus": [
+     "p_strikes",
+     "h_strike_zone",
+     "f_throw_target"
+    ]
+   },
+   {
+    "title": "Practice 6: signs and turns",
+    "focus": [
+     "a_signs",
+     "f_slow_roller",
+     "b_read_ball"
+    ]
+   },
+   {
+    "title": "Practice 7: head start",
+    "focus": [
+     "f_clean_field",
+     "h_strike_zone",
+     "b_secondary"
+    ],
+    "headStart": true
+   },
+   {
+    "title": "Practice 8: head start",
+    "focus": [
+     "f_throw_target",
+     "h_contact",
+     "c_blocks"
+    ],
+    "headStart": true
+   }
+  ],
+  "minors": [
+   {
+    "title": "Practice 1: fundamentals",
+    "focus": [
+     "f_clean_field",
+     "h_contact",
+     "b_run_through",
+     "p_strikes"
+    ]
+   },
+   {
+    "title": "Practice 2: fly balls",
+    "focus": [
+     "f_fly_ball",
+     "h_strike_zone",
+     "b_read_ball",
+     "c_blocks"
+    ]
+   },
+   {
+    "title": "Practice 3: right base",
+    "focus": [
+     "f_throw_target",
+     "h_two_strike",
+     "b_secondary",
+     "a_signs"
+    ]
+   },
+   {
+    "title": "Practice 4: backups",
+    "focus": [
+     "a_backup",
+     "f_slow_roller",
+     "h_contact",
+     "p_strikes"
+    ]
+   },
+   {
+    "title": "Practice 5: know the situation",
+    "focus": [
+     "a_count",
+     "f_fly_ball",
+     "h_two_strike",
+     "c_blocks"
+    ]
+   },
+   {
+    "title": "Practice 6: go on the cross",
+    "focus": [
+     "b_secondary",
+     "f_throw_target",
+     "h_strike_zone",
+     "p_strikes"
+    ]
+   },
+   {
+    "title": "Practice 7: head start",
+    "focus": [
+     "a_count",
+     "f_clean_field",
+     "h_two_strike",
+     "b_secondary"
+    ],
+    "headStart": true
+   },
+   {
+    "title": "Practice 8: head start",
+    "focus": [
+     "a_backup",
+     "f_fly_ball",
+     "h_contact",
+     "b_run_through"
+    ],
+    "headStart": true
+   }
+  ],
+  "majors": [
+   {
+    "title": "Practice 1: fundamentals",
+    "focus": [
+     "f_clean_field",
+     "h_contact",
+     "b_run_through",
+     "p_strikes"
+    ]
+   },
+   {
+    "title": "Practice 2: fly balls and leads",
+    "focus": [
+     "f_fly_ball",
+     "h_strike_zone",
+     "b_secondary",
+     "c_blocks"
+    ]
+   },
+   {
+    "title": "Practice 3: right base",
+    "focus": [
+     "f_throw_target",
+     "h_two_strike",
+     "b_read_ball",
+     "a_signs"
+    ]
+   },
+   {
+    "title": "Practice 4: backups",
+    "focus": [
+     "a_backup",
+     "f_slow_roller",
+     "h_contact",
+     "p_strikes"
+    ]
+   },
+   {
+    "title": "Practice 5: know the situation",
+    "focus": [
+     "a_count",
+     "f_fly_ball",
+     "h_two_strike",
+     "c_blocks"
+    ]
+   },
+   {
+    "title": "Practice 6: run the bases",
+    "focus": [
+     "b_secondary",
+     "f_throw_target",
+     "h_strike_zone",
+     "a_backup"
+    ]
+   },
+   {
+    "title": "Practice 7: game ready",
+    "focus": [
+     "a_count",
+     "f_clean_field",
+     "h_two_strike",
+     "p_strikes"
+    ]
+   },
+   {
+    "title": "Practice 8: game ready",
+    "focus": [
+     "a_backup",
+     "f_slow_roller",
+     "h_contact",
+     "b_read_ball"
+    ]
+   }
+  ]
+ },
+ "message": "Try your best every time, and keep getting better. We want every player giving their best effort, and we want every player growing a little every week, so they are ready for the next level when they get there.",
+ "guide": [
+  {
+   "id": "g_shape",
+   "title": "The shape of a good practice",
+   "icon": "🧭",
+   "points": [
+    "Start with a game the minute kids arrive, so early kids have fun and nobody stands around.",
+    "Warm up and play catch every single practice. It is the most important 15 minutes.",
+    "Pick 2 or 3 skills for the day, not 8. Do each one in a short drill, then move on.",
+    "Finish with something game-like: a scrimmage or a competition.",
+    "End with a short huddle: one thing we did well, one thing for next time."
+   ]
+  },
+  {
+   "id": "g_long",
+   "title": "How long is too long",
+   "icon": "⏱️",
+   "points": [
+    "T-Ball: 45 to 60 minutes total, drills of 8 to 10 minutes.",
+    "Rookies: 60 to 75 minutes, drills of 10 to 12 minutes.",
+    "Minors and Majors: 75 to 90 minutes, drills of 12 to 15 minutes.",
+    "If kids start drifting, the drill is too long. Switch it, even if the clock says otherwise.",
+    "Put a water break in every 20 to 30 minutes, more on hot days."
+   ]
+  },
+  {
+   "id": "g_talk",
+   "title": "Talk less, rep more",
+   "icon": "🗣️",
+   "points": [
+    "Explain a drill in under a minute. Show it, then let them try it.",
+    "Give one coaching point at a time, in a few words. \"Glove down early.\"",
+    "Save the long talk for never. Kids learn by doing.",
+    "Talk to a player during the drill, not the whole team in a circle."
+   ]
+  },
+  {
+   "id": "g_lines",
+   "title": "No long lines",
+   "icon": "🚫",
+   "points": [
+    "No more than 3 or 4 kids in any line. If there are more, make another line.",
+    "Use more balls. A bucket for each coach keeps everyone moving.",
+    "With 3 or more coaches, run stations and rotate every 10 to 15 minutes.",
+    "Ask a parent to help run a station. A simple drill with a helper beats a long line with a coach."
+   ]
+  },
+  {
+   "id": "g_engage",
+   "title": "Keep kids engaged",
+   "icon": "🎉",
+   "points": [
+    "Make drills a game: keep score, race the clock, beat last practice.",
+    "Learn every name in the first practice and use them.",
+    "Praise effort out loud. Fix things quietly, one on one.",
+    "Let kids try every position. Young players are still finding what they love.",
+    "Celebrate the try, not only the result. A good try that misses still deserves a \"nice!\"."
+   ]
+  },
+  {
+   "id": "g_develop",
+   "title": "Effort and development",
+   "icon": "📈",
+   "points": [
+    "Effort matters, and so does getting better. Expect both.",
+    "Know what the next level asks for. The Level tab lists it, straight from the league's standard.",
+    "Late in the season, give kids who are moving up a head start on next level skills.",
+    "Push every player a little past comfortable, every practice."
+   ]
+  },
+  {
+   "id": "g_safety",
+   "title": "Safety basics",
+   "icon": "⛑️",
+   "points": [
+    "Helmets on for anyone batting, running bases or coaching bases as a player.",
+    "Space hitting stations so no one can walk into a swing.",
+    "Use soft balls or tennis balls for young players and new drills.",
+    "Count every pitch a pitcher throws, practice included, and follow the pitch count rules.",
+    "Water for everyone, and stop for lightning."
+   ]
+  },
+  {
+   "id": "g_first",
+   "title": "First practice checklist",
+   "icon": "✅",
+   "points": [
+    "Bring: bases, a bucket of balls, cones, tees, helmets, first aid kit, water.",
+    "Meet the families for 5 minutes: when practice is, how to reach you, what to bring.",
+    "Ask families to mark Going or Not going on each practice in Team Schedule.",
+    "Run one of the season plans so you are not building from scratch."
+   ]
+  }
+ ],
+ "quiz": {
+  "tball": [
+   {
+    "q": "You hit the ball. Which base do you run to?",
+    "c": [
+     "First base",
+     "Third base",
+     "Back to the dugout"
+    ],
+    "a": 0
+   },
+   {
+    "q": "When you run to first, what do you do at the bag?",
+    "c": [
+     "Stop before it",
+     "Run hard right through it",
+     "Jump on it"
+    ],
+    "a": 1
+   },
+   {
+    "q": "In T-Ball, how many bases do you run at a time?",
+    "c": [
+     "One base at a time",
+     "All of them",
+     "None"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Where does your glove go for a ground ball?",
+    "c": [
+     "Down on the ground, out in front",
+     "Up by your face",
+     "Behind your back"
+    ],
+    "a": 0
+   },
+   {
+    "q": "When you throw, what do you point at your target?",
+    "c": [
+     "Your glove",
+     "Your foot",
+     "Your hat"
+    ],
+    "a": 0
+   },
+   {
+    "q": "What do you wear when you bat?",
+    "c": [
+     "A helmet",
+     "Sunglasses",
+     "Nothing special"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A teammate misses a ball. What do you say?",
+    "c": [
+     "\"Next one!\"",
+     "Nothing",
+     "\"Oh no!\""
+    ],
+    "a": 0
+   }
+  ],
+  "rookies": [
+   {
+    "q": "Can you steal a base in Rookies?",
+    "c": [
+     "Yes, any time",
+     "No, not in Rookies",
+     "Only second base"
+    ],
+    "a": 1
+   },
+   {
+    "q": "On a hit, how many bases can a runner take?",
+    "c": [
+     "Only one",
+     "Up to two",
+     "As many as they want"
+    ],
+    "a": 1
+   },
+   {
+    "q": "Who pitches in the first half of the Rookies season?",
+    "c": [
+     "A coach",
+     "The other team's players",
+     "Nobody, it is a tee"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Who pitches from the middle of the season on?",
+    "c": [
+     "Kids",
+     "Coaches only",
+     "Parents"
+    ],
+    "a": 0
+   },
+   {
+    "q": "You hit it to the outfield. What do you do at first?",
+    "c": [
+     "Stop on the bag",
+     "Make a turn and look for the ball",
+     "Run back home"
+    ],
+    "a": 1
+   },
+   {
+    "q": "The pitch is way over your head. Swing or take?",
+    "c": [
+     "Swing hard",
+     "Take it, it is a ball",
+     "Close your eyes"
+    ],
+    "a": 1
+   },
+   {
+    "q": "Before you step in to hit, who do you look at?",
+    "c": [
+     "The third-base coach",
+     "The crowd",
+     "The pitcher's shoes"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Is bunting allowed in Rookies?",
+    "c": [
+     "Yes",
+     "No"
+    ],
+    "a": 0
+   }
+  ],
+  "minors": [
+   {
+    "q": "When can a runner leave the base?",
+    "c": [
+     "Any time",
+     "When the pitch crosses the plate",
+     "Only on a hit"
+    ],
+    "a": 1
+   },
+   {
+    "q": "Which base can you NOT steal?",
+    "c": [
+     "First base",
+     "Second base",
+     "Third base"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Close play at second, third or home. What do you have to do?",
+    "c": [
+     "Slide or avoid the tag",
+     "Run into the fielder",
+     "Stop and walk back"
+    ],
+    "a": 0
+   },
+   {
+    "q": "You have two strikes. What changes?",
+    "c": [
+     "Swing bigger",
+     "Choke up and swing at anything close",
+     "Never swing"
+    ],
+    "a": 1
+   },
+   {
+    "q": "Runner on first only. Besides first, which base has a force out?",
+    "c": [
+     "Second",
+     "Third",
+     "Home"
+    ],
+    "a": 0
+   },
+   {
+    "q": "A ground ball is hit to first base. Where does the right fielder go?",
+    "c": [
+     "Stay still",
+     "Back up first base",
+     "Run to the dugout"
+    ],
+    "a": 1
+   },
+   {
+    "q": "You are on first and the pitch gets past the catcher. What do you do?",
+    "c": [
+     "Go to second",
+     "Stay put no matter what",
+     "Run back to home"
+    ],
+    "a": 0
+   },
+   {
+    "q": "How far is the pitcher from home plate in Minors baseball?",
+    "c": [
+     "42 feet",
+     "46 feet",
+     "60 feet"
+    ],
+    "a": 1
+   }
+  ],
+  "majors": [
+   {
+    "q": "Can you take a lead off the base in Majors?",
+    "c": [
+     "Yes",
+     "No"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Strike three is dropped and first base is empty. What does the batter do?",
+    "c": [
+     "Walk to the dugout",
+     "Run to first",
+     "Ask the umpire"
+    ],
+    "a": 1
+   },
+   {
+    "q": "Strike three is dropped, a runner is on first and there is one out. Can the batter run?",
+    "c": [
+     "Yes",
+     "No, the batter is out"
+    ],
+    "a": 1
+   },
+   {
+    "q": "Runners on first and second, one out, an easy pop-up in the infield. What is it?",
+    "c": [
+     "Infield fly, the batter is out",
+     "A free base",
+     "A do-over"
+    ],
+    "a": 0
+   },
+   {
+    "q": "How long are the base paths in Majors?",
+    "c": [
+     "60 feet",
+     "70 feet",
+     "90 feet"
+    ],
+    "a": 1
+   },
+   {
+    "q": "Fly ball to the outfield, one out, you are on third. What do you do?",
+    "c": [
+     "Tag up and go after the catch",
+     "Run as soon as it is hit",
+     "Stay no matter what"
+    ],
+    "a": 0
+   },
+   {
+    "q": "You are ahead 3-0. The pitch is at your ankles. Swing?",
+    "c": [
+     "Yes, swing at everything",
+     "No, wait for your pitch"
+    ],
+    "a": 1
+   },
+   {
+    "q": "Who has priority on a fly ball between the center fielder and the left fielder?",
+    "c": [
+     "The center fielder",
+     "The left fielder",
+     "Whoever is shorter"
+    ],
+    "a": 0
+   }
+  ]
+ },
+ "booklet": {
+  "tball": {
+   "welcome": "T-Ball is where it starts: catching, throwing, hitting and running, and having fun with a team.",
+   "offSeason": [
+    "home_self_toss",
+    "home_tee",
+    "k_tennis_knees",
+    "ev_catch"
+   ],
+   "inSeason": "Pick two of the home drills and do 10 minutes, a few times a week."
+  },
+  "rookies": {
+   "welcome": "Rookies starts with coaches pitching and moves to kids pitching halfway through, so players are ready for Minors.",
+   "offSeason": [
+    "k_wall_tennis",
+    "home_tee",
+    "ev_catch",
+    "k_pvc_steps"
+   ],
+   "inSeason": "Play catch with a grown-up a few times a week, and keep up the wall ball."
+  },
+  "minors": {
+   "welcome": "Minors is live pitching, stealing and sliding. Players learn where the play is before the ball comes.",
+   "offSeason": [
+    "k_wall_tennis",
+    "home_tee",
+    "ev_catch",
+    "p1_balance"
+   ],
+   "inSeason": "Ten minutes of catch every day you don't have a game or practice. Pitchers: count every throw."
+  },
+  "majors": {
+   "welcome": "Majors is the full game: leads, the dropped third strike and playing without the coach telling you where to go.",
+   "offSeason": [
+    "k_wall_tennis",
+    "home_tee",
+    "ev_catch",
+    "p1_balance"
+   ],
+   "inSeason": "Long toss and wall ball between games. Pitchers: follow your rest days."
+  }
+ }
+}
