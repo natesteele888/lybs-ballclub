@@ -28,3 +28,4 @@ data/dashboard-contacts-import.json
 # js/board-invite.js here so the deployed function uses the app's own team
 # list and matching (functions/dashboard-sync.js). A copy, never the source.
 functions/shared/
+__pycache__/
