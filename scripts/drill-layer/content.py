@@ -910,11 +910,27 @@ def load_crews():
     return drills, quiz, booklet
 
 
+LABEL_FIXES = json.loads((pathlib.Path(__file__).resolve().parent / 'label_fixes.json').read_text())
+ROLE_PROBLEMS = {}
+
+
 def build():
+    from roles import legend
     apply_sources(DRILLS)
     crew_drills, crew_quiz, crew_booklet = load_crews()
     have = {d['id'] for d in DRILLS}
     DRILLS.extend(d for d in crew_drills if d['id'] not in have)
+    # Diagram labels that match each drill's own words (Dec 23 pass), then a
+    # legend on every diagram, built from those words.
+    for d in DRILLS:
+        f = LABEL_FIXES.get(d['id'])
+        if f:
+            for k in ('title', 'setup', 'run', 'diagram'):
+                if f.get(k):
+                    d[k] = f[k]
+        p = legend(d)
+        if p:
+            ROLE_PROBLEMS[d['id']] = p
     for lvl, by in crew_quiz.items():
         mine = QUIZ.get(lvl, [])
         keep = [q for q in mine if (q.get('sport') or 'both') not in by and not ((q.get('sport') or 'both') == 'both' and len(by) == 2)]
@@ -986,6 +1002,7 @@ if __name__ == '__main__':
     from collections import Counter
     print('drills by sport:', Counter(d['sport'] for d in data['drills']), 'crew drills:', Counter(d.get('crew') for d in data['drills'] if d.get('crew')))
     print('skipped:', len(SKIPPED), SKIPPED[:8])
+    print('label problems left:', len(ROLE_PROBLEMS), list(ROLE_PROBLEMS.items())[:8])
     for lv in data['levels']:
         for sp in ('baseball', 'softball'):
             ds = [d for d in data['drills'] if lv['id'] in d['levels'] and d['sport'] in (sp, 'both')]

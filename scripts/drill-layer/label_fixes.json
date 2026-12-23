@@ -1,0 +1,11668 @@
+{
+ "ev_scrimmage": {
+  "id": "ev_scrimmage",
+  "title": "Coach Pitch 4x4x4 scrimmage",
+  "setup": "Split into three groups of four: one group bats and the other two are fielders, one group in the infield and one in the outfield; a coach pitches.",
+  "run": [
+   "Batting group hits until 3 outs or 5 runs.",
+   "Freeze a play to teach, reset the runners, and replay it.",
+   "Rotate: batters to outfield, outfield to infield, infield to bat.",
+   "Each group bats two or three times."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 66,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 88,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 72,
+     "y": 66,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 50,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 60,
+     "y": 50,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 28,
+     "y": 62,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 25,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 25,
+     "label": "F"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      68
+     ],
+     "to": [
+      50,
+      85
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      52,
+      88
+     ],
+     "to": [
+      70,
+      68
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      72,
+      64
+     ],
+     "to": [
+      52,
+      46
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "B",
+     "Batter"
+    ],
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "F",
+     "Fielder"
+    ]
+   ]
+  }
+ },
+ "f1_alligator": {
+  "id": "f1_alligator",
+  "title": "Alligator hands",
+  "setup": "Partners 10 to 15 feet apart; one partner rolls, the other is the fielder.",
+  "run": [
+   "Start on the knees with the glove open, fingers down, out in front.",
+   "Partner rolls it in; glove is the bottom jaw, throwing hand the top jaw: chomp.",
+   "Bring the ball into the belly button.",
+   "Move up to a wide-base stance on the feet and repeat."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 30,
+     "label": "Pa"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 75,
+     "label": "F"
+    },
+    {
+     "t": "ball",
+     "x": 50,
+     "y": 52,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      33
+     ],
+     "to": [
+      50,
+      71
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Pa",
+     "Partner"
+    ],
+    [
+     "F",
+     "Fielder"
+    ]
+   ]
+  }
+ },
+ "f1_ready_field": {
+  "id": "f1_ready_field",
+  "title": "Five steps of fielding",
+  "setup": "Fielders in a line at short, a coach about 30 feet in front with balls, a first baseman (or a coach) at first.",
+  "run": [
+   "Creeper steps: two small steps in (throwing foot, then glove foot) as the coach rolls or hits.",
+   "Ready: knees bent, low like sitting just above a chair, glove out front.",
+   "Field it out front with alligator hands and funnel it to the belly.",
+   "Step toward first and throw, then go to the back of the line."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 38,
+     "y": 50,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 34,
+     "y": 46,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 42,
+     "label": "F"
+    },
+    {
+     "t": "coach",
+     "x": 48,
+     "y": 62,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 72,
+     "y": 66,
+     "label": "1B"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      47,
+      61
+     ],
+     "to": [
+      39,
+      52
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      40,
+      50
+     ],
+     "to": [
+      70,
+      65
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "F",
+     "Fielder"
+    ],
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ]
+   ]
+  }
+ },
+ "f1_gate": {
+  "id": "f1_gate",
+  "title": "Side-to-side pick-ups",
+  "setup": "Two players about 15 feet apart, a roller and a fielder; the fielder takes off the glove.",
+  "run": [
+   "Roller sends a ball a few steps to the fielder's left.",
+   "Fielder shuffles to get in front, picks it up with two hands and rolls it back.",
+   "Next ball goes to the right; 10 balls, then switch jobs.",
+   "Do two rounds."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 25,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 70,
+     "label": "F"
+    },
+    {
+     "t": "cone",
+     "x": 35,
+     "y": 70,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 65,
+     "y": 70,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      28
+     ],
+     "to": [
+      36,
+      68
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      70
+     ],
+     "to": [
+      37,
+      70
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Roller"
+    ],
+    [
+     "F",
+     "Fielder"
+    ]
+   ]
+  }
+ },
+ "f3_call_it": {
+  "id": "f3_call_it",
+  "title": "Call it before it comes",
+  "setup": "Fielders at their positions; a coach or extra player stands on first as the runner; a coach at home.",
+  "run": [
+   "Coach calls the situation: \"Runner on first, one out.\"",
+   "Every fielder says out loud where the throw goes.",
+   "Coach hits or rolls it and they make the play."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 88,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 72,
+     "y": 64,
+     "label": "1B"
+    },
+    {
+     "t": "player",
+     "x": 60,
+     "y": 48,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 38,
+     "y": 50,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 28,
+     "y": 64,
+     "label": "3B"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 68,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      86
+     ],
+     "to": [
+      39,
+      52
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      38,
+      50
+     ],
+     "to": [
+      49,
+      45
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ],
+    [
+     "SS",
+     "Shortstop"
+    ],
+    [
+     "3B",
+     "Third baseman"
+    ],
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "f3_color_bases": {
+  "id": "f3_color_bases",
+  "title": "Offense and Defense: Progression 1 & 2",
+  "setup": "Players spread across the field; a bucket on first, second and third, and one player as the target at a base (start with first).",
+  "run": [
+   "Coach at home rolls a ball to a fielder.",
+   "Fielder throws or runs it to the target player (Progression 2: throws only).",
+   "Target player puts it in the bucket for an out.",
+   "Switch the target player and base each round."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 88,
+     "label": "Co"
+    },
+    {
+     "t": "bucket",
+     "x": 74,
+     "y": 66,
+     "label": ""
+    },
+    {
+     "t": "bucket",
+     "x": 50,
+     "y": 42,
+     "label": ""
+    },
+    {
+     "t": "bucket",
+     "x": 26,
+     "y": 66,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 64,
+     "label": "Ta"
+    },
+    {
+     "t": "player",
+     "x": 38,
+     "y": 52,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 62,
+     "y": 52,
+     "label": "F"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      86
+     ],
+     "to": [
+      39,
+      54
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      38,
+      52
+     ],
+     "to": [
+      69,
+      63
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "Ta",
+     "Target player"
+    ],
+    [
+     "F",
+     "Fielder"
+    ]
+   ]
+  }
+ },
+ "f4_two_call": {
+  "id": "f4_two_call",
+  "title": "Fly ball communication",
+  "setup": "Two fielders about 30 feet apart; coach throws or hits pop flies between them.",
+  "run": [
+   "Whoever can get to it calls \"Mine! Mine!\" loud and early.",
+   "The other peels off and backs up behind the catch.",
+   "Switch spots; as they improve, add who has priority (for example center field over right field, left field over short)."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 85,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 35,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 35,
+     "label": "F"
+    },
+    {
+     "t": "ball",
+     "x": 50,
+     "y": 30,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      83
+     ],
+     "to": [
+      50,
+      32
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      32,
+      35
+     ],
+     "to": [
+      48,
+      31
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      68,
+      35
+     ],
+     "to": [
+      56,
+      22
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "F",
+     "Fielder"
+    ]
+   ]
+  }
+ },
+ "h1_live_rounds": {
+  "id": "h1_live_rounds",
+  "title": "Live batting practice with a plan",
+  "setup": "Coach throws from 15 to 30 feet in front of the rubber behind an L-screen; one batter in, one on deck, the rest are fielders (put a runner on second for a moving-a-runner round).",
+  "run": [
+   "Give the round one plan: timing, two strikes, or moving a runner.",
+   "Each batter gets five swings; count the hard line drives.",
+   "Give one coaching point after the round, not between pitches."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 88,
+     "label": "Home"
+    },
+    {
+     "t": "player",
+     "x": 45,
+     "y": 88,
+     "label": "B"
+    },
+    {
+     "t": "net",
+     "x": 50,
+     "y": 73,
+     "label": "L-screen"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 76,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 72,
+     "y": 62,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 38,
+     "y": 52,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 22,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 53,
+     "y": 44,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      75
+     ],
+     "to": [
+      50,
+      86
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      86
+     ],
+     "to": [
+      38,
+      53
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      53,
+      44
+     ],
+     "to": [
+      30,
+      64
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "B",
+     "Batter"
+    ],
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "F",
+     "Fielder"
+    ],
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "h2_yes_no": {
+  "id": "h2_yes_no",
+  "title": "Pitch recognition (call the fingers)",
+  "setup": "Hitter in the box with a helmet; coach stands on the mound.",
+  "run": [
+   "Coach goes through a pitching motion holding up one to five fingers at release.",
+   "Hitter calls out the number as soon as they see it.",
+   "Five calls, then switch hitters."
+  ],
+  "diagram": {
+   "field": "plate",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 88,
+     "label": "Home"
+    },
+    {
+     "t": "player",
+     "x": 44,
+     "y": 86,
+     "label": "H"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 55,
+     "label": "Co"
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 58,
+     "label": "Mound"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      56
+     ],
+     "to": [
+      45,
+      84
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "H",
+     "Hitter"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "h3_start_02": {
+  "id": "h3_start_02",
+  "title": "Two-strike at-bats (start at 1-2)",
+  "setup": "Live pitching or coach pitch, with a catcher and fielders; every at-bat starts with a 1-2 count.",
+  "run": [
+   "Batter makes two-strike adjustments: choke up and shorten the swing.",
+   "Pitcher mixes pitches and tries for the strikeout.",
+   "Play the at-bat out: in play, walk or strikeout, then the next batter."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 88,
+     "label": "Home"
+    },
+    {
+     "t": "player",
+     "x": 45,
+     "y": 88,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 93,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 38,
+     "y": 52,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 62,
+     "y": 52,
+     "label": "F"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      67
+     ],
+     "to": [
+      50,
+      86
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      86
+     ],
+     "to": [
+      62,
+      53
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "B",
+     "Batter"
+    ],
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "F",
+     "Fielder"
+    ]
+   ]
+  }
+ },
+ "b1_hit_run": {
+  "id": "b1_hit_run",
+  "title": "Swing, drop the bat, run",
+  "setup": "A tee (or front toss) at home; every swing ends with a run to first.",
+  "run": [
+   "Batter hits the ball off the tee (or takes a dry swing).",
+   "Drop the bat; don't throw it.",
+   "Run hard through first and look right."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 88,
+     "label": "Home"
+    },
+    {
+     "t": "base",
+     "x": 72,
+     "y": 66,
+     "label": "1st"
+    },
+    {
+     "t": "tee",
+     "x": 50,
+     "y": 86,
+     "label": "Tee"
+    },
+    {
+     "t": "player",
+     "x": 45,
+     "y": 88,
+     "label": "B"
+    },
+    {
+     "t": "cone",
+     "x": 81,
+     "y": 57,
+     "label": "Cone"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      86
+     ],
+     "to": [
+      38,
+      50
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      81,
+      57
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "B",
+     "Batter"
+    ]
+   ]
+  }
+ },
+ "u_kid_pitch": {
+  "id": "u_kid_pitch",
+  "title": "First mound day",
+  "setup": "Measure the league's kid-pitch distance (42 feet in Rookies baseball, 46 in Minors), with a catcher or coach at the plate.",
+  "run": [
+   "Every kid who wants to try takes a turn as pitcher: about 10 easy throws.",
+   "One cue only: look at the glove and throw it to the catcher.",
+   "Fastballs only, and count each pitcher's throws."
+  ],
+  "diagram": {
+   "field": "plate",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 85,
+     "label": "Home"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 25,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 91,
+     "label": "C"
+    },
+    {
+     "t": "coach",
+     "x": 64,
+     "y": 30,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 20,
+     "label": "P"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      28
+     ],
+     "to": [
+      50,
+      82
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "u_catcher": {
+  "id": "u_catcher",
+  "title": "Catcher first day: stance and soft tosses",
+  "setup": "Any kid who wants to catch, in full gear (coach checks the fit), with a coach 10-15 feet in front.",
+  "run": [
+   "Show the receiving stance: feet a bit wider than the shoulders, weight forward on the feet, glove out as a target.",
+   "With nobody on base, the bare hand goes behind the back.",
+   "Coach makes soft tosses (incrediball or soft ball); catcher catches quietly and holds the catch.",
+   "Show the stance for when someone is on base: wider, and the bare hand tucked behind the glove."
+  ],
+  "diagram": {
+   "field": "plate",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 78,
+     "label": "Home"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 86,
+     "label": "C"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 55,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      57
+     ],
+     "to": [
+      50,
+      82
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "a1_simon": {
+  "id": "a1_simon",
+  "title": "Statues",
+  "setup": "Whole team inside the infield, one coach in the middle.",
+  "run": [
+   "Players jog anywhere in the infield.",
+   "Coach calls 'freeze like ___' (swinging a bat, throwing a pitch, a statue) and everyone freezes in that pose.",
+   "Coach says 'go' and they move again.",
+   "Round two: the coach tags players, who freeze in the pose the coach calls."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 60,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 38,
+     "y": 56,
+     "label": "Pl"
+    },
+    {
+     "t": "player",
+     "x": 62,
+     "y": 56,
+     "label": "Pl"
+    },
+    {
+     "t": "player",
+     "x": 42,
+     "y": 74,
+     "label": "Pl"
+    },
+    {
+     "t": "player",
+     "x": 60,
+     "y": 74,
+     "label": "Pl"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 48,
+     "label": "Pl"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      38,
+      56
+     ],
+     "to": [
+      32,
+      64
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      62,
+      56
+     ],
+     "to": [
+      68,
+      64
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "Pl",
+     "Player"
+    ]
+   ]
+  }
+ },
+ "a2_overthrow": {
+  "id": "a2_overthrow",
+  "title": "Ball, Base, Back-up (3 players, 1 base)",
+  "setup": "Second baseman, first baseman, pitcher and right fielder at their spots; a bucket 10-15 feet up the line from first, standing in for the one running to first; coach at home.",
+  "run": [
+   "Coach rolls a ground ball to the second baseman, who fields it and throws to first.",
+   "First baseman covers the bag; the pitcher sprints toward first, then breaks into foul ground in line with the throw; right fielder backs up from behind.",
+   "Now and then the coach has the throw go past the bag on purpose; the backup fields it and throws it back in."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 62,
+     "y": 52,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 72,
+     "y": 66,
+     "label": "1B"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 78,
+     "y": 30,
+     "label": "RF"
+    },
+    {
+     "t": "bucket",
+     "x": 66,
+     "y": 74,
+     "label": "Runner"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 90,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      60,
+      54
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      62,
+      52
+     ],
+     "to": [
+      72,
+      65
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      66
+     ],
+     "to": [
+      78,
+      76
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      78,
+      30
+     ],
+     "to": [
+      80,
+      56
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "2B",
+     "Second baseman"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ],
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "RF",
+     "Right fielder"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "a3_cards": {
+  "id": "a3_cards",
+  "title": "Lead runner game (situational defense)",
+  "setup": "Full defense, pitcher included, a runner set on base for the situation (start with a runner on first), coach at home with a fungo; situations can be written on cards to pick from.",
+  "run": [
+   "Set the runner and say the outs; every fielder says where the play is.",
+   "Coach hits a ground ball; the defense goes for the lead runner (force at second), turning two if they can.",
+   "Defense scores 1 for the force, 2 for a double play; then the next situation.",
+   "Keep any talk to about 30 seconds between reps."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 72,
+     "y": 62,
+     "label": "R"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 90,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 38,
+     "y": 52,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 60,
+     "y": 50,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 74,
+     "y": 68,
+     "label": "1B"
+    },
+    {
+     "t": "player",
+     "x": 28,
+     "y": 64,
+     "label": "3B"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      38,
+      54
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      38,
+      52
+     ],
+     "to": [
+      50,
+      45
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      72,
+      62
+     ],
+     "to": [
+      52,
+      45
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "SS",
+     "Shortstop"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ],
+    [
+     "3B",
+     "Third baseman"
+    ],
+    [
+     "P",
+     "Pitcher"
+    ]
+   ]
+  }
+ },
+ "u_one_base": {
+  "id": "u_one_base",
+  "title": "Run the bases",
+  "setup": "Four bases, with a coach leading and a coach holding a ball near the bases.",
+  "run": [
+   "Round 1: runners follow the coach around the bases, calling out each base as they touch it.",
+   "Round 2: run to first and stop on the base.",
+   "Go one more base only when the coach says go.",
+   "A coach with a ball tags anyone who steps off early."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 46,
+     "y": 90,
+     "label": "R"
+    },
+    {
+     "t": "coach",
+     "x": 76,
+     "y": 62,
+     "label": "Co"
+    },
+    {
+     "t": "coach",
+     "x": 53,
+     "y": 40,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 72,
+     "y": 64,
+     "label": "R"
+    },
+    {
+     "t": "ball",
+     "x": 56,
+     "y": 40,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      72,
+      66
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      72,
+      66
+     ],
+     "to": [
+      50,
+      44
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "u_slide": {
+  "id": "u_slide",
+  "title": "Figure-4 slide on a wet tarp",
+  "setup": "Lay a plastic tarp on grass, soak it and keep a hose running on it, with a coach or parent at the tarp; no head-first slides.",
+  "run": [
+   "Sit on the tarp in the figure 4: one leg straight, the other bent under it, hands up.",
+   "Ready to run: the runner jogs toward the tarp with the plan to slide.",
+   "Prepare to slide: lead with the feet, hands up, eyes forward.",
+   "Figure 4: drop into the slide and finish on the base."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 15,
+     "y": 50,
+     "label": "R"
+    },
+    {
+     "t": "cone",
+     "x": 30,
+     "y": 50,
+     "label": "start slide"
+    },
+    {
+     "t": "base",
+     "x": 82,
+     "y": 50,
+     "label": "base"
+    },
+    {
+     "t": "coach",
+     "x": 70,
+     "y": 35,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      17,
+      50
+     ],
+     "to": [
+      80,
+      50
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "u_dropped_third": {
+  "id": "u_dropped_third",
+  "title": "Uncaught third strike: run it out",
+  "setup": "Batter at the plate, catcher in gear, a first baseman, and a coach behind the plate with balls; Majors only.",
+  "run": [
+   "Coach calls strike three and rolls or drops a ball past the catcher.",
+   "Batter drops the bat and sprints to first; never walks toward the dugout.",
+   "Catcher chases the ball and tags the batter or throws to first.",
+   "Rule check: with first base occupied and fewer than two outs, the batter is out and does not run."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 46,
+     "y": 88,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 93,
+     "label": "C"
+    },
+    {
+     "t": "coach",
+     "x": 40,
+     "y": 96,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 72,
+     "y": 64,
+     "label": "1B"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      40,
+      96
+     ],
+     "to": [
+      58,
+      97
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      72,
+      66
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      56,
+      96
+     ],
+     "to": [
+      72,
+      66
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "B",
+     "Batter"
+    ],
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ]
+   ]
+  }
+ },
+ "home_tee": {
+  "id": "home_tee",
+  "title": "Tee swing path: set, hold, hit",
+  "setup": "In the yard, the batter and a grown-up: a batting tee set just below the belt, helmet on, wiffle or soft balls.",
+  "run": [
+   "Set up so the barrel reaches the ball with arms long and the ball a little ahead.",
+   "Swing and freeze just before contact; grown-up checks level bat, hips open, eyes on the ball.",
+   "Pause one second, then finish the swing and hit it; do 10.",
+   "Next: put a second, taller tee behind the first and don't touch it."
+  ],
+  "diagram": {
+   "field": "plate",
+   "items": [
+    {
+     "t": "tee",
+     "x": 50,
+     "y": 60,
+     "label": "tee"
+    },
+    {
+     "t": "tee",
+     "x": 58,
+     "y": 62,
+     "label": "back tee"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 64,
+     "label": "B"
+    },
+    {
+     "t": "coach",
+     "x": 70,
+     "y": 75,
+     "label": "G"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      60
+     ],
+     "to": [
+      50,
+      15
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "B",
+     "Batter"
+    ],
+    [
+     "G",
+     "Grown-up"
+    ]
+   ]
+  }
+ },
+ "home_self_toss": {
+  "id": "home_self_toss",
+  "title": "My own fly ball",
+  "setup": "Anywhere with room: one fielder, a glove and a soft ball.",
+  "run": [
+   "Say 'ready, go!' and toss the ball up over your head.",
+   "Move your feet to get under it; don't just reach.",
+   "Catch it above and in front of you with two hands, not at your belly.",
+   "Toss higher as you get it."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 65,
+     "label": "F"
+    },
+    {
+     "t": "ball",
+     "x": 52,
+     "y": 25,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      62
+     ],
+     "to": [
+      52,
+      27
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      65
+     ],
+     "to": [
+      52,
+      50
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "F",
+     "Fielder"
+    ]
+   ]
+  }
+ },
+ "r_team_throw": {
+  "id": "r_team_throw",
+  "title": "Team throwing",
+  "setup": "Split into teams, each in a line behind a cone facing a hula hoop held up with clips or string.",
+  "run": [
+   "On 'go', the first thrower on each team throws through or into the hoop.",
+   "Every throw that goes through is an out for the team.",
+   "Thrower goes to the back of the line; next player throws."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "hoop",
+     "x": 30,
+     "y": 22,
+     "label": "hoop"
+    },
+    {
+     "t": "hoop",
+     "x": 70,
+     "y": 22,
+     "label": "hoop"
+    },
+    {
+     "t": "cone",
+     "x": 30,
+     "y": 60,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 70,
+     "y": 60,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 66,
+     "label": "T"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 76,
+     "label": "T"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 66,
+     "label": "T"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 76,
+     "label": "T"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      30,
+      64
+     ],
+     "to": [
+      30,
+      25
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      70,
+      64
+     ],
+     "to": [
+      70,
+      25
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "T",
+     "Thrower"
+    ]
+   ]
+  }
+ },
+ "tbb_backyard": {
+  "id": "tbb_backyard",
+  "title": "Clean up the backyard",
+  "setup": "Big square of cones split in half. Scatter plastic and tennis balls everywhere. One team per half.",
+  "run": [
+   "On \"go\", each thrower picks up one ball at a time and throws it to the other side.",
+   "Stop after 1 or 2 minutes and count the balls in each backyard.",
+   "Fewest balls wins. Play again, then everyone helps clean up."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "cone",
+     "x": 50,
+     "y": 15,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 50,
+     "y": 85,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 40,
+     "label": "T"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 65,
+     "label": "T"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 40,
+     "label": "T"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 65,
+     "label": "T"
+    },
+    {
+     "t": "ball",
+     "x": 35,
+     "y": 55,
+     "label": ""
+    },
+    {
+     "t": "ball",
+     "x": 65,
+     "y": 30,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      30,
+      42
+     ],
+     "to": [
+      70,
+      55
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      70,
+      42
+     ],
+     "to": [
+      30,
+      30
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "T",
+     "Thrower"
+    ]
+   ]
+  }
+ },
+ "tbb_field_positions": {
+  "id": "tbb_field_positions",
+  "title": "Fielding in positions",
+  "setup": "Cones on the infield positions with a fielder at each. One coach at home rolling, one coach on the mound catching.",
+  "run": [
+   "Coach at home rolls a tennis ball to one fielder.",
+   "Fielder fields it and throws to the coach on the mound.",
+   "Rotate positions every few rolls.",
+   "Add a runner: they run to first on each roll. Beat the throw and you are safe."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 72,
+     "y": 66,
+     "label": "1st"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 86,
+     "label": "Co"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 66,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 60,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 60,
+     "y": 52,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 52,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 62,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 45,
+     "y": 91,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      84
+     ],
+     "to": [
+      40,
+      54
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      40,
+      52
+     ],
+     "to": [
+      50,
+      64
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      47,
+      90
+     ],
+     "to": [
+      71,
+      68
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "F",
+     "Fielder"
+    ],
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "tbb_hoop_throw": {
+  "id": "tbb_hoop_throw",
+  "title": "Team throwing through the hoop",
+  "setup": "Hang 3 or 4 hula hoops on the fence at throwing height, about 10 feet apart. One team behind a cone at each hoop.",
+  "run": [
+   "On \"go\", the first thrower on each team throws at the hoop.",
+   "Through the hoop is an out. Get three outs as a team.",
+   "Coaches watch the grip and the step with the opposite foot."
+  ],
+  "diagram": {
+   "field": "wall",
+   "items": [
+    {
+     "t": "hoop",
+     "x": 25,
+     "y": 15,
+     "label": "hoop"
+    },
+    {
+     "t": "hoop",
+     "x": 50,
+     "y": 15,
+     "label": "hoop"
+    },
+    {
+     "t": "hoop",
+     "x": 75,
+     "y": 15,
+     "label": "hoop"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 66,
+     "label": "T"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 74,
+     "label": "T"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "T"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 66,
+     "label": "T"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      25,
+      64
+     ],
+     "to": [
+      25,
+      18
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      64
+     ],
+     "to": [
+      50,
+      18
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      75,
+      64
+     ],
+     "to": [
+      75,
+      18
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "T",
+     "Thrower"
+    ]
+   ]
+  }
+ },
+ "tbb_giant_steps": {
+  "id": "tbb_giant_steps",
+  "title": "Four giant steps catch",
+  "setup": "Pairs stand nose to nose, then each takes four giant steps back. One plastic ball per pair.",
+  "run": [
+   "Catcher gets ready, thrower says \"ready\" and tosses underhand.",
+   "Catch with two hands, watch it all the way in.",
+   "Switch. Step back once both catch 3 in a row."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 25,
+     "y": 30,
+     "label": "T"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 70,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 30,
+     "label": "T"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 70,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 30,
+     "label": "T"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 70,
+     "label": "C"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      25,
+      33
+     ],
+     "to": [
+      25,
+      67
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      33
+     ],
+     "to": [
+      50,
+      67
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      75,
+      33
+     ],
+     "to": [
+      75,
+      67
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "T",
+     "Thrower"
+    ],
+    [
+     "C",
+     "Catcher"
+    ]
+   ]
+  }
+ },
+ "tbb_volleyball": {
+  "id": "tbb_volleyball",
+  "title": "Beach volleyball circle",
+  "setup": "Each group of players makes a circle with a coach. One volleyball per circle.",
+  "run": [
+   "Coach bumps the ball up.",
+   "Call \"mine!\" and bump it back up.",
+   "Count how many in a row the circle can keep up."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 50,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 22,
+     "label": "Pl"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 38,
+     "label": "Pl"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 70,
+     "label": "Pl"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 70,
+     "label": "Pl"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 38,
+     "label": "Pl"
+    },
+    {
+     "t": "ball",
+     "x": 55,
+     "y": 40,
+     "label": "volleyball"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      48
+     ],
+     "to": [
+      50,
+      25
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      25
+     ],
+     "to": [
+      73,
+      38
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "Pl",
+     "Player"
+    ]
+   ]
+  }
+ },
+ "tbb_tee_stations": {
+  "id": "tbb_tee_stations",
+  "title": "Tee hitting stations",
+  "setup": "3 or 4 tees, each with a coach. Hit into a net, fence or open field.",
+  "run": [
+   "Set the tee so the ball is out in front.",
+   "First a half swing to find the contact spot. Then swing harder.",
+   "Each batter hits 5, then the next kid. Kids waiting take dry swings in a safe spot."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "tee",
+     "x": 30,
+     "y": 70,
+     "label": "tee"
+    },
+    {
+     "t": "tee",
+     "x": 70,
+     "y": 70,
+     "label": "tee"
+    },
+    {
+     "t": "player",
+     "x": 26,
+     "y": 73,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 66,
+     "y": 73,
+     "label": "B"
+    },
+    {
+     "t": "coach",
+     "x": 34,
+     "y": 78,
+     "label": "Co"
+    },
+    {
+     "t": "coach",
+     "x": 74,
+     "y": 78,
+     "label": "Co"
+    },
+    {
+     "t": "net",
+     "x": 30,
+     "y": 30,
+     "label": "net"
+    },
+    {
+     "t": "net",
+     "x": 70,
+     "y": 30,
+     "label": "net"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      30,
+      68
+     ],
+     "to": [
+      30,
+      33
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      70,
+      68
+     ],
+     "to": [
+      70,
+      33
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "B",
+     "Batter"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "tbb_swing_run": {
+  "id": "tbb_swing_run",
+  "title": "Swing and run",
+  "setup": "Tee at home, players in a line with helmets. A coach at home and one at first.",
+  "run": [
+   "Safety first: two hands on the bat, never throw it, stay in your spot.",
+   "Batter hits off the tee, drops the bat, runs to first.",
+   "When the next kid hits, runners move up one base."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 88,
+     "label": "Home"
+    },
+    {
+     "t": "base",
+     "x": 72,
+     "y": 66,
+     "label": "1st"
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 44,
+     "label": "2nd"
+    },
+    {
+     "t": "tee",
+     "x": 50,
+     "y": 86,
+     "label": "tee"
+    },
+    {
+     "t": "player",
+     "x": 46,
+     "y": 90,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 72,
+     "y": 66,
+     "label": "R"
+    },
+    {
+     "t": "coach",
+     "x": 54,
+     "y": 92,
+     "label": "Co"
+    },
+    {
+     "t": "coach",
+     "x": 76,
+     "y": 70,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      72,
+      66
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      72,
+      66
+     ],
+     "to": [
+      50,
+      44
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "B",
+     "Batter"
+    ],
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "tbb_tee_hold": {
+  "id": "tbb_tee_hold",
+  "title": "Swing, freeze, hit",
+  "setup": "Batter at a tee set a little below the belt, ball a little in front.",
+  "run": [
+   "Swing and freeze just before the ball.",
+   "Check: bat level, eyes on the ball. Count \"one\".",
+   "Finish the swing and hit it. Do 10."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "tee",
+     "x": 50,
+     "y": 60,
+     "label": "tee"
+    },
+    {
+     "t": "player",
+     "x": 44,
+     "y": 64,
+     "label": "B"
+    },
+    {
+     "t": "net",
+     "x": 50,
+     "y": 20,
+     "label": "net"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      58
+     ],
+     "to": [
+      50,
+      23
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "B",
+     "Batter"
+    ]
+   ]
+  }
+ },
+ "tbb_run_bases": {
+  "id": "tbb_run_bases",
+  "title": "Run the bases, call them out",
+  "setup": "Bases out. Runners in a line behind home.",
+  "run": [
+   "Round 1: follow the coach around and yell each base: \"First! Second! Third! Home!\".",
+   "Round 2: one base at a time. Stop on the bag, go when the coach says.",
+   "Option: a coach with a ball tags anyone who leaves the base early."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 88,
+     "label": "Home"
+    },
+    {
+     "t": "base",
+     "x": 72,
+     "y": 66,
+     "label": "1st"
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 44,
+     "label": "2nd"
+    },
+    {
+     "t": "base",
+     "x": 28,
+     "y": 66,
+     "label": "3rd"
+    },
+    {
+     "t": "coach",
+     "x": 46,
+     "y": 92,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 54,
+     "y": 92,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 58,
+     "y": 94,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      72,
+      66
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      72,
+      66
+     ],
+     "to": [
+      50,
+      44
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      50,
+      44
+     ],
+     "to": [
+      28,
+      66
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      28,
+      66
+     ],
+     "to": [
+      50,
+      88
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "tbb_relay": {
+  "id": "tbb_relay",
+  "title": "Run the bases relay",
+  "setup": "Two teams of runners: one at home, one at second, each with a plastic ball for a baton.",
+  "run": [
+   "On \"go\", run all the way around, touching every base.",
+   "Hand the ball to the next teammate, then sit at the back.",
+   "First team sitting down wins. Cheer your runner."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 88,
+     "label": "Home"
+    },
+    {
+     "t": "base",
+     "x": 72,
+     "y": 66,
+     "label": "1st"
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 44,
+     "label": "2nd"
+    },
+    {
+     "t": "base",
+     "x": 28,
+     "y": 66,
+     "label": "3rd"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 94,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 98,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 38,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 34,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      72,
+      66
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      72,
+      66
+     ],
+     "to": [
+      50,
+      44
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      50,
+      44
+     ],
+     "to": [
+      28,
+      66
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      28,
+      66
+     ],
+     "to": [
+      50,
+      88
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "tbb_rotations": {
+  "id": "tbb_rotations",
+  "title": "Zone rotations",
+  "setup": "Split the field into 3 zones, a coach in each: 1st, 2nd, right / pitcher, left-center, right-center / short, 3rd, left.",
+  "run": [
+   "After every at-bat, move one spot in your zone.",
+   "Get in ready position before each hit.",
+   "Coach asks: \"Where are you throwing it?\" Kids yell \"First!\"."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 70,
+     "y": 62,
+     "label": "1B"
+    },
+    {
+     "t": "player",
+     "x": 60,
+     "y": 52,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 80,
+     "y": 35,
+     "label": "RF"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 52,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 62,
+     "label": "3B"
+    },
+    {
+     "t": "player",
+     "x": 20,
+     "y": 35,
+     "label": "LF"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 38,
+     "y": 22,
+     "label": "LC"
+    },
+    {
+     "t": "player",
+     "x": 62,
+     "y": 22,
+     "label": "RC"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      70,
+      62
+     ],
+     "to": [
+      61,
+      53
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      60,
+      52
+     ],
+     "to": [
+      79,
+      37
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      80,
+      35
+     ],
+     "to": [
+      71,
+      61
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "1B",
+     "First baseman"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ],
+    [
+     "RF",
+     "Right fielder"
+    ],
+    [
+     "SS",
+     "Shortstop"
+    ],
+    [
+     "3B",
+     "Third baseman"
+    ],
+    [
+     "LF",
+     "Left fielder"
+    ],
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "LC",
+     "Left-center fielder"
+    ],
+    [
+     "RC",
+     "Right-center fielder"
+    ]
+   ]
+  }
+ },
+ "tbb_statues": {
+  "id": "tbb_statues",
+  "title": "Statues",
+  "setup": "Players spread out in the infield dirt.",
+  "run": [
+   "On \"go\", run anywhere.",
+   "Coach: \"Freeze like someone throwing a ball!\" Everyone freezes.",
+   "Try: a superhero, a race car, a home run swing.",
+   "Round 2: coach tags kids, and they freeze."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 85,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 30,
+     "label": "Pl"
+    },
+    {
+     "t": "player",
+     "x": 45,
+     "y": 45,
+     "label": "Pl"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 35,
+     "label": "Pl"
+    },
+    {
+     "t": "player",
+     "x": 35,
+     "y": 65,
+     "label": "Pl"
+    },
+    {
+     "t": "player",
+     "x": 65,
+     "y": 60,
+     "label": "Pl"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      25,
+      30
+     ],
+     "to": [
+      32,
+      40
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      70,
+      35
+     ],
+     "to": [
+      62,
+      45
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      45,
+      45
+     ],
+     "to": [
+      52,
+      38
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "Pl",
+     "Player"
+    ]
+   ]
+  }
+ },
+ "tbb_flush_it": {
+  "id": "tbb_flush_it",
+  "title": "Flush it",
+  "setup": "Teach it to the players in the first huddle, then use it all season.",
+  "run": [
+   "Show the motion: pull the toilet handle.",
+   "After any miss: \"That's okay. Flush it! Get ready for the next play.\"",
+   "Teammates do it too."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 50,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 30,
+     "label": "Pl"
+    },
+    {
+     "t": "player",
+     "x": 68,
+     "y": 40,
+     "label": "Pl"
+    },
+    {
+     "t": "player",
+     "x": 68,
+     "y": 62,
+     "label": "Pl"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 70,
+     "label": "Pl"
+    },
+    {
+     "t": "player",
+     "x": 32,
+     "y": 62,
+     "label": "Pl"
+    },
+    {
+     "t": "player",
+     "x": 32,
+     "y": 40,
+     "label": "Pl"
+    }
+   ],
+   "arrows": [],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "Pl",
+     "Player"
+    ]
+   ]
+  }
+ },
+ "tbb_winners_circle": {
+  "id": "tbb_winners_circle",
+  "title": "Winners' circle",
+  "setup": "All the kids in a circle with the coach, at the end of practice or a game.",
+  "run": [
+   "High five a teammate.",
+   "Go around: \"Tell me something good a teammate did.\"",
+   "One thing we learned today, then remind families of the next practice."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 50,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 30,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 68,
+     "y": 40,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 68,
+     "y": 62,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 70,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 32,
+     "y": 62,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 32,
+     "y": 40,
+     "label": "Kid"
+    }
+   ],
+   "arrows": [],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "Kid",
+     "Kid"
+    ]
+   ]
+  }
+ },
+ "tbb_home_same_side": {
+  "id": "tbb_home_same_side",
+  "title": "Eyes on the ball: same side toss",
+  "setup": "Kid and grown-up 5 feet apart, a tennis ball each.",
+  "run": [
+   "Both toss at the same time, soft and underhand.",
+   "Watch your ball all the way into your hand.",
+   "10 with one hand, then switch hands."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 30,
+     "y": 50,
+     "label": "Kid"
+    },
+    {
+     "t": "coach",
+     "x": 70,
+     "y": 50,
+     "label": "G"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      32,
+      47
+     ],
+     "to": [
+      68,
+      47
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      68,
+      53
+     ],
+     "to": [
+      32,
+      53
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Kid",
+     "Kid"
+    ],
+    [
+     "G",
+     "Grown-up"
+    ]
+   ]
+  }
+ },
+ "tbb_home_target": {
+  "id": "tbb_home_target",
+  "title": "Hit the target at home",
+  "setup": "Bucket or hat on the ground near a fence or wall. The thrower starts close: 10 to 15 feet.",
+  "run": [
+   "Throw overhand at the target.",
+   "Step with the opposite foot every throw.",
+   "Hit it 3 times, then take a step back or to the side."
+  ],
+  "diagram": {
+   "field": "wall",
+   "items": [
+    {
+     "t": "bucket",
+     "x": 50,
+     "y": 22,
+     "label": "target"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 75,
+     "label": "T"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      72
+     ],
+     "to": [
+      50,
+      25
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "T",
+     "Thrower"
+    ]
+   ]
+  }
+ },
+ "tbs_dumping": {
+  "id": "tbs_dumping",
+  "title": "Dumping ground",
+  "setup": "Four corners of a big square, a pile of balls in each corner. One group of kids per corner.",
+  "run": [
+   "On \"go\", each kid carries one ball at a time to another group's corner. No throwing.",
+   "Two minutes, then count.",
+   "Next round: skip or hop only."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "ball",
+     "x": 15,
+     "y": 15,
+     "label": "balls"
+    },
+    {
+     "t": "ball",
+     "x": 85,
+     "y": 15,
+     "label": "balls"
+    },
+    {
+     "t": "ball",
+     "x": 15,
+     "y": 85,
+     "label": "balls"
+    },
+    {
+     "t": "ball",
+     "x": 85,
+     "y": 85,
+     "label": "balls"
+    },
+    {
+     "t": "player",
+     "x": 22,
+     "y": 22,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 78,
+     "y": 22,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 22,
+     "y": 78,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 78,
+     "y": 78,
+     "label": "Kid"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      22,
+      24
+     ],
+     "to": [
+      80,
+      18
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      78,
+      76
+     ],
+     "to": [
+      20,
+      82
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "Kid",
+     "Kid"
+    ]
+   ]
+  }
+ },
+ "tbs_catch_challenge": {
+  "id": "tbs_catch_challenge",
+  "title": "Catch challenge",
+  "setup": "Partners two big steps apart. One soft ball per pair.",
+  "run": [
+   "Toss back and forth.",
+   "Every catch, the partner who threw takes one step back.",
+   "Drop it? Both step back in one.",
+   "Try a round with no gloves and a softer ball: two hands!"
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 25,
+     "y": 30,
+     "label": "Pa"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 70,
+     "label": "Pa"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 30,
+     "label": "Pa"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 70,
+     "label": "Pa"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 30,
+     "label": "Pa"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 70,
+     "label": "Pa"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      25,
+      33
+     ],
+     "to": [
+      25,
+      67
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      67
+     ],
+     "to": [
+      50,
+      33
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      75,
+      33
+     ],
+     "to": [
+      75,
+      67
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Pa",
+     "Partner"
+    ]
+   ]
+  }
+ },
+ "tbs_15_up": {
+  "id": "tbs_15_up",
+  "title": "15 up",
+  "setup": "Kids stand in two small circles on the grass, arm's length apart. One ball per circle.",
+  "run": [
+   "Toss to a teammate and count out loud.",
+   "Goal: 15 catches in a row. Drop it, start over.",
+   "Cheer every catch. Too easy? Everyone takes a big step back."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 22,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 38,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 70,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 70,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 38,
+     "label": "Kid"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      52,
+      24
+     ],
+     "to": [
+      73,
+      36
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      75,
+      41
+     ],
+     "to": [
+      71,
+      67
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Kid",
+     "Kid"
+    ]
+   ]
+  }
+ },
+ "tbs_red_rover": {
+  "id": "tbs_red_rover",
+  "title": "Red rover grounders",
+  "setup": "Square of 4 cones, 10 to 15 feet apart. Two teams of three on opposite sides: one team rolls, the other fields.",
+  "run": [
+   "The roller rolls a ground ball across to the other team.",
+   "The fielder yells \"mine!\" before fielding it, then rolls the next one back.",
+   "At T-Ball age, the coach can do the rolling."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "cone",
+     "x": 30,
+     "y": 30,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 70,
+     "y": 30,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 30,
+     "y": 70,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 70,
+     "y": 70,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 22,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 60,
+     "y": 22,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 78,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 60,
+     "y": 78,
+     "label": "F"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      40,
+      25
+     ],
+     "to": [
+      40,
+      75
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Roller"
+    ],
+    [
+     "F",
+     "Fielder"
+    ]
+   ]
+  }
+ },
+ "tbs_horn": {
+  "id": "tbs_horn",
+  "title": "Around the horn",
+  "setup": "Six players at catcher, 3rd, 2nd, short, 1st and pitcher. Everyone steps in close.",
+  "run": [
+   "Say the name of who you're throwing to, then throw.",
+   "Catcher to 3rd to 2nd to short to 1st to pitcher to catcher.",
+   "Later: race a runner around the bases."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 93,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 64,
+     "label": "3B"
+    },
+    {
+     "t": "player",
+     "x": 60,
+     "y": 50,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 50,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 64,
+     "label": "1B"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 57,
+     "y": 92,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      49,
+      91
+     ],
+     "to": [
+      31,
+      66
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      31,
+      63
+     ],
+     "to": [
+      59,
+      51
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      59,
+      50
+     ],
+     "to": [
+      41,
+      50
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      58,
+      90
+     ],
+     "to": [
+      71,
+      68
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "3B",
+     "Third baseman"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ],
+    [
+     "SS",
+     "Shortstop"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ],
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "tbs_semicircle": {
+  "id": "tbs_semicircle",
+  "title": "Semi-circle softball",
+  "setup": "Cones in an arc where the infield meets the grass. One team of fielders on the infield, one team at home with a ball.",
+  "run": [
+   "The thrower throws the ball out, then runs the bases.",
+   "Past the infield: 1 point. Over the cones: 2 points.",
+   "Fielders field it and throw to first. Switch when everyone has gone."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "cone",
+     "x": 20,
+     "y": 40,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 38,
+     "y": 27,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 62,
+     "y": 27,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 80,
+     "y": 40,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 55,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 58,
+     "y": 50,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 62,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 47,
+     "y": 92,
+     "label": "T"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      48,
+      89
+     ],
+     "to": [
+      36,
+      36
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      90
+     ],
+     "to": [
+      71,
+      68
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      42,
+      55
+     ],
+     "to": [
+      68,
+      62
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "F",
+     "Fielder"
+    ],
+    [
+     "T",
+     "Thrower"
+    ]
+   ]
+  }
+ },
+ "tbs_squish_bug": {
+  "id": "tbs_squish_bug",
+  "title": "Squish the bug tee work",
+  "setup": "Tee stations with a coach at each. The batter hits into a net or fence.",
+  "run": [
+   "Knock-knock: line up the door knocking knuckles.",
+   "Swing and turn your bellybutton to the net.",
+   "Back toes squish the bug, heel to the sky.",
+   "Drop the bat. Run!"
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "tee",
+     "x": 30,
+     "y": 70,
+     "label": "tee"
+    },
+    {
+     "t": "tee",
+     "x": 70,
+     "y": 70,
+     "label": "tee"
+    },
+    {
+     "t": "player",
+     "x": 26,
+     "y": 73,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 66,
+     "y": 73,
+     "label": "B"
+    },
+    {
+     "t": "coach",
+     "x": 34,
+     "y": 78,
+     "label": "Co"
+    },
+    {
+     "t": "coach",
+     "x": 74,
+     "y": 78,
+     "label": "Co"
+    },
+    {
+     "t": "net",
+     "x": 30,
+     "y": 30,
+     "label": "net"
+    },
+    {
+     "t": "net",
+     "x": 70,
+     "y": 30,
+     "label": "net"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      30,
+      68
+     ],
+     "to": [
+      30,
+      33
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      70,
+      68
+     ],
+     "to": [
+      70,
+      33
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "B",
+     "Batter"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "tbs_far_base": {
+  "id": "tbs_far_base",
+  "title": "Far base",
+  "setup": "Home plate and a base at second only. Batters at home, fielders on the infield.",
+  "run": [
+   "The batter hits off the tee and runs all the way to second.",
+   "Fielders field it and race to touch second or tag the batter.",
+   "Switch when everyone has hit."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 88,
+     "label": "Home"
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 44,
+     "label": "2nd"
+    },
+    {
+     "t": "tee",
+     "x": 50,
+     "y": 86,
+     "label": "tee"
+    },
+    {
+     "t": "player",
+     "x": 46,
+     "y": 90,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 35,
+     "y": 55,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 65,
+     "y": 55,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 55,
+     "y": 42,
+     "label": "F"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      50,
+      46
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      35,
+      57
+     ],
+     "to": [
+      49,
+      45
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "B",
+     "Batter"
+    ],
+    [
+     "F",
+     "Fielder"
+    ]
+   ]
+  }
+ },
+ "tbs_tee_stations": {
+  "id": "tbs_tee_stations",
+  "title": "Tee hitting stations",
+  "setup": "3 or 4 tees, each with a coach. The batter hits into a net or fence.",
+  "run": [
+   "Half swing first to find the contact spot.",
+   "Then a full swing. Hit 5, then switch.",
+   "Kids waiting take dry swings in a safe spot."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "tee",
+     "x": 30,
+     "y": 70,
+     "label": "tee"
+    },
+    {
+     "t": "tee",
+     "x": 70,
+     "y": 70,
+     "label": "tee"
+    },
+    {
+     "t": "player",
+     "x": 26,
+     "y": 73,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 66,
+     "y": 73,
+     "label": "B"
+    },
+    {
+     "t": "coach",
+     "x": 34,
+     "y": 78,
+     "label": "Co"
+    },
+    {
+     "t": "coach",
+     "x": 74,
+     "y": 78,
+     "label": "Co"
+    },
+    {
+     "t": "net",
+     "x": 30,
+     "y": 30,
+     "label": "net"
+    },
+    {
+     "t": "net",
+     "x": 70,
+     "y": 30,
+     "label": "net"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      30,
+      68
+     ],
+     "to": [
+      30,
+      33
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      70,
+      68
+     ],
+     "to": [
+      70,
+      33
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "B",
+     "Batter"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "tbs_diamond_intro": {
+  "id": "tbs_diamond_intro",
+  "title": "Diamond intro: run through the orange base",
+  "setup": "Bases out, with the double (orange) base at first. Runners line up at home behind the coach.",
+  "run": [
+   "Runners follow the coach around and yell each base.",
+   "Single: run hard through the orange base at first.",
+   "Kids moving up: round first and stop on second."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 88,
+     "label": "Home"
+    },
+    {
+     "t": "base",
+     "x": 72,
+     "y": 66,
+     "label": "Orange"
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 44,
+     "label": "2nd"
+    },
+    {
+     "t": "base",
+     "x": 28,
+     "y": 66,
+     "label": "3rd"
+    },
+    {
+     "t": "coach",
+     "x": 46,
+     "y": 92,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 54,
+     "y": 92,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 58,
+     "y": 94,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      72,
+      66
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      72,
+      66
+     ],
+     "to": [
+      50,
+      44
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      50,
+      44
+     ],
+     "to": [
+      28,
+      66
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      28,
+      66
+     ],
+     "to": [
+      50,
+      88
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "tbs_relay": {
+  "id": "tbs_relay",
+  "title": "Baserunning relay",
+  "setup": "Team 1 at home, Team 2 at second. Every kid is a runner. One ball each team for a baton.",
+  "run": [
+   "On \"go\", the first runner on each team runs the bases holding the ball.",
+   "Hand it to the next runner on your team.",
+   "Loudest cheering team gets a bonus point."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 88,
+     "label": "Home"
+    },
+    {
+     "t": "base",
+     "x": 72,
+     "y": 66,
+     "label": "Orange"
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 44,
+     "label": "2nd"
+    },
+    {
+     "t": "base",
+     "x": 28,
+     "y": 66,
+     "label": "3rd"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 94,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 98,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 38,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 34,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      72,
+      66
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      72,
+      66
+     ],
+     "to": [
+      50,
+      44
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      50,
+      44
+     ],
+     "to": [
+      28,
+      66
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      28,
+      66
+     ],
+     "to": [
+      50,
+      88
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "tbs_dodge": {
+  "id": "tbs_dodge",
+  "title": "Numbers dodgeball",
+  "setup": "Middle line of cones, two teams of kids, soft foam balls only.",
+  "run": [
+   "Play dodgeball with soft foam balls.",
+   "Hit on the back (where your number goes): you stay in.",
+   "After: \"If a pitch comes at you, turn your back to it.\""
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "cone",
+     "x": 50,
+     "y": 10,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 50,
+     "y": 90,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 30,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 60,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 72,
+     "y": 35,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 68,
+     "label": "Kid"
+    },
+    {
+     "t": "ball",
+     "x": 45,
+     "y": 45,
+     "label": "foam"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      30,
+      60
+     ],
+     "to": [
+      70,
+      40
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Kid",
+     "Kid"
+    ]
+   ]
+  }
+ },
+ "tbs_minnie": {
+  "id": "tbs_minnie",
+  "title": "Minnie ball",
+  "setup": "Three teams. One team bats off the tee (batters); the other two teams are fielders.",
+  "run": [
+   "Each team bats for 7 minutes. Outs don't count.",
+   "Batters hit, run, and keep the line moving.",
+   "Rotate until every team has batted."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "tee",
+     "x": 50,
+     "y": 86,
+     "label": "tee"
+    },
+    {
+     "t": "player",
+     "x": 46,
+     "y": 90,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 52,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 62,
+     "y": 52,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 35,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 35,
+     "label": "F"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      86
+     ],
+     "to": [
+      40,
+      54
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      72,
+      66
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "B",
+     "Batter"
+    ],
+    [
+     "F",
+     "Fielder"
+    ]
+   ]
+  }
+ },
+ "tbs_flush_it": {
+  "id": "tbs_flush_it",
+  "title": "Flush it",
+  "setup": "The coach teaches it to the kids in the first huddle, then uses it all season.",
+  "run": [
+   "Show the motion: pull the toilet handle.",
+   "After any miss: \"That's okay. Flush it! Get ready for the next play.\"",
+   "Teammates say it too."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 50,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 30,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 68,
+     "y": 40,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 68,
+     "y": 62,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 70,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 32,
+     "y": 62,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 32,
+     "y": 40,
+     "label": "Kid"
+    }
+   ],
+   "arrows": [],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "Kid",
+     "Kid"
+    ]
+   ]
+  }
+ },
+ "tbs_winners_circle": {
+  "id": "tbs_winners_circle",
+  "title": "Winners' circle",
+  "setup": "All the kids in a circle with the coach at the end.",
+  "run": [
+   "High five a teammate.",
+   "\"Tell me something good a teammate did.\"",
+   "One thing we learned, then the next practice day."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 50,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 30,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 68,
+     "y": 40,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 68,
+     "y": 62,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 70,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 32,
+     "y": 62,
+     "label": "Kid"
+    },
+    {
+     "t": "player",
+     "x": 32,
+     "y": 40,
+     "label": "Kid"
+    }
+   ],
+   "arrows": [],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "Kid",
+     "Kid"
+    ]
+   ]
+  }
+ },
+ "tbs_home_self_toss": {
+  "id": "tbs_home_self_toss",
+  "title": "Self-toss catch",
+  "setup": "Kid in the yard with a soft ball.",
+  "run": [
+   "Toss it up a little above your head.",
+   "Watch it all the way down. Thumbs together, two hands.",
+   "10 catches, then toss a little higher."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 72,
+     "label": "Kid"
+    },
+    {
+     "t": "ball",
+     "x": 50,
+     "y": 25,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      69
+     ],
+     "to": [
+      50,
+      28
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Kid",
+     "Kid"
+    ]
+   ]
+  }
+ },
+ "tbs_home_my_fly": {
+  "id": "tbs_home_my_fly",
+  "title": "My own fly ball",
+  "setup": "Kid in the yard or driveway, soft ball, glove on.",
+  "run": [
+   "Toss it straight up over your head.",
+   "Catch it up high and out in front with two hands. No belly catches.",
+   "Then step to it with your glove foot as you catch."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 72,
+     "label": "Kid"
+    },
+    {
+     "t": "ball",
+     "x": 50,
+     "y": 25,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      69
+     ],
+     "to": [
+      50,
+      28
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Kid",
+     "Kid"
+    ]
+   ]
+  }
+ },
+ "tbs_home_target": {
+  "id": "tbs_home_target",
+  "title": "Hit the target at home",
+  "setup": "Bucket or hat near a fence or wall. The thrower starts 10 to 15 feet away.",
+  "run": [
+   "Stand sideways: glove, shoulder and hip at the target.",
+   "Make the L with your throwing arm and throw overhand.",
+   "Hit it 3 times, then step back or to the side."
+  ],
+  "diagram": {
+   "field": "wall",
+   "items": [
+    {
+     "t": "bucket",
+     "x": 50,
+     "y": 22,
+     "label": "target"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 75,
+     "label": "T"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      72
+     ],
+     "to": [
+      50,
+      25
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "T",
+     "Thrower"
+    ]
+   ]
+  }
+ },
+ "rk_b_target_catch": {
+  "id": "rk_b_target_catch",
+  "title": "Every throw has a target",
+  "setup": "Two players face each other about 20 to 30 feet apart; the catcher holds a two-hand target at the chest.",
+  "run": [
+   "Catcher shows a two-hand target at the chest before every throw.",
+   "Thrower looks at the target, steps toward it and throws.",
+   "Score 1 point for each throw that reaches the chest target.",
+   "Play rounds of 10 throws, then switch roles."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 25,
+     "y": 50,
+     "label": "T"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 50,
+     "label": "C"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      27,
+      50
+     ],
+     "to": [
+      73,
+      50
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "T",
+     "Thrower"
+    ],
+    [
+     "C",
+     "Catcher"
+    ]
+   ]
+  }
+ },
+ "rk_b_oneknee": {
+  "id": "rk_b_oneknee",
+  "title": "Pitcher's one-knee throws",
+  "setup": "The pitcher kneels on the throwing-side knee about 15 to 20 feet from a partner or parent, front foot pointed at the partner.",
+  "run": [
+   "Hold a four-seam grip with the ball in the glove at your chest.",
+   "Take the ball down, out and up, hand on top of the ball.",
+   "Point your front shoulder at your partner, turn your chest and throw easy.",
+   "Let the arm finish across the body; 10 to 15 throws."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 30,
+     "y": 50,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 50,
+     "label": "Pa"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      32,
+      50
+     ],
+     "to": [
+      68,
+      50
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "Pa",
+     "Partner"
+    ]
+   ]
+  }
+ },
+ "rk_b_strike_target": {
+  "id": "rk_b_strike_target",
+  "title": "Hit the strike bucket",
+  "setup": "Set the target about 10 feet in front of a fence. The pitcher stands about 25 to 30 feet from it.",
+  "run": [
+   "Play catch for about 10 minutes to warm up.",
+   "Throw overhand at the target with your pitching motion.",
+   "Count your hits out of 10.",
+   "Change the distance or angle every few rounds."
+  ],
+  "diagram": {
+   "field": "wall",
+   "items": [
+    {
+     "x": 50,
+     "y": 20,
+     "t": "bucket",
+     "label": ""
+    },
+    {
+     "label": "P",
+     "x": 50,
+     "y": 82,
+     "t": "player"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      80
+     ],
+     "to": [
+      50,
+      22
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ]
+   ]
+  }
+ },
+ "rk_b_dugout": {
+  "id": "rk_b_dugout",
+  "title": "Dugout! or Go!",
+  "setup": "Team lines up behind home with helmets on; a coach stands at first base to make the call.",
+  "run": [
+   "First runner stands in the box in a batting stance.",
+   "On 'go', sprint down the line as hard as you can.",
+   "'Dugout! Dugout!': run through the bag 2 or 3 steps, curve right into foul ground and come back.",
+   "'Go! Go! Go!': turn at first and head for second.",
+   "Next runner goes."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "label": "R",
+     "x": 50,
+     "y": 89,
+     "t": "player"
+    },
+    {
+     "label": "Co",
+     "x": 80,
+     "y": 72,
+     "t": "coach"
+    },
+    {
+     "x": 72,
+     "y": 66,
+     "t": "base",
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      52,
+      87
+     ],
+     "to": [
+      78,
+      60
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      72,
+      64
+     ],
+     "to": [
+      54,
+      46
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "rk_b_mosquito": {
+  "id": "rk_b_mosquito",
+  "title": "Kill the mosquito (rounding the bag)",
+  "setup": "Put a flat marker (the mosquito) at the inside corner of each base and split the team into the four bases. Everyone is a runner.",
+  "run": [
+   "Runner at home swings at a pretend pitch and drops the bat.",
+   "Every runner runs hard to the next base.",
+   "Swing out a little before the base, then step on the mosquito at the inside corner as you round it.",
+   "Stop and wait at the base you rounded; go again on the next swing."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "cone",
+     "x": 71,
+     "y": 64,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 50,
+     "y": 46,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 29,
+     "y": 64,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 89,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 68,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 41,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 68,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      52,
+      87
+     ],
+     "to": [
+      78,
+      72
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      78,
+      72
+     ],
+     "to": [
+      71,
+      64
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      74,
+      65
+     ],
+     "to": [
+      52,
+      47
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      48,
+      43
+     ],
+     "to": [
+      30,
+      62
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "rk_b_batline": {
+  "id": "rk_b_batline",
+  "title": "Don't let it touch the bat",
+  "setup": "Lay one bat at shortstop and one at second base. Line up a team 3 to 6 feet behind each bat: shortstops at one, second basemen at the other.",
+  "run": [
+   "Coach rolls a ground ball at one bat.",
+   "The first shortstop or second baseman in that line charges and fields it in front of the bat.",
+   "The ball can't touch the bat and you can't step over it.",
+   "Throw back to the coach and go to the back of the line.",
+   "Do one practice round, then keep score."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "pipe",
+     "x": 38,
+     "y": 56,
+     "label": "bat"
+    },
+    {
+     "t": "pipe",
+     "x": 62,
+     "y": 56,
+     "label": "bat"
+    },
+    {
+     "t": "player",
+     "x": 37,
+     "y": 50,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 36,
+     "y": 45,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 63,
+     "y": 50,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 64,
+     "y": 45,
+     "label": "2B"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 80,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      48,
+      78
+     ],
+     "to": [
+      39,
+      58
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      52,
+      78
+     ],
+     "to": [
+      61,
+      58
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      38,
+      52
+     ],
+     "to": [
+      49,
+      77
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "SS",
+     "Shortstop"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "rk_b_bunt": {
+  "id": "rk_b_bunt",
+  "title": "Catch it with the bat (bunting)",
+  "setup": "Use a glove or bucket lid as home plate; the tosser kneels or stands about 20 feet in front.",
+  "run": [
+   "The batter takes a normal stance, then moves 'up, up, up' in the box and closer to the plate.",
+   "On 'pivot', slide the hands apart and pivot on the back foot so the hips open.",
+   "Tosser lobs an underhand toss.",
+   "Track the ball with your eyes and let the bat catch it; check where it went."
+  ],
+  "diagram": {
+   "field": "plate",
+   "items": [
+    {
+     "t": "player",
+     "x": 42,
+     "y": 84,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 52,
+     "label": "T"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      55
+     ],
+     "to": [
+      48,
+      83
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      48,
+      83
+     ],
+     "to": [
+      40,
+      72
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "B",
+     "Batter"
+    ],
+    [
+     "T",
+     "Tosser"
+    ]
+   ]
+  }
+ },
+ "rk_b_slide": {
+  "id": "rk_b_slide",
+  "title": "Wet-grass bent-leg slide",
+  "setup": "Soak a strip of grass, put a loose base at the end and a cone about 9 to 10 feet before it.",
+  "run": [
+   "Everyone sits in the finished slide position 2 or 3 times: one leg bent under, top leg straight toward the base.",
+   "Each runner jogs at half speed toward the base.",
+   "At the cone, drop low and slide on the bent leg's calf and bottom, head back, hands up.",
+   "Touch the base with the top leg; then go faster as kids get comfortable."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "label": "R",
+     "x": 15,
+     "y": 50,
+     "t": "player"
+    },
+    {
+     "x": 62,
+     "y": 50,
+     "t": "cone",
+     "label": ""
+    },
+    {
+     "x": 82,
+     "y": 50,
+     "t": "base",
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      18,
+      50
+     ],
+     "to": [
+      62,
+      50
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      62,
+      50
+     ],
+     "to": [
+      80,
+      50
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "rk_s_wrist_snap": {
+  "id": "rk_s_wrist_snap",
+  "title": "Wrist snaps (step 1 of pitching)",
+  "setup": "Pitcher stands sideways 2 to 4 feet from a partner or fence, glove foot a step ahead, on a chalk or tape line pointing at the target.",
+  "run": [
+   "Grip the ball across the seams with the fingers, not the palm.",
+   "Hold the pitching arm still with the hand by the hip.",
+   "Snap only the wrist forward so the ball spins off the fingertips to the partner.",
+   "Do 10 snaps, then partner snaps back."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 40,
+     "y": 50,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 60,
+     "y": 50,
+     "label": "Pa"
+    },
+    {
+     "t": "ball",
+     "x": 50,
+     "y": 50,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      42,
+      50
+     ],
+     "to": [
+      58,
+      50
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "Pa",
+     "Partner"
+    ]
+   ]
+  }
+ },
+ "rk_s_knee": {
+  "id": "rk_s_knee",
+  "title": "Full circle from one knee",
+  "setup": "Pitcher kneels on the pitching-arm-side knee with the glove-side foot forward, 10 to 15 feet from a partner.",
+  "run": [
+   "Point the glove at the partner.",
+   "Make one big, slow arm circle straight past the ear and down by the hip.",
+   "Snap the wrist at the hip and let it go.",
+   "10 throws; add speed only when the ball goes straight."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 35,
+     "y": 50,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 65,
+     "y": 50,
+     "label": "Pa"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      37,
+      50
+     ],
+     "to": [
+      63,
+      50
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "Pa",
+     "Partner"
+    ]
+   ]
+  }
+ },
+ "rk_s_f_cone_rolls": {
+  "id": "rk_s_f_cone_rolls",
+  "title": "Cone Rolls (slide and stay behind it)",
+  "setup": "Two cones about 10 feet apart; the fielder stands in the middle a few steps in front; one or two rollers stand about 12 to 15 feet out, one facing each cone.",
+  "run": [
+   "Roller rolls a ball toward the left cone.",
+   "Fielder shuffles (no crossing feet) to get square behind it and fields it.",
+   "Fielder tosses it back underhand and slides back to the middle.",
+   "Next ball goes toward the right cone; do 5 each way, then switch."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "cone",
+     "x": 35,
+     "y": 65,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 65,
+     "y": 65,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 58,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 35,
+     "y": 20,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 65,
+     "y": 20,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      35,
+      22
+     ],
+     "to": [
+      36,
+      60
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      58
+     ],
+     "to": [
+      38,
+      58
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "F",
+     "Fielder"
+    ],
+    [
+     "R",
+     "Roller"
+    ]
+   ]
+  }
+ },
+ "rk_s_f_bunt_roll": {
+  "id": "rk_s_f_bunt_roll",
+  "title": "Slow Roller Charge (coach rolls, corners charge)",
+  "setup": "Fielders at pitcher (P), first baseman (1B), third baseman (3B) and catcher (C), masks on P, 1B and 3B; the second baseman (2B) covers first. The coach stands at home with a bucket and the rest line up to rotate in.",
+  "run": [
+   "Coach rolls a slow ball 15 to 20 feet out toward P, 3B, 1B or C.",
+   "That fielder runs in hard, gets around to face first base, and fields it with two hands.",
+   "The fielder throws to first (2B covers if 1B fielded it); the catch goes in the first-base bucket.",
+   "After 4 rolls everyone rotates one spot: sitting to C, C to P, P to 3B, 3B to 2B, 2B to 1B, 1B to sitting."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "coach",
+     "x": 44,
+     "y": 94,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 55,
+     "y": 91,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 66,
+     "label": "3B"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 72,
+     "y": 66,
+     "label": "1B"
+    },
+    {
+     "t": "player",
+     "x": 62,
+     "y": 52,
+     "label": "2B"
+    },
+    {
+     "t": "bucket",
+     "x": 76,
+     "y": 62,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      45,
+      91
+     ],
+     "to": [
+      38,
+      77
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      30,
+      66
+     ],
+     "to": [
+      37,
+      75
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      38,
+      75
+     ],
+     "to": [
+      71,
+      66
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "3B",
+     "Third baseman"
+    ],
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ]
+   ]
+  }
+ },
+ "rk_s_f_run_gun": {
+  "id": "rk_s_f_run_gun",
+  "title": "Run & Gun (pick up a still ball and beat the runner)",
+  "setup": "Two balls sit still on the grass in front of home, about 12 and 15 feet out on the third-base side; a fielder in a mask starts at third base, a first baseman stands on first, and a runner in a helmet stands at home.",
+  "run": [
+   "Coach says Go: the runner runs for first and the fielder charges the first ball.",
+   "Fielder picks it up with two hands, sets their feet toward first and throws to the first baseman.",
+   "The fielder charges the second ball and does it again.",
+   "Did both balls beat the runner? Rotate: runner to fielder, fielder to first baseman, first baseman to runner."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "ball",
+     "x": 42,
+     "y": 80,
+     "label": ""
+    },
+    {
+     "t": "ball",
+     "x": 38,
+     "y": 76,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 66,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 72,
+     "y": 66,
+     "label": "1B"
+    },
+    {
+     "t": "player",
+     "x": 53,
+     "y": 89,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      30,
+      66
+     ],
+     "to": [
+      38,
+      75
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      39,
+      76
+     ],
+     "to": [
+      71,
+      66
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      54,
+      88
+     ],
+     "to": [
+      71,
+      68
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "F",
+     "Fielder"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ],
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "rk_s_f_throw_everydays": {
+  "id": "rk_s_f_throw_everydays",
+  "title": "Throwing Everydays (build the overhand throw)",
+  "setup": "Partners face each other about 15 feet apart on a line; one ball per pair.",
+  "run": [
+   "Wrist snaps: elbow up, snap the ball to your partner 5 times.",
+   "One knee down (throwing-side knee): throw 5, turning the shoulders.",
+   "Stand sideways in the K: glove arm points at partner, ball arm up and back; throw 5.",
+   "Add a step toward your partner from the K; throw 5.",
+   "Full throw: turn, step, throw, follow through; back up a few steps as you get good."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 30,
+     "y": 35,
+     "label": "Pa"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 35,
+     "label": "Pa"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 65,
+     "label": "Pa"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 65,
+     "label": "Pa"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      32,
+      35
+     ],
+     "to": [
+      68,
+      35
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      32,
+      65
+     ],
+     "to": [
+      68,
+      65
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Pa",
+     "Partner"
+    ]
+   ]
+  }
+ },
+ "rk_s_b_run_first": {
+  "id": "rk_s_b_run_first",
+  "title": "Swing and Go (no pause out of the box)",
+  "setup": "One line of batters in helmets waits well behind home; the batter stands in the box with a PVC pipe; first base is set at the Rookies distance.",
+  "run": [
+   "Batter takes a full swing at an imaginary pitch.",
+   "The batter drops (doesn't throw) the pipe and runs right away.",
+   "Run hard all the way through first base.",
+   "Walk back along the outside of the line; the next batter steps in."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "label": "B",
+     "x": 46,
+     "y": 89,
+     "t": "player"
+    },
+    {
+     "label": "B",
+     "x": 38,
+     "y": 97,
+     "t": "player"
+    },
+    {
+     "x": 46,
+     "y": 86,
+     "t": "pipe",
+     "label": ""
+    },
+    {
+     "x": 78,
+     "y": 61,
+     "t": "cone",
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      78,
+      62
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "B",
+     "Batter"
+    ]
+   ]
+  }
+ },
+ "rk_s_b_crash": {
+  "id": "rk_s_b_crash",
+  "title": "Crash Sprints (through the orange base)",
+  "setup": "A double base at first; 3 or 4 short lines of runners behind home; a cone about 15 feet past first in foul ground marks where to stop.",
+  "run": [
+   "First runner swings, drops the bat and sprints.",
+   "Step on the orange (outside) half of the double base and runs through it.",
+   "Slow down by the cone and turn right, toward foul ground.",
+   "Jog back along the fence; the next runner goes."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "label": "R",
+     "x": 50,
+     "y": 89,
+     "t": "player"
+    },
+    {
+     "x": 74,
+     "y": 66,
+     "t": "base",
+     "label": ""
+    },
+    {
+     "x": 84,
+     "y": 56,
+     "t": "cone",
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      52,
+      88
+     ],
+     "to": [
+      84,
+      56
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      84,
+      56
+     ],
+     "to": [
+      90,
+      62
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "rk_s_b_extra_base": {
+  "id": "rk_s_b_extra_base",
+  "title": "Take the Extra Base (find the ball after first)",
+  "setup": "Runners in helmets line up at home; the coach is on the mound; a tosser with a bucket stands in foul ground past first.",
+  "run": [
+   "Coach fakes a pitch; the runner pretends to have hit it and runs hard through first.",
+   "Crossing the base, the runner turns their head right and looks for the ball.",
+   "If the tosser rolls a ball toward the fence (an overthrow), the runner turns and runs to second.",
+   "If no ball is rolled, the runner walks back to first. Only two bases at most."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "label": "R",
+     "x": 50,
+     "y": 89,
+     "t": "player"
+    },
+    {
+     "label": "Co",
+     "x": 50,
+     "y": 66,
+     "t": "coach"
+    },
+    {
+     "label": "T",
+     "x": 84,
+     "y": 72,
+     "t": "player"
+    },
+    {
+     "x": 88,
+     "y": 76,
+     "t": "bucket",
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      52,
+      88
+     ],
+     "to": [
+      76,
+      63
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      84,
+      72
+     ],
+     "to": [
+      96,
+      86
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      74,
+      64
+     ],
+     "to": [
+      52,
+      45
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "T",
+     "Tosser"
+    ]
+   ]
+  }
+ },
+ "rk_s_f_jackpot": {
+  "id": "rk_s_f_jackpot",
+  "title": "Jackpot (call it and catch it)",
+  "setup": "A group of 4 to 6 fielders in fielder's masks spreads out on the grass about 20 feet in front of the coach.",
+  "run": [
+   "Coach yells a number ('100 points!') and tosses a high, soft fly ball into the group.",
+   "One fielder yells 'Mine! Mine!' and the others back away.",
+   "Get under it and catch with two hands above the head.",
+   "Catch = that fielder keeps the points; drop = the points roll over to the next toss."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "label": "Co",
+     "x": 50,
+     "y": 85,
+     "t": "coach"
+    },
+    {
+     "label": "F",
+     "x": 35,
+     "y": 35,
+     "t": "player"
+    },
+    {
+     "label": "F",
+     "x": 55,
+     "y": 30,
+     "t": "player"
+    },
+    {
+     "label": "F",
+     "x": 70,
+     "y": 40,
+     "t": "player"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      83
+     ],
+     "to": [
+      55,
+      32
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      35,
+      35
+     ],
+     "to": [
+      30,
+      45
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "F",
+     "Fielder"
+    ]
+   ]
+  }
+ },
+ "rk_s_b_go_on_pitch": {
+  "id": "rk_s_b_go_on_pitch",
+  "title": "Go on the Pitch (leave when it crosses the plate)",
+  "setup": "Runners line up at first with one on the base, left foot touching the front edge; the coach pitches underhand to a catcher in full gear.",
+  "run": [
+   "Runner stands with one foot on the base, knees bent, eyes on the coach.",
+   "Coach pitches; the runner stays touching the base until the ball crosses the plate.",
+   "When it crosses, the runner takes three quick steps toward second.",
+   "Catcher catches it: coach yells 'Back!' and the runner goes back. Ball gets past the catcher: coach yells 'Go!' and the runner goes to second (no stealing otherwise)."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "label": "R",
+     "x": 72,
+     "y": 66,
+     "t": "player"
+    },
+    {
+     "label": "Co",
+     "x": 50,
+     "y": 66,
+     "t": "coach"
+    },
+    {
+     "label": "C",
+     "x": 50,
+     "y": 93,
+     "t": "player"
+    },
+    {
+     "x": 50,
+     "y": 44,
+     "t": "base",
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      68
+     ],
+     "to": [
+      50,
+      91
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      71,
+      64
+     ],
+     "to": [
+      64,
+      57
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "C",
+     "Catcher"
+    ]
+   ]
+  }
+ },
+ "mi_bb_one_knee": {
+  "id": "mi_bb_one_knee",
+  "title": "One knee throws",
+  "setup": "Pitcher kneels on the throwing arm side knee, front toes pointed at a catcher.",
+  "run": [
+   "Start with ball and hand together in the glove at chest height.",
+   "Break the hands at the same time.",
+   "Turn the glove and front shoulder at the target.",
+   "Hand on top of the ball, long arm path up high, then turn the chest and throw.",
+   "Finish by bending the back so the throwing elbow goes past the front knee."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 25,
+     "y": 50,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 80,
+     "y": 50,
+     "label": "C"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      25,
+      50
+     ],
+     "to": [
+      80,
+      50
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "C",
+     "Catcher"
+    ]
+   ]
+  }
+ },
+ "mi_bb_pause_balance": {
+  "id": "mi_bb_pause_balance",
+  "title": "Pause and balance handoff",
+  "setup": "Pitcher on the mound or flat ground with no ball, coach standing beside the pitcher holding the ball, and a catcher behind the plate.",
+  "run": [
+   "Pitcher goes through the windup with no ball and stops at the balance spot.",
+   "Hold still. Coach waits 3 to 5 seconds, a different wait each time.",
+   "Pitcher reaches back palm down and the coach puts the ball in the hand.",
+   "Pitcher turns the head to the catcher's glove, throws and follows through."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "coach",
+     "x": 58,
+     "y": 68,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 92,
+     "label": "C"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      58,
+      68
+     ],
+     "to": [
+      52,
+      66
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      66
+     ],
+     "to": [
+      50,
+      92
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "C",
+     "Catcher"
+    ]
+   ]
+  }
+ },
+ "mi_bb_c_three_stances": {
+  "id": "mi_bb_c_three_stances",
+  "title": "Catcher three stances",
+  "setup": "Catchers in full gear lined up behind a plate, coach out front.",
+  "run": [
+   "Signal stance: narrow and tall, knees in, so first and third base cannot see the signs.",
+   "Coach calls 'nobody on'. Catcher goes to the wide, low stance with a big glove target.",
+   "Coach calls 'somebody on' or 'two strikes'. Catcher goes to the action stance with the backside higher.",
+   "Coach mixes the calls. Catcher switches fast and holds a quiet, loose glove."
+  ],
+  "diagram": {
+   "field": "plate",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 70,
+     "label": "Plate"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 80,
+     "label": "C"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 30,
+     "label": "Co"
+    }
+   ],
+   "arrows": [],
+   "legend": [
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "mi_bb_c_around_plate": {
+  "id": "mi_bb_c_around_plate",
+  "title": "Block around the plate",
+  "setup": "Catcher in full gear. Set a ball on each front corner of the plate and one in the middle.",
+  "run": [
+   "From the stance, the catcher drops and blocks the ball behind the middle of the plate.",
+   "Get up, push off, and block the ball at the next corner.",
+   "Work all the way around one way, then go back the other way.",
+   "On the corners, angle the body so a ball would bounce back toward home."
+  ],
+  "diagram": {
+   "field": "plate",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 70,
+     "label": "Plate"
+    },
+    {
+     "t": "ball",
+     "x": 40,
+     "y": 66,
+     "label": ""
+    },
+    {
+     "t": "ball",
+     "x": 50,
+     "y": 64,
+     "label": ""
+    },
+    {
+     "t": "ball",
+     "x": 60,
+     "y": 66,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 80,
+     "label": "C"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      78
+     ],
+     "to": [
+      40,
+      70
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      50,
+      78
+     ],
+     "to": [
+      60,
+      70
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "C",
+     "Catcher"
+    ]
+   ]
+  }
+ },
+ "mi_bb_home_target": {
+  "id": "mi_bb_home_target",
+  "title": "Backyard target throws",
+  "setup": "A thrower and a target: set the target on the ground about 10 feet in front of a fence or wall.",
+  "run": [
+   "Play easy catch for about 10 minutes first.",
+   "Back up about 30 feet from the target, far enough that it takes an overhand throw.",
+   "Throw overhand and try to hit the target.",
+   "Change the distance and the angle every few throws.",
+   "Use your normal motion. Do not aim it or push it."
+  ],
+  "diagram": {
+   "field": "wall",
+   "items": [
+    {
+     "t": "bucket",
+     "x": 50,
+     "y": 25,
+     "label": "Target"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 85,
+     "label": "T"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      84
+     ],
+     "to": [
+      50,
+      27
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "T",
+     "Thrower"
+    ]
+   ]
+  }
+ },
+ "mi_bb_home_soft_hands": {
+  "id": "mi_bb_home_soft_hands",
+  "title": "Bare hand soft catch at home",
+  "setup": "The catcher squats in a low stance, a parent kneels a few feet away with soft balls.",
+  "run": [
+   "Parent tosses soft balls from short range.",
+   "The catcher catches with the bare hand, as quietly as possible, no extra movement after the catch.",
+   "Keep the hand behind the ball, not turned around it.",
+   "Then sit on a bucket or stool and keep catching, so all the focus is on the hand."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 35,
+     "y": 50,
+     "label": "C"
+    },
+    {
+     "t": "coach",
+     "x": 65,
+     "y": 50,
+     "label": "Pa"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      65,
+      50
+     ],
+     "to": [
+      36,
+      50
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "Pa",
+     "Parent"
+    ]
+   ]
+  }
+ },
+ "mi_both_go_on_cross": {
+  "id": "mi_both_go_on_cross",
+  "title": "Ready, cross, go",
+  "setup": "Set two bases about 30 feet apart in open space and line runners up at the first base.",
+  "run": [
+   "The runner stands on the base in an athletic stance with eyes toward home.",
+   "The coach says the pitch is on its way, then calls Go! as if the ball just crossed the plate.",
+   "The runner takes two shuffle steps, turns on the right foot and runs hard to the next base.",
+   "Stop at the base under control with short choppy steps. Do not slide or run past it.",
+   "Go to the back of the line. Do it several times so the timing sticks."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "base",
+     "x": 20,
+     "y": 60,
+     "label": "1st"
+    },
+    {
+     "t": "base",
+     "x": 80,
+     "y": 60,
+     "label": "2nd"
+    },
+    {
+     "t": "player",
+     "x": 20,
+     "y": 55,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 12,
+     "y": 70,
+     "label": "R"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 85,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      20,
+      55
+     ],
+     "to": [
+      78,
+      58
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "mi_both_slide_progression": {
+  "id": "mi_both_slide_progression",
+  "title": "Sliding steps on the grass",
+  "setup": "Use damp grass with cleats off, and start with no base at all. Runners go one at a time.",
+  "run": [
+   "Crab walk with your back near the ground, then let go and fall back. See which leg tucks under. That is your tuck leg.",
+   "Sock slide: run 10 to 20 feet and sit down while still moving. Hands up high, tuck leg under, top leg bent with the foot a little off the ground.",
+   "Pop up: as you reach the base, plant the top foot and let your body rise. Be ready to run on an overthrow.",
+   "Add a loose base so kids can judge the distance.",
+   "Go slow at first, then a little faster each round."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 15,
+     "y": 50,
+     "label": "R"
+    },
+    {
+     "t": "cone",
+     "x": 55,
+     "y": 50,
+     "label": "Sit here"
+    },
+    {
+     "t": "base",
+     "x": 80,
+     "y": 50,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      15,
+      50
+     ],
+     "to": [
+      55,
+      50
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      55,
+      50
+     ],
+     "to": [
+      78,
+      50
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "mi_both_splash_slide": {
+  "id": "mi_both_splash_slide",
+  "title": "Splash slide figure four",
+  "setup": "Wet a plastic tarp well on flat grass and keep a little water running over it. Runners line up at one end.",
+  "run": [
+   "Run at the tarp ready to slide. Eyes forward.",
+   "As you get close, lead with your feet and put your hands up.",
+   "Land in the figure four: one leg tucked under the other knee, belly tight, hands in the air.",
+   "Slide to the end, get up, and go to the back of the line."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 10,
+     "y": 50,
+     "label": "R"
+    },
+    {
+     "t": "hoop",
+     "x": 60,
+     "y": 50,
+     "label": "Tarp"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      10,
+      50
+     ],
+     "to": [
+      80,
+      50
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "mi_both_one_two_battle": {
+  "id": "mi_both_one_two_battle",
+  "title": "Start at 1 and 2 and battle",
+  "setup": "A kid pitcher throws from the mound to a catcher, and each hitter steps in with the count already at one ball and two strikes.",
+  "run": [
+   "Every hitter starts the at bat at one ball, two strikes.",
+   "The pitcher tries to get the strikeout. The hitter tries to put the ball in play.",
+   "Before stepping in, the hitter makes the two strike changes: choke up and move a little closer to the plate.",
+   "Play out the at bat. Walk, hit, or strikeout, then the next hitter."
+  ],
+  "diagram": {
+   "field": "plate",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 30,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 44,
+     "y": 82,
+     "label": "H"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 92,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 80,
+     "y": 85,
+     "label": "H"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      30
+     ],
+     "to": [
+      50,
+      86
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "H",
+     "Hitter"
+    ],
+    [
+     "C",
+     "Catcher"
+    ]
+   ]
+  }
+ },
+ "mi_both_count_bp": {
+  "id": "mi_both_count_bp",
+  "title": "Count game batting practice",
+  "setup": "Split into two teams like a scrimmage with a kid pitcher and a catcher, and the coach sets the count before every at bat.",
+  "run": [
+   "The coach calls a hitter's count, like 2 balls 0 strikes, or 1 ball 2 strikes.",
+   "Hitter's count: the pitcher must throw strikes and the hitter waits for a good one.",
+   "Pitcher's count: the hitter swings at anything close and tries to make contact.",
+   "Balls in play are live and runs count like a real game.",
+   "On ball four, set a ball on a tee so the hitter still gets a swing."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 46,
+     "y": 92,
+     "label": "H"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 97,
+     "label": "C"
+    },
+    {
+     "t": "tee",
+     "x": 64,
+     "y": 96,
+     "label": "Tee"
+    },
+    {
+     "t": "coach",
+     "x": 30,
+     "y": 92,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      66
+     ],
+     "to": [
+      50,
+      90
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "H",
+     "Hitter"
+    ],
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "mi_both_live_arm_five": {
+  "id": "mi_both_live_arm_five",
+  "title": "Five swing line drive game",
+  "setup": "A coach throws from in front of the mound behind an L screen (or a kid throws from the mound), while the rest of the team plays the field.",
+  "run": [
+   "Each hitter gets five swings with a plan, like hit it up the middle.",
+   "The coach throws real pitches at game speed.",
+   "Count how many hard line drives the hitter gets out of five.",
+   "Add a game spot: runner on second, move them over. Or runner on third, drive them in.",
+   "Rotate hitters, fielders and the on deck spot."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 74,
+     "label": "Co"
+    },
+    {
+     "t": "net",
+     "x": 48,
+     "y": 72,
+     "label": "L"
+    },
+    {
+     "t": "player",
+     "x": 46,
+     "y": 92,
+     "label": "H"
+    },
+    {
+     "t": "player",
+     "x": 60,
+     "y": 46,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 24,
+     "y": 64,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 76,
+     "y": 64,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 44,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      74
+     ],
+     "to": [
+      50,
+      90
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      92
+     ],
+     "to": [
+      50,
+      30
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      44
+     ],
+     "to": [
+      29,
+      65
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "H",
+     "Hitter"
+    ],
+    [
+     "F",
+     "Fielder"
+    ],
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "mi_both_pitcher_backup": {
+  "id": "mi_both_pitcher_backup",
+  "title": "Pitcher, where do you go?",
+  "setup": "The whole team takes the field, the coach stands at home with a bucket, and a few extra balls sit by the fence behind home, first and third.",
+  "run": [
+   "The coach calls a situation, like runner on second, no outs.",
+   "The pitcher throws a pitch to the catcher.",
+   "The coach hits a ball to an outfielder.",
+   "The catcher yells where the play is. The pitcher sprints to back up that base or home.",
+   "The pitcher grabs a ball from the fence and throws to the base the coach calls, like it got by."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "coach",
+     "x": 44,
+     "y": 90,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 94,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 52,
+     "y": 46,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 22,
+     "label": "OF"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 22,
+     "label": "OF"
+    },
+    {
+     "t": "ball",
+     "x": 50,
+     "y": 98,
+     "label": ""
+    },
+    {
+     "t": "ball",
+     "x": 90,
+     "y": 70,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      44,
+      88
+     ],
+     "to": [
+      31,
+      24
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      46
+     ],
+     "to": [
+      29,
+      65
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      52,
+      66
+     ],
+     "to": [
+      58,
+      97
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      31,
+      24
+     ],
+     "to": [
+      49,
+      91
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "OF",
+     "Outfielder"
+    ]
+   ]
+  }
+ },
+ "mi_both_short_field": {
+  "id": "mi_both_short_field",
+  "title": "Half size field walk through",
+  "setup": "Move the bases and pitching spot in to half distance, and put every player at their normal spot.",
+  "run": [
+   "The coach walks players through one situation at a time: who covers, who backs up, who goes where.",
+   "The pitcher throws a few pitches to the catcher.",
+   "The coach hits a ball, for example to an outfielder. Everyone moves where they just learned.",
+   "Do each situation a few times, then add runners."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 61,
+     "y": 77,
+     "label": ""
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 66,
+     "label": ""
+    },
+    {
+     "t": "base",
+     "x": 39,
+     "y": 77,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 77,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 92,
+     "label": "C"
+    },
+    {
+     "t": "coach",
+     "x": 44,
+     "y": 90,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 63,
+     "y": 79,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 32,
+     "y": 48,
+     "label": "OF"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      78
+     ],
+     "to": [
+      50,
+      90
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      44,
+      88
+     ],
+     "to": [
+      33,
+      50
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      62,
+      77
+     ],
+     "to": [
+      51,
+      67
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "OF",
+     "Outfielder"
+    ]
+   ]
+  }
+ },
+ "mi_both_number_throws": {
+  "id": "mi_both_number_throws",
+  "title": "Call the number, throw the base",
+  "setup": "The catcher stands at home, the first baseman and third baseman on their bags, and the shortstop and second baseman near second, with lines behind each spot.",
+  "run": [
+   "Players learn the numbers: catcher 2, first 3, second 4, third 5, short 6.",
+   "The coach calls a set of numbers, like 3, 5, 4. Catcher throws to first, first to third, third to second, then back home.",
+   "On each catch, step on the base like a force out.",
+   "After four sets, everyone rotates to the next spot to their left."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 93,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 64,
+     "label": "1B"
+    },
+    {
+     "t": "player",
+     "x": 55,
+     "y": 43,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 45,
+     "y": 43,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 64,
+     "label": "3B"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      92
+     ],
+     "to": [
+      74,
+      64
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      74,
+      64
+     ],
+     "to": [
+      26,
+      64
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      26,
+      64
+     ],
+     "to": [
+      54,
+      44
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      55,
+      44
+     ],
+     "to": [
+      51,
+      91
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ],
+    [
+     "SS",
+     "Shortstop"
+    ],
+    [
+     "3B",
+     "Third baseman"
+    ]
+   ]
+  }
+ },
+ "mi_both_force_home": {
+  "id": "mi_both_force_home",
+  "title": "Bases loaded, force at home",
+  "setup": "Put a player at each infield spot, plus a pitcher and a catcher, and a coach at home hits ground balls.",
+  "run": [
+   "The coach says: bases loaded. Where is the force? Home.",
+   "The coach hits a grounder to the third baseman. The third baseman throws home and the catcher steps on the plate for the force.",
+   "The catcher then throws to first.",
+   "Go around the infield: shortstop, second baseman, first baseman and pitcher. On a ball to the first baseman, the second baseman covers the bag.",
+   "Rotate left after everyone gets a ball."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 93,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 24,
+     "y": 60,
+     "label": "3B"
+    },
+    {
+     "t": "player",
+     "x": 38,
+     "y": 48,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 62,
+     "y": 48,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 80,
+     "y": 60,
+     "label": "1B"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "coach",
+     "x": 44,
+     "y": 90,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      44,
+      88
+     ],
+     "to": [
+      25,
+      61
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      24,
+      60
+     ],
+     "to": [
+      49,
+      91
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      92
+     ],
+     "to": [
+      78,
+      62
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "3B",
+     "Third baseman"
+    ],
+    [
+     "SS",
+     "Shortstop"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ],
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "mi_both_home_soft_toss": {
+  "id": "mi_both_home_soft_toss",
+  "title": "Backyard soft toss",
+  "setup": "The hitter stands facing a fence or net, and a parent kneels off to the side opposite the hitter's stance.",
+  "run": [
+   "Hitter takes a real stance like it is a game.",
+   "Parent tosses the ball underhand into the hitting zone.",
+   "Hitter swings and drives it into the fence or net.",
+   "Do 15 to 20 swings, then take a break."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 40,
+     "y": 60,
+     "label": "H"
+    },
+    {
+     "t": "coach",
+     "x": 60,
+     "y": 62,
+     "label": "Pa"
+    },
+    {
+     "t": "net",
+     "x": 40,
+     "y": 15,
+     "label": "Net"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      60,
+      62
+     ],
+     "to": [
+      44,
+      56
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      40,
+      60
+     ],
+     "to": [
+      40,
+      20
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "H",
+     "Hitter"
+    ],
+    [
+     "Pa",
+     "Parent"
+    ]
+   ]
+  }
+ },
+ "mi_sb_block_recover": {
+  "id": "mi_sb_block_recover",
+  "title": "Block and recover progression",
+  "setup": "Catcher in full gear, coach kneels or stands a short distance in front of the plate with soft balls.",
+  "run": [
+   "Pre set: catcher starts with knees and glove already down. Coach tosses soft balls into the dirt in front of her.",
+   "Breathe out just before the ball hits and tuck the chin.",
+   "Drop: start in the ready stance and get down fast to block.",
+   "Full block from a real target, then pop up fast and point to the ball.",
+   "Add footwork to pick it up and check the bases."
+  ],
+  "diagram": {
+   "field": "plate",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 75,
+     "label": "C"
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 68,
+     "label": "plate"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 35,
+     "label": "Co"
+    },
+    {
+     "t": "ball",
+     "x": 50,
+     "y": 62,
+     "label": "dirt"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      37
+     ],
+     "to": [
+      50,
+      62
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "mi_sb_catch_block_fake": {
+  "id": "mi_sb_catch_block_fake",
+  "title": "Catch, block or fake",
+  "setup": "Catcher in her stance behind the plate, coach about 30 to 35 feet away.",
+  "run": [
+   "Coach throws a mix of strikes and balls in the dirt.",
+   "Catcher catches the strikes and blocks the dirt balls.",
+   "Coach mixes in fake throws to check she stays balanced and does not flinch.",
+   "Harder: coach yells 'Going!', and the catcher does her footwork to throw."
+  ],
+  "diagram": {
+   "field": "plate",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 80,
+     "label": "C"
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 72,
+     "label": "plate"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 20,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      22
+     ],
+     "to": [
+      50,
+      70
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      48,
+      22
+     ],
+     "to": [
+      40,
+      68
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "mi_sb_extra_base": {
+  "id": "mi_sb_extra_base",
+  "title": "Take the extra base",
+  "setup": "Split the team between home, first and third. A coach stands on the mound to pitch, one tosser with a bucket stands in foul ground past first, and another tosser stands by the backstop.",
+  "run": [
+   "Runner at home: the coach fakes a pitch, the runner runs to first like an infield hit, rounds the bag and looks to foul ground.",
+   "The tosser past first rolls a ball toward the fence like a bad throw. The runner goes to second and slides.",
+   "Runner at first: stay on the bag until the pitch crosses the plate, then go and look to the third base coach to wave you on or tell you to slide.",
+   "Runner at third: stay on the bag. The tosser by the backstop tosses a ball away like a passed ball, and the runner scores only when it gets away.",
+   "Run the loop two or three times so everyone works every base."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 66,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 91,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 78,
+     "y": 66,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 26,
+     "y": 62,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 86,
+     "y": 72,
+     "label": "T"
+    },
+    {
+     "t": "bucket",
+     "x": 90,
+     "y": 76,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 58,
+     "y": 97,
+     "label": "T"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      90
+     ],
+     "to": [
+      72,
+      66
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      86,
+      72
+     ],
+     "to": [
+      96,
+      52
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      76,
+      64
+     ],
+     "to": [
+      50,
+      44
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      26,
+      62
+     ],
+     "to": [
+      48,
+      87
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "T",
+     "Tosser"
+    ]
+   ]
+  }
+ },
+ "mi_both_home_target_throw": {
+  "id": "mi_both_home_target_throw",
+  "title": "Hit the bucket",
+  "setup": "A thrower and a target: set a target on the ground about 10 feet in front of a wall or fence, then the thrower steps back about 30 feet.",
+  "run": [
+   "Play catch for about ten minutes to warm up.",
+   "From about 30 feet, throw overhand at the target.",
+   "Move to new spots and angles, closer and farther.",
+   "Do several rounds, resting between."
+  ],
+  "diagram": {
+   "field": "wall",
+   "items": [
+    {
+     "t": "bucket",
+     "x": 50,
+     "y": 25,
+     "label": "Target"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 80,
+     "label": "T"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      80
+     ],
+     "to": [
+      50,
+      28
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "T",
+     "Thrower"
+    ]
+   ]
+  }
+ },
+ "mjb_f_slow_rollers": {
+  "id": "mjb_f_slow_rollers",
+  "title": "Slow rollers to first",
+  "setup": "Fielders line up at third (then short and second); a coach stands beside the mound with a bucket.",
+  "run": [
+   "Coach rolls or taps a slow grounder toward the front fielder.",
+   "Fielder charges hard, breaks down a few steps before the ball, fields it low.",
+   "Throw to the first baseman on the run; go to the back of the line.",
+   "Every few reps the coach rolls a dead ball: barehand it and throw."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "coach",
+     "x": 54,
+     "y": 68,
+     "label": "Co"
+    },
+    {
+     "t": "bucket",
+     "x": 57,
+     "y": 71,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 28,
+     "y": 60,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 24,
+     "y": 57,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 20,
+     "y": 54,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 74,
+     "y": 62,
+     "label": "1B"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      52,
+      68
+     ],
+     "to": [
+      36,
+      64
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      28,
+      60
+     ],
+     "to": [
+      35,
+      64
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      36,
+      64
+     ],
+     "to": [
+      73,
+      62
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "F",
+     "Fielder"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ]
+   ]
+  }
+ },
+ "mjb_f_do_or_die": {
+  "id": "mjb_f_do_or_die",
+  "title": "Do-or-die slow roller series",
+  "setup": "All infield players line up at short; coach at home taps slow grounders and choppers; the first baseman receives.",
+  "run": [
+   "Walk through the footwork with no ball first (dry reps).",
+   "Chopper: charge and field it on the move (do-or-die).",
+   "Chopper: read it, sit back, quick glove-to-hand exchange.",
+   "Slow grounder: come get it one-handed, then barehand on a ball that has stopped.",
+   "The fielder throws to the first baseman after every rep."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "coach",
+     "x": 48,
+     "y": 90,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 46,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 38,
+     "y": 43,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 36,
+     "y": 40,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 74,
+     "y": 60,
+     "label": "1B"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      42,
+      62
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      40,
+      46
+     ],
+     "to": [
+      42,
+      60
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      42,
+      60
+     ],
+     "to": [
+      72,
+      61
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "F",
+     "Fielder"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ]
+   ]
+  }
+ },
+ "mjb_f_rhythm": {
+  "id": "mjb_f_rhythm",
+  "title": "Rhythm drill with a shadow",
+  "setup": "Fielders in one straight line facing a coach about 25 feet away; the next fielder stands right behind the front fielder as a shadow; a first baseman takes the throws.",
+  "run": [
+   "Coach calls \"Set\"; the front fielder gets in ready position and the next fielder behind copies every move.",
+   "Five short fungos straight at the fielder; field and throw to the first baseman.",
+   "Five to the glove side, then five to the backhand side; move the feet so the ball is caught in front.",
+   "Phase two: the coach moves to home and runs the same sequence."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 25,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 60,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 68,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 76,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 80,
+     "y": 60,
+     "label": "1B"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      28
+     ],
+     "to": [
+      50,
+      57
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      28
+     ],
+     "to": [
+      40,
+      57
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      28
+     ],
+     "to": [
+      60,
+      57
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      60
+     ],
+     "to": [
+      78,
+      60
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "F",
+     "Fielder"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ]
+   ]
+  }
+ },
+ "mjb_f_two_line_grounders": {
+  "id": "mjb_f_two_line_grounders",
+  "title": "Two-line grounders and throws",
+  "setup": "A second baseman and a first baseman take the throws; two lines of fielders at third and short; two coaches in the middle of the infield with balls.",
+  "run": [
+   "Coaches roll or hit a grounder to the front of each line.",
+   "Third-base line throws to the second baseman; short line throws to the first baseman.",
+   "Coaches call \"right-left-field, right-left-throw\" as they go.",
+   "Mix in balls to the forehand and backhand; go to the back of the line."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "coach",
+     "x": 42,
+     "y": 58,
+     "label": "Co"
+    },
+    {
+     "t": "coach",
+     "x": 58,
+     "y": 56,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 28,
+     "y": 60,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 24,
+     "y": 58,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 46,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 38,
+     "y": 43,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 52,
+     "y": 40,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 74,
+     "y": 60,
+     "label": "1B"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      42,
+      58
+     ],
+     "to": [
+      30,
+      60
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      28,
+      60
+     ],
+     "to": [
+      50,
+      42
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      58,
+      56
+     ],
+     "to": [
+      42,
+      48
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      40,
+      46
+     ],
+     "to": [
+      72,
+      61
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "F",
+     "Fielder"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ]
+   ]
+  }
+ },
+ "mjb_f_infield_routine": {
+  "id": "mjb_f_infield_routine",
+  "title": "Infield routine: first, then home",
+  "setup": "Every infield spot filled except the mound, catcher at home; coach at home with three or four balls so it moves fast.",
+  "run": [
+   "Starting with the third baseman, coach hits a grounder; field and throw to the first baseman, who throws to the catcher.",
+   "Go around the infield (shortstop, second baseman, first baseman); a ball to the first baseman goes to third.",
+   "Repeat with balls to the left, right and straight at each fielder.",
+   "Double plays in rotation (5-4-3, 6-4-3), then fair and foul pop-ups.",
+   "Finish with throws home for plays at the plate."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "coach",
+     "x": 44,
+     "y": 90,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 93,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 28,
+     "y": 60,
+     "label": "3B"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 46,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 58,
+     "y": 46,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 72,
+     "y": 58,
+     "label": "1B"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      44,
+      88
+     ],
+     "to": [
+      30,
+      61
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      28,
+      60
+     ],
+     "to": [
+      71,
+      59
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      72,
+      59
+     ],
+     "to": [
+      51,
+      91
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "3B",
+     "Third baseman"
+    ],
+    [
+     "SS",
+     "Shortstop"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ]
+   ]
+  }
+ },
+ "mjb_f_of_throws": {
+  "id": "mjb_f_of_throws",
+  "title": "Outfield routine: throws to second, third and home",
+  "setup": "Left, center and right fielders at their spots; the shortstop, second baseman and third baseman act as cutoffs and cover the bases; a catcher at home; coach at home.",
+  "run": [
+   "Throws to second: grounders to the left fielder near the line, CF in the gaps, RF near the line.",
+   "Throws to third: balls to either side of LF, and straight at CF and RF.",
+   "Throws home to the catcher: balls they must charge, then fly balls; cutoff men stay in position.",
+   "Finish with fly balls in center from an assistant."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "coach",
+     "x": 44,
+     "y": 90,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 22,
+     "y": 26,
+     "label": "LF"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 18,
+     "label": "CF"
+    },
+    {
+     "t": "player",
+     "x": 78,
+     "y": 26,
+     "label": "RF"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 46,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 52,
+     "y": 40,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 28,
+     "y": 60,
+     "label": "3B"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 93,
+     "label": "C"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      44,
+      88
+     ],
+     "to": [
+      24,
+      30
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      22,
+      27
+     ],
+     "to": [
+      49,
+      41
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      44,
+      88
+     ],
+     "to": [
+      78,
+      30
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      78,
+      27
+     ],
+     "to": [
+      30,
+      59
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "LF",
+     "Left fielder"
+    ],
+    [
+     "CF",
+     "Center fielder"
+    ],
+    [
+     "RF",
+     "Right fielder"
+    ],
+    [
+     "SS",
+     "Shortstop"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ],
+    [
+     "3B",
+     "Third baseman"
+    ],
+    [
+     "C",
+     "Catcher"
+    ]
+   ]
+  }
+ },
+ "mjb_f_pop_up_call": {
+  "id": "mjb_f_pop_up_call",
+  "title": "Pop-ups: right player calls it",
+  "setup": "The first baseman, second baseman, shortstop and third baseman at their positions; coach at home hits fair and foul pop-ups.",
+  "run": [
+   "Coach hits a pop-up between two or three fielders.",
+   "The right player calls it loud, the others peel off and back up.",
+   "Catch it and throw to first (first baseman throws to third).",
+   "Mix in foul pop-ups near the lines and behind home."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "coach",
+     "x": 48,
+     "y": 90,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 28,
+     "y": 60,
+     "label": "3B"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 46,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 58,
+     "y": 46,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 72,
+     "y": 58,
+     "label": "1B"
+    },
+    {
+     "t": "ball",
+     "x": 34,
+     "y": 52,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      48,
+      88
+     ],
+     "to": [
+      34,
+      52
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      40,
+      46
+     ],
+     "to": [
+      35,
+      51
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      28,
+      60
+     ],
+     "to": [
+      33,
+      53
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "3B",
+     "Third baseman"
+    ],
+    [
+     "SS",
+     "Shortstop"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ]
+   ]
+  }
+ },
+ "mjb_h_live_plan": {
+  "id": "mjb_h_live_plan",
+  "title": "Live BP with a job",
+  "setup": "Coach throws from 15-30 feet in front of the rubber behind an L-screen; fielders out, a runner on base for the job rounds.",
+  "run": [
+   "Round 1: each batter gets five swings, count line drives.",
+   "Round 2: runner on second, no outs: hit it on the ground to the right side or up the middle (a bunt counts).",
+   "Round 3: runner on third, infield back: hard grounder to short or second scores the runner.",
+   "Round 4: runner on third, infield in: look for a pitch up and drive it.",
+   "Every round has a plan; nobody just swings."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 74,
+     "label": "Co"
+    },
+    {
+     "t": "net",
+     "x": 48,
+     "y": 72,
+     "label": "L"
+    },
+    {
+     "t": "player",
+     "x": 46,
+     "y": 90,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 52,
+     "y": 44,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 46,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 58,
+     "y": 46,
+     "label": "2B"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      74
+     ],
+     "to": [
+      48,
+      88
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      48,
+      88
+     ],
+     "to": [
+      60,
+      50
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "B",
+     "Batter"
+    ],
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "SS",
+     "Shortstop"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ]
+   ]
+  }
+ },
+ "mjb_h_count_scrimmage": {
+  "id": "mjb_h_count_scrimmage",
+  "title": "Count-start live scrimmage",
+  "setup": "Split into two teams like a normal intrasquad; a pitcher (or a coach) throws live to a catcher and the defense plays it out.",
+  "run": [
+   "Each hitter starts in a count the coach calls: ahead (2-0, 2-1) or behind (1-2, 2-2).",
+   "Behind in the count: expect to swing and fight off anything close.",
+   "Ahead in the count: pitchers work on throwing strikes.",
+   "Every ball in play is live; keep score like a game, with bonus runs for moving a runner with two strikes.",
+   "Ball four: put a ball on a tee so the hitter still puts one in play."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 52,
+     "y": 92,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 46,
+     "y": 90,
+     "label": "H"
+    },
+    {
+     "t": "player",
+     "x": 28,
+     "y": 60,
+     "label": "3B"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 46,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 58,
+     "y": 46,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 72,
+     "y": 58,
+     "label": "1B"
+    },
+    {
+     "t": "player",
+     "x": 76,
+     "y": 67,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      67
+     ],
+     "to": [
+      48,
+      88
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      48,
+      88
+     ],
+     "to": [
+      58,
+      30
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      76,
+      66
+     ],
+     "to": [
+      54,
+      45
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "H",
+     "Hitter"
+    ],
+    [
+     "3B",
+     "Third baseman"
+    ],
+    [
+     "SS",
+     "Shortstop"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ],
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "mjb_h_two_strike_stance": {
+  "id": "mjb_h_two_strike_stance",
+  "title": "Two-strike stance switch",
+  "setup": "Front toss or coach live arm; the coach calls the count before each pitch.",
+  "run": [
+   "Fewer than two strikes: batter uses a normal stance and approach.",
+   "When the coach calls two strikes: choke up at least 2 inches, open up and widen the stance.",
+   "Look for the pitch away; be ready to foul off a good inside pitch.",
+   "Any pitch taken for strike three: lay down a bunt on the next turn."
+  ],
+  "diagram": {
+   "field": "plate",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 50,
+     "label": "Co"
+    },
+    {
+     "t": "net",
+     "x": 48,
+     "y": 47,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 44,
+     "y": 86,
+     "label": "B"
+    },
+    {
+     "t": "bucket",
+     "x": 56,
+     "y": 52,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      52
+     ],
+     "to": [
+      48,
+      84
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "B",
+     "Batter"
+    ]
+   ]
+  }
+ },
+ "mjb_b_run_through_lines": {
+  "id": "mjb_b_run_through_lines",
+  "title": "Run-through lines",
+  "setup": "Four short lines side by side, each running from a home marker to its own first-base marker.",
+  "run": [
+   "Explain: on any infield ball, sprint through first as fast as you can.",
+   "First runner in each line takes a dry swing and sprints through the base.",
+   "Hit the front of the bag with either foot, no slowing down before it.",
+   "Chop the feet to stop after the bag and look right for an overthrow.",
+   "Five runs each."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "base",
+     "x": 20,
+     "y": 20,
+     "label": ""
+    },
+    {
+     "t": "base",
+     "x": 40,
+     "y": 20,
+     "label": ""
+    },
+    {
+     "t": "base",
+     "x": 60,
+     "y": 20,
+     "label": ""
+    },
+    {
+     "t": "base",
+     "x": 80,
+     "y": 20,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 20,
+     "y": 88,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 88,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 60,
+     "y": 88,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 80,
+     "y": 88,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      20,
+      85
+     ],
+     "to": [
+      20,
+      8
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      40,
+      85
+     ],
+     "to": [
+      40,
+      8
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      60,
+      85
+     ],
+     "to": [
+      60,
+      8
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      80,
+      85
+     ],
+     "to": [
+      80,
+      8
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "mjb_b_eyes_base_ears_coach": {
+  "id": "mjb_b_eyes_base_ears_coach",
+  "title": "Eyes on the bag, ears on the coach",
+  "setup": "Runner starts at home and hits off a tee; a first-base coach stands in the box; fielders optional.",
+  "run": [
+   "Runner hits and sprints, eyes on first base, not on the ball.",
+   "First-base coach yells 'Through!' or 'Turn!' as the runner gets close.",
+   "On 'Through!' the runner runs hard through the bag; on 'Turn!' they round it and find the ball.",
+   "Rotate after every rep."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "tee",
+     "x": 50,
+     "y": 86,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 45,
+     "y": 88,
+     "label": "R"
+    },
+    {
+     "t": "coach",
+     "x": 81,
+     "y": 73,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 50,
+     "label": "F"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      47,
+      86
+     ],
+     "to": [
+      71,
+      67
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "F",
+     "Fielder"
+    ]
+   ]
+  }
+ },
+ "mjb_b_first_to_third": {
+  "id": "mjb_b_first_to_third",
+  "title": "First to third",
+  "setup": "Full defense; a pitcher works from the stretch, a runner on first and a hitter tracking pitches at home.",
+  "run": [
+   "Pitcher holds the runner, then throws home or picks.",
+   "On a pitch home the runner takes a secondary lead.",
+   "As the pitch crosses the plate a coach fungoes a ball to an outfielder.",
+   "Runner decides whether to take third; defense plays it live.",
+   "Runner who advanced bats next; rotate positions."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 68,
+     "y": 62,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 44,
+     "y": 88,
+     "label": "H"
+    },
+    {
+     "t": "coach",
+     "x": 58,
+     "y": 92,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 22,
+     "label": "OF"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 15,
+     "label": "OF"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 22,
+     "label": "OF"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      58,
+      90
+     ],
+     "to": [
+      70,
+      25
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      68,
+      60
+     ],
+     "to": [
+      52,
+      46
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      48,
+      44
+     ],
+     "to": [
+      30,
+      63
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "H",
+     "Hitter"
+    ],
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "OF",
+     "Outfielder"
+    ]
+   ]
+  }
+ },
+ "mjb_b_lead_progression": {
+  "id": "mjb_b_lead_progression",
+  "title": "Lead, time it, secondary",
+  "setup": "Runners on base, a pitcher on the mound, a catcher, an infield and a batter in the box.",
+  "run": [
+   "Step 1: take the lead the coach wants and sprint to the next base.",
+   "Step 2: pitcher goes through the motion; runner breaks when the pitcher commits home.",
+   "Step 3: add pickoffs and secondaries; learn how far you can get away with.",
+   "Rep it with runners on first only, second only, then first and second.",
+   "Last set: call wild pitch or passed ball and go."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 67,
+     "y": 61,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 55,
+     "y": 47,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 44,
+     "y": 88,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 94,
+     "label": "C"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      67,
+      61
+     ],
+     "to": [
+      63,
+      57
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      55,
+      47
+     ],
+     "to": [
+      50,
+      52
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "B",
+     "Batter"
+    ],
+    [
+     "C",
+     "Catcher"
+    ]
+   ]
+  }
+ },
+ "mjb_c_block_and_recover": {
+  "id": "mjb_c_block_and_recover",
+  "title": "Block and recover",
+  "setup": "Catcher in the action stance at home; coach throws from short mound distance; a first baseman at first.",
+  "run": [
+   "Coach throws balls in the dirt; catcher blocks game-style.",
+   "Stage 1: block, pop up and point at the ball.",
+   "Stage 2: pick it up and use footwork to throw to the right base.",
+   "Coach calls the situation first: dropped third strike (throw to first) or a steal on the pitch (throw to that base)."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 92,
+     "label": "C"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 74,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 74,
+     "y": 63,
+     "label": "1B"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      76
+     ],
+     "to": [
+      50,
+      88
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      51,
+      89
+     ],
+     "to": [
+      72,
+      65
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ]
+   ]
+  }
+ },
+ "mjb_a_bunt_overthrow": {
+  "id": "mjb_a_bunt_overthrow",
+  "title": "Bunt defense with backups",
+  "setup": "Full defense including outfielders; coach rolls bunts from home; runners on base.",
+  "run": [
+   "Coach rolls a bunt to a different spot each rep.",
+   "Catcher or third baseman calls the play; the ball gets fielded and thrown to the first baseman.",
+   "Pitcher covers home if the catcher leaves; shortstop stays near second for an overthrow.",
+   "Outfielders move in behind the base the throw goes to.",
+   "Rotate positions."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 94,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 63,
+     "label": "1B"
+    },
+    {
+     "t": "player",
+     "x": 27,
+     "y": 62,
+     "label": "3B"
+    },
+    {
+     "t": "player",
+     "x": 41,
+     "y": 50,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 82,
+     "y": 38,
+     "label": "OF"
+    },
+    {
+     "t": "coach",
+     "x": 42,
+     "y": 92,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 67,
+     "y": 61,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      46,
+      90
+     ],
+     "to": [
+      58,
+      80
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      58,
+      80
+     ],
+     "to": [
+      73,
+      65
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      82,
+      40
+     ],
+     "to": [
+      83,
+      60
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      66,
+      59
+     ],
+     "to": [
+      52,
+      46
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ],
+    [
+     "3B",
+     "Third baseman"
+    ],
+    [
+     "SS",
+     "Shortstop"
+    ],
+    [
+     "OF",
+     "Outfielder"
+    ],
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "mjb_a_pitcher_backup": {
+  "id": "mjb_a_pitcher_backup",
+  "title": "Pitcher backs it up",
+  "setup": "Pitcher on the mound, catcher at home, third baseman, outfielders; runner at first optional.",
+  "run": [
+   "Coach hits to the outfield with a runner on first: pitcher sprints behind third, in line with the throw.",
+   "Coach hits with a runner at second: pitcher backs up home, in line with the throw.",
+   "Extra-base hit: pitcher goes halfway between third and home, then picks the base the throw is going to.",
+   "Freeze after each rep and check the spot."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 94,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 27,
+     "y": 62,
+     "label": "3B"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 22,
+     "label": "OF"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 62,
+     "label": "R"
+    },
+    {
+     "t": "coach",
+     "x": 43,
+     "y": 92,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      44,
+      90
+     ],
+     "to": [
+      30,
+      25
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      30,
+      25
+     ],
+     "to": [
+      28,
+      60
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      66
+     ],
+     "to": [
+      20,
+      72
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      69,
+      60
+     ],
+     "to": [
+      52,
+      46
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "3B",
+     "Third baseman"
+    ],
+    [
+     "OF",
+     "Outfielder"
+    ],
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "mjb_a_count_ab": {
+  "id": "mjb_a_count_ab",
+  "title": "Called-count live at-bats",
+  "setup": "Pitcher throws live BP to hitters, with a catcher behind the plate and a full defense; a coach calls the count, outs and runners before each at-bat.",
+  "run": [
+   "Coach announces the start count (say 1-2) plus outs and runners.",
+   "Fielders call out where the play is before the pitch.",
+   "Pitcher tries to get an out; hitter battles from that count.",
+   "Rotate hitters; cap pitcher pitch counts."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 94,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 44,
+     "y": 88,
+     "label": "H"
+    },
+    {
+     "t": "coach",
+     "x": 34,
+     "y": 92,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 52,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 60,
+     "y": 52,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 62,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      68
+     ],
+     "to": [
+      48,
+      86
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "H",
+     "Hitter"
+    ],
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "F",
+     "Fielder"
+    ],
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "mjb_a_situation_hitting": {
+  "id": "mjb_a_situation_hitting",
+  "title": "Situation rounds",
+  "setup": "Batting practice: a pitcher throws to a batter, with runners placed on base and the coach naming the situation.",
+  "run": [
+   "Runner on second, 0 outs: hit it to the right side or up the middle to move the runner.",
+   "Runner on third, less than 2 outs, infield back: ground ball to short or second scores the run.",
+   "Runner on third, infield in: hit it hard through, look for a pitch up.",
+   "Hit-and-run: swing at everything but dirt, hit it where it's pitched.",
+   "Runners run it live; rotate."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 44,
+     "y": 88,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 52,
+     "y": 46,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 64,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      46,
+      86
+     ],
+     "to": [
+      62,
+      52
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "B",
+     "Batter"
+    ],
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "mjb_home_same_side": {
+  "id": "mjb_home_same_side",
+  "title": "Same-side toss",
+  "setup": "Partners face each other 5-10 ft apart (a parent makes a good partner), each with a ball in the right hand.",
+  "run": [
+   "Both toss at the same time to the other's left hand.",
+   "Keep it going without stopping.",
+   "After ten each, switch hands.",
+   "Move to 10 ft as it gets easy."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 70,
+     "label": "Pa"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 35,
+     "label": "Pa"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      45,
+      37
+     ],
+     "to": [
+      45,
+      68
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      55,
+      68
+     ],
+     "to": [
+      55,
+      37
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Pa",
+     "Partner"
+    ]
+   ]
+  }
+ },
+ "mjb_home_towel_wall": {
+  "id": "mjb_home_towel_wall",
+  "title": "Towel and wall pitching work",
+  "setup": "Pitcher needs open space at home or in the yard, plus a wall for the ball throws.",
+  "run": [
+   "Wall: open-hand, wrong-foot throws and two-hand throws with a big ball to feel the arm path.",
+   "Towel: grip a hand towel and go up, down, out, deliver, finishing toward a target spot.",
+   "Do 10 slow, exaggerated reps; hit every key point.",
+   "No baseballs off a mound at home: real pitching counts toward Pitch Smart."
+  ],
+  "diagram": {
+   "field": "wall",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 70,
+     "label": "P"
+    },
+    {
+     "t": "cone",
+     "x": 50,
+     "y": 40,
+     "label": "Target"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      68
+     ],
+     "to": [
+      50,
+      42
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ]
+   ]
+  }
+ },
+ "mjb_home_secondary": {
+  "id": "mjb_home_secondary",
+  "title": "Backyard secondary lead",
+  "setup": "Two bases about 50 ft apart in an open area; runner starts in a lead-off position at the first base.",
+  "run": [
+   "Runner pictures a pitch about to be thrown and gets ready.",
+   "Parent says the pitch is thrown, then 'Go!'",
+   "Runner takes two smooth shuffle steps, pivots on the right foot and runs to the second base.",
+   "Stutter-step to stop on the base: no slide, no overrun.",
+   "Repeat several times."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "base",
+     "x": 20,
+     "y": 70,
+     "label": "1"
+    },
+    {
+     "t": "base",
+     "x": 80,
+     "y": 70,
+     "label": "2"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 70,
+     "label": "R"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 90,
+     "label": "Pa"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      25,
+      70
+     ],
+     "to": [
+      33,
+      70
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      33,
+      70
+     ],
+     "to": [
+      78,
+      70
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "Pa",
+     "Parent"
+    ]
+   ]
+  }
+ },
+ "mjs_f_partner_seven": {
+  "id": "mjs_f_partner_seven",
+  "title": "Partner seven (ends on slow rollers)",
+  "setup": "Pairs about 20 feet apart: one roller, one fielder, five reps of each round.",
+  "run": [
+   "No glove: fielder uses the glove hand only, then both hands, fields out front and tosses back (5 each).",
+   "Glove on: roller rolls right at her, then to her left, then to her right (5 each).",
+   "Short hops: roller throws a short hop, fielder uses soft hands to pick it (5).",
+   "Slow rollers: roller rolls it slow, fielder charges, fields and makes a good flip back (5).",
+   "Switch roles and go again."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 25,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 75,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      72
+     ],
+     "to": [
+      50,
+      30
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      25
+     ],
+     "to": [
+      50,
+      45
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "F",
+     "Fielder"
+    ],
+    [
+     "R",
+     "Roller"
+    ]
+   ]
+  }
+ },
+ "mjs_f_placed_bunts": {
+  "id": "mjs_f_placed_bunts",
+  "title": "Placed bunt coverage (pitcher and catcher)",
+  "setup": "Coach places balls in front of the plate and circle; pitcher, catcher, first and third basemen and the second baseman at positions, everyone with a ball ready.",
+  "run": [
+   "Coach sets a ball in the bunt zone and yells 'Go'.",
+   "Pitcher or catcher pounces on it, picks it up and throws to first (second baseman covers).",
+   "Next round, catcher covers second on a dropped bunt pop-up so the infield gets the force.",
+   "Rotate a second group in at each spot."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 94,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 68,
+     "label": "3B"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 68,
+     "label": "1B"
+    },
+    {
+     "t": "player",
+     "x": 62,
+     "y": 50,
+     "label": "2B"
+    },
+    {
+     "t": "ball",
+     "x": 50,
+     "y": 80,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      92
+     ],
+     "to": [
+      50,
+      82
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      50,
+      80
+     ],
+     "to": [
+      71,
+      67
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      62,
+      50
+     ],
+     "to": [
+      71,
+      64
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "3B",
+     "Third baseman"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ]
+   ]
+  }
+ },
+ "mjs_f_four_corner": {
+  "id": "mjs_f_four_corner",
+  "title": "Four corner throws (U12 bases)",
+  "setup": "A small diamond with bases about 30 feet apart, an equal line of fielders at each base, extra balls ready.",
+  "run": [
+   "Grounder round: roll a grounder to the next base, go to the back of your line (3 each).",
+   "Throw round: catch, pivot, overhand throw to the next base (3 each).",
+   "Follow your throw at half speed to the next line.",
+   "Reverse direction so everyone works the other footwork."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 80,
+     "label": ""
+    },
+    {
+     "t": "base",
+     "x": 80,
+     "y": 50,
+     "label": ""
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 20,
+     "label": ""
+    },
+    {
+     "t": "base",
+     "x": 20,
+     "y": 50,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 53,
+     "y": 84,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 84,
+     "y": 50,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 16,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 16,
+     "y": 50,
+     "label": "F"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      52,
+      80
+     ],
+     "to": [
+      78,
+      52
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      80,
+      48
+     ],
+     "to": [
+      52,
+      20
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      48,
+      20
+     ],
+     "to": [
+      20,
+      48
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      20,
+      52
+     ],
+     "to": [
+      48,
+      80
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "F",
+     "Fielder"
+    ]
+   ]
+  }
+ },
+ "mjs_f_double_fungo": {
+  "id": "mjs_f_double_fungo",
+  "title": "Double fungo (field, turn, find the target)",
+  "setup": "Groups of five: hitter A and catcher A on one side, hitter B and catcher B on the other, one fielder in the middle.",
+  "run": [
+   "Hitter A hits a grounder or pop at her or to either side; she fields, sets her feet and throws to catcher A.",
+   "She turns right away to hitter B, fields and throws to catcher B.",
+   "Five balls from each side, then rotate fielder, hitter and catcher.",
+   "Second time through: field from A, turn and throw to catcher B (and the other way)."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 50,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 15,
+     "y": 50,
+     "label": "H"
+    },
+    {
+     "t": "player",
+     "x": 20,
+     "y": 30,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 85,
+     "y": 50,
+     "label": "H"
+    },
+    {
+     "t": "player",
+     "x": 80,
+     "y": 30,
+     "label": "C"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      17,
+      50
+     ],
+     "to": [
+      46,
+      50
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      50
+     ],
+     "to": [
+      22,
+      32
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      83,
+      50
+     ],
+     "to": [
+      54,
+      50
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      50
+     ],
+     "to": [
+      78,
+      32
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "F",
+     "Fielder"
+    ],
+    [
+     "H",
+     "Hitter"
+    ],
+    [
+     "C",
+     "Catcher"
+    ]
+   ]
+  }
+ },
+ "mjs_f_rolls_toss": {
+  "id": "mjs_f_rolls_toss",
+  "title": "Drop step and roll tosses",
+  "setup": "Fielder faces a tosser about 20 feet away; the rest line up behind the tosser, each with a ball.",
+  "run": [
+   "Drop step: tosser points one way and tosses to that side; fielder drop steps and catches.",
+   "Inside roll: tosser points one way, tosses to the other; fielder rolls inside to turn.",
+   "Outside roll: same idea with an outside roll.",
+   "Ball overhead: fielder runs straight away, turns her head to find it and catches. Back of the line."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 75,
+     "label": "T"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 50,
+     "label": "F"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      73
+     ],
+     "to": [
+      35,
+      25
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      50
+     ],
+     "to": [
+      36,
+      28
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "T",
+     "Tosser"
+    ],
+    [
+     "F",
+     "Fielder"
+    ]
+   ]
+  }
+ },
+ "mjs_f_two_way_outfield": {
+  "id": "mjs_f_two_way_outfield",
+  "title": "Two-way outfield (catch it, hit the base)",
+  "setup": "Infield at positions with empty buckets; one coach on the first-base side hits to LF, one on the third-base side hits to CF and RF.",
+  "run": [
+   "Set 1: LF throws to third, CF to second, RF fields a grounder and throws to first.",
+   "Set 2: LF throws home, CF to third, RF to third.",
+   "Set 3: CF and RF throw home with a cutoff available.",
+   "Set 4: everyone scoops a grounder and throws home for the tying run."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 25,
+     "y": 22,
+     "label": "LF"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 15,
+     "label": "CF"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 22,
+     "label": "RF"
+    },
+    {
+     "t": "coach",
+     "x": 62,
+     "y": 86,
+     "label": "Co"
+    },
+    {
+     "t": "coach",
+     "x": 38,
+     "y": 86,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 64,
+     "label": "3B"
+    },
+    {
+     "t": "player",
+     "x": 52,
+     "y": 46,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 64,
+     "label": "1B"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      62,
+      84
+     ],
+     "to": [
+      26,
+      25
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      25,
+      24
+     ],
+     "to": [
+      29,
+      61
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      17
+     ],
+     "to": [
+      51,
+      43
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      75,
+      24
+     ],
+     "to": [
+      71,
+      61
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "LF",
+     "Left fielder"
+    ],
+    [
+     "CF",
+     "Center fielder"
+    ],
+    [
+     "RF",
+     "Right fielder"
+    ],
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "3B",
+     "Third baseman"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ]
+   ]
+  }
+ },
+ "mjs_h_bunt_or_run": {
+  "id": "mjs_h_bunt_or_run",
+  "title": "Bunt or base run",
+  "setup": "Team lines up on the first-base line; coach pitches; cones mark the fair bunt zone outside the area right in front of the plate.",
+  "run": [
+   "Rounds 1-2: hitter steps in with one strike and must get a sacrifice bunt into the cone zone.",
+   "Good bunt: end of the line. Miss, pop-up or outside the zone: whole team sprints to the 2B-3B line and back.",
+   "Three good bunts in a row earns a free pass on a sprint.",
+   "Round 3 (squeeze): one pitch, must get it down fair; no free passes."
+  ],
+  "diagram": {
+   "field": "plate",
+   "items": [
+    {
+     "t": "player",
+     "x": 46,
+     "y": 88,
+     "label": "H"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 50,
+     "label": "Co"
+    },
+    {
+     "t": "cone",
+     "x": 35,
+     "y": 70,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 65,
+     "y": 70,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 40,
+     "y": 80,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 60,
+     "y": 80,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      52
+     ],
+     "to": [
+      48,
+      86
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      48,
+      86
+     ],
+     "to": [
+      38,
+      74
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "H",
+     "Hitter"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "mjs_h_stay_and_hit": {
+  "id": "mjs_h_stay_and_hit",
+  "title": "Stay and hit (earn your at-bats)",
+  "setup": "After tee and front toss, split into teams of pairs; three groups hit off the coach pitching live while the rest shag as fielders.",
+  "run": [
+   "Coach gives each hitter 5-10 warm-up pitches.",
+   "Coach gives each at-bat a ball-strike count, often two strikes.",
+   "Strikeout looking or chasing a bad pitch: no extra at-bat. Walk or hit: earns one extra at-bat.",
+   "The pair switches hitters after each at-bat until it runs out of extra at-bats."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 66,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 44,
+     "y": 88,
+     "label": "H"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 25,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 20,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 25,
+     "label": "F"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      68
+     ],
+     "to": [
+      46,
+      86
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "H",
+     "Hitter"
+    ],
+    [
+     "F",
+     "Fielder"
+    ]
+   ]
+  }
+ },
+ "mjs_h_bullpen_track": {
+  "id": "mjs_h_bullpen_track",
+  "title": "Bullpen tracking (nod or let it go)",
+  "setup": "Hitters stand in at a plate in the bullpen while pitchers throw their bullpen; no swings.",
+  "run": [
+   "Time your load to the pitcher's rhythm on every pitch.",
+   "Strike you'd swing at: nod to it as it comes in.",
+   "Ball: track it with your head and front shoulder all the way into the catcher's mitt.",
+   "Rotate hitters every 8-10 pitches."
+  ],
+  "diagram": {
+   "field": "plate",
+   "items": [
+    {
+     "t": "player",
+     "x": 44,
+     "y": 88,
+     "label": "H"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 96,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 30,
+     "label": "P"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      32
+     ],
+     "to": [
+      50,
+      93
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "H",
+     "Hitter"
+    ],
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "P",
+     "Pitcher"
+    ]
+   ]
+  }
+ },
+ "mjs_h_two_strike_battle": {
+  "id": "mjs_h_two_strike_battle",
+  "title": "Two-strike battle (start at 1-2)",
+  "setup": "Hitting tunnel or net with the coach pitching live (or a machine); hitter starts every at-bat at a 1-2 count.",
+  "run": [
+   "Hitter steps in with a 1-2 count and battles until the at-bat ends.",
+   "Coach mixes pitches and locations to try to strike her out.",
+   "Hitter makes her two-strike adjustments: choke up, widen a little, see it late and stay on top.",
+   "Rotate after each at-bat."
+  ],
+  "diagram": {
+   "field": "wall",
+   "items": [
+    {
+     "t": "net",
+     "x": 50,
+     "y": 10,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 46,
+     "y": 80,
+     "label": "H"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 45,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      47
+     ],
+     "to": [
+      48,
+      78
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      48,
+      78
+     ],
+     "to": [
+      50,
+      14
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "H",
+     "Hitter"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "mjs_b_go_on_release": {
+  "id": "mjs_b_go_on_release",
+  "title": "Go on release (rocker start)",
+  "setup": "Bases about 60 ft apart; runner starts with one foot on the base in a ready stance; coach stands at the pitching spot.",
+  "run": [
+   "Coach does a windmill motion; runner rocks back and leaves the base exactly as the ball is released.",
+   "Take two hard steps toward the next base, read 'Go!' or 'Back!' from the coach.",
+   "On 'Go!' sprint to the next base and stop with stutter steps; on 'Back!' get back to the bag.",
+   "Repeat with the coach mixing go/back calls."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "base",
+     "x": 25,
+     "y": 60,
+     "label": ""
+    },
+    {
+     "t": "base",
+     "x": 80,
+     "y": 60,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 56,
+     "label": "R"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 30,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      27,
+      58
+     ],
+     "to": [
+      78,
+      58
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "mjs_b_dirt_ball_jump": {
+  "id": "mjs_b_dirt_ball_jump",
+  "title": "Dirt-ball jump and circle back",
+  "setup": "Catcher in full gear behind the plate, runners at first and second, coach tossing pitches from in front of the circle.",
+  "run": [
+   "Runners leave on the release and take their jump.",
+   "Coach mixes good pitches and balls in the dirt.",
+   "Ball in the dirt that gets away: runners take the next base. Blocked in front: runners get back.",
+   "Once the ball is back in the circle, runners must go or get back right away; no standing off the bag."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 92,
+     "label": "C"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 72,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 74,
+     "y": 63,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 53,
+     "y": 46,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      74
+     ],
+     "to": [
+      50,
+      88
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      72,
+      62
+     ],
+     "to": [
+      54,
+      48
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      50,
+      45
+     ],
+     "to": [
+      31,
+      64
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "mjs_b_stance_and_start": {
+  "id": "mjs_b_stance_and_start",
+  "title": "Runner's stance and first step",
+  "setup": "Runners in lines at each base; coach at the pitching spot.",
+  "run": [
+   "Set the stance: heel-toe on the base, power leg ready, shins angled forward.",
+   "Coach starts a pitching motion; runner explodes off the release.",
+   "Run 3-4 hard steps to a cone, then read the coach's call.",
+   "Track the ball after the first step; freeze on a line drive."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "base",
+     "x": 20,
+     "y": 60,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 20,
+     "y": 56,
+     "label": "R"
+    },
+    {
+     "t": "cone",
+     "x": 45,
+     "y": 60,
+     "label": ""
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 25,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      22,
+      58
+     ],
+     "to": [
+      43,
+      58
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "Co",
+     "Coach"
+    ]
+   ]
+  }
+ },
+ "mjs_p_box_drill": {
+  "id": "mjs_p_box_drill",
+  "title": "Box drill for posture",
+  "setup": "Set a box about table height just past the pitcher's stride length, with a catcher at the plate; coach stands beside the power line.",
+  "run": [
+   "Pitcher drives normally with the box in place, easing in at first.",
+   "Throw 5-10 pitches without touching the box.",
+   "Remove the box and throw 5-10 more, keeping the same tall posture.",
+   "Repeat if she starts leaning again."
+  ],
+  "diagram": {
+   "field": "plate",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 88,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 30,
+     "label": "P"
+    },
+    {
+     "t": "cone",
+     "x": 50,
+     "y": 42,
+     "label": "Box"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      34
+     ],
+     "to": [
+      50,
+      84
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "P",
+     "Pitcher"
+    ]
+   ]
+  }
+ },
+ "mjs_p_change_target": {
+  "id": "mjs_p_change_target",
+  "title": "Change the target, not the pitcher",
+  "setup": "Pitcher on the 40-ft rubber, catcher behind the plate; coach behind the pitcher watching misses.",
+  "run": [
+   "Pitcher throws 10 to the catcher's glove.",
+   "Coach notes where misses go (e.g. high and outside).",
+   "Instead of more advice, move the target: catcher gives a knee or glove spot that offsets the miss.",
+   "Pitcher throws 10 more to the new target; pretend no one is in the box, just a game of catch."
+  ],
+  "diagram": {
+   "field": "plate",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 90,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 30,
+     "label": "P"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      32
+     ],
+     "to": [
+      50,
+      86
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "C",
+     "Catcher"
+    ],
+    [
+     "P",
+     "Pitcher"
+    ]
+   ]
+  }
+ },
+ "mjs_p_down_to_ground": {
+  "id": "mjs_p_down_to_ground",
+  "title": "Down-to-ground arm circle",
+  "setup": "Pairs about 20 ft apart; pitcher faces partner in a short stride.",
+  "run": [
+   "Make the arm circle and drive it down through the center of the body.",
+   "Release so the ball travels between the feet toward the partner.",
+   "Add release rolls: roll the ball palm-up to palm-down at release.",
+   "Build from 10 short throws to full distance."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 50,
+     "y": 25,
+     "label": "Pa"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 75,
+     "label": "P"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      72
+     ],
+     "to": [
+      50,
+      28
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "Pa",
+     "Partner"
+    ],
+    [
+     "P",
+     "Pitcher"
+    ]
+   ]
+  }
+ },
+ "mjs_a_rundown_backups": {
+  "id": "mjs_a_rundown_backups",
+  "title": "Rundown with backups",
+  "setup": "Runner caught between first and second; shortstop and second baseman at second, first baseman and pitcher at first, left, center and right fielders in place.",
+  "run": [
+   "Coach puts a runner in a pickle between first and second.",
+   "Center fielder sprints to back up second, right fielder backs up first, both in line with the rundown; left fielder moves toward third.",
+   "Fielder with the ball runs the runner hard to the next base and throws on 'Now'.",
+   "Fielder at that base makes the tag; fielders rotate and repeat."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "player",
+     "x": 72,
+     "y": 64,
+     "label": "1B"
+    },
+    {
+     "t": "player",
+     "x": 54,
+     "y": 44,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 46,
+     "y": 46,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 77,
+     "y": 69,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 62,
+     "y": 55,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 22,
+     "label": "CF"
+    },
+    {
+     "t": "player",
+     "x": 84,
+     "y": 32,
+     "label": "RF"
+    },
+    {
+     "t": "player",
+     "x": 18,
+     "y": 30,
+     "label": "LF"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      24
+     ],
+     "to": [
+      50,
+      38
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      84,
+      34
+     ],
+     "to": [
+      79,
+      60
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      19,
+      32
+     ],
+     "to": [
+      25,
+      56
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      70,
+      63
+     ],
+     "to": [
+      56,
+      46
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "1B",
+     "First baseman"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ],
+    [
+     "SS",
+     "Shortstop"
+    ],
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "R",
+     "Runner"
+    ],
+    [
+     "CF",
+     "Center fielder"
+    ],
+    [
+     "RF",
+     "Right fielder"
+    ],
+    [
+     "LF",
+     "Left fielder"
+    ]
+   ]
+  }
+ },
+ "mjs_a_perfect_plays": {
+  "id": "mjs_a_perfect_plays",
+  "title": "Perfect plays (who covers, who backs up)",
+  "setup": "Players at every position; pitcher throws to a coach who hits; optional runners on base.",
+  "run": [
+   "Coach announces the situation (e.g. runner on first, no outs).",
+   "Defense reads it: corners for bunt, who covers each base, which outfielder backs up which base.",
+   "Pitch is thrown and the coach hits to a spot.",
+   "Coach notes physical and mental mistakes; a backup missed counts as a mistake."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 92,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 74,
+     "y": 62,
+     "label": "1B"
+    },
+    {
+     "t": "player",
+     "x": 60,
+     "y": 48,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 48,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 27,
+     "y": 62,
+     "label": "3B"
+    },
+    {
+     "t": "player",
+     "x": 78,
+     "y": 26,
+     "label": "OF"
+    },
+    {
+     "t": "player",
+     "x": 68,
+     "y": 62,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      68
+     ],
+     "to": [
+      50,
+      88
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      90
+     ],
+     "to": [
+      36,
+      52
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      78,
+      28
+     ],
+     "to": [
+      80,
+      58
+     ],
+     "kind": "run"
+    }
+   ],
+   "legend": [
+    [
+     "Co",
+     "Coach"
+    ],
+    [
+     "P",
+     "Pitcher"
+    ],
+    [
+     "1B",
+     "First baseman"
+    ],
+    [
+     "2B",
+     "Second baseman"
+    ],
+    [
+     "SS",
+     "Shortstop"
+    ],
+    [
+     "3B",
+     "Third baseman"
+    ],
+    [
+     "OF",
+     "Outfielder"
+    ],
+    [
+     "R",
+     "Runner"
+    ]
+   ]
+  }
+ },
+ "mjs_home_soft_toss": {
+  "id": "mjs_home_soft_toss",
+  "title": "Soft toss at home",
+  "setup": "Tosser kneels on the side opposite the hitter, a little in front, tossing toward a net or fence.",
+  "run": [
+   "Hitter takes a game stance like a real at-bat.",
+   "Tosser tosses underhand into the hitting zone.",
+   "Hitter drives the ball into the net.",
+   "15-20 swings, then rest."
+  ],
+  "diagram": {
+   "field": "wall",
+   "items": [
+    {
+     "t": "net",
+     "x": 50,
+     "y": 15,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 60,
+     "label": "H"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 55,
+     "label": "T"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      68,
+      55
+     ],
+     "to": [
+      53,
+      56
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      58
+     ],
+     "to": [
+      50,
+      20
+     ],
+     "kind": "ball"
+    }
+   ],
+   "legend": [
+    [
+     "H",
+     "Hitter"
+    ],
+    [
+     "T",
+     "Tosser"
+    ]
+   ]
+  }
+ }
+}

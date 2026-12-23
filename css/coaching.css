@@ -19,7 +19,7 @@
 .cz .hero .kicker, .cz .hero .muted { color: rgba(255,255,255,.82); }
 .cz .hero h2 { font-size: 1.4rem; }
 .cz .grid2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
-@media (min-width: 760px) { .cz .grid2 { grid-template-columns: 1fr 1fr; } .cz .grid2 > .card { margin-bottom: 0; } }
+@media (min-width: 900px) { .cz .grid2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .cz .grid2 > .card { margin-bottom: 0; } }
 .cz ul.plain { margin: 6px 0 0; padding-left: 20px; }
 .cz ul.plain li { margin: 5px 0; }
 
@@ -64,7 +64,7 @@
 @media (min-width: 760px) { .cz .drillGrid { grid-template-columns: 1fr 1fr; } }
 
 /* Sheet (drill details, pickers) */
-.czScrim { position: fixed; inset: 0; background: rgba(5,7,28,.55); z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
+.czScrim { position: fixed; inset: 0; background: rgba(5,7,28,.55); z-index: 1000; display: flex; align-items: flex-end; justify-content: center; }
 @media (min-width: 760px) { .czScrim { align-items: center; } }
 .czScrim .sheet { background: var(--card); width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 18px 18px max(22px, env(safe-area-inset-bottom)); }
 @media (min-width: 760px) { .czScrim .sheet { border-radius: 20px; } }
@@ -123,7 +123,7 @@
 .cz .page .foot { margin-top: 18px; font-size: .8rem; color: #5B6482; text-align: center; }
 
 
-.czToast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 40; font-weight: 600; max-width: 90vw; }
+.czToast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 1001; font-weight: 600; max-width: 90vw; }
 .cz .empty { text-align: center; color: var(--muted); padding: 24px 10px; }
 .cz .note { background: var(--warn-wash); border-radius: 12px; padding: 10px 12px; font-size: .92rem; margin-bottom: 14px; }
 
@@ -177,3 +177,16 @@
 .cz .pick input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
 .cz .hwRow { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding: 8px 0; font-size: .92rem; }
 .cz .hwRow:first-child { border-top: 0; }
+
+/* Phone fixes (Nathan, Dec 23): nothing wider than the screen, smaller
+   diagrams with their own legend, Add to practice at the top of a drill. */
+.cz, .cz * { min-width: 0; }
+.cz .card, .cz .skill span { overflow-wrap: anywhere; }
+.cz .skill > span:nth-child(2) { flex: 1; }
+.cz .diag svg { max-width: 300px; }
+.cz .diagKey { gap: 6px 12px; font-size: .82rem; }
+.cz .diagKey b.dl { display: inline-block; min-width: 22px; height: 22px; line-height: 22px; padding: 0 4px; border-radius: 11px; background: #2E52E8; color: #fff; text-align: center; font-size: .72rem; margin-right: 4px; }
+.cz .diagKey b.dc { display: inline-block; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 11px solid #F28C28; margin-right: 4px; vertical-align: -1px; }
+.czScrim .sheet .addTop { float: right; margin-right: 8px; }
+.cz .teamLine { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+.cz .link { background: none; border: 0; color: var(--blue); font-weight: 600; cursor: pointer; padding: 6px 2px; text-decoration: underline; white-space: nowrap; }

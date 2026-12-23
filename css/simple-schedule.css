@@ -759,7 +759,8 @@ button.ssMoCell:active { background: var(--bg); }
 
 /* Coaching focus (the league's focus for the week) on Home, and the board's
    list of who opened it (More > Coaching focus). */
-.ssFocus { border: 2px solid var(--blue); }
+.ssFocusHead { margin-top: 22px; }
+.ssFocus { background: var(--mine); border: 0; }
 .ssFocus h2 { margin: 4px 0 6px; }
 .ssFocus p { margin: 0 0 8px; }
 .ssFocusRow { border-top: 1px solid var(--line); padding: 10px 0; }

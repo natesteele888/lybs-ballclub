@@ -201,7 +201,7 @@
   const coachOn = () => !!(me() || who.isBoard) && czOnList().length > 0;
   const canPostFocus = () => !!(who.isBoard || who.isAdmin || who.isDev);
   const FOCUS = 'coachingFocus', FOCUS_READS = 'coachingFocusReads';
-  let focus = {}, focusReads = null, czReady = false, czRoster = []; // czRoster: the coach's players, for home practice only
+  let homeBadge = 0, focus = {}, focusReads = null, czReady = false, czRoster = []; // czRoster: the coach's players, for home practice only
 
   // On a phone the Schedule opens on one day at a time (a strip of the
   // week's days on top), with a Week button for the whole grid. The
@@ -657,6 +657,7 @@
     const toOk = who.isBoard ? reqs.filter(([, r]) => r && r.st === 'agreed') : [];
     const unread = Object.values(inbox).filter(n => n && !n.read && n.kind !== 'sent').length + (who.isBoard ? Object.values(leagueBox).filter(n => n && !n.read && n.kind !== 'sent').length : 0);
     const badge = toAnswer.length + toOk.length + unread;
+    homeBadge = badge;
     const live = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
     const teamIds = Object.keys(st.teams);
     // A coach sees three tabs (Nathan, Dec 15: like the Sponsors app's
@@ -1096,11 +1097,11 @@
     const people = roster.length ? `<button class="ssPeople" data-roster><span class="ssFaces">${roster.slice(0, 4).map(r => `<i>${esc(r.number || String(r.name).trim()[0] || '?')}</i>`).join('')}</span>
         <span class="ssPeopleText"><b>${esc(firsts.slice(0, 2).join(', '))}${firsts.length > 2 ? ` and ${firsts.length - 2} other${firsts.length - 2 === 1 ? '' : 's'}` : ''}</b><span>View the roster</span></span><span class="ssChev" aria-hidden="true">›</span></button>`
       : (m && familiesOn() ? `<button class="ssPeople" data-roster><span class="ssFaces"><i>+</i></span><span class="ssPeopleText"><b>Invite your team</b><span>Share the team code</span></span><span class="ssChev" aria-hidden="true">›</span></button>` : '');
-    const chips = slimHome ? (m ? `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Book a time</button><button class="ssChipBtn" data-chatgo="coaches">Requests</button><button class="ssChipBtn" data-gomore="alerts">Phone alerts</button>`
-        : `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Field calendar</button><button class="ssChipBtn" data-chatgo="coaches">Requests</button><button class="ssChipBtn" data-gomore="export">GameChanger export</button>`)
+    const chips = slimHome ? (m ? `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Book a time</button><button class="ssChipBtn" data-chatgo="coaches">Requests${homeBadge ? ` <span class="ssBadge">${homeBadge}</span>` : ''}</button><button class="ssChipBtn" data-gomore="alerts">Phone alerts</button>`
+        : `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Field calendar</button><button class="ssChipBtn" data-chatgo="coaches">Requests${homeBadge ? ` <span class="ssBadge">${homeBadge}</span>` : ''}</button><button class="ssChipBtn" data-gomore="export">GameChanger export</button>`)
       : m ? `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Book a time</button>${familiesOn() ? '<button class="ssChipBtn" data-roster>Invite</button>' : ''}${feedOn() ? '<button class="ssChipBtn" data-chatgo="team">Post an update</button>' : ''}<button class="ssChipBtn" data-chatgo="coaches">Message coaches</button>`
       : mt ? `<button class="ssChipBtn ssChipBtnOn" data-ics>Add to my calendar</button>${feedOn() ? '<button class="ssChipBtn" data-chatgo="team">Team updates</button>' : ''}<button class="ssChipBtn" data-tab="week">Field</button>`
-      : `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Field</button><button class="ssChipBtn" data-chatgo="coaches">Requests</button>${who.isBoard ? '<button class="ssChipBtn" data-gomore="export">GameChanger export</button>' : ''}`;
+      : `<button class="ssChipBtn ssChipBtnOn" data-tab="week">Field</button><button class="ssChipBtn" data-chatgo="coaches">Requests${homeBadge ? ` <span class="ssBadge">${homeBadge}</span>` : ''}</button>${who.isBoard ? '<button class="ssChipBtn" data-gomore="export">GameChanger export</button>' : ''}`;
     const post = mt && feedOn() ? Object.keys(posts || {}).map(id => posts[id]).filter(p => p && p.ok && (p.text || p.photo)).sort((a, b) => (b.ok || b.at || 0) - (a.ok || a.at || 0))[0] : null;
     const nextCard = next ? (() => {
       const dt = parse(next.date), when = soonWord(next.date, t);
@@ -1120,7 +1121,6 @@
         ${people}
       </section>
       <div class="ssChipRow">${chips}</div>
-      ${focusCardHtml()}
       ${m ? joinsHtml() : ''}
       ${toAnswer.length ? `<button class="ssAlert" data-chatgo="coaches">${esc(tname(toAnswer[0][1].from))} asked for one of your times. Tap to answer.</button>` : ''}
       ${toOk.length ? `<button class="ssAlert" data-chatgo="coaches">${toOk.length} change request${toOk.length === 1 ? '' : 's'} waiting for your OK. Tap to see.</button>` : ''}
@@ -1128,6 +1128,7 @@
       <div class="ssSecHead"><h2>Up next${slimHome && !mt && f.name ? ` at ${esc(f.name)}` : ''}</h2><button class="ssLink" data-tab="${slimHome ? 'week' : 'events'}">${slimHome ? 'See the calendar' : 'See all'}</button></div>
       ${nextCard}
       ${later.length ? `<div class="ssEvList ssLater">${later.map(x => evRow(x, mt, t)).join('')}</div>` : ''}
+      ${focusCardHtml()}
       ${post ? `<div class="ssSecHead"><h2>On the team feed</h2><button class="ssLink" data-chatgo="team">See the feed</button></div>
         <button class="ssPost" data-chatgo="team"><span>${esc(post.text || 'Posted a photo')}</span><span class="ssMuted ssSmall">${esc(post.by || 'Coach')} · ${esc(ago(post.ok || post.at))}</span></button>` : ''}`;
   }
@@ -1281,7 +1282,8 @@
     const lv = coachLevel() || 'rookies';
     const drills = window.LYBSCoaching.drillsForSkill(f.skill, lv, coachSport()).slice(0, 3);
     markFocusRead(f);
-    return `<section class="ssCard ssFocus"><div class="ssMuted ssSmall">Coaching focus · ${esc(f.by || 'League')} · ${esc(ago(f.at))}</div>
+    return `<div class="ssSecHead ssFocusHead"><h2>Coaching</h2>${coachOn() ? '<button class="ssLink" data-tab="coach">Open Coaching</button>' : ''}</div>
+    <section class="ssCard ssFocus"><div class="ssMuted ssSmall">This week’s focus · ${esc(f.by || 'League')} · ${esc(ago(f.at))}</div>
       <h2>${esc(f.title || skillLabel(f.skill))}</h2>
       ${f.text ? `<p>${esc(f.text)}</p>` : ''}
       ${drills.length && coachOn() ? `<div class="ssChipRow">${drills.map(d => `<button class="ssChipBtn" data-focusdrill="${esc(d.id)}">${esc(d.title)}</button>`).join('')}</div>` : ''}

@@ -78,7 +78,9 @@
   // bring in here. Majors has no next tier in the Dashboard, so it works on
   // the whole list.
   function levelSkills(lv) {
-    const t = lv.towardTier ? tier(lv.towardTier) : null;
+    let t = lv.towardTier ? tier(lv.towardTier) : null;
+    // Softball names the levels 8U, 10U and 12U.
+    if (t && sport() === 'softball') { const nm = { Rookies: '8U', Minors: '10U', Majors: '12U' }; const sw = x => String(x).replace(/\b(Rookies|Minors|Majors)\b/g, m => nm[m]); t = Object.assign({}, t, { label: sw(t.label), note: sw(t.note) }); }
     const req = t ? t.requires.slice() : D.skills.map(s => s.id);
     const core = (lv.core || []).filter(s => !req.includes(s));
     const also = lv.alsoHere.filter(s => !req.includes(s) && !core.includes(s));
@@ -246,10 +248,11 @@
     const lv = level();
     ROOT.innerHTML = `<div class="cz">
       <div class="czTop">
+        ${OPTS.teamId && OPTS.level && !view.otherLevels ? `<div class="teamLine"><span><b>${esc(OPTS.teamName || 'Your team')}</b> · ${sport() === 'softball' ? 'Softball' : 'Baseball'} ${esc(lv.label)}</span><button class="link" data-otherlv>Other levels</button></div>` : `
         <div class="levels" role="group" aria-label="Sport">${['baseball', 'softball'].map(x => `<button class="lvl" data-sport="${x}" aria-pressed="${sport() === x}">${x === 'baseball' ? 'Baseball' : 'Softball'}</button>`).join('')}</div>
         <div class="levels" role="group" aria-label="Level">
           ${lvls().map(l => `<button class="lvl" data-level="${l.id}" aria-pressed="${l.id === lv.id}">${esc(l.label)}</button>`).join('')}
-        </div>
+        </div>${OPTS.teamId && OPTS.level ? `<div class="teamLine"><span class="muted small">Looking at another level.</span><button class="link" data-myteam>Back to my team</button></div>` : ''}`}
         ${secs.length > 1 ? `<div class="secs" role="group" aria-label="Coaching sections">${secs.map(([k, n]) => `<button data-csec="${k}" aria-pressed="${view.tab === k}">${esc(n)}</button>`).join('')}</div>` : ''}
       </div>
       <div id="czMain">${secs.length ? renderTab() : '<p class="empty">Every coaching section is switched off. Turn them back on in More › Coaching.</p>'}</div>
@@ -281,7 +284,7 @@
     return `
       <section class="card hero">
         <div class="kicker">${esc(lv.label)} · ages ${esc(lv.ages)}</div>
-        <h2>${ls.tier ? 'Getting players ' + esc(ls.tier.label.toLowerCase()) : 'The full game'}</h2>
+        <h2>${ls.tier ? 'Getting players ' + esc(ls.tier.label.replace(/^Ready\b/, 'ready')) : 'The full game'}</h2>
         <p class="muted" style="margin:6px 0 0">${ls.tier ? esc(ls.tier.note) + ' ' : ''}${esc(lv.block)}</p>
         <div class="row" style="margin-top:14px">
           <button class="btn quiet" data-csec="plans">Plan a practice</button>
@@ -294,9 +297,9 @@
         <p class="muted small" style="margin:4px 0 6px">${esc(lv.coreNote || '')}</p>
         ${lv.core.map(id => skillRow(id, lv.id)).join('')}
       </section>` : ''}
-      <div class="grid2">
+      <div>
         <section class="card">
-          <div class="kicker">${ls.tier ? 'What ' + esc(next) + ' asks for' : 'What Majors works on'}</div>
+          <div class="kicker">${ls.tier ? 'What ' + esc(next) + ' asks for' : 'What ' + esc(lv.label) + ' works on'}</div>
           <h2>${ls.tier ? esc(ls.tier.label) : 'Every skill in the league standard'}</h2>
           <p class="muted small" style="margin:0 0 6px">From the league's development standard. Tap a skill for its drills.</p>
           ${ls.req.map(id => skillRow(id, lv.id)).join('')}
@@ -373,12 +376,12 @@
     if (f === 'diamond') bg += `<path d="M50 97 L81 66 L50 35 L19 66Z" fill="${DIRT}"/><path d="M50 82 L66 66 L50 50 L34 66Z" fill="${G}"/><circle cx="50" cy="66" r="4.2" fill="${DIRT}"/><rect x="48.6" y="65" width="2.8" height="1" fill="#fff"/>` + base(72, 66) + base(50, 44) + base(28, 66) + '<path d="M47.8 87 h4.4 v1.8 l-2.2 2 l-2.2 -2z" fill="#fff"/>';
     else if (f === 'plate') bg += `<rect y="58" width="100" height="42" fill="${DIRT}"/><path d="M47.8 85 h4.4 v1.8 l-2.2 2 l-2.2 -2z" fill="#fff"/><rect x="36" y="79" width="9" height="15" fill="none" stroke="#fff" stroke-width=".6"/><rect x="55" y="79" width="9" height="15" fill="none" stroke="#fff" stroke-width=".6"/>`;
     else if (f === 'wall') bg += '<rect width="100" height="9" fill="#9aa3b5"/>' + [0, 10, 20, 30, 40, 50, 60, 70, 80, 90].map(x => `<rect x="${x}" y="0" width="10" height="4.5" fill="none" stroke="#7f889b" stroke-width=".4"/><rect x="${x + 5}" y="4.5" width="10" height="4.5" fill="none" stroke="#7f889b" stroke-width=".4"/>`).join('');
-    const lab = (x, y, t, c) => t ? `<text x="${x}" y="${y + 1.5}" text-anchor="middle" font-size="${String(t).length > 2 ? 3 : 3.8}" font-weight="700" fill="${c || '#fff'}" font-family="system-ui,sans-serif">${esc(String(t).slice(0, 3))}</text>` : '';
+    const lab = (x, y, t, c) => t ? `<text x="${x}" y="${y + 1.3}" text-anchor="middle" font-size="${String(t).length > 2 ? 2.6 : String(t).length > 1 ? 3.2 : 3.8}" font-weight="700" fill="${c || '#fff'}" font-family="system-ui,sans-serif">${esc(String(t).slice(0, 3))}</text>` : '';
     const item = it => {
       const x = Math.max(4, Math.min(96, +it.x || 0)), y = Math.max(4, Math.min(96, +it.y || 0));
       switch (it.t) {
         case 'player': return `<circle cx="${x}" cy="${y}" r="4.3" fill="#2E52E8" stroke="#fff" stroke-width=".9"/>${lab(x, y, it.label || '')}`;
-        case 'coach': return `<rect x="${x - 4.3}" y="${y - 4.3}" width="8.6" height="8.6" rx="1.6" fill="#090D32" stroke="#fff" stroke-width=".9"/>${lab(x, y, it.label && it.label !== 'Co' ? it.label : 'C', '#fff')}`;
+        case 'coach': return `<rect x="${x - 4.3}" y="${y - 4.3}" width="8.6" height="8.6" rx="1.6" fill="#090D32" stroke="#fff" stroke-width=".9"/>${lab(x, y, it.label || 'Co', '#fff')}`;
         case 'cone': return `<path d="M${x} ${y - 3.2} L${x + 2.6} ${y + 2.2} H${x - 2.6}Z" fill="#F28C28" stroke="#fff" stroke-width=".5"/>`;
         case 'tee': return `<rect x="${x - .5}" y="${y - 1}" width="1" height="5" fill="#222"/><rect x="${x - 2.4}" y="${y + 3.6}" width="4.8" height="1.2" fill="#222"/><circle cx="${x}" cy="${y - 2}" r="1.5" fill="#fff" stroke="#c33" stroke-width=".4"/>`;
         case 'bucket': return `<path d="M${x - 3} ${y - 2.5} H${x + 3} L${x + 2.2} ${y + 3} H${x - 2.2}Z" fill="#dfe5f2" stroke="#555" stroke-width=".5"/>`;
@@ -396,11 +399,12 @@
       return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ball ? '#fff' : '#9fd0ff'}" stroke-width="${ball ? 1 : 1.4}" ${ball ? 'stroke-dasharray="2 1.4"' : ''} marker-end="url(#czAr${ball ? 'b' : 'r'}${n})"/>`;
     };
     return `<svg viewBox="0 0 100 100" role="img" aria-label="Drill diagram"${small ? ' class="sm"' : ''}>
-      <defs><marker id="czArb${n}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#fff"/></marker>
-      <marker id="czArr${n}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#9fd0ff"/></marker></defs>
+      <defs><marker id="czArb${n}" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="3.4" markerHeight="3.4" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#fff"/></marker>
+      <marker id="czArr${n}" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="3.8" markerHeight="3.8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#9fd0ff"/></marker></defs>
       ${bg}${(dg.arrows || []).map(arrow).join('')}${dg.items.map(item).join('')}</svg>`;
   }
-  const diagramKey = '<div class="diagKey"><span><i></i>Player runs</span><span><i class="ball"></i>Ball goes</span><span>Blue circle: player · dark square: coach · orange: cone</span></div>';
+  // Every diagram says what its letters mean, in the words its steps use.
+  const diagramKey = dg => `<div class="diagKey">${(dg.legend || []).map(([l, n]) => `<span><b class="dl">${esc(l)}</b>${esc(n)}</span>`).join('')}<span><i></i>runs</span><span><i class="ball"></i>ball</span>${(dg.items || []).some(it => it.t === 'cone') ? '<span><b class="dc"></b>cone</span>' : ''}</div>`;
 
   function openSheet(html) {
     closeSheet();
@@ -417,11 +421,13 @@
     const lv = level();
     const here = d.byLevel[lv.id];
     const other = Object.keys(d.byLevel).filter(k => k !== lv.id);
+    const canAdd = !isHomeOnly(d) && d.levels.includes(lv.id);
     openSheet(`
+      ${canAdd ? `<button class="btn small addTop" data-addto="${d.id}">+ Add to practice</button>` : ''}
       <div class="kicker">${d.minutes} min · ${esc(d.group)}</div>
       <h2>${esc(d.title)}</h2>
       <div style="margin:8px 0">${d.skills.map(s => `<span class="tag">${esc(skill(s).label)}</span>`).join('')}${tagHtml(d)}</div>
-      ${d.diagram ? `<div class="diag">${diagramSvg(d.diagram)}${diagramKey}</div>` : ''}
+      ${d.diagram ? `<div class="diag">${diagramSvg(d.diagram)}${diagramKey(d.diagram)}</div>` : ''}
       ${here ? `<div class="atLevel"><b>At ${esc(lv.label)}:</b> ${esc(here)}</div>` : (!d.levels.includes(lv.id) ? `<div class="note">This drill isn't set for ${esc(lv.label)}. It's used at ${d.levels.map(levelLabel).join(', ')}.</div>` : '')}
       ${d.equipment.length ? `<h3>You need</h3><p style="margin:4px 0">${d.equipment.map(esc).join(', ')}</p>` : ''}
       <h3>Set up</h3><p style="margin:4px 0">${esc(d.setup)}</p>
@@ -432,7 +438,7 @@
       ${other.length ? `<h3>At other levels</h3><ul>${other.map(k => `<li><b>${esc(levelLabel(k))}:</b> ${esc(d.byLevel[k])}</li>`).join('')}</ul>` : ''}
       ${d.source ? `<p class="src"><b>Source:</b> ${d.source.url ? `<a href="${esc(d.source.url)}" target="_blank" rel="noopener">${esc(d.source.name)}</a>` : esc(d.source.name)}</p>` : ''}
       ${d.links && d.links.length ? `<h3>More</h3><ul>${d.links.map(l => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`).join('')}</ul>` : ''}
-      ${!isHomeOnly(d) && d.levels.includes(lv.id) ? `<div class="row" style="margin-top:16px"><button class="btn" data-addto="${d.id}">Add to a practice</button></div>` : ''}
+
     `);
   }
   function showSkill(id) {
@@ -807,6 +813,8 @@
   function onClick(e) {
     const t = e.target.closest('button, [data-drill]'); if (!t) return;
     const ds = t.dataset;
+    if ('otherlv' in ds) { view.otherLevels = true; render(); return; }
+    if ('myteam' in ds) { view.otherLevels = false; S.level = OPTS.level; if (OPTS.sport) S.sport = OPTS.sport; view.editing = null; view.quiz = null; save(); render(); return; }
     if (ds.sport) { S.sport = ds.sport; view.editing = null; view.quiz = null; save(); render(); return; }
     if (ds.level) { S.level = ds.level; view.editing = null; view.quiz = null; view.hw = null; save(); render(); return; }
     if (ds.csec) { view.tab = ds.csec; if (ds.csec !== 'plans') view.editing = null; view.quiz = null; render(); window.scrollTo(0, 0); return; }
@@ -884,7 +892,7 @@
     ROOT = el; OPTS = opts || {};
     try { await loadData(); } catch (e) { el.innerHTML = '<div class="cz"><p class="empty">The coaching sections didn\'t load. Check your signal and try again.</p></div>'; return; }
     if (ROOT !== el) return; // the tab changed while loading
-    if ((OPTS.level || OPTS.sport) && S.levelSetFor !== OPTS.teamId) { if (OPTS.level) S.level = OPTS.level; if (OPTS.sport) S.sport = OPTS.sport; S.levelSetFor = OPTS.teamId || ''; }
+    if ((OPTS.level || OPTS.sport) && (!view.otherLevels || S.levelSetFor !== OPTS.teamId)) { if (OPTS.level) S.level = OPTS.level; if (OPTS.sport) S.sport = OPTS.sport; S.levelSetFor = OPTS.teamId || ''; view.otherLevels = false; }
     if (!S.level) S.level = 'rookies';
     if (pendingShared) { const p = decodePlan(pendingShared); pendingShared = null; if (p) { p.shared = true; S.level = p.level; view.tab = 'plans'; view.editing = p; } }
     if (OPTS.section) { view.tab = OPTS.section; view.editing = null; }
