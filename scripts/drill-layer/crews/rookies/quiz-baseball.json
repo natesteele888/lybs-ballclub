@@ -1,0 +1,108 @@
+[
+ {
+  "q": "Who pitches in the first half of the Rookies season?",
+  "c": [
+   "A coach",
+   "A pitching machine",
+   "Nobody, we use a tee"
+  ],
+  "a": 0
+ },
+ {
+  "q": "Who pitches from the middle of the season on?",
+  "c": [
+   "Kids",
+   "Coaches only",
+   "Parents"
+  ],
+  "a": 0
+ },
+ {
+  "q": "How far is the pitcher from home plate in Rookies baseball?",
+  "c": [
+   "42 feet",
+   "60 feet",
+   "20 feet"
+  ],
+  "a": 0
+ },
+ {
+  "q": "How many innings can a kid pitch in one game?",
+  "c": [
+   "One inning",
+   "Three innings",
+   "As many as they want"
+  ],
+  "a": 0
+ },
+ {
+  "q": "Your arm hurts after pitching. What do you do?",
+  "c": [
+   "Keep throwing",
+   "Stop and tell the coach",
+   "Throw harder"
+  ],
+  "a": 1
+ },
+ {
+  "q": "When you throw, where do you aim?",
+  "c": [
+   "Your partner's chest",
+   "Their feet",
+   "Up in the air"
+  ],
+  "a": 0
+ },
+ {
+  "q": "You hit a ground ball. What do you do at first base?",
+  "c": [
+   "Stop on the bag",
+   "Run hard right through it",
+   "Slide into it"
+  ],
+  "a": 1
+ },
+ {
+  "q": "You hit it to the outfield. What do you do at first?",
+  "c": [
+   "Round the base and look for the ball",
+   "Stop and wait",
+   "Run back home"
+  ],
+  "a": 0
+ },
+ {
+  "q": "Can you steal a base in Rookies?",
+  "c": [
+   "Yes, any time",
+   "No, not in Rookies"
+  ],
+  "a": 1
+ },
+ {
+  "q": "How do you slide in Rookies?",
+  "c": [
+   "Feet first",
+   "Headfirst",
+   "No sliding ever"
+  ],
+  "a": 0
+ },
+ {
+  "q": "Before the pitch, who do you look at?",
+  "c": [
+   "The base coach",
+   "The crowd",
+   "The dugout snack bag"
+  ],
+  "a": 0
+ },
+ {
+  "q": "Is bunting allowed in Rookies?",
+  "c": [
+   "Yes",
+   "No"
+  ],
+  "a": 0
+ }
+]

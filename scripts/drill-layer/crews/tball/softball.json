@@ -1,0 +1,2752 @@
+[
+ {
+  "id": "tbs_blob_tag",
+  "verdict": "keep",
+  "source_name": "Softball New Brunswick drill bank (U9) (Blob Tag)",
+  "source_url": "https://sites.google.com/softballnb.ca/drill-bank/u9",
+  "source_says": "One player starts as the blob; anyone tagged joins hands with the blob to help tag; once the blob has 4 players it can split into 2.",
+  "title": "Blob tag",
+  "setup": "Big square of cones.",
+  "run": [
+   "One player is the blob.",
+   "Tagged players hold hands and join the blob.",
+   "When the blob gets to 4, it can split in two."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "cone",
+     "x": 10,
+     "y": 10,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 90,
+     "y": 10,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 10,
+     "y": 90,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 90,
+     "y": 90,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 45,
+     "y": 50,
+     "label": "Blob"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 50,
+     "label": "Blob"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 25,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 30,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 75,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 72,
+     "label": "P"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      45,
+      50
+     ],
+     "to": [
+      28,
+      28
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      50,
+      50
+     ],
+     "to": [
+      68,
+      72
+     ],
+     "kind": "run"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "x_teammate"
+  ],
+  "minutes": 5,
+  "equipment": [
+   "Cones"
+  ],
+  "at_home": false,
+  "cues": []
+ },
+ {
+  "id": "tbs_dumping",
+  "verdict": "keep",
+  "source_name": "Softball New Brunswick drill bank (U9) (Dumping Ground)",
+  "source_url": "https://sites.google.com/softballnb.ca/drill-bank/u9",
+  "source_says": "Four groups, one per corner, balls split across the corners; on go teams move balls from their corner to another team's corner without throwing, about 2 minutes; variations with silly walks or skipping.",
+  "title": "Dumping ground",
+  "setup": "Four corners of a big square, a pile of balls in each corner. One group per corner.",
+  "run": [
+   "On \"go\", carry one ball at a time to another team's corner. No throwing.",
+   "Two minutes, then count.",
+   "Next round: skip or hop only."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "cone",
+     "x": 15,
+     "y": 15,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 85,
+     "y": 15,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 15,
+     "y": 85,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 85,
+     "y": 85,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 20,
+     "y": 20,
+     "label": "A"
+    },
+    {
+     "t": "player",
+     "x": 80,
+     "y": 20,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 20,
+     "y": 80,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 80,
+     "y": 80,
+     "label": "D"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      20,
+      22
+     ],
+     "to": [
+      78,
+      22
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      80,
+      78
+     ],
+     "to": [
+      22,
+      78
+     ],
+     "kind": "run"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "f_throw_target"
+  ],
+  "minutes": 5,
+  "equipment": [
+   "Cones",
+   "A ball for every player"
+  ],
+  "at_home": false,
+  "cues": []
+ },
+ {
+  "id": "tbs_clock_hands",
+  "verdict": "keep",
+  "source_name": "Softball New Brunswick drill bank (U9) (Receiving Throws progression)",
+  "source_url": "https://sites.google.com/softballnb.ca/drill-bank/u9",
+  "source_says": "Start with no ball and move the glove like clock hands: ball below the belt, pinkies together; above the belt, thumbs together; then self-toss, then coach tosses to each side, then play catch.",
+  "title": "Clock hands: pinkies and thumbs",
+  "setup": "Players spread out facing a coach, gloves on, no ball to start.",
+  "run": [
+   "Coach points high or low. Kids move the glove there.",
+   "Low: \"pinkies together!\" High: \"thumbs together!\"",
+   "Now coach soft tosses high and low. Catch with two hands.",
+   "Then toss to the left and right so they move their feet."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 25,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 72,
+     "label": "P"
+    },
+    {
+     "t": "ball",
+     "x": 40,
+     "y": 50,
+     "label": "high"
+    },
+    {
+     "t": "ball",
+     "x": 60,
+     "y": 62,
+     "label": "low"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      28
+     ],
+     "to": [
+      42,
+      50
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      28
+     ],
+     "to": [
+      58,
+      62
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "catch"
+  ],
+  "minutes": 6,
+  "equipment": [
+   "Gloves",
+   "Soft balls"
+  ],
+  "at_home": false,
+  "cues": [
+   "Below the belt: pinkies together",
+   "Above the belt: thumbs together",
+   "Two soft hands"
+  ]
+ },
+ {
+  "id": "tbs_catch_challenge",
+  "verdict": "keep",
+  "source_name": "Softball New Brunswick drill bank (U9) (Catch Challenge)",
+  "source_url": "https://sites.google.com/softballnb.ca/drill-bank/u9",
+  "source_says": "Partners about 4 feet apart (two big steps); throw back and forth and take a step back after each catch; try it without gloves and a softer ball to encourage two hands.",
+  "title": "Catch challenge",
+  "setup": "Partners two big steps apart. One soft ball per pair.",
+  "run": [
+   "Toss back and forth.",
+   "Every catch, the thrower takes one step back.",
+   "Drop it? Both step back in one.",
+   "Try a round with no gloves and a softer ball: two hands!"
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 25,
+     "y": 30,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 70,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 30,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 70,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 30,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 70,
+     "label": "P"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      25,
+      33
+     ],
+     "to": [
+      25,
+      67
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      67
+     ],
+     "to": [
+      50,
+      33
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      75,
+      33
+     ],
+     "to": [
+      75,
+      67
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "catch"
+  ],
+  "minutes": 8,
+  "equipment": [
+   "Gloves",
+   "One soft ball per pair"
+  ],
+  "at_home": false,
+  "cues": []
+ },
+ {
+  "id": "tbs_15_up",
+  "verdict": "keep",
+  "source_name": "Softball New Brunswick drill bank (U9) (15 Up)",
+  "source_url": "https://sites.google.com/softballnb.ca/drill-bank/u9",
+  "source_says": "Two groups in circles on the grass, arm's length apart, throw to teammates aiming for 15 catches in a row, counting out loud and cheering; step back if too easy.",
+  "title": "15 up",
+  "setup": "Two small circles on the grass, arm's length apart. One ball per circle.",
+  "run": [
+   "Toss to a teammate and count out loud.",
+   "Goal: 15 catches in a row. Drop it, start over.",
+   "Cheer every catch. Too easy? Everyone takes a big step back."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 50,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 22,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 38,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 70,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 70,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 38,
+     "label": "F"
+    },
+    {
+     "t": "ball",
+     "x": 55,
+     "y": 40,
+     "label": "ball"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      48
+     ],
+     "to": [
+      50,
+      25
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      25
+     ],
+     "to": [
+      73,
+      38
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "catch",
+   "x_teammate"
+  ],
+  "minutes": 6,
+  "equipment": [
+   "One ball per group"
+  ],
+  "at_home": false,
+  "cues": []
+ },
+ {
+  "id": "tbs_squishy_flies",
+  "verdict": "keep",
+  "source_name": "Softball New Brunswick drill bank (U9) (Flyball Squishy Drill)",
+  "source_url": "https://sites.google.com/softballnb.ca/drill-bank/u9",
+  "source_says": "One coach per 3 or 4 players tosses fly balls with very soft balls and the player catches it with their head to learn to get under it, tossing left and right; it gets silly; modification, call for each ball.",
+  "title": "Squishy fly balls",
+  "setup": "One coach with 3 or 4 players and very soft stress balls.",
+  "run": [
+   "Coach tosses a soft one up. Get under it so it lands on your head!",
+   "Toss left and right so they have to move.",
+   "Then: call \"mine!\" and catch it with two hands, thumbs together."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 75,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 45,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 38,
+     "y": 33,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 28,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 62,
+     "y": 33,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 45,
+     "label": "F"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      72
+     ],
+     "to": [
+      38,
+      36
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      72
+     ],
+     "to": [
+      62,
+      36
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "catch",
+   "f_fly_ball"
+  ],
+  "minutes": 6,
+  "equipment": [
+   "Very soft balls (stress balls)"
+  ],
+  "at_home": false,
+  "cues": []
+ },
+ {
+  "id": "tbs_jackpot",
+  "verdict": "adjust",
+  "source_name": "Softball New Brunswick drill bank (U9) (Jackpot)",
+  "source_url": "https://sites.google.com/softballnb.ca/drill-bank/u9",
+  "source_says": "Coach shouts a point value and tosses a fly ball to the group; the player who calls it and catches it gets the points; teammates back off once it is called; silly big point values; whiffle balls with no gloves for two hands.",
+  "title": "Jackpot",
+  "setup": "Group spread out in the grass, fielder masks on if you have them. Coach in front with whiffle balls.",
+  "run": [
+   "Coach yells a silly number: \"A million points!\", then tosses it up.",
+   "Call \"mine!\" to claim it. Everyone else backs off.",
+   "Catch it, get the points."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 75,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 45,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 38,
+     "y": 33,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 28,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 62,
+     "y": 33,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 45,
+     "label": "F"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      72
+     ],
+     "to": [
+      38,
+      36
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      72
+     ],
+     "to": [
+      62,
+      36
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "f_fly_ball",
+   "x_teammate"
+  ],
+  "minutes": 6,
+  "equipment": [
+   "Gloves",
+   "Whiffle balls"
+  ],
+  "at_home": false,
+  "cues": []
+ },
+ {
+  "id": "tbs_triangle",
+  "verdict": "adjust",
+  "source_name": "MOJO Sports, Introducing the Ground Ball (Fielding Triangle); USA Softball Divisional Focuses (8U: triangle drill for fielding)",
+  "source_url": "https://www.mojo.sport/coachs-corner/introducing-the-ground-ball",
+  "source_says": "Draw a triangle in the dirt: feet are two corners, the glove out front on the ground is the top; step in right foot, left foot, bend the knees, hands out and down; then add side shuffles to center on the ball. USA Softball lists the triangle drill for 8U fielding.",
+  "title": "Fielding triangle",
+  "setup": "Draw a triangle in the dirt for each kid: two dots for the feet, one out front for the glove.",
+  "run": [
+   "Step in: right foot, left foot, knees bent, glove on the top dot.",
+   "Coach rolls it into the triangle. Field it in the middle.",
+   "Then roll to the side: shuffle over, set the triangle, field it."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "cone",
+     "x": 38,
+     "y": 70,
+     "label": "L"
+    },
+    {
+     "t": "cone",
+     "x": 62,
+     "y": 70,
+     "label": "R"
+    },
+    {
+     "t": "ball",
+     "x": 50,
+     "y": 52,
+     "label": "glove"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 76,
+     "label": "F"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 20,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      23
+     ],
+     "to": [
+      50,
+      50
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "f_clean_field"
+  ],
+  "minutes": 8,
+  "equipment": [
+   "Gloves",
+   "Tennis balls",
+   "Chalk or the dirt"
+  ],
+  "at_home": false,
+  "cues": [
+   "Feet and glove make a triangle",
+   "Get low so you can see the ball",
+   "Field it in the middle"
+  ]
+ },
+ {
+  "id": "tbs_red_rover",
+  "verdict": "adjust",
+  "source_name": "Softball New Brunswick drill bank (U9) (Red Rover)",
+  "source_url": "https://sites.google.com/softballnb.ca/drill-bank/u9",
+  "source_says": "Four cones in a square 10 to 20 feet apart; two teams of three on opposite sides roll ground balls to the other side, calling mine before fielding; if throws are weak, the coach rolls.",
+  "title": "Red rover grounders",
+  "setup": "Square of 4 cones, 10 to 15 feet apart. Two teams of three on opposite sides.",
+  "run": [
+   "Roll a ground ball across to the other team.",
+   "The fielder yells \"mine!\" before fielding it.",
+   "At T-Ball age, the coach can do the rolling."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "cone",
+     "x": 30,
+     "y": 30,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 70,
+     "y": 30,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 30,
+     "y": 70,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 70,
+     "y": 70,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 35,
+     "y": 22,
+     "label": "A"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 22,
+     "label": "A"
+    },
+    {
+     "t": "player",
+     "x": 65,
+     "y": 22,
+     "label": "A"
+    },
+    {
+     "t": "player",
+     "x": 35,
+     "y": 78,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 78,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 65,
+     "y": 78,
+     "label": "B"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      25
+     ],
+     "to": [
+      50,
+      75
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      35,
+      75
+     ],
+     "to": [
+      35,
+      25
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "f_clean_field",
+   "x_teammate"
+  ],
+  "minutes": 8,
+  "equipment": [
+   "4 cones",
+   "A ball"
+  ],
+  "at_home": false,
+  "cues": []
+ },
+ {
+  "id": "tbs_field_first",
+  "verdict": "adjust",
+  "source_name": "USA Softball Divisional Focuses (6U: throwing to first right after fielding); Little League University, Offense and Defense, Progressions 1 & 2",
+  "source_url": "https://www.mlb.com/usa-softball/coaches/focuses",
+  "source_says": "USA Softball 6U: encourage two-handed catches and teach throwing to first base right after fielding the ball. Little League: coach rolls to a position, fielder throws to the first baseman who drops it in a bucket for an out.",
+  "title": "Field it, throw to first",
+  "setup": "Players in their positions. First baseman has a bucket beside the base.",
+  "run": [
+   "Coach rolls a ball to anyone.",
+   "Field it with two hands, then throw to first right away.",
+   "First baseman drops it in the bucket: out!"
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 88,
+     "label": "Home"
+    },
+    {
+     "t": "base",
+     "x": 72,
+     "y": 66,
+     "label": "1st"
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 44,
+     "label": "2nd"
+    },
+    {
+     "t": "base",
+     "x": 28,
+     "y": 66,
+     "label": "3rd"
+    },
+    {
+     "t": "bucket",
+     "x": 77,
+     "y": 66,
+     "label": "bucket"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 62,
+     "label": "1B"
+    },
+    {
+     "t": "player",
+     "x": 60,
+     "y": 54,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 54,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 62,
+     "label": "3B"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 84,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      84
+     ],
+     "to": [
+      40,
+      56
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      40,
+      54
+     ],
+     "to": [
+      69,
+      62
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "f_clean_field",
+   "f_throw_target"
+  ],
+  "minutes": 10,
+  "equipment": [
+   "Tee balls",
+   "Bases",
+   "A bucket"
+  ],
+  "at_home": false,
+  "cues": []
+ },
+ {
+  "id": "tbs_bullseye",
+  "verdict": "keep",
+  "source_name": "Softball New Brunswick drill bank (U9) (Bullseye!)",
+  "source_url": "https://sites.google.com/softballnb.ca/drill-bank/u9",
+  "source_says": "Mount a target on the fence; the coach rolls a grounder, the player fields it, throws properly and tries to hit the target; modification, balance bats on home plate and knock them over.",
+  "title": "Bullseye",
+  "setup": "Hang a hoop or frisbee on the fence. Players in a line a short throw away.",
+  "run": [
+   "Coach rolls a ground ball.",
+   "Field it, turn sideways, throw at the target.",
+   "Bonus: stand bats up on home plate and knock them down."
+  ],
+  "diagram": {
+   "field": "wall",
+   "items": [
+    {
+     "t": "hoop",
+     "x": 50,
+     "y": 15,
+     "label": "target"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 60,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 72,
+     "label": "F"
+    },
+    {
+     "t": "coach",
+     "x": 75,
+     "y": 60,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      72,
+      60
+     ],
+     "to": [
+      53,
+      60
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      58
+     ],
+     "to": [
+      50,
+      18
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "f_throw_target"
+  ],
+  "minutes": 8,
+  "equipment": [
+   "Target on the fence (hoop, frisbee, hat)",
+   "Balls"
+  ],
+  "at_home": false,
+  "cues": [
+   "Sideways: glove, shoulder and hip point at the target",
+   "Make an L with your throwing arm",
+   "Point your arm at the target when you let go"
+  ]
+ },
+ {
+  "id": "tbs_horn",
+  "verdict": "adjust",
+  "source_name": "Softball New Brunswick drill bank (U9) (Around the Horn)",
+  "source_url": "https://sites.google.com/softballnb.ca/drill-bank/u9",
+  "source_says": "Six fielders throw in order catcher to 3B to 2B to SS to 1B to pitcher to catcher, calling each other's names before throwing; if too hard, players step in toward home; race a runner.",
+  "title": "Around the horn",
+  "setup": "Six players at catcher, 3rd, 2nd, short, 1st and pitcher. Everyone steps in close.",
+  "run": [
+   "Say the name of who you're throwing to, then throw.",
+   "Catcher to 3rd to 2nd to short to 1st to pitcher to catcher.",
+   "Later: race a runner around the bases."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 88,
+     "label": "Home"
+    },
+    {
+     "t": "base",
+     "x": 72,
+     "y": 66,
+     "label": "1st"
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 44,
+     "label": "2nd"
+    },
+    {
+     "t": "base",
+     "x": 28,
+     "y": 66,
+     "label": "3rd"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 90,
+     "label": "C"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 64,
+     "label": "3B"
+    },
+    {
+     "t": "player",
+     "x": 60,
+     "y": 50,
+     "label": "2B"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 50,
+     "label": "SS"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 64,
+     "label": "1B"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 66,
+     "label": "P"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      31,
+      64
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      31,
+      63
+     ],
+     "to": [
+      59,
+      50
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      59,
+      50
+     ],
+     "to": [
+      41,
+      50
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      41,
+      51
+     ],
+     "to": [
+      69,
+      63
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      69,
+      64
+     ],
+     "to": [
+      51,
+      66
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      68
+     ],
+     "to": [
+      50,
+      87
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "f_throw_target",
+   "positions"
+  ],
+  "minutes": 8,
+  "equipment": [
+   "One ball",
+   "Gloves"
+  ],
+  "at_home": false,
+  "cues": []
+ },
+ {
+  "id": "tbs_semicircle",
+  "verdict": "keep",
+  "source_name": "Softball New Brunswick drill bank (U9) (Semi-Circle Softball)",
+  "source_url": "https://sites.google.com/softballnb.ca/drill-bank/u9",
+  "source_says": "Two teams; defense plays the infield, offense starts at home with a ball, throws it trying to get it past the defense then runs the bases; 1 point past the defense, 2 points over the cones.",
+  "title": "Semi-circle softball",
+  "setup": "Cones in an arc where the infield meets the grass. One team on the infield, one at home with a ball.",
+  "run": [
+   "Offense throws the ball out, then runs the bases.",
+   "Past the infield: 1 point. Over the cones: 2 points.",
+   "Defense fields it and throws to first. Switch when everyone has gone."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 88,
+     "label": "Home"
+    },
+    {
+     "t": "base",
+     "x": 72,
+     "y": 66,
+     "label": "1st"
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 44,
+     "label": "2nd"
+    },
+    {
+     "t": "base",
+     "x": 28,
+     "y": 66,
+     "label": "3rd"
+    },
+    {
+     "t": "cone",
+     "x": 20,
+     "y": 40,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 35,
+     "y": 28,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 50,
+     "y": 24,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 65,
+     "y": 28,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 80,
+     "y": 40,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 55,
+     "label": "D"
+    },
+    {
+     "t": "player",
+     "x": 60,
+     "y": 55,
+     "label": "D"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 62,
+     "label": "D"
+    },
+    {
+     "t": "player",
+     "x": 47,
+     "y": 92,
+     "label": "O"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      35,
+      30
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      72,
+      66
+     ],
+     "kind": "run"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "f_throw_target",
+   "b_run_through"
+  ],
+  "minutes": 10,
+  "equipment": [
+   "Gloves",
+   "Balls",
+   "Cones",
+   "Bases"
+  ],
+  "at_home": false,
+  "cues": []
+ },
+ {
+  "id": "tbs_squish_bug",
+  "verdict": "adjust",
+  "source_name": "USA Softball Divisional Focuses (8U: always practice off a tee, \"Squish the bug\"); Softball New Brunswick drill bank (U9) (hitting checklist)",
+  "source_url": "https://www.mlb.com/usa-softball/coaches/focuses",
+  "source_says": "USA Softball 8U: always practice off a tee, \"Squish the bug\". Softball NB checklist: door knocking knuckles lined up, feet shoulder width, turn the bellybutton to the pitcher, back toes squish a bug, contact in front, drop the bat (don't throw it), run.",
+  "title": "Squish the bug tee work",
+  "setup": "Tee stations with a coach at each, hitting into a net or fence.",
+  "run": [
+   "Knock-knock: line up the door knocking knuckles.",
+   "Swing and turn your bellybutton to the pitcher.",
+   "Back toes squish the bug, heel to the sky.",
+   "Drop the bat. Run!"
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "tee",
+     "x": 25,
+     "y": 70,
+     "label": "tee"
+    },
+    {
+     "t": "tee",
+     "x": 50,
+     "y": 70,
+     "label": "tee"
+    },
+    {
+     "t": "tee",
+     "x": 75,
+     "y": 70,
+     "label": "tee"
+    },
+    {
+     "t": "player",
+     "x": 21,
+     "y": 73,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 46,
+     "y": 73,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 71,
+     "y": 73,
+     "label": "B"
+    },
+    {
+     "t": "coach",
+     "x": 29,
+     "y": 78,
+     "label": "Co"
+    },
+    {
+     "t": "coach",
+     "x": 54,
+     "y": 78,
+     "label": "Co"
+    },
+    {
+     "t": "coach",
+     "x": 79,
+     "y": 78,
+     "label": "Co"
+    },
+    {
+     "t": "net",
+     "x": 25,
+     "y": 30,
+     "label": "net"
+    },
+    {
+     "t": "net",
+     "x": 50,
+     "y": 30,
+     "label": "net"
+    },
+    {
+     "t": "net",
+     "x": 75,
+     "y": 30,
+     "label": "net"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      25,
+      68
+     ],
+     "to": [
+      25,
+      33
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      68
+     ],
+     "to": [
+      50,
+      33
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      75,
+      68
+     ],
+     "to": [
+      75,
+      33
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "h_contact"
+  ],
+  "minutes": 12,
+  "equipment": [
+   "Tees",
+   "Softballs or tee balls",
+   "Bats",
+   "Helmets"
+  ],
+  "at_home": false,
+  "cues": [
+   "Door knocking knuckles lined up",
+   "Bellybutton to the pitcher",
+   "Squish the bug",
+   "Drop the bat, don't throw it"
+  ]
+ },
+ {
+  "id": "tbs_far_base",
+  "verdict": "adjust",
+  "source_name": "Softball New Brunswick drill bank (U9) (Far Base)",
+  "source_url": "https://sites.google.com/softballnb.ca/drill-bank/u9",
+  "source_says": "Split into offense and defense; the batter hits and runs toward second; the defense can tag the bag or the runner; switch after everyone bats. (Softball NB uses coach pitch; T-Ball uses the tee.)",
+  "title": "Far base",
+  "setup": "Home plate and a base at second only. Offense at home, defense on the infield.",
+  "run": [
+   "Hit off the tee and run all the way to second.",
+   "Defense fields it and races to touch second or tag the runner.",
+   "Switch when everyone has hit."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 88,
+     "label": "Home"
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 44,
+     "label": "2nd"
+    },
+    {
+     "t": "tee",
+     "x": 50,
+     "y": 86,
+     "label": "tee"
+    },
+    {
+     "t": "player",
+     "x": 46,
+     "y": 90,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 35,
+     "y": 55,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 65,
+     "y": 55,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 55,
+     "y": 42,
+     "label": "F"
+    },
+    {
+     "t": "coach",
+     "x": 56,
+     "y": 92,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      50,
+      46
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      35,
+      57
+     ],
+     "to": [
+      49,
+      45
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "h_contact",
+   "b_run_through"
+  ],
+  "minutes": 10,
+  "equipment": [
+   "Tee",
+   "Bat",
+   "Gloves",
+   "Ball",
+   "Base at second"
+  ],
+  "at_home": false,
+  "cues": []
+ },
+ {
+  "id": "tbs_tee_stations",
+  "verdict": "keep",
+  "source_name": "Little League University, Tee Ball Program, Week 4 (Tee Hitting)",
+  "source_url": "https://www.littleleague.org/downloads/tee-ball-program-week-4/",
+  "source_says": "Three or four groups each with a tee and coach; half swing first to find contact, then harder; tee in front so contact is out front; loose fingertip grip, athletic stance, head to the pitcher with both eyes, level swing, follow through.",
+  "title": "Tee hitting stations",
+  "setup": "3 or 4 tees, each with a coach, hitting into a net or fence.",
+  "run": [
+   "Half swing first to find the contact spot.",
+   "Then a full swing. Hit 5, then switch.",
+   "Kids waiting take dry swings in a safe spot."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "tee",
+     "x": 25,
+     "y": 70,
+     "label": "tee"
+    },
+    {
+     "t": "tee",
+     "x": 50,
+     "y": 70,
+     "label": "tee"
+    },
+    {
+     "t": "tee",
+     "x": 75,
+     "y": 70,
+     "label": "tee"
+    },
+    {
+     "t": "player",
+     "x": 21,
+     "y": 73,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 46,
+     "y": 73,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 71,
+     "y": 73,
+     "label": "B"
+    },
+    {
+     "t": "coach",
+     "x": 29,
+     "y": 78,
+     "label": "Co"
+    },
+    {
+     "t": "coach",
+     "x": 54,
+     "y": 78,
+     "label": "Co"
+    },
+    {
+     "t": "coach",
+     "x": 79,
+     "y": 78,
+     "label": "Co"
+    },
+    {
+     "t": "net",
+     "x": 25,
+     "y": 30,
+     "label": "net"
+    },
+    {
+     "t": "net",
+     "x": 50,
+     "y": 30,
+     "label": "net"
+    },
+    {
+     "t": "net",
+     "x": 75,
+     "y": 30,
+     "label": "net"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      25,
+      68
+     ],
+     "to": [
+      25,
+      33
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      68
+     ],
+     "to": [
+      50,
+      33
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      75,
+      68
+     ],
+     "to": [
+      75,
+      33
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "h_contact"
+  ],
+  "minutes": 12,
+  "equipment": [
+   "Tees",
+   "Tee balls",
+   "Bats",
+   "Helmets"
+  ],
+  "at_home": false,
+  "cues": []
+ },
+ {
+  "id": "tbs_diamond_intro",
+  "verdict": "keep",
+  "source_name": "Softball New Brunswick drill bank (U9) (Diamond Introduction)",
+  "source_url": "https://sites.google.com/softballnb.ca/drill-bank/u9",
+  "source_says": "Players follow the coach around the diamond calling out each base; then scenarios: for a single run through the orange base; for a double round first on the inside corner and stop at second.",
+  "title": "Diamond intro: run through the orange base",
+  "setup": "Bases out, with the double (orange) base at first.",
+  "run": [
+   "Follow the coach around and yell each base.",
+   "Single: run hard through the orange base at first.",
+   "Kids moving up: round first and stop on second."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 88,
+     "label": "Home"
+    },
+    {
+     "t": "base",
+     "x": 72,
+     "y": 66,
+     "label": "Orange"
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 44,
+     "label": "2nd"
+    },
+    {
+     "t": "base",
+     "x": 28,
+     "y": 66,
+     "label": "3rd"
+    },
+    {
+     "t": "coach",
+     "x": 46,
+     "y": 92,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 54,
+     "y": 92,
+     "label": "R"
+    },
+    {
+     "t": "player",
+     "x": 58,
+     "y": 94,
+     "label": "R"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      72,
+      66
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      72,
+      66
+     ],
+     "to": [
+      50,
+      44
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      50,
+      44
+     ],
+     "to": [
+      28,
+      66
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      28,
+      66
+     ],
+     "to": [
+      50,
+      88
+     ],
+     "kind": "run"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "b_run_through"
+  ],
+  "minutes": 8,
+  "equipment": [
+   "Bases (with the double base at first)"
+  ],
+  "at_home": false,
+  "cues": [
+   "Run through the orange base, don't stop on it",
+   "Look for the coach after the bag"
+  ]
+ },
+ {
+  "id": "tbs_relay",
+  "verdict": "keep",
+  "source_name": "Softball New Brunswick drill bank (U9) (Baserunning Relay)",
+  "source_url": "https://sites.google.com/softballnb.ca/drill-bank/u9",
+  "source_says": "Two teams, one at home and one at second, one ball each; one player from each team runs the bases carrying the ball and passes it to the next teammate; cheer throughout.",
+  "title": "Baserunning relay",
+  "setup": "Team 1 at home, Team 2 at second. One ball each for a baton.",
+  "run": [
+   "On \"go\", run the bases holding the ball.",
+   "Hand it to the next teammate.",
+   "Loudest cheering team gets a bonus point."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 88,
+     "label": "Home"
+    },
+    {
+     "t": "base",
+     "x": 72,
+     "y": 66,
+     "label": "Orange"
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 44,
+     "label": "2nd"
+    },
+    {
+     "t": "base",
+     "x": 28,
+     "y": 66,
+     "label": "3rd"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 94,
+     "label": "A"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 98,
+     "label": "A"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 38,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 34,
+     "label": "B"
+    },
+    {
+     "t": "cone",
+     "x": 56,
+     "y": 95,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 56,
+     "y": 39,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      72,
+      66
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      72,
+      66
+     ],
+     "to": [
+      50,
+      44
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      50,
+      44
+     ],
+     "to": [
+      28,
+      66
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      28,
+      66
+     ],
+     "to": [
+      50,
+      88
+     ],
+     "kind": "run"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "b_run_through",
+   "x_teammate"
+  ],
+  "minutes": 8,
+  "equipment": [
+   "Bases",
+   "2 balls"
+  ],
+  "at_home": false,
+  "cues": []
+ },
+ {
+  "id": "tbs_dodge",
+  "verdict": "keep",
+  "source_name": "Softball New Brunswick drill bank (U9) (Numbers Dodgeball)",
+  "source_url": "https://sites.google.com/softballnb.ca/drill-bank/u9",
+  "source_says": "Two teams with a middle line and foam balls; a hit on the number on your back does not eliminate you; afterward explain that dodging is best and getting hit in the back is safer than the ribs, head or hands; teaches reacting safely to a wild pitch.",
+  "title": "Numbers dodgeball",
+  "setup": "Middle line of cones, two teams, soft foam balls only.",
+  "run": [
+   "Play dodgeball with soft foam balls.",
+   "Hit on the back (where your number goes): you stay in.",
+   "After: \"If a pitch comes at you, turn your back to it.\""
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "cone",
+     "x": 50,
+     "y": 10,
+     "label": ""
+    },
+    {
+     "t": "cone",
+     "x": 50,
+     "y": 90,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 25,
+     "y": 30,
+     "label": "A"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 60,
+     "label": "A"
+    },
+    {
+     "t": "player",
+     "x": 72,
+     "y": 35,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 75,
+     "y": 68,
+     "label": "B"
+    },
+    {
+     "t": "ball",
+     "x": 45,
+     "y": 45,
+     "label": "foam"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      30,
+      60
+     ],
+     "to": [
+      70,
+      40
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "x_coachable"
+  ],
+  "minutes": 6,
+  "equipment": [
+   "Soft foam dodgeballs",
+   "Cones"
+  ],
+  "at_home": false,
+  "cues": [
+   "Turn your back to a ball coming at you"
+  ]
+ },
+ {
+  "id": "tbs_lcr",
+  "verdict": "keep",
+  "source_name": "Little League University, Tee Ball Drills: Left Field, Center Field, Right Field",
+  "source_url": "https://www.littleleague.org/university/articles/tee-ball-drills-left-field-center-field-right-field/",
+  "source_says": "One cone each in left, center and right; players start in left and run to whatever position the coach calls, even while running.",
+  "title": "Left field, center field, right field",
+  "setup": "A cone in left, center and right. Players start in left.",
+  "run": [
+   "Coach calls a position, everyone runs to that cone.",
+   "Switch it up while they are running.",
+   "Don't be last!"
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "cone",
+     "x": 22,
+     "y": 30,
+     "label": "LF"
+    },
+    {
+     "t": "cone",
+     "x": 50,
+     "y": 14,
+     "label": "CF"
+    },
+    {
+     "t": "cone",
+     "x": 78,
+     "y": 30,
+     "label": "RF"
+    },
+    {
+     "t": "player",
+     "x": 24,
+     "y": 34,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 19,
+     "y": 35,
+     "label": "F"
+    },
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 58,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      23,
+      32
+     ],
+     "to": [
+      49,
+      16
+     ],
+     "kind": "run"
+    },
+    {
+     "from": [
+      51,
+      16
+     ],
+     "to": [
+      77,
+      29
+     ],
+     "kind": "run"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "positions"
+  ],
+  "minutes": 8,
+  "equipment": [
+   "Three cones"
+  ],
+  "at_home": false,
+  "cues": []
+ },
+ {
+  "id": "tbs_minnie",
+  "verdict": "adjust",
+  "source_name": "Softball New Brunswick drill bank (U9) (Minnie Ball)",
+  "source_url": "https://sites.google.com/softballnb.ca/drill-bank/u9",
+  "source_says": "Three teams; each team bats for 7 minutes while the other two play defense; outs don't matter; optional hitting tee.",
+  "title": "Minnie ball",
+  "setup": "Three teams. One bats off the tee, two play the field.",
+  "run": [
+   "Each team bats for 7 minutes. Outs don't count.",
+   "Hit, run, and keep the line moving.",
+   "Rotate until every team has batted."
+  ],
+  "diagram": {
+   "field": "diamond",
+   "items": [
+    {
+     "t": "base",
+     "x": 50,
+     "y": 88,
+     "label": "Home"
+    },
+    {
+     "t": "base",
+     "x": 72,
+     "y": 66,
+     "label": "1st"
+    },
+    {
+     "t": "base",
+     "x": 50,
+     "y": 44,
+     "label": "2nd"
+    },
+    {
+     "t": "base",
+     "x": 28,
+     "y": 66,
+     "label": "3rd"
+    },
+    {
+     "t": "tee",
+     "x": 50,
+     "y": 86,
+     "label": "tee"
+    },
+    {
+     "t": "player",
+     "x": 46,
+     "y": 90,
+     "label": "B"
+    },
+    {
+     "t": "player",
+     "x": 40,
+     "y": 52,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 62,
+     "y": 52,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 30,
+     "y": 35,
+     "label": "F"
+    },
+    {
+     "t": "player",
+     "x": 70,
+     "y": 35,
+     "label": "F"
+    },
+    {
+     "t": "coach",
+     "x": 55,
+     "y": 92,
+     "label": "Co"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      86
+     ],
+     "to": [
+      40,
+      54
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      50,
+      88
+     ],
+     "to": [
+      72,
+      66
+     ],
+     "kind": "run"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "h_contact",
+   "b_run_through",
+   "positions"
+  ],
+  "minutes": 15,
+  "equipment": [
+   "Bats",
+   "Helmets",
+   "Gloves",
+   "Balls",
+   "Tee"
+  ],
+  "at_home": false,
+  "cues": []
+ },
+ {
+  "id": "tbs_flush_it",
+  "verdict": "keep",
+  "source_name": "Little League University, Tee Ball Program, Week 2 (Rebounding from Mistakes)",
+  "source_url": "https://www.littleleague.org/downloads/tee-ball-program-week-2/",
+  "source_says": "Tell players mistakes are okay and to keep working hard; after a mistake use the flush it motion and say \"That's okay. Flush it! Get ready for the next play.\"",
+  "title": "Flush it",
+  "setup": "Teach it in the first huddle, then use it all season.",
+  "run": [
+   "Show the motion: pull the toilet handle.",
+   "After any miss: \"That's okay. Flush it! Get ready for the next play.\"",
+   "Teammates say it too."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 50,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 30,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 68,
+     "y": 40,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 68,
+     "y": 62,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 70,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 32,
+     "y": 62,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 32,
+     "y": 40,
+     "label": "P"
+    }
+   ],
+   "arrows": []
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "x_coachable",
+   "x_teammate"
+  ],
+  "minutes": 2,
+  "equipment": [],
+  "at_home": false,
+  "cues": []
+ },
+ {
+  "id": "tbs_winners_circle",
+  "verdict": "keep",
+  "source_name": "Little League University, Tee Ball Program, Week 3 (Conclusion and Winners' Circle)",
+  "source_url": "https://littleleague.org/downloads/tee-ball-program-week-3",
+  "source_says": "High five a teammate, review what they learned, and after games a Winners' Circle where players share good things they saw teammates do.",
+  "title": "Winners' circle",
+  "setup": "Whole team in a circle at the end.",
+  "run": [
+   "High five a teammate.",
+   "\"Tell me something good a teammate did.\"",
+   "One thing we learned, then the next practice day."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 50,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 30,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 68,
+     "y": 40,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 68,
+     "y": 62,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 70,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 32,
+     "y": 62,
+     "label": "P"
+    },
+    {
+     "t": "player",
+     "x": 32,
+     "y": 40,
+     "label": "P"
+    }
+   ],
+   "arrows": []
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "x_teammate"
+  ],
+  "minutes": 4,
+  "equipment": [],
+  "at_home": false,
+  "cues": []
+ },
+ {
+  "id": "tbs_home_self_toss",
+  "verdict": "keep",
+  "source_name": "Softball New Brunswick drill bank (U9) (Self-Toss step of Receiving Throws)",
+  "source_url": "https://sites.google.com/softballnb.ca/drill-bank/u9",
+  "source_says": "Self-toss a ball into the air to work on hand-eye coordination with proper glove position, using two hands to catch.",
+  "title": "Self-toss catch",
+  "setup": "In the yard with a soft ball.",
+  "run": [
+   "Toss it up a little above your head.",
+   "Watch it all the way down. Thumbs together, two hands.",
+   "10 catches, then toss a little higher."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 35,
+     "y": 70,
+     "label": "P"
+    },
+    {
+     "t": "ball",
+     "x": 35,
+     "y": 25,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 65,
+     "y": 70,
+     "label": "P"
+    },
+    {
+     "t": "ball",
+     "x": 65,
+     "y": 25,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      35,
+      67
+     ],
+     "to": [
+      35,
+      28
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      65,
+      67
+     ],
+     "to": [
+      65,
+      28
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "catch"
+  ],
+  "minutes": 5,
+  "equipment": [
+   "A soft ball or tennis ball",
+   "Glove"
+  ],
+  "at_home": true,
+  "cues": []
+ },
+ {
+  "id": "tbs_home_my_fly",
+  "verdict": "adjust",
+  "source_name": "TeamSnap, My Own Fly Ball",
+  "source_url": "https://teamsnap.com/community/skills-drills/softball/softball-fielding/99-my-own-fly-ball",
+  "source_says": "Each player tosses the ball straight up over their own head and catches it above and in front of the body with two hands; don't basket catch; adjust for younger players.",
+  "title": "My own fly ball",
+  "setup": "Yard or driveway, soft ball, glove on.",
+  "run": [
+   "Toss it straight up over your head.",
+   "Catch it up high and out in front with two hands. No belly catches.",
+   "Then step to it with your glove foot as you catch."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "player",
+     "x": 35,
+     "y": 70,
+     "label": "P"
+    },
+    {
+     "t": "ball",
+     "x": 35,
+     "y": 25,
+     "label": ""
+    },
+    {
+     "t": "player",
+     "x": 65,
+     "y": 70,
+     "label": "P"
+    },
+    {
+     "t": "ball",
+     "x": 65,
+     "y": 25,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      35,
+      67
+     ],
+     "to": [
+      35,
+      28
+     ],
+     "kind": "ball"
+    },
+    {
+     "from": [
+      65,
+      67
+     ],
+     "to": [
+      65,
+      28
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "f_fly_ball"
+  ],
+  "minutes": 5,
+  "equipment": [
+   "Soft ball",
+   "Glove"
+  ],
+  "at_home": true,
+  "cues": []
+ },
+ {
+  "id": "tbs_home_knees",
+  "verdict": "keep",
+  "source_name": "Little League University, Backyard Tip: Knee Ground Ball",
+  "source_url": "https://www.littleleague.org/university/articles/backyard-tip-knee-ground-ball/",
+  "source_says": "Player kneels on the edge of the grass; an adult 5 to 15 feet away rolls balls and the player fields each one with alligator hands, including out front and to the glove side.",
+  "title": "From the knees ground balls",
+  "setup": "Kid on their knees on flat ground. Grown-up 5 to 15 feet away.",
+  "run": [
+   "Roll it straight. Field it with alligator hands.",
+   "Roll a few to the glove side. Pinkies together!",
+   "10 rolls."
+  ],
+  "diagram": {
+   "field": "open",
+   "items": [
+    {
+     "t": "coach",
+     "x": 50,
+     "y": 25,
+     "label": "Co"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 70,
+     "label": "F"
+    },
+    {
+     "t": "ball",
+     "x": 50,
+     "y": 48,
+     "label": ""
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      28
+     ],
+     "to": [
+      50,
+      66
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "f_clean_field"
+  ],
+  "minutes": 6,
+  "equipment": [
+   "Glove",
+   "Tennis balls"
+  ],
+  "at_home": true,
+  "cues": []
+ },
+ {
+  "id": "tbs_home_target",
+  "verdict": "adjust",
+  "source_name": "Little League University, Backyard Tip: Throwing Accuracy Drill",
+  "source_url": "https://www.littleleague.org/university/articles/backyard-tip-throwing-accuracy-drill/",
+  "source_says": "Target on the ground about 10 feet from a wall or fence, throw overhand to hit it with a baseball, softball or tennis ball; natural motion, don't aim it; vary distance and angle; adjust distance for age.",
+  "title": "Hit the target at home",
+  "setup": "Bucket or hat near a fence or wall. Start 10 to 15 feet away.",
+  "run": [
+   "Stand sideways: glove, shoulder and hip at the target.",
+   "Make the L with your throwing arm and throw overhand.",
+   "Hit it 3 times, then step back or to the side."
+  ],
+  "diagram": {
+   "field": "wall",
+   "items": [
+    {
+     "t": "bucket",
+     "x": 50,
+     "y": 22,
+     "label": "target"
+    },
+    {
+     "t": "player",
+     "x": 50,
+     "y": 75,
+     "label": "P"
+    }
+   ],
+   "arrows": [
+    {
+     "from": [
+      50,
+      72
+     ],
+     "to": [
+      50,
+      25
+     ],
+     "kind": "ball"
+    }
+   ]
+  },
+  "sport": "softball",
+  "level": "tball",
+  "skills": [
+   "f_throw_target"
+  ],
+  "minutes": 5,
+  "equipment": [
+   "A bucket or hat",
+   "Tennis balls or soft softballs"
+  ],
+  "at_home": true,
+  "cues": []
+ }
+]

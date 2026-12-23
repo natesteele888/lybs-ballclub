@@ -1,0 +1,5055 @@
+{
+ "version": 1,
+ "level": "majors",
+ "by": "Majors content crew, Dec 23 2026. Drafts for the Director of Development to review.",
+ "sport": "baseball",
+ "division": "Majors (ages about 10 to 12)",
+ "rulesNote": "Rules follow MAC League Majors in data/rules-seed.json: 50-ft mound, 70-ft bases, leads and steals of any base but first, dropped third strike, infield fly, Pitch Smart (daily max 85 at 11-12).",
+ "drills": [
+  {
+   "id": "mjb_f_slow_rollers",
+   "sport": "baseball",
+   "title": "Slow rollers to first",
+   "skills": [
+    "f_slow_roller"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Bucket of balls",
+    "Fungo bat",
+    "Bases"
+   ],
+   "setup": "Infielders line up at third (then short and second); a coach stands beside the mound with a bucket.",
+   "run": [
+    "Coach rolls or taps a slow roller toward the front fielder.",
+    "Fielder charges hard, breaks down a few steps before the ball, fields it low.",
+    "Throw to first on the run; go to the back of the line.",
+    "Every few reps the coach rolls a dead ball: barehand it and throw."
+   ],
+   "points": [
+    "Charge, then gather.",
+    "Glove on the ground.",
+    "Aim a little left of the bag from a low arm slot."
+   ],
+   "game": "Beat the stopwatch: coach times ball-off-bat to the first baseman's catch; best line wins.",
+   "byLevel": {
+    "majors": "Use the full 70-ft infield and a real runner from home now and then; a 10-12 year old has to get rid of it fast to beat the runner."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Baseball Canada (BetterCoaches): Slow Rollers",
+    "url": "https://bettercoaches.com/s/baseballcanada/drill/51/233",
+    "says": "Infielders line up at one position while a coach beside the mound hits or rolls slow grounders; each player charges, breaks down, fields and throws accurately to first, with reps with and without the glove and a throw aimed 2-3 feet left of the target from a low arm angle."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "coach",
+      "x": 54,
+      "y": 68,
+      "label": "Co"
+     },
+     {
+      "t": "bucket",
+      "x": 57,
+      "y": 70,
+      "label": ""
+     },
+     {
+      "t": "player",
+      "x": 28,
+      "y": 58,
+      "label": "3B"
+     },
+     {
+      "t": "player",
+      "x": 24,
+      "y": 55,
+      "label": "F"
+     },
+     {
+      "t": "player",
+      "x": 20,
+      "y": 52,
+      "label": "F"
+     },
+     {
+      "t": "base",
+      "x": 72,
+      "y": 62,
+      "label": "1B"
+     },
+     {
+      "t": "player",
+      "x": 74,
+      "y": 60,
+      "label": "1B"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       52,
+       68
+      ],
+      "to": [
+       36,
+       64
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       28,
+       58
+      ],
+      "to": [
+       36,
+       64
+      ],
+      "kind": "run"
+     },
+     {
+      "from": [
+       36,
+       64
+      ],
+      "to": [
+       72,
+       61
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_f_do_or_die",
+   "sport": "baseball",
+   "title": "Do-or-die slow roller series",
+   "skills": [
+    "f_slow_roller",
+    "f_clean_field"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Infield",
+   "coaches": 1,
+   "equipment": [
+    "Bucket of balls",
+    "Fungo bat",
+    "Bases"
+   ],
+   "setup": "All infielders at shortstop in a line; coach at home taps slow rollers and choppers; first baseman receives.",
+   "run": [
+    "Walk through the footwork with no ball first (dry reps).",
+    "Chopper: charge and field it on the move (do-or-die).",
+    "Chopper: read it, sit back, quick glove-to-hand exchange.",
+    "Slow roller: come get it one-handed, then barehand on a ball that has stopped.",
+    "Throw to first after every rep."
+   ],
+   "points": [
+    "Read the hop early.",
+    "Field it off the glove-side foot on the run.",
+    "Quick exchange, low throw."
+   ],
+   "game": "Each infielder gets six balls, one of each type; most clean outs wins.",
+   "byLevel": {
+    "majors": "Teach every infielder shortstop footwork; keep one-handed and barehand plays for kids who have the two-handed charge down."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Baseball Saskatchewan: Infield Footwork Variation Training (from Nate Trosky, ABCA Convention 2017)",
+    "url": "https://www.baseballsask.ca/assets/Drill-6-Infield-Footwork-Variation-Training-Dave-Pero.pdf",
+    "says": "A slow roller sequence of do-or-die chopper, sit-back chopper with a quick exchange, two-handed and backhand slow rollers, and come-get-it one-handed and barehand plays, first done dry and then with balls, training every infielder with shortstop footwork."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "coach",
+      "x": 50,
+      "y": 90,
+      "label": "Co"
+     },
+     {
+      "t": "player",
+      "x": 40,
+      "y": 46,
+      "label": "SS"
+     },
+     {
+      "t": "player",
+      "x": 38,
+      "y": 43,
+      "label": "F"
+     },
+     {
+      "t": "player",
+      "x": 36,
+      "y": 40,
+      "label": "F"
+     },
+     {
+      "t": "player",
+      "x": 74,
+      "y": 60,
+      "label": "1B"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       88
+      ],
+      "to": [
+       42,
+       62
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       40,
+       46
+      ],
+      "to": [
+       42,
+       60
+      ],
+      "kind": "run"
+     },
+     {
+      "from": [
+       42,
+       60
+      ],
+      "to": [
+       72,
+       61
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_f_catcher_called_base",
+   "sport": "baseball",
+   "title": "Catcher roll-ups: throw to the called base",
+   "skills": [
+    "f_slow_roller",
+    "f_throw_target"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Stations",
+   "coaches": 1,
+   "equipment": [
+    "10-12 balls",
+    "Bases",
+    "Catcher's gear (optional)"
+   ],
+   "setup": "Catcher in the ready position behind the plate; coach stands behind the catcher; fielders cover first, second and third.",
+   "run": [
+    "Coach rolls a ball out in front of the plate and calls a base.",
+    "Catcher pops out, fields it and throws to the called base.",
+    "Roll along the third-base line, toward the mound and along the first-base line.",
+    "Add a ball into foul ground (passed ball) with a call."
+   ],
+   "points": [
+    "Scoop a rolling ball into the glove; barehand only a stopped ball.",
+    "Square the shoulders to the target.",
+    "Be loud so the fielder knows it's coming."
+   ],
+   "game": "Five rolls, five called bases: a point for every throw the fielder catches without moving the feet.",
+   "byLevel": {
+    "majors": "Bunts and dropped third strikes are live at Majors, so rotate pitchers and corner infielders through too."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Baseball Canada (BetterCoaches): Fielding Blocked Balls and Bunts; Baseball Canada: Implementing Fielding Practices",
+    "url": "https://bettercoaches.com/s/baseballcanada/drill/91/233",
+    "says": "A coach behind the catcher tosses balls to all angles in fair territory and names the base; the catcher fields and throws there, scooping with the throwing hand, squaring the shoulders and talking to the first baseman."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "coach",
+      "x": 50,
+      "y": 96,
+      "label": "Co"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 92,
+      "label": "C"
+     },
+     {
+      "t": "player",
+      "x": 74,
+      "y": 60,
+      "label": "1B"
+     },
+     {
+      "t": "player",
+      "x": 52,
+      "y": 42,
+      "label": "2B"
+     },
+     {
+      "t": "player",
+      "x": 28,
+      "y": 60,
+      "label": "3B"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       95
+      ],
+      "to": [
+       44,
+       80
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       50,
+       91
+      ],
+      "to": [
+       45,
+       81
+      ],
+      "kind": "run"
+     },
+     {
+      "from": [
+       45,
+       81
+      ],
+      "to": [
+       72,
+       62
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       45,
+       81
+      ],
+      "to": [
+       50,
+       44
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_f_rhythm",
+   "sport": "baseball",
+   "title": "Rhythm drill with a shadow",
+   "skills": [
+    "f_clean_field"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Bucket of balls",
+    "Fungo bat"
+   ],
+   "setup": "Infielders in one straight line facing a coach about 25 feet away; the next player stands right behind the fielder.",
+   "run": [
+    "Coach calls \"Set\"; the front fielder gets in ready position and the shadow behind copies every move.",
+    "Five short fungos straight at the fielder; field and throw to first.",
+    "Five to the glove side, then five to the backhand side; move the feet so the ball is caught in front.",
+    "Phase two: the coach moves to home and runs the same sequence."
+   ],
+   "points": [
+    "Smooth and relaxed.",
+    "Catch it in front, not off to the side.",
+    "Field and throw as one motion."
+   ],
+   "game": "Clean 15: count how many of 15 balls each player fields and throws without a bobble.",
+   "byLevel": {
+    "majors": "Throw all the way to first on phase two so kids feel the 70-ft throw out of the field."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Human Kinetics: Baseball Drill Book — The Rhythm Drill",
+    "url": "https://us.humankinetics.com/blogs/excerpt/the-rhythm-drill",
+    "says": "Infielders line up about 25 feet from a coach who hits short fungos straight at, to the glove side of and to the backhand side of the fielder (five each), while the next player shadows; then the coach repeats it from home plate, with fluid, balanced fielding and throwing."
+   },
+   "diagram": {
+    "field": "open",
+    "items": [
+     {
+      "t": "coach",
+      "x": 50,
+      "y": 25,
+      "label": "Co"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 60,
+      "label": "F"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 68,
+      "label": "S"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 76,
+      "label": "F"
+     },
+     {
+      "t": "player",
+      "x": 80,
+      "y": 60,
+      "label": "1B"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       28
+      ],
+      "to": [
+       50,
+       57
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       50,
+       28
+      ],
+      "to": [
+       40,
+       57
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       50,
+       28
+      ],
+      "to": [
+       60,
+       57
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       50,
+       60
+      ],
+      "to": [
+       78,
+       60
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_f_two_line_grounders",
+   "sport": "baseball",
+   "title": "Two-line grounders and throws",
+   "skills": [
+    "f_clean_field",
+    "f_throw_target"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Infield",
+   "coaches": 1,
+   "equipment": [
+    "Bucket of balls",
+    "Bases"
+   ],
+   "setup": "Receivers at second and first; two lines of fielders at third and shortstop; two coaches in the middle of the infield with balls.",
+   "run": [
+    "Coaches roll or hit a grounder to the front of each line.",
+    "Third-base line throws to second; shortstop line throws to first.",
+    "Coaches call \"right-left-field, right-left-throw\" as they go.",
+    "Mix in balls to the forehand and backhand; go to the back of the line."
+   ],
+   "points": [
+    "Drop down with the knees, not the back.",
+    "Center it, funnel it.",
+    "Skip and throw."
+   ],
+   "game": "Ten in a row: each line counts clean throws in a row; a drop starts it over.",
+   "byLevel": {
+    "majors": "Older players: run one line at shortstop so every throw to first is the long one."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Human Kinetics: Coaching Youth Baseball — Drill: Fielding Ground Balls",
+    "url": "https://us.humankinetics.com/blogs/excerpt/drill-fielding-ground-balls",
+    "says": "Two coaches in the infield roll or hit grounders to lines at third and second, who field and throw to second and first respectively with right-left-field, right-left-throw cues; older players use one line at shortstop for the longer throw, with forehand and backhand variations."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "coach",
+      "x": 42,
+      "y": 58,
+      "label": "Co"
+     },
+     {
+      "t": "coach",
+      "x": 58,
+      "y": 56,
+      "label": "Co"
+     },
+     {
+      "t": "bucket",
+      "x": 50,
+      "y": 58,
+      "label": ""
+     },
+     {
+      "t": "player",
+      "x": 28,
+      "y": 60,
+      "label": "3B"
+     },
+     {
+      "t": "player",
+      "x": 24,
+      "y": 58,
+      "label": "F"
+     },
+     {
+      "t": "player",
+      "x": 40,
+      "y": 46,
+      "label": "SS"
+     },
+     {
+      "t": "player",
+      "x": 38,
+      "y": 43,
+      "label": "F"
+     },
+     {
+      "t": "player",
+      "x": 52,
+      "y": 40,
+      "label": "2B"
+     },
+     {
+      "t": "player",
+      "x": 74,
+      "y": 60,
+      "label": "1B"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       42,
+       58
+      ],
+      "to": [
+       30,
+       60
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       28,
+       60
+      ],
+      "to": [
+       50,
+       42
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       58,
+       56
+      ],
+      "to": [
+       42,
+       48
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       40,
+       46
+      ],
+      "to": [
+       72,
+       61
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_f_circle",
+   "sport": "baseball",
+   "title": "Short fungo circle drill",
+   "skills": [
+    "f_clean_field"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Infield",
+   "coaches": 1,
+   "equipment": [
+    "Bucket of balls",
+    "Fungo bat"
+   ],
+   "setup": "Coach hits soft short fungos from halfway between home and the position; draw a circle in the dirt where the fielder should catch it.",
+   "run": [
+    "Fielders who sit back start 10-15 feet behind the circle and must field it inside the circle.",
+    "Flat-footed fielders start inside the circle and must move their feet out of it as they field.",
+    "Read the hop, field, set the feet, throw to first.",
+    "Rotate after three balls."
+   ],
+   "points": [
+    "Weight on the front of the feet at contact.",
+    "Go get the ball.",
+    "Legs into the throw."
+   ],
+   "game": "One point for fielding it in the circle, one for a throw the first baseman catches on the bag.",
+   "byLevel": {
+    "majors": "Use it to fix the kid who backs up on balls; move to regular fungo from home once they attack."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Little League University: Infield Drill Progression (Short Fungo, Circle Drill)",
+    "url": "https://www.littleleague.org/university/articles/infield-drill-progression/",
+    "says": "Hit softer short fungos from halfway between home and each position; draw a circle so players who sit back must field the ball inside it and flat-footed players must move out of it, reading the hop and setting the feet to throw."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "coach",
+      "x": 44,
+      "y": 74,
+      "label": "Co"
+     },
+     {
+      "t": "cone",
+      "x": 40,
+      "y": 52,
+      "label": "O"
+     },
+     {
+      "t": "player",
+      "x": 38,
+      "y": 44,
+      "label": "SS"
+     },
+     {
+      "t": "player",
+      "x": 74,
+      "y": 60,
+      "label": "1B"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       44,
+       73
+      ],
+      "to": [
+       40,
+       53
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       38,
+       45
+      ],
+      "to": [
+       40,
+       51
+      ],
+      "kind": "run"
+     },
+     {
+      "from": [
+       40,
+       52
+      ],
+      "to": [
+       72,
+       61
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_f_infield_routine",
+   "sport": "baseball",
+   "title": "Infield routine: first, then home",
+   "skills": [
+    "f_throw_target",
+    "f_clean_field"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 20,
+   "group": "Infield",
+   "coaches": 1,
+   "equipment": [
+    "3-4 balls",
+    "Fungo bat",
+    "Bases",
+    "Catcher's gear"
+   ],
+   "setup": "Every infield spot filled except pitcher, catcher at home; coach at home with three or four balls so it moves fast.",
+   "run": [
+    "Starting at third, coach hits a grounder; field and throw to first, first throws to the catcher.",
+    "Go around the infield; a ball to the first baseman goes to third.",
+    "Repeat with balls to the left, right and straight at each fielder.",
+    "Double plays in rotation (5-4-3, 6-4-3), then fair and foul pop-ups.",
+    "Finish with throws home for plays at the plate."
+   ],
+   "points": [
+    "Know where it's going before the hit.",
+    "Chest to the target.",
+    "Catcher calls it out."
+   ],
+   "game": "Perfect round: the whole infield goes once around without a bad throw; time it and try to beat it.",
+   "byLevel": {
+    "majors": "Add the situation out loud each round (\"one out, runner on first\") so throws match the game."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Baseball Canada: Implementing Fielding Practices (Infield Routine)",
+    "url": "https://www.baseball.ca/implementing-fielding-practices",
+    "says": "With every infield spot filled, the coach hits grounders starting at third; each fielder throws to first and then the catcher, repeated to the left, right and straight at them, then double plays, pop-ups with the proper player calling, and plays at the plate."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "coach",
+      "x": 48,
+      "y": 90,
+      "label": "Co"
+     },
+     {
+      "t": "player",
+      "x": 52,
+      "y": 92,
+      "label": "C"
+     },
+     {
+      "t": "player",
+      "x": 28,
+      "y": 60,
+      "label": "3B"
+     },
+     {
+      "t": "player",
+      "x": 40,
+      "y": 46,
+      "label": "SS"
+     },
+     {
+      "t": "player",
+      "x": 58,
+      "y": 46,
+      "label": "2B"
+     },
+     {
+      "t": "player",
+      "x": 72,
+      "y": 58,
+      "label": "1B"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       48,
+       88
+      ],
+      "to": [
+       30,
+       61
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       28,
+       60
+      ],
+      "to": [
+       71,
+       59
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       72,
+       59
+      ],
+      "to": [
+       52,
+       90
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_f_of_throws",
+   "sport": "baseball",
+   "title": "Outfield routine: throws to second, third and home",
+   "skills": [
+    "f_throw_target"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 20,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Bucket of balls",
+    "Fungo bat",
+    "Bases"
+   ],
+   "setup": "Outfielders at their spots, infielders as cutoffs and base receivers; coach at home.",
+   "run": [
+    "Throws to second: grounders to the left fielder near the line, CF in the gaps, RF near the line.",
+    "Throws to third: balls to either side of LF, and straight at CF and RF.",
+    "Throws home: balls they must charge, then fly balls; cutoff men stay in position.",
+    "Finish with fly balls in center from an assistant."
+   ],
+   "points": [
+    "Charge every ground ball.",
+    "Hit the cutoff chest-high.",
+    "Know the base before the ball comes."
+   ],
+   "game": "Coach calls the runner situation; a point for each throw that reaches the right base or cutoff on target.",
+   "byLevel": {
+    "majors": "Keep throws to home through the cutoff; most 10-12 year olds can't reach home on a line from deep outfield."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Baseball Canada: Implementing Fielding Practices (Outfield Routine)",
+    "url": "https://www.baseball.ca/implementing-fielding-practices",
+    "says": "Ground balls are hit to outfielders in spots that call for throws to second, third and home as in a game, with charge-in balls and fly balls for home throws and cutoff men in position, then fly-ball catching in center."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "coach",
+      "x": 48,
+      "y": 90,
+      "label": "Co"
+     },
+     {
+      "t": "player",
+      "x": 22,
+      "y": 26,
+      "label": "LF"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 18,
+      "label": "CF"
+     },
+     {
+      "t": "player",
+      "x": 78,
+      "y": 26,
+      "label": "RF"
+     },
+     {
+      "t": "player",
+      "x": 40,
+      "y": 46,
+      "label": "SS"
+     },
+     {
+      "t": "player",
+      "x": 52,
+      "y": 40,
+      "label": "2B"
+     },
+     {
+      "t": "player",
+      "x": 28,
+      "y": 60,
+      "label": "3B"
+     },
+     {
+      "t": "player",
+      "x": 52,
+      "y": 92,
+      "label": "C"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       48,
+       88
+      ],
+      "to": [
+       24,
+       30
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       22,
+       27
+      ],
+      "to": [
+       49,
+       41
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       48,
+       88
+      ],
+      "to": [
+       78,
+       30
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       78,
+       27
+      ],
+      "to": [
+       30,
+       59
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_f_over_shoulder",
+   "sport": "baseball",
+   "title": "Left, right and over-the-head fly balls",
+   "skills": [
+    "f_fly_ball"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Bucket of balls",
+    "Fungo bat or tennis racquet"
+   ],
+   "setup": "Outfielders in a line, fairly shallow, on one side of the outfield; coach at the edge of the infield.",
+   "run": [
+    "Footwork first: coach tosses left, right and over the head until the crossover step is automatic.",
+    "Hit flies to the other side of the field; then switch sides and go back the other way.",
+    "Hit balls over the head, alternating shoulders.",
+    "Ready position before every ball."
+   ],
+   "points": [
+    "Crossover first step.",
+    "Run on the balls of the feet.",
+    "Get under it and come in on it."
+   ],
+   "game": "Ten balls each: two points for a catch on the run, one for a catch after a stop, zero for a drop.",
+   "byLevel": {
+    "majors": "Use real fungo flies to Majors outfield depth; start with tosses for kids still backpedaling."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Baseball Canada: Outfielding Drills",
+    "url": "https://baseball.ca/outfielding-drills",
+    "says": "Footwork drills with tosses left, right and over the head until crossover steps are mastered, then fly balls hit to each side and over the head alternating shoulders, with outfielders in the ready position every time."
+   },
+   "diagram": {
+    "field": "open",
+    "items": [
+     {
+      "t": "coach",
+      "x": 50,
+      "y": 85,
+      "label": "Co"
+     },
+     {
+      "t": "player",
+      "x": 25,
+      "y": 55,
+      "label": "F"
+     },
+     {
+      "t": "player",
+      "x": 22,
+      "y": 58,
+      "label": "F"
+     },
+     {
+      "t": "player",
+      "x": 19,
+      "y": 61,
+      "label": "F"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       83
+      ],
+      "to": [
+       60,
+       35
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       25,
+       55
+      ],
+      "to": [
+       58,
+       37
+      ],
+      "kind": "run"
+     },
+     {
+      "from": [
+       50,
+       83
+      ],
+      "to": [
+       32,
+       25
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       25,
+       55
+      ],
+      "to": [
+       31,
+       28
+      ],
+      "kind": "run"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_f_football",
+   "sport": "baseball",
+   "title": "Football fly balls",
+   "skills": [
+    "f_fly_ball"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Balls (tennis balls at home)"
+   ],
+   "setup": "Players in a line, each holding a ball; coach or parent stands at the front.",
+   "run": [
+    "Hand the ball to the coach and run straight out with your back to the coach.",
+    "Coach calls \"right\" or \"left\" and throws the ball that way, 30-60 feet.",
+    "Turn the head, find it, catch it on the run.",
+    "Sprint back to the end of the line."
+   ],
+   "points": [
+    "Run, then look.",
+    "Turn the head, not the body.",
+    "Catch it above the eyes when you can."
+   ],
+   "game": "Catch five in a row on the run to earn the next distance.",
+   "byLevel": {
+    "majors": "Stretch throws toward 60 feet and call the side later, so kids track the ball over the shoulder."
+   },
+   "links": [],
+   "tags": [
+    "home"
+   ],
+   "source": {
+    "name": "Human Kinetics: Softball Skills & Drills (Garman, Gromacki) — Proper footwork key to catching fly balls",
+    "url": "https://us.humankinetics.com/blogs/excerpt/proper-footwork-key-to-catching-fly-balls",
+    "says": "In the Football drill each player hands a ball to the coach and runs straight ahead with their back to the coach, who calls right or left and throws that way; the fielder catches it and sprints to the back of the line, with throws of 30-60 feet for more reps."
+   },
+   "diagram": {
+    "field": "open",
+    "items": [
+     {
+      "t": "coach",
+      "x": 50,
+      "y": 80,
+      "label": "Co"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 88,
+      "label": "F"
+     },
+     {
+      "t": "player",
+      "x": 54,
+      "y": 88,
+      "label": "F"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 45,
+      "label": "F"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       78
+      ],
+      "to": [
+       50,
+       48
+      ],
+      "kind": "run"
+     },
+     {
+      "from": [
+       50,
+       80
+      ],
+      "to": [
+       35,
+       35
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       50,
+       45
+      ],
+      "to": [
+       37,
+       36
+      ],
+      "kind": "run"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_f_pop_up_call",
+   "sport": "baseball",
+   "title": "Pop-ups: right player calls it",
+   "skills": [
+    "f_fly_ball"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Infield",
+   "coaches": 1,
+   "equipment": [
+    "Bucket of balls",
+    "Fungo bat",
+    "Bases"
+   ],
+   "setup": "Infielders at their positions; coach at home hits fair and foul pop-ups.",
+   "run": [
+    "Coach hits a pop-up between two or three fielders.",
+    "The right player calls it loud, the others peel off and back up.",
+    "Catch it and throw to first (first baseman throws to third).",
+    "Mix in foul pop-ups near the lines and behind home."
+   ],
+   "points": [
+    "Call it early and loud.",
+    "Only call what you can get.",
+    "Others peel off and back up."
+   ],
+   "game": "Team point for each pop-up caught with one clear call; lose it for two players calling.",
+   "byLevel": {
+    "majors": "Talk through the infield fly rule while you do it; Majors uses it with runners on."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Baseball Canada: Implementing Fielding Practices (Infield Routine, pop-ups)",
+    "url": "https://www.baseball.ca/implementing-fielding-practices",
+    "says": "The coach hits fair and foul pop-ups with the objective that the proper player calls for and makes the catch, then infielders throw to first and the first baseman throws to third."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "coach",
+      "x": 48,
+      "y": 90,
+      "label": "Co"
+     },
+     {
+      "t": "player",
+      "x": 28,
+      "y": 60,
+      "label": "3B"
+     },
+     {
+      "t": "player",
+      "x": 40,
+      "y": 46,
+      "label": "SS"
+     },
+     {
+      "t": "player",
+      "x": 58,
+      "y": 46,
+      "label": "2B"
+     },
+     {
+      "t": "player",
+      "x": 72,
+      "y": 58,
+      "label": "1B"
+     },
+     {
+      "t": "ball",
+      "x": 34,
+      "y": 52,
+      "label": ""
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       48,
+       88
+      ],
+      "to": [
+       34,
+       52
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       40,
+       46
+      ],
+      "to": [
+       35,
+       51
+      ],
+      "kind": "run"
+     },
+     {
+      "from": [
+       28,
+       60
+      ],
+      "to": [
+       33,
+       53
+      ],
+      "kind": "run"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_h_live_plan",
+   "sport": "baseball",
+   "title": "Live BP with a job",
+   "skills": [
+    "h_contact"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 20,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Bucket of balls",
+    "L-screen",
+    "Bases"
+   ],
+   "setup": "Coach throws from 15-30 feet in front of the rubber behind an L-screen; fielders out, a runner on base for the job rounds.",
+   "run": [
+    "Round 1: five swings, count line drives.",
+    "Round 2: runner on second, no outs: hit it on the ground to the right side or up the middle (a bunt counts).",
+    "Round 3: runner on third, infield back: hard grounder to short or second scores him.",
+    "Round 4: runner on third, infield in: look for a pitch up and drive it.",
+    "Every round has a plan; nobody just swings."
+   ],
+   "points": [
+    "Know your job before you step in.",
+    "Hit it where it's pitched.",
+    "Bat head on top of the ball."
+   ],
+   "game": "Out of five swings, how many line drives or jobs done? Top two hitters pick the next round.",
+   "byLevel": {
+    "majors": "Start the coach near 30 ft and move closer as hitters handle the speed; keep the L-screen up every pitch."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Little League University: Hitting Drill Progression (Live-Arm BP); Situational Hitting 101",
+    "url": "https://www.littleleague.org/university/articles/hitting-drill-progression/",
+    "says": "A coach throws live from 15-30 feet in front of the rubber behind an L-screen, each round has a specific plan such as advancing a runner from second or driving one in from third, and rounds can be competitive, like counting line drives out of five swings."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "coach",
+      "x": 50,
+      "y": 74,
+      "label": "Co"
+     },
+     {
+      "t": "net",
+      "x": 48,
+      "y": 72,
+      "label": "L"
+     },
+     {
+      "t": "player",
+      "x": 46,
+      "y": 90,
+      "label": "B"
+     },
+     {
+      "t": "player",
+      "x": 52,
+      "y": 44,
+      "label": "R"
+     },
+     {
+      "t": "player",
+      "x": 40,
+      "y": 46,
+      "label": "SS"
+     },
+     {
+      "t": "player",
+      "x": 58,
+      "y": 46,
+      "label": "2B"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       74
+      ],
+      "to": [
+       48,
+       88
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       48,
+       88
+      ],
+      "to": [
+       60,
+       50
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_h_count_scrimmage",
+   "sport": "baseball",
+   "title": "Count-start live scrimmage",
+   "skills": [
+    "h_contact",
+    "h_two_strike"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 25,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Balls",
+    "Bases",
+    "Tee",
+    "Helmets"
+   ],
+   "setup": "Split into two teams like a normal intrasquad; a pitcher (or coach) throws live and the defense plays it out.",
+   "run": [
+    "Each hitter starts in a count the coach calls: ahead (2-0, 2-1) or behind (1-2, 2-2).",
+    "Behind in the count: expect to swing and fight off anything close.",
+    "Ahead in the count: pitchers work on throwing strikes.",
+    "Every ball in play is live; keep score like a game, with bonus runs for moving a runner with two strikes.",
+    "Ball four: put a ball on a tee so the hitter still puts one in play."
+   ],
+   "points": [
+    "Two strikes: hunt contact.",
+    "Hit the brakes on balls out of the zone.",
+    "Make the defense make a play."
+   ],
+   "game": "Play three innings; a runner moved with two strikes is worth an extra run.",
+   "byLevel": {
+    "majors": "Watch Pitch Smart counts (85 max at 11-12) for kid pitchers; use a coach pitcher once they hit their limit."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "ABCA Inside Pitch (Sept/Oct 2023): Coaches Corner — Two-Strike Hitting",
+    "url": "https://www.abca.org/magazine/2023-5-September-October/Coaches_Corner_Two-Strike_Hitting.aspx",
+    "says": "A situational intrasquad where hitters face live pitching starting in ahead counts (2-0, 2-1) or behind counts (1-2, 2-2), being aggressive for contact when behind, with balls in play live, runs kept, bonus credit for moving runners with two strikes, and a tee ball after a walk so the hitter still makes contact."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "player",
+      "x": 50,
+      "y": 66,
+      "label": "P"
+     },
+     {
+      "t": "player",
+      "x": 52,
+      "y": 92,
+      "label": "C"
+     },
+     {
+      "t": "player",
+      "x": 46,
+      "y": 90,
+      "label": "B"
+     },
+     {
+      "t": "player",
+      "x": 28,
+      "y": 60,
+      "label": "3B"
+     },
+     {
+      "t": "player",
+      "x": 40,
+      "y": 46,
+      "label": "SS"
+     },
+     {
+      "t": "player",
+      "x": 58,
+      "y": 46,
+      "label": "2B"
+     },
+     {
+      "t": "player",
+      "x": 72,
+      "y": 58,
+      "label": "1B"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 20,
+      "label": "CF"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       67
+      ],
+      "to": [
+       48,
+       88
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       48,
+       88
+      ],
+      "to": [
+       58,
+       30
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_h_bullpen_track",
+   "sport": "baseball",
+   "title": "Stand in on bullpens: ball or strike",
+   "skills": [
+    "h_strike_zone"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Stations",
+   "coaches": 1,
+   "equipment": [
+    "Helmets",
+    "Catcher's gear"
+   ],
+   "setup": "During pitchers' bullpens, a hitter in a helmet stands in the box without swinging.",
+   "run": [
+    "Time the load to the pitcher like it's a real at-bat.",
+    "On a strike: nod to it and finish the swing in your head.",
+    "On a ball: track it with the head and front shoulder all the way into the mitt.",
+    "Call \"ball\" or \"strike\" out loud; the catcher says if you were right."
+   ],
+   "points": [
+    "See it longer.",
+    "Chin down over the plate.",
+    "Zone: armpits to top of the knees."
+   ],
+   "game": "Hitter vs catcher: a point for every correct call; most points after ten pitches wins.",
+   "byLevel": {
+    "majors": "Count these pitches toward the pitcher's Pitch Smart total; switch hitters every ten pitches."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Human Kinetics: High Scoring Baseball (Todd Guilliams) — Batting practice using six stations, Station 2",
+    "url": "https://us.humankinetics.com/blogs/excerpt/batting-practice-using-six-stations",
+    "says": "Hitters stand in while pitchers throw bullpens, timing the load, addressing a good pitch and completing the swing mentally, and on a ball tracking it with the head and front shoulder into the catcher's mitt."
+   },
+   "diagram": {
+    "field": "plate",
+    "items": [
+     {
+      "t": "player",
+      "x": 50,
+      "y": 30,
+      "label": "P"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 92,
+      "label": "C"
+     },
+     {
+      "t": "player",
+      "x": 44,
+      "y": 86,
+      "label": "B"
+     },
+     {
+      "t": "base",
+      "x": 50,
+      "y": 88,
+      "label": ""
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       33
+      ],
+      "to": [
+       50,
+       90
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_h_zone_wall",
+   "sport": "baseball",
+   "title": "Strike zone on the wall",
+   "skills": [
+    "h_strike_zone"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Solo",
+   "coaches": 1,
+   "equipment": [
+    "Painter's tape",
+    "Bat"
+   ],
+   "setup": "Tape the hitter's strike zone on a wall or garage door: plate-wide and from the armpits to the top of the knees in their stance.",
+   "run": [
+    "Stand in front of the taped zone in your batting stance.",
+    "Picture a pitch coming to one part of the zone.",
+    "Take a dry swing to that spot: up, down, in, away.",
+    "Then name your favorite spot to hit; early in the count that's the pitch you hunt."
+   ],
+   "points": [
+    "Know your zone.",
+    "Know your pitch.",
+    "Balls out of the zone help the pitcher."
+   ],
+   "game": "Parent calls a spot (\"low and away\"); the hitter swings to it with the right contact point.",
+   "byLevel": {
+    "majors": "For a 10-12 year old the box is about plate-wide (17 in) and a couple of feet tall; measure their real stance."
+   },
+   "links": [],
+   "tags": [
+    "home"
+   ],
+   "source": {
+    "name": "Human Kinetics: Baseball Skills & Drills — Prepare mentally for the baseball swing",
+    "url": "https://us.humankinetics.com/blogs/excerpt/prepare-mentally-for-the-baseball-swing",
+    "says": "Tape the boundaries of your strike zone on a wall, stand in front of it, visualize the pitch and practice swinging at each area of the zone, knowing your best pitch area and not swinging at balls out of the zone."
+   },
+   "diagram": null,
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_h_battle_12",
+   "sport": "baseball",
+   "title": "Start at 1-2 and battle",
+   "skills": [
+    "h_two_strike"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Stations",
+   "coaches": 1,
+   "equipment": [
+    "Bucket of balls",
+    "L-screen",
+    "Helmets"
+   ],
+   "setup": "A coach throws live from behind a screen; every hitter steps in with a 1-2 count.",
+   "run": [
+    "Hitter makes the two-strike adjustments before the first pitch.",
+    "Coach mixes speeds and locations trying for the strikeout.",
+    "Hitter battles until the at-bat ends: in play, walk or strikeout.",
+    "Think \"late and on top\"; foul off the tough ones."
+   ],
+   "points": [
+    "Choke up, widen out.",
+    "Let it get deep.",
+    "Spoil the pitcher's pitch."
+   ],
+   "game": "Score it: in play = 2, foul off two in a row = 1, strikeout = 0. Team total each practice.",
+   "byLevel": {
+    "majors": "Use a coach's live arm so kids see changes of speed; no curveballs from youth pitchers in this drill."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Human Kinetics: High Scoring Baseball (Todd Guilliams) — Batting practice using six stations, Station 4",
+    "url": "https://us.humankinetics.com/blogs/excerpt/batting-practice-using-six-stations",
+    "says": "Hitters start in a 1-2 count and battle until the at-bat ends while the BP pitcher mixes pitches to try for a strikeout, using two-strike adjustments and a late-and-on-top approach."
+   },
+   "diagram": {
+    "field": "plate",
+    "items": [
+     {
+      "t": "coach",
+      "x": 50,
+      "y": 40,
+      "label": "Co"
+     },
+     {
+      "t": "net",
+      "x": 48,
+      "y": 37,
+      "label": "L"
+     },
+     {
+      "t": "player",
+      "x": 44,
+      "y": 86,
+      "label": "B"
+     },
+     {
+      "t": "base",
+      "x": 50,
+      "y": 88,
+      "label": ""
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       42
+      ],
+      "to": [
+       50,
+       86
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_h_two_strike_stance",
+   "sport": "baseball",
+   "title": "Two-strike stance switch",
+   "skills": [
+    "h_two_strike"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Stations",
+   "coaches": 1,
+   "equipment": [
+    "Bucket of balls",
+    "L-screen",
+    "Bat"
+   ],
+   "setup": "Front toss or coach live arm; the coach calls the count before each pitch.",
+   "run": [
+    "Fewer than two strikes: normal stance and approach.",
+    "When the coach calls two strikes: choke up at least 2 inches, open up and widen the stance.",
+    "Look for the pitch away; be ready to foul off a good inside pitch.",
+    "Any pitch taken for strike three: lay down a bunt on the next turn."
+   ],
+   "points": [
+    "Switch every time you hit two strikes.",
+    "Look away, fight inside.",
+    "Contact beats the K."
+   ],
+   "game": "Caught looking means your next rep is a bunt you have to get down.",
+   "byLevel": {
+    "majors": "Keep the stance change simple for 10-12 year olds: choke up and widen is enough."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "ABCA Inside Pitch (Sept/Oct 2023): Coaches Corner — Two-Strike Hitting",
+    "url": "https://www.abca.org/magazine/2023-5-September-October/Coaches_Corner_Two-Strike_Hitting.aspx",
+    "says": "At two strikes hitters switch to a two-strike posture: open stance, choke up at least two inches, look mainly for the outside pitch and be ready to foul off a good inside one; a hitter caught looking must bunt in later at-bats until a bunt succeeds."
+   },
+   "diagram": {
+    "field": "plate",
+    "items": [
+     {
+      "t": "coach",
+      "x": 50,
+      "y": 50,
+      "label": "Co"
+     },
+     {
+      "t": "net",
+      "x": 48,
+      "y": 47,
+      "label": "L"
+     },
+     {
+      "t": "player",
+      "x": 44,
+      "y": 86,
+      "label": "B"
+     },
+     {
+      "t": "base",
+      "x": 50,
+      "y": 88,
+      "label": ""
+     },
+     {
+      "t": "bucket",
+      "x": 56,
+      "y": 52,
+      "label": ""
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       52
+      ],
+      "to": [
+       50,
+       86
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_b_run_through_lines",
+   "sport": "baseball",
+   "title": "Run-through lines",
+   "skills": [
+    "b_run_through"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "4 bases or throw-down bases",
+    "Cones"
+   ],
+   "setup": "Four short lines side by side, each running from a home marker to its own first-base marker.",
+   "run": [
+    "Explain: on any infield ball, sprint through first as fast as you can.",
+    "First runner in each line takes a dry swing and sprints through the base.",
+    "Hit the front of the bag with either foot, no slowing down before it.",
+    "Chop the feet to stop after the bag and look right for an overthrow.",
+    "Five runs each."
+   ],
+   "points": [
+    "Don't slow down before the bag.",
+    "Front of the base, either foot.",
+    "Chop and look right."
+   ],
+   "game": "Line races: first runner through the bag scores a point for the line.",
+   "byLevel": {
+    "majors": "Run the full 70 ft from the batter's box after a swing; time it and chase a personal best."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Little League University: Coach Pitch Week One plan (Run Through First Base)",
+    "url": "https://www.littleleague.org/downloads/week-one/",
+    "says": "Players in four lines run at full speed through first, touching the front of the base, then chop their feet to stop and look right for an overthrow; five reps each."
+   },
+   "diagram": {
+    "field": "open",
+    "items": [
+     {
+      "t": "base",
+      "x": 20,
+      "y": 85,
+      "label": ""
+     },
+     {
+      "t": "base",
+      "x": 40,
+      "y": 85,
+      "label": ""
+     },
+     {
+      "t": "base",
+      "x": 60,
+      "y": 85,
+      "label": ""
+     },
+     {
+      "t": "base",
+      "x": 80,
+      "y": 85,
+      "label": ""
+     },
+     {
+      "t": "base",
+      "x": 20,
+      "y": 20,
+      "label": "1B"
+     },
+     {
+      "t": "base",
+      "x": 40,
+      "y": 20,
+      "label": "1B"
+     },
+     {
+      "t": "base",
+      "x": 60,
+      "y": 20,
+      "label": "1B"
+     },
+     {
+      "t": "base",
+      "x": 80,
+      "y": 20,
+      "label": "1B"
+     },
+     {
+      "t": "player",
+      "x": 20,
+      "y": 90,
+      "label": "B"
+     },
+     {
+      "t": "player",
+      "x": 40,
+      "y": 90,
+      "label": "B"
+     },
+     {
+      "t": "player",
+      "x": 60,
+      "y": 90,
+      "label": "B"
+     },
+     {
+      "t": "player",
+      "x": 80,
+      "y": 90,
+      "label": "B"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       20,
+       84
+      ],
+      "to": [
+       20,
+       8
+      ],
+      "kind": "run"
+     },
+     {
+      "from": [
+       40,
+       84
+      ],
+      "to": [
+       40,
+       8
+      ],
+      "kind": "run"
+     },
+     {
+      "from": [
+       60,
+       84
+      ],
+      "to": [
+       60,
+       8
+      ],
+      "kind": "run"
+     },
+     {
+      "from": [
+       80,
+       84
+      ],
+      "to": [
+       80,
+       8
+      ],
+      "kind": "run"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_b_eyes_base_ears_coach",
+   "sport": "baseball",
+   "title": "Eyes on the bag, ears on the coach",
+   "skills": [
+    "b_run_through",
+    "a_signs"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Whole team",
+   "coaches": 2,
+   "equipment": [
+    "Bases",
+    "Tee or soft toss",
+    "Balls",
+    "Helmets"
+   ],
+   "setup": "Batter hits off a tee at home; a first-base coach stands in the box; fielders optional.",
+   "run": [
+    "Batter hits and sprints, eyes on first base, not on the ball.",
+    "First-base coach yells 'Through!' or 'Turn!' as the runner gets close.",
+    "On 'Through!' the runner runs hard through the bag; on 'Turn!' they round it and find the ball.",
+    "Rotate after every rep."
+   ],
+   "points": [
+    "Look at the bag, listen to the coach.",
+    "Full speed until past the base.",
+    "Be positive and loud as the coach."
+   ],
+   "game": "Coach times each run; beat your last time and earn a point.",
+   "byLevel": {
+    "majors": "Mix in overthrows and balls through the infield so 'Turn!' calls come at game speed."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Little League University: Coaching the Bases 101",
+    "url": "https://www.littleleague.org/university/articles/coaching-the-bases-101/",
+    "says": "Teach runners trying to beat a ground ball to run through the bag instead of slowing down, and after contact have them look to first and listen to the base coach."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "base",
+      "x": 50,
+      "y": 90,
+      "label": "H"
+     },
+     {
+      "t": "base",
+      "x": 72,
+      "y": 62,
+      "label": "1B"
+     },
+     {
+      "t": "base",
+      "x": 50,
+      "y": 42,
+      "label": "2B"
+     },
+     {
+      "t": "base",
+      "x": 28,
+      "y": 62,
+      "label": "3B"
+     },
+     {
+      "t": "tee",
+      "x": 50,
+      "y": 88,
+      "label": ""
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 92,
+      "label": "B"
+     },
+     {
+      "t": "coach",
+      "x": 80,
+      "y": 70,
+      "label": "Co"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       52,
+       89
+      ],
+      "to": [
+       74,
+       61
+      ],
+      "kind": "run"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_b_skip_reads",
+   "sport": "baseball",
+   "title": "Skip and read",
+   "skills": [
+    "b_read_ball",
+    "b_secondary"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Base",
+    "Cone"
+   ],
+   "setup": "Three runners take primary leads at first; a coach faces them from the infield; a cone marks the end of the secondary lead.",
+   "run": [
+    "Coach calls 'Skip!' and runners shuffle out to the cone.",
+    "Coach gives a hand signal: one hand up = blooper, go halfway and listen for 'Catch' or 'Drop'.",
+    "Two hands up = fly ball, get as far off as you can and come back on a clap.",
+    "Chop across the chest = liner behind you, just run.",
+    "Reset and repeat."
+   ],
+   "points": [
+    "Decide fast, no freezing.",
+    "Know when to hold, run or go back.",
+    "Low, smooth shuffles."
+   ],
+   "game": "A wrong read sends you to the back of the line; most right reads in a row wins.",
+   "byLevel": {
+    "majors": "On 70-ft paths set the cone about 12-15 ft off the bag (the source uses 22 ft on big fields)."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Human Kinetics excerpt: Three drills to enhance baserunning skills",
+    "url": "https://us.humankinetics.com/blogs/excerpt/three-drills-to-enhance-baserunning-skills",
+    "says": "Three runners at first take secondary leads to a cone on 'Skip' and react to the coach's hand signals for a blooper, fly ball or line drive."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "base",
+      "x": 72,
+      "y": 62,
+      "label": "1B"
+     },
+     {
+      "t": "base",
+      "x": 50,
+      "y": 42,
+      "label": "2B"
+     },
+     {
+      "t": "base",
+      "x": 50,
+      "y": 90,
+      "label": "H"
+     },
+     {
+      "t": "base",
+      "x": 28,
+      "y": 62,
+      "label": "3B"
+     },
+     {
+      "t": "player",
+      "x": 66,
+      "y": 58,
+      "label": "R"
+     },
+     {
+      "t": "player",
+      "x": 64,
+      "y": 56,
+      "label": "R"
+     },
+     {
+      "t": "player",
+      "x": 68,
+      "y": 55,
+      "label": "R"
+     },
+     {
+      "t": "cone",
+      "x": 60,
+      "y": 52,
+      "label": ""
+     },
+     {
+      "t": "coach",
+      "x": 55,
+      "y": 60,
+      "label": "Co"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       67,
+       57
+      ],
+      "to": [
+       60,
+       52
+      ],
+      "kind": "run"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_b_take_extra_base",
+   "sport": "baseball",
+   "title": "Take the extra base",
+   "skills": [
+    "b_read_ball"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Stations",
+   "coaches": 2,
+   "equipment": [
+    "Bases",
+    "Bucket of balls",
+    "Helmets"
+   ],
+   "setup": "Split the team at home, first and third; a coach on the mound; one player with a bucket in foul ground near first and one on the foul side of third.",
+   "run": [
+    "Coach fakes a pitch; runner from home runs an infield hit, rounds first and looks to foul ground.",
+    "Bucket player rolls a ball to the fence, runner reads it and goes to second.",
+    "Runner at first runs a hit-and-run and reads the third-base coach to slide or stop.",
+    "Runner at third leads, dives back on a fake pickoff, looks to foul ground and scores if a ball is tossed loose.",
+    "Rotate stations two or three times."
+   ],
+   "points": [
+    "Actually look for the ball.",
+    "Think through the situation first.",
+    "Pop up and go."
+   ],
+   "game": "Each runner who reads right and takes the base scores a point for their group.",
+   "byLevel": {
+    "majors": "Run the circuit with real leads; mix in no-roll reps so runners learn to hold too."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Human Kinetics excerpt: The 'Take the Extra Base' Drill",
+    "url": "https://us.humankinetics.com/blogs/excerpt/the-take-the-extra-base-drill",
+    "says": "Runners at home, first and third simulate an overthrow, a hit-and-run and a ball kicked off a glove, and must look for the ball to take the extra base."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "base",
+      "x": 50,
+      "y": 90,
+      "label": "H"
+     },
+     {
+      "t": "base",
+      "x": 72,
+      "y": 62,
+      "label": "1B"
+     },
+     {
+      "t": "base",
+      "x": 50,
+      "y": 42,
+      "label": "2B"
+     },
+     {
+      "t": "base",
+      "x": 28,
+      "y": 62,
+      "label": "3B"
+     },
+     {
+      "t": "coach",
+      "x": 50,
+      "y": 66,
+      "label": "Co"
+     },
+     {
+      "t": "player",
+      "x": 82,
+      "y": 70,
+      "label": "F"
+     },
+     {
+      "t": "player",
+      "x": 18,
+      "y": 66,
+      "label": "F"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 92,
+      "label": "R"
+     },
+     {
+      "t": "player",
+      "x": 70,
+      "y": 60,
+      "label": "R"
+     },
+     {
+      "t": "player",
+      "x": 30,
+      "y": 60,
+      "label": "R"
+     },
+     {
+      "t": "bucket",
+      "x": 84,
+      "y": 72,
+      "label": ""
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       52,
+       90
+      ],
+      "to": [
+       74,
+       62
+      ],
+      "kind": "run"
+     },
+     {
+      "from": [
+       84,
+       72
+      ],
+      "to": [
+       92,
+       80
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       72,
+       60
+      ],
+      "to": [
+       52,
+       42
+      ],
+      "kind": "run"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_b_first_to_third",
+   "sport": "baseball",
+   "title": "First to third",
+   "skills": [
+    "b_read_ball",
+    "b_secondary"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 20,
+   "group": "Whole team",
+   "coaches": 2,
+   "equipment": [
+    "Bases",
+    "Balls",
+    "Bat",
+    "Helmets",
+    "Fungo"
+   ],
+   "setup": "Full defense; a pitcher works from the stretch, a runner on first and a hitter tracking pitches at home.",
+   "run": [
+    "Pitcher holds the runner, then throws home or picks.",
+    "On a pitch home the runner takes a secondary lead.",
+    "As the pitch crosses the plate a coach fungoes a ball to the outfield.",
+    "Runner decides whether to take third; defense plays it live.",
+    "Runner who advanced bats next; rotate positions."
+   ],
+   "points": [
+    "Full speed until the fielder has it in the throwing hand.",
+    "Take a chance, don't play scared.",
+    "Redo the rep after a mistake."
+   ],
+   "game": "Runners score a point for every safe first-to-third; defense scores for every out.",
+   "byLevel": {
+    "majors": "Use 70-ft leads and the league's slide rule; add a runner at third later to work holds."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Human Kinetics excerpt: Baserunning drills (First to Third)",
+    "url": "https://us.humankinetics.com/blogs/excerpt/baserunning-drills",
+    "says": "With a full defense, a runner at first takes a secondary lead and decides whether to go first to third on a ball a coach hits to the outfield, with the defense playing it live."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "base",
+      "x": 50,
+      "y": 90,
+      "label": "H"
+     },
+     {
+      "t": "base",
+      "x": 72,
+      "y": 62,
+      "label": "1B"
+     },
+     {
+      "t": "base",
+      "x": 50,
+      "y": 42,
+      "label": "2B"
+     },
+     {
+      "t": "base",
+      "x": 28,
+      "y": 62,
+      "label": "3B"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 66,
+      "label": "P"
+     },
+     {
+      "t": "player",
+      "x": 66,
+      "y": 58,
+      "label": "R"
+     },
+     {
+      "t": "coach",
+      "x": 44,
+      "y": 90,
+      "label": "Co"
+     },
+     {
+      "t": "player",
+      "x": 30,
+      "y": 22,
+      "label": "LF"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 15,
+      "label": "CF"
+     },
+     {
+      "t": "player",
+      "x": 70,
+      "y": 22,
+      "label": "RF"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       46,
+       88
+      ],
+      "to": [
+       70,
+       24
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       70,
+       60
+      ],
+      "to": [
+       52,
+       42
+      ],
+      "kind": "run"
+     },
+     {
+      "from": [
+       50,
+       42
+      ],
+      "to": [
+       30,
+       60
+      ],
+      "kind": "run"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_b_lead_progression",
+   "sport": "baseball",
+   "title": "Lead, time it, secondary",
+   "skills": [
+    "b_secondary"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Infield",
+   "coaches": 2,
+   "equipment": [
+    "Bases",
+    "Balls",
+    "Helmets"
+   ],
+   "setup": "Runners on base, a pitcher on the mound, an infield and a batter in the box.",
+   "run": [
+    "Step 1: take the lead the coach wants and sprint to the next base.",
+    "Step 2: pitcher goes through the motion; runner breaks when the pitcher commits home.",
+    "Step 3: add pickoffs and secondaries; learn how far you can get away with.",
+    "Rep it with runners on first only, second only, then first and second.",
+    "Last set: call wild pitch or passed ball and go."
+   ],
+   "points": [
+    "Athletic stance, facing in.",
+    "No wasted steps on the break.",
+    "Watch the pitcher, time the move."
+   ],
+   "game": "Runner scores a point for each safe secondary; pitcher scores for each pickoff.",
+   "byLevel": {
+    "majors": "MAC League Majors lets runners lead off any time the ball is live, except stealing first. On a field without 70-foot paths, no leads."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "ABCA Inside Pitch: Coaches Corner, Better Baserunning",
+    "url": "https://www.abca.org/magazine/2023-6-November-December/Coaches_Corner_Better_Baserunning.aspx",
+    "says": "A step-by-step progression: lead and sprint, time the pitcher's commitment, then work leads, secondaries and wild-pitch awareness against pickoffs with an infield and batter."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "base",
+      "x": 50,
+      "y": 90,
+      "label": "H"
+     },
+     {
+      "t": "base",
+      "x": 72,
+      "y": 62,
+      "label": "1B"
+     },
+     {
+      "t": "base",
+      "x": 50,
+      "y": 42,
+      "label": "2B"
+     },
+     {
+      "t": "base",
+      "x": 28,
+      "y": 62,
+      "label": "3B"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 66,
+      "label": "P"
+     },
+     {
+      "t": "player",
+      "x": 66,
+      "y": 58,
+      "label": "R"
+     },
+     {
+      "t": "player",
+      "x": 56,
+      "y": 45,
+      "label": "R"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 92,
+      "label": "B"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 90,
+      "label": "C"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       66,
+       58
+      ],
+      "to": [
+       62,
+       54
+      ],
+      "kind": "run"
+     },
+     {
+      "from": [
+       56,
+       45
+      ],
+      "to": [
+       50,
+       50
+      ],
+      "kind": "run"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_p_knockout",
+   "sport": "baseball",
+   "title": "Knockout target",
+   "skills": [
+    "p_strikes"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Stations",
+   "coaches": 1,
+   "equipment": [
+    "Hula hoop",
+    "Net or fence",
+    "Bucket of balls",
+    "Tee (optional)"
+   ],
+   "setup": "Hang a hula hoop on a net or fence; pitchers line up at flat-ground or mound distance.",
+   "run": [
+    "Each pitcher throws one pitch at the hoop.",
+    "Hit it and you stay in.",
+    "Miss, and you're knocked out if the next pitcher hits it.",
+    "Last pitcher standing wins.",
+    "Harder: knock a ball off a tee in front of the net."
+   ],
+   "points": [
+    "Eyes on the target the whole way.",
+    "Same delivery every time.",
+    "Count every throw."
+   ],
+   "game": "Last pitcher in wins; play best of three.",
+   "byLevel": {
+    "majors": "Use a smaller hoop for experienced arms; count each throw toward the day's pitch total and stop at about 15 a pitcher."
+   },
+   "links": [
+    "https://www.mlb.com/pitch-smart/pitching-guidelines/ages-9-12"
+   ],
+   "tags": [],
+   "source": {
+    "name": "ABCA Inside Pitch: Quick Pitch, How to Make Youth Pitchers More Competitive",
+    "url": "https://abca.org/magazine/2021-1-January_February/Quick_Pitch_How_to_Make_Youth_Pitchers_More_Competitive.aspx",
+    "says": "Pitchers aim at a hoop hung on a fence; a hit keeps you in and a miss knocks you out when the next pitcher hits, with smaller targets or a ball on a tee to make it harder."
+   },
+   "diagram": {
+    "field": "wall",
+    "items": [
+     {
+      "t": "net",
+      "x": 50,
+      "y": 10,
+      "label": ""
+     },
+     {
+      "t": "hoop",
+      "x": 50,
+      "y": 14,
+      "label": "Hoop"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 80,
+      "label": "P"
+     },
+     {
+      "t": "player",
+      "x": 40,
+      "y": 88,
+      "label": "P"
+     },
+     {
+      "t": "player",
+      "x": 60,
+      "y": 88,
+      "label": "P"
+     },
+     {
+      "t": "bucket",
+      "x": 65,
+      "y": 80,
+      "label": ""
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       78
+      ],
+      "to": [
+       50,
+       16
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_p_three_pitch",
+   "sport": "baseball",
+   "title": "Three-pitch at-bats",
+   "skills": [
+    "p_strikes",
+    "a_count"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 20,
+   "group": "Whole team",
+   "coaches": 2,
+   "equipment": [
+    "Balls",
+    "Bats",
+    "Helmets",
+    "Catcher's gear"
+   ],
+   "setup": "Live pitcher, catcher and batter with a defense behind them.",
+   "run": [
+    "Each at-bat lasts three pitches or fewer.",
+    "Batter tries to get a hit within three pitches; pitcher tries to get an out.",
+    "Count balls and strikes out loud.",
+    "Rotate batters every at-bat; swap pitchers at their limit."
+   ],
+   "points": [
+    "Every pitch counts.",
+    "Get ahead with strike one.",
+    "Count your pitches."
+   ],
+   "game": "Pitcher earns a point per out, batter a point per hit; change scoring any way you like.",
+   "byLevel": {
+    "majors": "Cap each pitcher at 20-25 pitches and log the count; that's 1 day of rest under Pitch Smart past 20."
+   },
+   "links": [
+    "https://www.mlb.com/pitch-smart/pitching-guidelines/ages-9-12"
+   ],
+   "tags": [],
+   "source": {
+    "name": "ABCA Inside Pitch: Quick Pitch, How to Make Youth Pitchers More Competitive",
+    "url": "https://abca.org/magazine/2021-1-January_February/Quick_Pitch_How_to_Make_Youth_Pitchers_More_Competitive.aspx",
+    "says": "A pitcher faces a batter who gets three pitches or fewer to get a hit, teaching that every pitch counts and preparing pitchers for pressure."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "base",
+      "x": 50,
+      "y": 90,
+      "label": "H"
+     },
+     {
+      "t": "base",
+      "x": 72,
+      "y": 62,
+      "label": "1B"
+     },
+     {
+      "t": "base",
+      "x": 50,
+      "y": 42,
+      "label": "2B"
+     },
+     {
+      "t": "base",
+      "x": 28,
+      "y": 62,
+      "label": "3B"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 66,
+      "label": "P"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 93,
+      "label": "C"
+     },
+     {
+      "t": "player",
+      "x": 46,
+      "y": 89,
+      "label": "B"
+     },
+     {
+      "t": "player",
+      "x": 40,
+      "y": 52,
+      "label": "SS"
+     },
+     {
+      "t": "player",
+      "x": 60,
+      "y": 52,
+      "label": "2B"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       67
+      ],
+      "to": [
+       50,
+       88
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_p_fastball_command_pen",
+   "sport": "baseball",
+   "title": "20-pitch fastball command pen",
+   "skills": [
+    "p_strikes"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Pairs",
+   "coaches": 1,
+   "equipment": [
+    "Balls",
+    "Catcher's gear",
+    "Home plate"
+   ],
+   "setup": "Pitcher and catcher at a mound or flat ground; the catcher sets up glove side, arm side, off the plate or up.",
+   "run": [
+    "Start with four-seamers down the middle until they're straight.",
+    "From the stretch: 2 glove side off, 4 glove side, 2 arm side off, 4 arm side, 2 up.",
+    "From the windup: 4 glove side, 2 arm side.",
+    "Log how many hit the glove: 20 pitches total."
+   ],
+   "points": [
+    "Control first, then command.",
+    "Finish toward the glove.",
+    "Count every pitch."
+   ],
+   "game": "Track strikes out of 20; beat your last pen.",
+   "byLevel": {
+    "majors": "Fastballs and changeups only at 11-12 (Pitch Smart); skip the breaking-ball scripts and keep pens off game days."
+   },
+   "links": [
+    "https://www.mlb.com/pitch-smart/pitching-guidelines/ages-9-12"
+   ],
+   "tags": [],
+   "source": {
+    "name": "ABCA Inside Pitch: Quick Pitch, Structured Bullpens",
+    "url": "https://www.abca.org/magazine/magazine/2022-4-July_August/Quick_Pitch_Structured_Bullpens.aspx",
+    "says": "Bullpens progress from fastball control down the middle to fastball command by zone, with a scripted 20-pitch fastball command set from the stretch and windup."
+   },
+   "diagram": {
+    "field": "plate",
+    "items": [
+     {
+      "t": "base",
+      "x": 50,
+      "y": 88,
+      "label": "H"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 93,
+      "label": "C"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 25,
+      "label": "P"
+     },
+     {
+      "t": "cone",
+      "x": 42,
+      "y": 88,
+      "label": "GS"
+     },
+     {
+      "t": "cone",
+      "x": 58,
+      "y": 88,
+      "label": "AS"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       27
+      ],
+      "to": [
+       44,
+       86
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       50,
+       27
+      ],
+      "to": [
+       56,
+       86
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_p_win_one_one",
+   "sport": "baseball",
+   "title": "Win the 1-1 count",
+   "skills": [
+    "p_strikes",
+    "a_count"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Pairs",
+   "coaches": 1,
+   "equipment": [
+    "Balls",
+    "Catcher's gear",
+    "Clipboard"
+   ],
+   "setup": "Pitcher and catcher in a bullpen with a coach charting.",
+   "run": [
+    "Catcher calls a count before each pitch (0-0, 1-1, 0-2, 2-1).",
+    "Pitcher throws to win that count.",
+    "Coach charts ahead, behind or even.",
+    "Track strike percentage on 1-1 pitches."
+   ],
+   "points": [
+    "1-1 matters more than 0-0.",
+    "0-2: keep it near the plate, no waste pitch.",
+    "Stay ahead."
+   ],
+   "game": "Strike on 1-1 = 2 points, any other strike = 1; beat yesterday's score.",
+   "byLevel": {
+    "majors": "Keep the pen to about 25 pitches, chart the count, and follow Pitch Smart rest."
+   },
+   "links": [
+    "https://www.mlb.com/pitch-smart/pitching-guidelines/ages-9-12"
+   ],
+   "tags": [],
+   "source": {
+    "name": "Little League University: Working the Count Is Key to a Pitcher's Success",
+    "url": "https://www.littleleague.org/university/articles/working-the-count-is-key-to-a-pitchers-success/",
+    "says": "Pitchers win by owning key counts, especially 1-1, and by working near the plate on 0-2 instead of wasting pitches; coaches at lower levels can track the same count stats."
+   },
+   "diagram": {
+    "field": "plate",
+    "items": [
+     {
+      "t": "base",
+      "x": 50,
+      "y": 88,
+      "label": "H"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 93,
+      "label": "C"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 25,
+      "label": "P"
+     },
+     {
+      "t": "coach",
+      "x": 70,
+      "y": 90,
+      "label": "Co"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       27
+      ],
+      "to": [
+       50,
+       86
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_c_preset_get_down",
+   "sport": "baseball",
+   "title": "Pre-set block to get-down",
+   "skills": [
+    "c_blocks"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Pairs",
+   "coaches": 1,
+   "equipment": [
+    "Soft balls or tennis balls",
+    "Catcher's gear"
+   ],
+   "setup": "Catcher starts already down on the knees with the glove between them; coach a few feet in front with soft balls.",
+   "run": [
+    "Pre-set: coach tosses balls into the dirt; catcher just absorbs them.",
+    "Get-down: catcher starts in the action stance with glove pre-set on the ground.",
+    "On each toss, drop the body down fast using the knees.",
+    "10 reps each stage."
+   ],
+   "points": [
+    "Exhale just before the ball hits.",
+    "Chin tucked, eyes on the ball.",
+    "Absorb, don't deflect."
+   ],
+   "game": "Count blocks that stay within a step of the plate; beat your record.",
+   "byLevel": {
+    "majors": "Use real balls and full gear once the soft-ball reps look clean."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Little League University: Catcher Drill Progression",
+    "url": "https://www.littleleague.org/university/articles/catcher-drill-progression/",
+    "says": "Blocking starts with the body pre-set on the knees, then a get-down drill from the action stance, with an exhale and chin tuck to absorb the ball."
+   },
+   "diagram": {
+    "field": "plate",
+    "items": [
+     {
+      "t": "base",
+      "x": 50,
+      "y": 88,
+      "label": "H"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 82,
+      "label": "C"
+     },
+     {
+      "t": "coach",
+      "x": 50,
+      "y": 55,
+      "label": "Co"
+     },
+     {
+      "t": "bucket",
+      "x": 58,
+      "y": 55,
+      "label": ""
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       57
+      ],
+      "to": [
+       50,
+       78
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_c_block_and_recover",
+   "sport": "baseball",
+   "title": "Block and recover",
+   "skills": [
+    "c_blocks",
+    "a_count"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Pairs",
+   "coaches": 2,
+   "equipment": [
+    "Balls",
+    "Catcher's gear",
+    "Bases"
+   ],
+   "setup": "Catcher in the action stance at home; coach throws from short mound distance; a fielder at first.",
+   "run": [
+    "Coach throws balls in the dirt; catcher blocks game-style.",
+    "Stage 1: block, pop up and point at the ball.",
+    "Stage 2: pick it up and use footwork to throw to the right base.",
+    "Coach calls the situation first: dropped third strike (throw to first) or runner advancing."
+   ],
+   "points": [
+    "Get down quick, get up quicker.",
+    "Find the ball, then the base.",
+    "Know the situation before the pitch."
+   ],
+   "game": "Each block + right throw = a point; get to 10.",
+   "byLevel": {
+    "majors": "Use dropped-third-strike reps (first base open or two outs) every day in Majors."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Little League University: Catcher Drill Progression",
+    "url": "https://www.littleleague.org/university/articles/catcher-drill-progression/",
+    "says": "A game-like block from the action stance, then a recovery drill: pop up and point to the ball, then pick it up and throw to the correct base such as first on a dropped third strike."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "base",
+      "x": 50,
+      "y": 90,
+      "label": "H"
+     },
+     {
+      "t": "base",
+      "x": 72,
+      "y": 62,
+      "label": "1B"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 92,
+      "label": "C"
+     },
+     {
+      "t": "coach",
+      "x": 50,
+      "y": 72,
+      "label": "Co"
+     },
+     {
+      "t": "player",
+      "x": 72,
+      "y": 60,
+      "label": "1B"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       72
+      ],
+      "to": [
+       50,
+       87
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       50,
+       90
+      ],
+      "to": [
+       71,
+       62
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_c_wider_and_wider",
+   "sport": "baseball",
+   "title": "Wider and wider",
+   "skills": [
+    "c_blocks"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Pairs",
+   "coaches": 1,
+   "equipment": [
+    "Tennis balls",
+    "Catcher's gear"
+   ],
+   "setup": "Catcher in the crouch; coach a short distance in front with a bucket of tennis balls.",
+   "run": [
+    "Coach bounces tennis balls slowly right at the catcher.",
+    "Gradually move the bounces wider left and right.",
+    "Catcher leaves the crouch to get the body in front and keep the ball in front.",
+    "10-15 balls, then switch catchers."
+   ],
+   "points": [
+    "Stop it with your body, not the glove.",
+    "Move at an angle to cut it off.",
+    "Keep it in front."
+   ],
+   "game": "Ball stays inside a circle around the plate = point.",
+   "byLevel": {
+    "majors": "Speed up the bounces and use real balls once catchers move well side to side."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Little League University: 3 Things All Catchers Must Know",
+    "url": "https://www.littleleague.org/university/articles/3-things-all-catchers-must-know/",
+    "says": "Catchers stop the ball with the body and keep it in front; a coach bounces tennis balls slowly, then gradually wider, so the catcher must leave the crouch to block."
+   },
+   "diagram": {
+    "field": "plate",
+    "items": [
+     {
+      "t": "base",
+      "x": 50,
+      "y": 88,
+      "label": "H"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 82,
+      "label": "C"
+     },
+     {
+      "t": "coach",
+      "x": 50,
+      "y": 55,
+      "label": "Co"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       57
+      ],
+      "to": [
+       38,
+       80
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       50,
+       57
+      ],
+      "to": [
+       62,
+       80
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_c_wild_pitch_game",
+   "sport": "baseball",
+   "title": "Wild pitch game",
+   "skills": [
+    "c_blocks",
+    "a_backup"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Balls",
+    "Catcher's gear",
+    "Helmets"
+   ],
+   "setup": "Runners line up at third with a three-step lead; pitcher on the mound, catcher in gear, batter in the box, coach 15 ft behind the catcher with balls.",
+   "run": [
+    "Pitcher fakes a pitch and the catcher drops into a block.",
+    "Coach tosses a ball behind the plate to the left or right.",
+    "Catcher pops up, retrieves and throws to the pitcher covering home.",
+    "Runner breaks for home on the toss.",
+    "Rotate runner, batter, catcher and pitcher often."
+   ],
+   "points": [
+    "Pitcher: break hard, slow down before the plate.",
+    "Pitcher: yell and point to the ball.",
+    "Catcher: get to it and throw quick."
+   ],
+   "game": "Defense gets 2 points per out, offense 1 per run; first to 10 wins.",
+   "byLevel": {
+    "majors": "Add a runner at first and a shortstop who backs up the pitcher near the mound; coaches may ban sliding."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Human Kinetics excerpt: Wild pitch game",
+    "url": "https://us.humankinetics.com/blogs/excerpt/wild-pitch-game",
+    "says": "Catchers retrieve tossed 'wild pitches' and throw to the pitcher covering home while runners from third try to score, with points for outs and runs."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "base",
+      "x": 50,
+      "y": 90,
+      "label": "H"
+     },
+     {
+      "t": "base",
+      "x": 28,
+      "y": 62,
+      "label": "3B"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 66,
+      "label": "P"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 92,
+      "label": "C"
+     },
+     {
+      "t": "coach",
+      "x": 50,
+      "y": 98,
+      "label": "Co"
+     },
+     {
+      "t": "player",
+      "x": 30,
+      "y": 64,
+      "label": "R"
+     },
+     {
+      "t": "player",
+      "x": 46,
+      "y": 89,
+      "label": "B"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       97
+      ],
+      "to": [
+       58,
+       96
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       50,
+       67
+      ],
+      "to": [
+       50,
+       88
+      ],
+      "kind": "run"
+     },
+     {
+      "from": [
+       30,
+       64
+      ],
+      "to": [
+       48,
+       88
+      ],
+      "kind": "run"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_a_sign_layers",
+   "sport": "baseball",
+   "title": "Leads with signs",
+   "skills": [
+    "a_signs",
+    "b_secondary"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Infield",
+   "coaches": 2,
+   "equipment": [
+    "Bases",
+    "Balls",
+    "Helmets"
+   ],
+   "setup": "Runner on base; a coach in the third-base box gives signs; a pitcher fakes deliveries.",
+   "run": [
+    "Runner glances at the coach while getting into the lead.",
+    "Coach signs 'bigger lead'; runner takes it.",
+    "Next rep the coach gives the steal sign; runner goes when the pitcher commits.",
+    "Pitcher fakes the pitch every rep."
+   ],
+   "points": [
+    "Look every time, even with no sign.",
+    "Get the sign before the lead.",
+    "Go on the commit."
+   ],
+   "game": "Runner who misses a sign drops out; last runner reading every sign wins.",
+   "byLevel": {
+    "majors": "Use the team's real signs once they're taught; add first-and-second double-steal signs."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "ABCA Inside Pitch: Coaches Corner, Better Baserunning",
+    "url": "https://www.abca.org/magazine/2023-6-November-December/Coaches_Corner_Better_Baserunning.aspx",
+    "says": "Signs are layered onto baserunning work: the runner glances at the coach getting into the lead, practices a bigger-lead sign, then a steal sign, going when the pitcher commits."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "base",
+      "x": 50,
+      "y": 90,
+      "label": "H"
+     },
+     {
+      "t": "base",
+      "x": 72,
+      "y": 62,
+      "label": "1B"
+     },
+     {
+      "t": "base",
+      "x": 50,
+      "y": 42,
+      "label": "2B"
+     },
+     {
+      "t": "base",
+      "x": 28,
+      "y": 62,
+      "label": "3B"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 66,
+      "label": "P"
+     },
+     {
+      "t": "player",
+      "x": 66,
+      "y": 58,
+      "label": "R"
+     },
+     {
+      "t": "coach",
+      "x": 20,
+      "y": 66,
+      "label": "Co"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       66,
+       58
+      ],
+      "to": [
+       52,
+       44
+      ],
+      "kind": "run"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_a_hold_or_go",
+   "sport": "baseball",
+   "title": "Hold or go",
+   "skills": [
+    "a_signs"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Lines",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Helmets"
+   ],
+   "setup": "Runners line up at second; a coach in the third-base box.",
+   "run": [
+    "Runner breaks from second toward third like a single to the outfield.",
+    "Coach gives two arms up (hold) or a windmill arm (go) and calls it too.",
+    "Runner reads the coach, not the ball, and stops at third or keeps going home.",
+    "Coach reminds the situation before each rep (outs, fly ball or grounder)."
+   ],
+   "points": [
+    "Find the coach before third.",
+    "Hold = two arms up; go = windmill.",
+    "Positive, loud, encouraging."
+   ],
+   "game": "Runners who obey every sign earn a point; most points after 3 rounds wins.",
+   "byLevel": {
+    "majors": "Add outs: with two outs, runners go on contact before they look in."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Little League University: Coaching the Bases 101",
+    "url": "https://www.littleleague.org/university/articles/coaching-the-bases-101/",
+    "says": "Every player should know the base coach's hold (two arms up) and go (windmill) signs, backed by voice, and runners on base should watch the coach instead of the ball."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "base",
+      "x": 50,
+      "y": 90,
+      "label": "H"
+     },
+     {
+      "t": "base",
+      "x": 50,
+      "y": 42,
+      "label": "2B"
+     },
+     {
+      "t": "base",
+      "x": 28,
+      "y": 62,
+      "label": "3B"
+     },
+     {
+      "t": "base",
+      "x": 72,
+      "y": 62,
+      "label": "1B"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 44,
+      "label": "R"
+     },
+     {
+      "t": "coach",
+      "x": 20,
+      "y": 66,
+      "label": "Co"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       48,
+       44
+      ],
+      "to": [
+       29,
+       61
+      ],
+      "kind": "run"
+     },
+     {
+      "from": [
+       28,
+       63
+      ],
+      "to": [
+       48,
+       88
+      ],
+      "kind": "run"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_a_bunt_overthrow",
+   "sport": "baseball",
+   "title": "Bunt defense with backups",
+   "skills": [
+    "a_backup"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Balls",
+    "Bases",
+    "Helmets"
+   ],
+   "setup": "Full defense including outfielders; coach rolls bunts from home; runners on base.",
+   "run": [
+    "Coach rolls a bunt to a different spot each rep.",
+    "Catcher or third baseman calls the play; the ball gets fielded and thrown.",
+    "Pitcher covers home if the catcher leaves; shortstop stays near second for an overthrow.",
+    "Outfielders move in behind the base the throw goes to.",
+    "Rotate positions."
+   ],
+   "points": [
+    "Outfielders: move for the overthrow.",
+    "Middle infielders talk: who covers.",
+    "Everyone has a job on every ball."
+   ],
+   "game": "Defense earns a point for every play where all backups were in place.",
+   "byLevel": {
+    "majors": "Build up first with just pitcher, catcher and 1B, then add 3B, SS and the full defense."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "ABCA Inside Pitch: Coaches Corner, Bunt Defense in Youth Baseball",
+    "url": "https://abca.org/magazine/2025-4-July-August/Coaches_Corner_Bunt_Defense_in_Youth_Baseball.aspx",
+    "says": "A five-step bunt defense progression ending with the full defense, where the pitcher covers home if the catcher leaves, the shortstop stays near second for overthrows and outfielders move for overthrows."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "base",
+      "x": 50,
+      "y": 90,
+      "label": "H"
+     },
+     {
+      "t": "base",
+      "x": 72,
+      "y": 62,
+      "label": "1B"
+     },
+     {
+      "t": "base",
+      "x": 50,
+      "y": 42,
+      "label": "2B"
+     },
+     {
+      "t": "base",
+      "x": 28,
+      "y": 62,
+      "label": "3B"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 66,
+      "label": "P"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 92,
+      "label": "C"
+     },
+     {
+      "t": "player",
+      "x": 72,
+      "y": 58,
+      "label": "1B"
+     },
+     {
+      "t": "player",
+      "x": 28,
+      "y": 58,
+      "label": "3B"
+     },
+     {
+      "t": "player",
+      "x": 42,
+      "y": 48,
+      "label": "SS"
+     },
+     {
+      "t": "player",
+      "x": 60,
+      "y": 48,
+      "label": "2B"
+     },
+     {
+      "t": "player",
+      "x": 80,
+      "y": 40,
+      "label": "RF"
+     },
+     {
+      "t": "player",
+      "x": 20,
+      "y": 40,
+      "label": "LF"
+     },
+     {
+      "t": "coach",
+      "x": 44,
+      "y": 90,
+      "label": "Co"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       88
+      ],
+      "to": [
+       58,
+       80
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       80,
+       40
+      ],
+      "to": [
+       80,
+       58
+      ],
+      "kind": "run"
+     },
+     {
+      "from": [
+       60,
+       48
+      ],
+      "to": [
+       70,
+       58
+      ],
+      "kind": "run"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_a_pitcher_backup",
+   "sport": "baseball",
+   "title": "Pitcher backs it up",
+   "skills": [
+    "a_backup"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Fungo",
+    "Balls",
+    "Bases"
+   ],
+   "setup": "Pitcher on the mound, catcher at home, third baseman, outfielders; runner at first optional.",
+   "run": [
+    "Coach hits to the outfield with a runner on first: pitcher sprints behind third, in line with the throw.",
+    "Coach hits with a runner at second: pitcher backs up home, in line with the throw.",
+    "Extra-base hit: pitcher goes halfway between third and home, then picks the base the throw is going to.",
+    "Freeze after each rep and check the spot."
+   ],
+   "points": [
+    "Line up with the throw.",
+    "Get deep, not right behind the bag.",
+    "Read the throw, then commit."
+   ],
+   "game": "Pitcher in the right spot before the throw arrives = point.",
+   "byLevel": {
+    "majors": "Run it as part of pitchers' fielding practice once a week."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Coaches Insider: Pitchers fielding the position",
+    "url": "https://coachesinsider.com/baseball/pitchers-fielding-the-position",
+    "says": "Pitchers' fielding practice includes backing up bases: back up home in line with the throw on any play at the plate, back up third on a hit with a runner on first, and go halfway on extra-base hits."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "base",
+      "x": 50,
+      "y": 90,
+      "label": "H"
+     },
+     {
+      "t": "base",
+      "x": 72,
+      "y": 62,
+      "label": "1B"
+     },
+     {
+      "t": "base",
+      "x": 50,
+      "y": 42,
+      "label": "2B"
+     },
+     {
+      "t": "base",
+      "x": 28,
+      "y": 62,
+      "label": "3B"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 66,
+      "label": "P"
+     },
+     {
+      "t": "player",
+      "x": 30,
+      "y": 22,
+      "label": "LF"
+     },
+     {
+      "t": "player",
+      "x": 28,
+      "y": 60,
+      "label": "3B"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       30,
+       24
+      ],
+      "to": [
+       29,
+       58
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       50,
+       66
+      ],
+      "to": [
+       20,
+       70
+      ],
+      "kind": "run"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_a_count_ab",
+   "sport": "baseball",
+   "title": "Called-count live at-bats",
+   "skills": [
+    "a_count",
+    "h_two_strike"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 20,
+   "group": "Whole team",
+   "coaches": 2,
+   "equipment": [
+    "Balls",
+    "Bats",
+    "Helmets",
+    "Catcher's gear"
+   ],
+   "setup": "Pitcher throws live BP to hitters with a full defense; a coach calls the count, outs and runners before each at-bat.",
+   "run": [
+    "Coach announces the start count (say 1-2) plus outs and runners.",
+    "Fielders call out where the play is before the pitch.",
+    "Pitcher tries to get an out; hitter battles from that count.",
+    "Rotate hitters; cap pitcher pitch counts."
+   ],
+   "points": [
+    "Say the count and outs out loud.",
+    "Know where the ball goes before it's hit.",
+    "Catchers call the pitches."
+   ],
+   "game": "Defense scores for outs, hitters for hits; play to 10.",
+   "byLevel": {
+    "majors": "Starting at fixed counts keeps each pitcher's workload short; log every pitch for Pitch Smart."
+   },
+   "links": [
+    "https://www.mlb.com/pitch-smart/pitching-guidelines/ages-9-12"
+   ],
+   "tags": [],
+   "source": {
+    "name": "ABCA Inside Pitch: Quick Pitch, How to Make Youth Pitchers More Competitive",
+    "url": "https://abca.org/magazine/2021-1-January_February/Quick_Pitch_How_to_Make_Youth_Pitchers_More_Competitive.aspx",
+    "says": "Make batting practice competitive: pitchers try to get outs, catchers call the game, situational hitting is included, and coaches start at-bats at fixed counts and limit pitch counts."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "base",
+      "x": 50,
+      "y": 90,
+      "label": "H"
+     },
+     {
+      "t": "base",
+      "x": 72,
+      "y": 62,
+      "label": "1B"
+     },
+     {
+      "t": "base",
+      "x": 50,
+      "y": 42,
+      "label": "2B"
+     },
+     {
+      "t": "base",
+      "x": 28,
+      "y": 62,
+      "label": "3B"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 66,
+      "label": "P"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 93,
+      "label": "C"
+     },
+     {
+      "t": "player",
+      "x": 46,
+      "y": 89,
+      "label": "B"
+     },
+     {
+      "t": "coach",
+      "x": 40,
+      "y": 92,
+      "label": "Co"
+     },
+     {
+      "t": "player",
+      "x": 40,
+      "y": 52,
+      "label": "SS"
+     },
+     {
+      "t": "player",
+      "x": 60,
+      "y": 52,
+      "label": "2B"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       67
+      ],
+      "to": [
+       50,
+       88
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_a_situation_hitting",
+   "sport": "baseball",
+   "title": "Situation rounds",
+   "skills": [
+    "a_count",
+    "h_contact"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 20,
+   "group": "Whole team",
+   "coaches": 2,
+   "equipment": [
+    "Balls",
+    "Bats",
+    "Helmets",
+    "Bases"
+   ],
+   "setup": "Batting practice with runners placed on base and the coach naming the situation.",
+   "run": [
+    "Runner on second, 0 outs: hit it to the right side or up the middle to move the runner.",
+    "Runner on third, less than 2 outs, infield back: ground ball to short or second scores the run.",
+    "Runner on third, infield in: hit it hard through, look for a pitch up.",
+    "Hit-and-run: swing at everything but dirt, hit it where it's pitched.",
+    "Runners run it live; rotate."
+   ],
+   "points": [
+    "Know the outs before you step in.",
+    "A productive out still helps.",
+    "Don't change your swing for a fly ball."
+   ],
+   "game": "Each job done (runner moved or scored) = a point for the hitter.",
+   "byLevel": {
+    "majors": "Run one situation per BP round all season."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Little League University: Situational Hitting 101",
+    "url": "https://www.littleleague.org/university/articles/situational-hitting-101/",
+    "says": "Covers hitting by base-out situation: moving a runner from second with 0 outs, scoring a runner from third with fewer than 2 outs (infield back or in), and the hit-and-run, practiced daily in BP."
+   },
+   "diagram": {
+    "field": "diamond",
+    "items": [
+     {
+      "t": "base",
+      "x": 50,
+      "y": 90,
+      "label": "H"
+     },
+     {
+      "t": "base",
+      "x": 72,
+      "y": 62,
+      "label": "1B"
+     },
+     {
+      "t": "base",
+      "x": 50,
+      "y": 42,
+      "label": "2B"
+     },
+     {
+      "t": "base",
+      "x": 28,
+      "y": 62,
+      "label": "3B"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 66,
+      "label": "P"
+     },
+     {
+      "t": "player",
+      "x": 46,
+      "y": 89,
+      "label": "B"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 44,
+      "label": "R"
+     },
+     {
+      "t": "player",
+      "x": 30,
+      "y": 62,
+      "label": "R"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       48,
+       88
+      ],
+      "to": [
+       62,
+       50
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_a_freeze_replay",
+   "sport": "baseball",
+   "title": "Freeze replay",
+   "skills": [
+    "a_count",
+    "x_coachable"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 15,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Normal scrimmage gear"
+   ],
+   "setup": "A regular scrimmage or situation game.",
+   "run": [
+    "Play live.",
+    "When a player makes a decision mistake, call 'Freeze!'",
+    "Put players and the ball back where they were.",
+    "Ask the player why they did it and let them find the right choice.",
+    "Replay it and go on."
+   ],
+   "points": [
+    "Ask, don't tell.",
+    "Same spot, same situation.",
+    "Replay it right away."
+   ],
+   "game": "Team that needs the fewest freezes in an inning wins.",
+   "byLevel": {
+    "majors": "Ask about count, outs and where the play is every freeze."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Human Kinetics excerpt: Don't use boring drills for baseball practice",
+    "url": "https://us.humankinetics.com/blogs/excerpt/dont-use-boring-drills-for-baseball-practice",
+    "says": "In a games approach, the coach stops play, returns players and the ball to where they were when the error happened, and asks players why they acted so they can work out the right choice."
+   },
+   "diagram": null,
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_x_open_with_fun",
+   "sport": "baseball",
+   "title": "Open with fun, preview next time",
+   "skills": [
+    "x_attendance"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Bases",
+    "Balls",
+    "Cones"
+   ],
+   "setup": "Plan a short fun game for the first minutes of practice.",
+   "run": [
+    "Start practice with a game: base-running races, home run derby or a throw-through-the-cutoff accuracy contest.",
+    "Keep routine drills playful and change them up.",
+    "At the end, announce the fun planned for next practice.",
+    "Ask for the same energy next time."
+   ],
+   "points": [
+    "Promise fun, deliver it.",
+    "Keep it fresh.",
+    "Reward hustle."
+   ],
+   "game": "Team counts its successful reps; beat the team record next practice.",
+   "byLevel": {
+    "majors": "Let Majors players vote on next practice's opening game."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Little League University: In Little League Practices, Fresh Equals Fun",
+    "url": "https://www.littleleague.org/university/articles/in-little-league-practices-fresh-equals-fun/",
+    "says": "Open practice with a fun game, keep routines varied and playful, and end by announcing the fun planned for next time so players come back engaged."
+   },
+   "diagram": null,
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_x_ready_greet",
+   "sport": "baseball",
+   "title": "Ready before they arrive",
+   "skills": [
+    "x_attendance",
+    "x_teammate"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 5,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "Practice plan"
+   ],
+   "setup": "Coach arrives early with the plan written and equipment set up.",
+   "run": [
+    "Write the plan ahead of time.",
+    "Set up gear before players arrive.",
+    "Greet each player by name as they get there.",
+    "Open with a quick get-to-know-you question."
+   ],
+   "points": [
+    "Be ready first.",
+    "Greet everyone.",
+    "Make it a place they want to be."
+   ],
+   "game": "Team streak: count practices in a row where everyone showed up.",
+   "byLevel": {
+    "majors": "Have a rotating player help greet and set up."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Positive Coaching Alliance: Tips for Designing and Running a Practice",
+    "url": "https://positivecoach.org/wp-content/uploads/PCA-Resource-Tips-for-Designing-and-Running-a-Practice.pdf",
+    "says": "Be READY: write the practice plan ahead, set up equipment before players arrive, greet the team, and build acceptance with get-to-know-you activities and teammates cheering each other."
+   },
+   "diagram": null,
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_x_teach_back",
+   "sport": "baseball",
+   "title": "One point, teach it back",
+   "skills": [
+    "x_coachable"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 5,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "None"
+   ],
+   "setup": "Use in any drill when giving a coaching point.",
+   "run": [
+    "Give one or two instructions only.",
+    "Demonstrate, or have a player demonstrate.",
+    "Ask a player to repeat the point back.",
+    "Run the next rep and give skill-specific feedback."
+   ],
+   "points": [
+    "Short and clear.",
+    "Teach-back checks they got it.",
+    "'Good job' plus the specific why."
+   ],
+   "game": "Players earn a point for repeating the cue and trying it next rep.",
+   "byLevel": {
+    "majors": "Let Majors players coach the cue to a younger teammate."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Positive Coaching Alliance: Tips for Designing and Running a Practice",
+    "url": "https://positivecoach.org/wp-content/uploads/PCA-Resource-Tips-for-Designing-and-Running-a-Practice.pdf",
+    "says": "Give one or two clear instructions at a time, demonstrate, have players repeat key instructions back, and follow general praise with skill-specific feedback."
+   },
+   "diagram": null,
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_x_goal_of_the_day",
+   "sport": "baseball",
+   "title": "Goal of the day",
+   "skills": [
+    "x_coachable"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 5,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "None"
+   ],
+   "setup": "Pick one player before practice to set a goal for the day.",
+   "run": [
+    "Tell the player ahead of time so they can prepare.",
+    "At the start, the player shares their goal with the team.",
+    "At the end, the player reports how close they came.",
+    "Rotate so everyone gets a turn."
+   ],
+   "points": [
+    "Small, clear goal.",
+    "Report honestly.",
+    "Everyone gets a turn."
+   ],
+   "game": "Team claps it up when the goal is met.",
+   "byLevel": {
+    "majors": "Tie the goal to a coaching point from last game."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Positive Coaching Alliance: Helping Players Develop Voices of Leadership",
+    "url": "https://positivecoach.org/wp-content/uploads/Helping-Players-Develop-Voices-of-Leadership.pdf",
+    "says": "At the start of each practice one player, told in advance, sets a goal for the day and reports at the end how close they came."
+   },
+   "diagram": null,
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_x_mistake_ritual",
+   "sport": "baseball",
+   "title": "Team mistake ritual",
+   "skills": [
+    "x_teammate",
+    "x_coachable"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 5,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "None"
+   ],
+   "setup": "Teach this early in the season, before it's needed.",
+   "run": [
+    "Each player picks a ritual: flush it, no sweat, or brush it off.",
+    "Practice it in drills after a missed rep.",
+    "Each player names a teammate who will back them up.",
+    "After a mistake, the teammate gives the ritual from the field or dugout."
+   ],
+   "points": [
+    "Practice it before you need it.",
+    "Reset and get ready for the next play.",
+    "Teammates reinforce it."
+   ],
+   "game": "Catch a teammate's mistake and lead the ritual = team point.",
+   "byLevel": {
+    "majors": "Majors players run their own rituals; coaches just prompt."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Positive Coaching Alliance: Developing a Mistake Ritual",
+    "url": "https://positivecoach.org/wp-content/uploads/Developing-a-Mistake-Ritual.pdf",
+    "says": "A mistake ritual is a gesture like flushing, wiping sweat or brushing off the shoulders, practiced ahead of time and reinforced by a named teammate or coach after an error."
+   },
+   "diagram": null,
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_x_buddy_system",
+   "sport": "baseball",
+   "title": "Buddy system",
+   "skills": [
+    "x_teammate"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 5,
+   "group": "Whole team",
+   "coaches": 1,
+   "equipment": [
+    "None"
+   ],
+   "setup": "Pair players for a few weeks at a time.",
+   "run": [
+    "Pair each player with a buddy.",
+    "Buddies encourage each other through practice and games.",
+    "Keep pairs long enough for the bond to grow.",
+    "Rotate leadership roles too: captain of the day leads warm-ups and the cheer."
+   ],
+   "points": [
+    "Every player has a buddy.",
+    "Encourage, don't critique.",
+    "Everyone leads sometime."
+   ],
+   "game": "Coach names a 'buddy of the day' who picked their partner up.",
+   "byLevel": {
+    "majors": "Pair veterans with first-year Majors players."
+   },
+   "links": [],
+   "tags": [],
+   "source": {
+    "name": "Positive Coaching Alliance: Helping Players Develop Voices of Leadership",
+    "url": "https://positivecoach.org/wp-content/uploads/Helping-Players-Develop-Voices-of-Leadership.pdf",
+    "says": "Use a buddy system where paired teammates encourage and support each other, kept long enough for the relationship to grow, and rotate leadership roles like captain of the day."
+   },
+   "diagram": null,
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_home_four_seam",
+   "sport": "baseball",
+   "title": "Four-seam toss",
+   "skills": [
+    "f_throw_target"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Pairs",
+   "coaches": 0,
+   "equipment": [
+    "Ball"
+   ],
+   "setup": "A parent and player stand a short distance apart.",
+   "run": [
+    "Parent tosses the ball.",
+    "Player catches with two hands and finds a four-seam grip.",
+    "Parent shows a two-hand target.",
+    "Player tosses back to the target.",
+    "15-20 throws."
+   ],
+   "points": [
+    "Two hands on the catch.",
+    "Four seams every time.",
+    "Throw to the target."
+   ],
+   "game": "Count throws in a row that hit the target.",
+   "byLevel": {
+    "majors": "Back up a few steps as it gets clean; finish with quick catch-grip-throw."
+   },
+   "links": [],
+   "tags": [
+    "home"
+   ],
+   "source": {
+    "name": "Little League University: Backyard Tip, Four-Seam Toss",
+    "url": "https://www.littleleague.org/university/articles/backyard-tip-four-seam-toss/",
+    "says": "A partner tosses, the player catches with both hands, moves into a four-seam grip and tosses back to a two-hand target, for 15-20 throws."
+   },
+   "diagram": {
+    "field": "open",
+    "items": [
+     {
+      "t": "player",
+      "x": 50,
+      "y": 75,
+      "label": "P"
+     },
+     {
+      "t": "coach",
+      "x": 50,
+      "y": 25,
+      "label": "Pa"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       28
+      ],
+      "to": [
+       50,
+       72
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       50,
+       72
+      ],
+      "to": [
+       50,
+       28
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_home_same_side",
+   "sport": "baseball",
+   "title": "Same-side toss",
+   "skills": [
+    "f_clean_field"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Pairs",
+   "coaches": 0,
+   "equipment": [
+    "2 balls"
+   ],
+   "setup": "Two people face each other 5-10 ft apart, each with a ball in the right hand.",
+   "run": [
+    "Both toss at the same time to the other's left hand.",
+    "Keep it going without stopping.",
+    "After ten each, switch hands.",
+    "Move to 10 ft as it gets easy."
+   ],
+   "points": [
+    "Eyes on the ball.",
+    "Quick transfer.",
+    "Soft hands."
+   ],
+   "game": "Most catches in a row without a drop.",
+   "byLevel": {
+    "majors": "Do it at 10 ft and speed up the rhythm."
+   },
+   "links": [],
+   "tags": [
+    "home"
+   ],
+   "source": {
+    "name": "Little League University: Backyard Tip, Same Side Toss",
+    "url": "https://www.littleleague.org/university/articles/backyard-tip-same-side-toss/",
+    "says": "Two partners 5-10 ft apart toss balls at the same time to each other's left hand, continuously, then switch hands after ten throws, to build tracking, grip and transfer."
+   },
+   "diagram": {
+    "field": "open",
+    "items": [
+     {
+      "t": "player",
+      "x": 50,
+      "y": 70,
+      "label": "P"
+     },
+     {
+      "t": "coach",
+      "x": 50,
+      "y": 35,
+      "label": "Pa"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       45,
+       37
+      ],
+      "to": [
+       45,
+       68
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       55,
+       68
+      ],
+      "to": [
+       55,
+       37
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_home_soft_toss",
+   "sport": "baseball",
+   "title": "Backyard soft toss",
+   "skills": [
+    "h_contact"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Pairs",
+   "coaches": 0,
+   "equipment": [
+    "Bat",
+    "Soft balls or tennis balls",
+    "Helmet",
+    "Net or fence"
+   ],
+   "setup": "Hitter in a stance facing a net or fence; parent kneels off to the side, opposite the hitter's stance.",
+   "run": [
+    "Hitter wears a helmet and takes a real stance.",
+    "Parent tosses underhand into the hitting zone.",
+    "Hitter drives the ball into the net.",
+    "Treat every swing like a game at-bat."
+   ],
+   "points": [
+    "Game approach every swing.",
+    "Stride, swing path, bat control.",
+    "Drive it, don't flick it."
+   ],
+   "game": "Ten swings: count line drives into the net.",
+   "byLevel": {
+    "majors": "Mix toss heights; finish with two-strike swings."
+   },
+   "links": [],
+   "tags": [
+    "home"
+   ],
+   "source": {
+    "name": "Little League University: Backyard Tip, Soft Toss",
+    "url": "https://www.littleleague.org/university/articles/backyard-tip-soft-toss/",
+    "says": "A kneeling tosser on the side opposite the hitter's stance underhand-tosses to a helmeted hitter who swings as in a real at-bat to drive the ball."
+   },
+   "diagram": {
+    "field": "wall",
+    "items": [
+     {
+      "t": "net",
+      "x": 50,
+      "y": 10,
+      "label": ""
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 60,
+      "label": "B"
+     },
+     {
+      "t": "coach",
+      "x": 75,
+      "y": 55,
+      "label": "Pa"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       73,
+       55
+      ],
+      "to": [
+       52,
+       58
+      ],
+      "kind": "ball"
+     },
+     {
+      "from": [
+       50,
+       58
+      ],
+      "to": [
+       50,
+       14
+      ],
+      "kind": "ball"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_home_towel_wall",
+   "sport": "baseball",
+   "title": "Towel and wall pitching work",
+   "skills": [
+    "p_strikes"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Solo",
+   "coaches": 0,
+   "equipment": [
+    "Hand towel",
+    "Playground or soccer ball",
+    "Wall"
+   ],
+   "setup": "Open space at home or in the yard; a wall for the ball throws.",
+   "run": [
+    "Wall: open-hand, wrong-foot throws and two-hand throws with a big ball to feel the arm path.",
+    "Towel: grip a hand towel and go up, down, out, deliver, finishing toward a target spot.",
+    "Do 10 slow, exaggerated reps; hit every key point.",
+    "No baseballs off a mound at home: real pitching counts toward Pitch Smart."
+   ],
+   "points": [
+    "Separate the drill from the skill.",
+    "Knees and feet lined up; down before out.",
+    "Finish with extension."
+   ],
+   "game": "Hit the towel on a target spot five times in a row.",
+   "byLevel": {
+    "majors": "Only on non-game, non-pen days; never throw hard three days in a row (Pitch Smart)."
+   },
+   "links": [
+    "https://www.mlb.com/pitch-smart/pitching-guidelines/ages-9-12"
+   ],
+   "tags": [
+    "home"
+   ],
+   "source": {
+    "name": "ABCA Resource Library: Barnstormers clinic, Hennessey pitching notes",
+    "url": "https://www.abca.org/common/Uploaded files/Resource Library/23-Barnstormers/04CLT_Hennessey.pdf",
+    "says": "Off-season pitching drills: 'Mr. Miyagi' throws against a wall with playground or soccer balls to build arm path and rhythm, and towel drills (up/down/out/deliver) with aligned knees and extension."
+   },
+   "diagram": {
+    "field": "wall",
+    "items": [
+     {
+      "t": "net",
+      "x": 50,
+      "y": 8,
+      "label": "Wall"
+     },
+     {
+      "t": "player",
+      "x": 50,
+      "y": 70,
+      "label": "P"
+     },
+     {
+      "t": "cone",
+      "x": 50,
+      "y": 40,
+      "label": "Target"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       50,
+       68
+      ],
+      "to": [
+       50,
+       42
+      ],
+      "kind": "run"
+     }
+    ]
+   },
+   "checked": "sourced"
+  },
+  {
+   "id": "mjb_home_secondary",
+   "sport": "baseball",
+   "title": "Backyard secondary lead",
+   "skills": [
+    "b_secondary"
+   ],
+   "levels": [
+    "majors"
+   ],
+   "minutes": 10,
+   "group": "Solo",
+   "coaches": 0,
+   "equipment": [
+    "2 bases or gloves",
+    "Helmet"
+   ],
+   "setup": "Two bases about 50 ft apart in an open area; runner starts in a lead-off position at the first base.",
+   "run": [
+    "Runner imagines the pitcher on the rubber and gets ready.",
+    "Parent says the pitch is thrown, then 'Go!'",
+    "Runner takes two smooth shuffle steps, pivots on the right foot and runs to the second base.",
+    "Stutter-step to stop on the base: no slide, no overrun.",
+    "Repeat several times."
+   ],
+   "points": [
+    "Low center of gravity.",
+    "Shuffle, don't hop.",
+    "Stutter steps to stop."
+   ],
+   "game": "Parent times the run from 'Go!'; beat your best.",
+   "byLevel": {
+    "majors": "Use 50 ft spacing as the source suggests for 50/70 play; add a 'Back!' call to work the return."
+   },
+   "links": [],
+   "tags": [
+    "home"
+   ],
+   "source": {
+    "name": "Little League University: Backyard Tip, Secondary Lead Base Running Drill",
+    "url": "https://www.littleleague.org/university/articles/backyard-tip-secondary-lead-base-running-drill/",
+    "says": "Two bases are set apart (about 50 ft for 50/70 and older divisions with a lead-off start); on 'Go' the runner takes two shuffle steps, pivots and runs to the next base, stopping with stutter steps."
+   },
+   "diagram": {
+    "field": "open",
+    "items": [
+     {
+      "t": "base",
+      "x": 20,
+      "y": 70,
+      "label": "1"
+     },
+     {
+      "t": "base",
+      "x": 80,
+      "y": 70,
+      "label": "2"
+     },
+     {
+      "t": "player",
+      "x": 25,
+      "y": 70,
+      "label": "R"
+     },
+     {
+      "t": "coach",
+      "x": 50,
+      "y": 90,
+      "label": "Pa"
+     }
+    ],
+    "arrows": [
+     {
+      "from": [
+       25,
+       70
+      ],
+      "to": [
+       33,
+       70
+      ],
+      "kind": "run"
+     },
+     {
+      "from": [
+       33,
+       70
+      ],
+      "to": [
+       78,
+       70
+      ],
+      "kind": "run"
+     }
+    ]
+   },
+   "checked": "sourced"
+  }
+ ],
+ "unsourced": [
+  "a_backup: no Little League University or USA Baseball page with a backing-up drill was found; one drill uses Coaches Insider (coaching clinic media) for pitcher backups. A Baseball Positive (single-coach site) BBB drill was read but not used as it isn't a governing body."
+ ],
+ "read": [
+  "https://abca.org/magazine/2016-3-Summer/Coaches_Corner_Training_Our_Young_Arms.aspx",
+  "https://abca.org/magazine/2021-1-January_February/Quick_Pitch_How_to_Make_Youth_Pitchers_More_Competitive.aspx",
+  "https://abca.org/magazine/2025-3-May-June/Coach_Your_Kids_Creating_a_Buy-In_for_Baserunning.aspx",
+  "https://abca.org/magazine/2025-4-July-August/Coaches_Corner_Bunt_Defense_in_Youth_Baseball.aspx",
+  "https://baseball.ca/outfielding-drills",
+  "https://bettercoaches.com/s/baseballcanada/drill/199/164",
+  "https://bettercoaches.com/s/baseballcanada/drill/51/233",
+  "https://bettercoaches.com/s/baseballcanada/drill/91/233",
+  "https://coachesinsider.com/baseball/pitchers-fielding-the-position",
+  "https://littleleague.org/?p=11404",
+  "https://positivecoach.org/wp-content/uploads/Developing-a-Mistake-Ritual.pdf",
+  "https://positivecoach.org/wp-content/uploads/Helping-Players-Develop-Voices-of-Leadership.pdf",
+  "https://positivecoach.org/wp-content/uploads/PCA-Resource-Mistake-Rituals.pdf",
+  "https://positivecoach.org/wp-content/uploads/PCA-Resource-Tips-for-Designing-and-Running-a-Practice.pdf",
+  "https://us.humankinetics.com/blogs/excerpt/baserunning-drills",
+  "https://us.humankinetics.com/blogs/excerpt/batting-practice-using-six-stations",
+  "https://us.humankinetics.com/blogs/excerpt/dont-use-boring-drills-for-baseball-practice",
+  "https://us.humankinetics.com/blogs/excerpt/drill-fielding-ground-balls",
+  "https://us.humankinetics.com/blogs/excerpt/fielding-ground-balls",
+  "https://us.humankinetics.com/blogs/excerpt/locating-pitches-in-baseball",
+  "https://us.humankinetics.com/blogs/excerpt/pick-em-drill",
+  "https://us.humankinetics.com/blogs/excerpt/prepare-mentally-for-the-baseball-swing",
+  "https://us.humankinetics.com/blogs/excerpt/proper-footwork-key-to-catching-fly-balls",
+  "https://us.humankinetics.com/blogs/excerpt/successful-practices-incorporate-drills",
+  "https://us.humankinetics.com/blogs/excerpt/the-rhythm-drill",
+  "https://us.humankinetics.com/blogs/excerpt/the-take-the-extra-base-drill",
+  "https://us.humankinetics.com/blogs/excerpt/three-drills-to-enhance-baserunning-skills",
+  "https://us.humankinetics.com/blogs/excerpt/throwing-and-catching-drills",
+  "https://us.humankinetics.com/blogs/excerpt/training-the-swing",
+  "https://us.humankinetics.com/blogs/excerpt/wild-pitch-game",
+  "https://www.abca.org/common/Uploaded files/Resource Library/23-Barnstormers/04CLT_Hennessey.pdf",
+  "https://www.abca.org/magazine/2023-5-September-October/Coaches_Corner_Two-Strike_Hitting.aspx",
+  "https://www.abca.org/magazine/2023-6-November-December/Coaches_Corner_Better_Baserunning.aspx",
+  "https://www.abca.org/magazine/magazine/2022-4-July_August/Quick_Pitch_Structured_Bullpens.aspx",
+  "https://www.baseball.ca/implementing-fielding-practices",
+  "https://www.baseballsask.ca/assets/Drill-6-Infield-Footwork-Variation-Training-Dave-Pero.pdf",
+  "https://www.littleleague.org/downloads/week-one/",
+  "https://www.littleleague.org/university/articles/3-things-all-catchers-must-know/",
+  "https://www.littleleague.org/university/articles/backyard-tip-four-seam-toss/",
+  "https://www.littleleague.org/university/articles/backyard-tip-same-side-toss/",
+  "https://www.littleleague.org/university/articles/backyard-tip-secondary-lead-base-running-drill/",
+  "https://www.littleleague.org/university/articles/backyard-tip-soft-toss/",
+  "https://www.littleleague.org/university/articles/basic-fundamentals-of-holding-runners-and-pickoffs/",
+  "https://www.littleleague.org/university/articles/blocking-tips/",
+  "https://www.littleleague.org/university/articles/catcher-drill-progression/",
+  "https://www.littleleague.org/university/articles/catching-101/",
+  "https://www.littleleague.org/university/articles/coaching-the-bases-101/",
+  "https://www.littleleague.org/university/articles/coaching-young-pitchers-in-baseball-keep-it-simple/",
+  "https://www.littleleague.org/university/articles/definition-little-league-strike-zone/",
+  "https://www.littleleague.org/university/articles/hitting-drill-progression/",
+  "https://www.littleleague.org/university/articles/hitting-inside-pitch-middle-pitch-away-pitch-reaction-drill/",
+  "https://www.littleleague.org/university/articles/in-little-league-practices-fresh-equals-fun/",
+  "https://www.littleleague.org/university/articles/infield-drill-progression/",
+  "https://www.littleleague.org/university/articles/situational-hitting-101/",
+  "https://www.littleleague.org/university/articles/target-skill-accuracy/",
+  "https://www.littleleague.org/university/articles/target-skill-hand-eye-coordination/",
+  "https://www.littleleague.org/university/articles/target-skill-soft-hands/",
+  "https://www.littleleague.org/university/articles/working-the-count-is-key-to-a-pitchers-success/",
+  "https://www.littleleague.org/university/backyard-tips/",
+  "https://www.mlb.com/pitch-smart/pitching-guidelines",
+  "https://www.mlb.com/pitch-smart/pitching-guidelines/ages-9-12"
+ ]
+}

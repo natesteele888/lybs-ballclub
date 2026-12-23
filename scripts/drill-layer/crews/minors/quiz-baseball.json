@@ -1,0 +1,113 @@
+{
+ "level": "minors",
+ "sport": "baseball",
+ "quiz": [
+  {
+   "q": "Who pitches in Minors?",
+   "c": [
+    "Coaches",
+    "Kids, the whole season",
+    "A pitching machine"
+   ],
+   "a": 1
+  },
+  {
+   "q": "How far is the mound from home plate in Minors?",
+   "c": [
+    "42 feet",
+    "46 feet",
+    "60 feet"
+   ],
+   "a": 1
+  },
+  {
+   "q": "What is the most pitches a Minors pitcher can throw in one day?",
+   "c": [
+    "50",
+    "75",
+    "100"
+   ],
+   "a": 1
+  },
+  {
+   "q": "Your arm is sore after pitching. What do you do?",
+   "c": [
+    "Keep throwing",
+    "Tell your coach or a parent",
+    "Throw harder"
+   ],
+   "a": 1
+  },
+  {
+   "q": "Which grip do you use for a fastball?",
+   "c": [
+    "Four seam, fingers across the seams",
+    "Fist around the ball",
+    "Any grip at all"
+   ],
+   "a": 0
+  },
+  {
+   "q": "You are the catcher and the pitch is in the dirt. What do you do?",
+   "c": [
+    "Reach with your glove",
+    "Drop to your knees and block it in front",
+    "Jump out of the way"
+   ],
+   "a": 1
+  },
+  {
+   "q": "When can a runner leave the base?",
+   "c": [
+    "Any time",
+    "When the pitch crosses the plate",
+    "Only on a hit"
+   ],
+   "a": 1
+  },
+  {
+   "q": "Which base can you NOT steal?",
+   "c": [
+    "First base",
+    "Second base",
+    "Third base"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Close play at second. How do you slide?",
+   "c": [
+    "Feet first",
+    "Headfirst",
+    "You don't, you stop"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Strike three is dropped by the catcher. Can you run to first in Minors?",
+   "c": [
+    "Yes",
+    "No, not at this level"
+   ],
+   "a": 1
+  },
+  {
+   "q": "You have two strikes. What changes?",
+   "c": [
+    "Swing bigger",
+    "Choke up and protect the plate",
+    "Never swing"
+   ],
+   "a": 1
+  },
+  {
+   "q": "Ground ball to first base. Where does the right fielder go?",
+   "c": [
+    "Stay still",
+    "Back up first base",
+    "Run to the dugout"
+   ],
+   "a": 1
+  }
+ ]
+}

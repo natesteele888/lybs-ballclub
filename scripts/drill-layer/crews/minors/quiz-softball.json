@@ -1,0 +1,113 @@
+{
+ "level": "minors",
+ "sport": "softball",
+ "quiz": [
+  {
+   "q": "Who pitches in Minors softball?",
+   "c": [
+    "Coaches",
+    "Kids, the whole season",
+    "A pitching machine"
+   ],
+   "a": 1
+  },
+  {
+   "q": "How far is the pitching rubber from home plate?",
+   "c": [
+    "35 feet",
+    "40 feet",
+    "43 feet"
+   ],
+   "a": 0
+  },
+  {
+   "q": "What kind of pitch do we throw?",
+   "c": [
+    "Overhand",
+    "Windmill, underhand",
+    "Sidearm"
+   ],
+   "a": 1
+  },
+  {
+   "q": "How many innings can a pitcher pitch in one spring week?",
+   "c": [
+    "3",
+    "6",
+    "As many as they want"
+   ],
+   "a": 1
+  },
+  {
+   "q": "At the end of the windmill, what does your wrist do?",
+   "c": [
+    "Snaps through the release",
+    "Stays stiff",
+    "Nothing"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Your arm or shoulder hurts after pitching. What do you do?",
+   "c": [
+    "Keep pitching",
+    "Tell your coach or a parent",
+    "Pitch faster"
+   ],
+   "a": 1
+  },
+  {
+   "q": "Who wears a face mask in the field?",
+   "c": [
+    "Pitcher, first base and third base",
+    "Only the outfield",
+    "Nobody"
+   ],
+   "a": 0
+  },
+  {
+   "q": "You are the catcher and the pitch is in the dirt. What do you do?",
+   "c": [
+    "Reach with your glove",
+    "Drop and block it in front",
+    "Let it go"
+   ],
+   "a": 1
+  },
+  {
+   "q": "When can a runner leave the base in Minors?",
+   "c": [
+    "Before the pitch",
+    "When the pitch crosses the plate",
+    "Only on a hit"
+   ],
+   "a": 1
+  },
+  {
+   "q": "Close play at third. How do you slide?",
+   "c": [
+    "Feet first",
+    "Headfirst",
+    "You don't, you stop"
+   ],
+   "a": 0
+  },
+  {
+   "q": "A pitch rolls into you after bouncing three times. Do you get first base?",
+   "c": [
+    "Yes",
+    "No, only a direct hit or one bounce counts"
+   ],
+   "a": 1
+  },
+  {
+   "q": "You have two strikes. What changes?",
+   "c": [
+    "Swing bigger",
+    "Choke up and protect the plate",
+    "Never swing"
+   ],
+   "a": 1
+  }
+ ]
+}

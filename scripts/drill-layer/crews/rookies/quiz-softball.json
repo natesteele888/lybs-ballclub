@@ -1,0 +1,109 @@
+[
+ {
+  "q": "Who pitches in the first half of the season?",
+  "c": [
+   "A coach",
+   "A pitching machine",
+   "Nobody, we use a tee"
+  ],
+  "a": 0
+ },
+ {
+  "q": "How does a softball pitcher throw the pitch?",
+  "c": [
+   "Underhand, with a big windmill circle",
+   "Overhand like a baseball pitcher",
+   "Rolling it on the ground"
+  ],
+  "a": 0
+ },
+ {
+  "q": "How far is the pitcher from home plate in Rookies softball?",
+  "c": [
+   "35 feet",
+   "60 feet",
+   "10 feet"
+  ],
+  "a": 0
+ },
+ {
+  "q": "How many innings can a kid pitch in one game?",
+  "c": [
+   "One inning",
+   "Three innings",
+   "As many as they want"
+  ],
+  "a": 0
+ },
+ {
+  "q": "What is the very first pitching drill?",
+  "c": [
+   "Wrist snaps",
+   "Throwing as hard as you can",
+   "Pitching from second base"
+  ],
+  "a": 0
+ },
+ {
+  "q": "What do you wear when you bat?",
+  "c": [
+   "A helmet with a face mask",
+   "Just a hat",
+   "Sunglasses"
+  ],
+  "a": 0
+ },
+ {
+  "q": "Which fielders wear a face mask?",
+  "c": [
+   "Pitcher, first base and third base",
+   "Only outfielders",
+   "Nobody"
+  ],
+  "a": 0
+ },
+ {
+  "q": "You hit a ground ball. What do you do at first base?",
+  "c": [
+   "Stop on the bag",
+   "Run hard right through it",
+   "Slide into it"
+  ],
+  "a": 1
+ },
+ {
+  "q": "Can you steal a base in Rookies?",
+  "c": [
+   "Yes, any time",
+   "No, not in Rookies"
+  ],
+  "a": 1
+ },
+ {
+  "q": "The pitch comes in up by your eyes. Swing or take?",
+  "c": [
+   "Take it, it is too high",
+   "Swing hard",
+   "Close your eyes"
+  ],
+  "a": 0
+ },
+ {
+  "q": "Before the pitch, who do you look at?",
+  "c": [
+   "The base coach",
+   "The crowd",
+   "The scoreboard"
+  ],
+  "a": 0
+ },
+ {
+  "q": "A teammate misses a ball. What do you say?",
+  "c": [
+   "\"Next one!\"",
+   "Nothing",
+   "\"Oh no!\""
+  ],
+  "a": 0
+ }
+]

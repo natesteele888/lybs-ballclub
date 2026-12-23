@@ -1,0 +1,134 @@
+[
+ {
+  "q": "How far is the mound from home plate in Majors?",
+  "c": [
+   "46 feet",
+   "50 feet",
+   "60 feet 6 inches"
+  ],
+  "a": 1
+ },
+ {
+  "q": "How long are the base paths in Majors?",
+  "c": [
+   "60 feet",
+   "70 feet",
+   "90 feet"
+  ],
+  "a": 1
+ },
+ {
+  "q": "Can you take a lead off the base in Majors?",
+  "c": [
+   "Yes, any time the ball is live",
+   "No, wait for the pitch to cross the plate"
+  ],
+  "a": 0
+ },
+ {
+  "q": "Which base can you NOT steal?",
+  "c": [
+   "First base",
+   "Second base",
+   "Home"
+  ],
+  "a": 0
+ },
+ {
+  "q": "Strike three is dropped, first base is empty, one out. What do you do?",
+  "c": [
+   "Walk to the dugout",
+   "Run hard to first",
+   "Ask the umpire"
+  ],
+  "a": 1
+ },
+ {
+  "q": "Strike three is dropped, a runner is on first, one out. Can the batter run?",
+  "c": [
+   "Yes",
+   "No, the batter is out"
+  ],
+  "a": 1
+ },
+ {
+  "q": "Runners on first and second, one out, an easy pop-up in the infield. What is it?",
+  "c": [
+   "Infield fly: the batter is out",
+   "A free base",
+   "A do-over"
+  ],
+  "a": 0
+ },
+ {
+  "q": "You are the runner and the catcher lets the pitch get by. What should you already be doing?",
+  "c": [
+   "Standing on the bag",
+   "Moving with my secondary lead, ready to go",
+   "Looking at the dugout"
+  ],
+  "a": 1
+ },
+ {
+  "q": "You have two strikes. What changes?",
+  "c": [
+   "Swing harder",
+   "Shorten up and protect the plate",
+   "Take every pitch"
+  ],
+  "a": 1
+ },
+ {
+  "q": "The ball is hit to the right side and you play left field. Where do you go?",
+  "c": [
+   "Stay put",
+   "Move to back up the throw or a base",
+   "Sit down"
+  ],
+  "a": 1
+ },
+ {
+  "q": "Why do coaches count every pitch, practice included?",
+  "c": [
+   "To keep pitchers' arms healthy",
+   "To win a prize",
+   "It doesn't matter"
+  ],
+  "a": 0
+ },
+ {
+  "q": "What pitches should a Majors pitcher throw?",
+  "c": [
+   "Fastballs and changeups",
+   "Curveballs every pitch",
+   "Whatever looks cool"
+  ],
+  "a": 0
+ },
+ {
+  "q": "Can you slide headfirst in Majors?",
+  "c": [
+   "Yes, it is allowed now",
+   "Never"
+  ],
+  "a": 0
+ },
+ {
+  "q": "Before every pitch, what should you know?",
+  "c": [
+   "The count, the outs and where the play is",
+   "What is for dinner",
+   "Nothing"
+  ],
+  "a": 0
+ },
+ {
+  "q": "A teammate boots a ground ball. What do you do?",
+  "c": [
+   "Flush it and say \"next one!\"",
+   "Roll your eyes",
+   "Say nothing"
+  ],
+  "a": 0
+ }
+]

@@ -1,0 +1,83 @@
+[
+ {
+  "q": "You hit the ball. Which base do you run to?",
+  "c": [
+   "First base",
+   "Third base",
+   "Back to the dugout"
+  ],
+  "a": 0
+ },
+ {
+  "q": "What do you do with the bat after you hit?",
+  "c": [
+   "Drop it",
+   "Throw it",
+   "Take it with you"
+  ],
+  "a": 0
+ },
+ {
+  "q": "How many hands go on the bat?",
+  "c": [
+   "Two",
+   "One",
+   "None"
+  ],
+  "a": 0
+ },
+ {
+  "q": "How do you hold the ball to throw?",
+  "c": [
+   "Fingers on top, thumb under",
+   "In your whole fist",
+   "With your glove"
+  ],
+  "a": 0
+ },
+ {
+  "q": "When you throw, which foot steps toward your target?",
+  "c": [
+   "The opposite foot from your throwing hand",
+   "The same foot",
+   "No step"
+  ],
+  "a": 0
+ },
+ {
+  "q": "How do you catch a ground ball?",
+  "c": [
+   "Like an alligator: glove down, top hand above it",
+   "With your feet",
+   "One hand up high"
+  ],
+  "a": 0
+ },
+ {
+  "q": "A ball is coming to you. What do you yell?",
+  "c": [
+   "\"I got it!\"",
+   "Nothing",
+   "\"Uh oh!\""
+  ],
+  "a": 0
+ },
+ {
+  "q": "Your teammate misses the ball. What do you say?",
+  "c": [
+   "\"That's okay, flush it!\"",
+   "\"You stink!\"",
+   "Nothing"
+  ],
+  "a": 0
+ },
+ {
+  "q": "Which one is an outfield spot?",
+  "c": [
+   "Center field",
+   "Shortstop",
+   "Catcher"
+  ],
+  "a": 0
+ }
+]

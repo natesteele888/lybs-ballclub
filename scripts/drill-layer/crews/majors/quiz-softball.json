@@ -1,0 +1,128 @@
+[
+ {
+  "q": "How far is the pitcher's plate from home in 12U softball?",
+  "c": [
+   "35 feet",
+   "40 feet",
+   "43 feet"
+  ],
+  "a": 1
+ },
+ {
+  "q": "How long are the base paths in 12U softball?",
+  "c": [
+   "60 feet",
+   "70 feet",
+   "90 feet"
+  ],
+  "a": 0
+ },
+ {
+  "q": "What size ball does 12U use?",
+  "c": [
+   "11 inch",
+   "12 inch",
+   "A baseball"
+  ],
+  "a": 1
+ },
+ {
+  "q": "When can a runner leave the base?",
+  "c": [
+   "Any time, like a lead in baseball",
+   "When the pitch leaves the pitcher's hand",
+   "Only on a hit"
+  ],
+  "a": 1
+ },
+ {
+  "q": "You leave the base before the pitcher lets go of the ball. What happens?",
+  "c": [
+   "Nothing",
+   "You are out",
+   "You get a free base"
+  ],
+  "a": 1
+ },
+ {
+  "q": "The pitcher has the ball inside the circle and you are off the base. What do you do?",
+  "c": [
+   "Stand there and wait",
+   "Go right away: back to the base or on to the next one",
+   "Take a bigger lead"
+  ],
+  "a": 1
+ },
+ {
+  "q": "Strike three is dropped and first base is empty. What do you do?",
+  "c": [
+   "Walk to the dugout",
+   "Run hard to first",
+   "Ask the catcher"
+  ],
+  "a": 1
+ },
+ {
+  "q": "On the double first base, which half do you touch when you run it out?",
+  "c": [
+   "The orange (colored) half",
+   "The white half",
+   "Either one"
+  ],
+  "a": 0
+ },
+ {
+  "q": "What do batters wear in fastpitch?",
+  "c": [
+   "A helmet with a face mask",
+   "Just a helmet",
+   "A hat"
+  ],
+  "a": 0
+ },
+ {
+  "q": "The batter squares to bunt. What does the third baseman do?",
+  "c": [
+   "Back up",
+   "Charge in",
+   "Cover second"
+  ],
+  "a": 1
+ },
+ {
+  "q": "You have two strikes. What changes?",
+  "c": [
+   "Swing bigger",
+   "Shorten up and protect the plate",
+   "Take every pitch"
+  ],
+  "a": 1
+ },
+ {
+  "q": "A pitch is up at your eyes. Swing or let it go?",
+  "c": [
+   "Swing hard",
+   "Let it go, it is a ball",
+   "Bunt it"
+  ],
+  "a": 1
+ },
+ {
+  "q": "Before every pitch, what should you know?",
+  "c": [
+   "The count, the outs and where the play is",
+   "Who is in the stands",
+   "Nothing"
+  ],
+  "a": 0
+ },
+ {
+  "q": "A teammate drops a fly ball. What do you do?",
+  "c": [
+   "Flush it and say \"next one!\"",
+   "Roll your eyes",
+   "Say nothing"
+  ],
+  "a": 0
+ }
+]

@@ -1,0 +1,83 @@
+[
+ {
+  "q": "The ball is below your belt. How do you hold your glove?",
+  "c": [
+   "Pinkies together",
+   "Thumbs together",
+   "Behind your back"
+  ],
+  "a": 0
+ },
+ {
+  "q": "The ball is above your belt. How do you hold your glove?",
+  "c": [
+   "Thumbs together",
+   "Pinkies together",
+   "Hands in your pockets"
+  ],
+  "a": 0
+ },
+ {
+  "q": "When you swing, what do your back toes do?",
+  "c": [
+   "Squish the bug",
+   "Stay flat",
+   "Jump up"
+  ],
+  "a": 0
+ },
+ {
+  "q": "Your bellybutton turns to face...",
+  "c": [
+   "The pitcher",
+   "The dugout",
+   "The sky"
+  ],
+  "a": 0
+ },
+ {
+  "q": "There are two bases at first. Which one do you run through?",
+  "c": [
+   "The orange one",
+   "The white one",
+   "Neither, stop before it"
+  ],
+  "a": 0
+ },
+ {
+  "q": "What do you do with the bat after you hit?",
+  "c": [
+   "Drop it and run",
+   "Throw it",
+   "Hand it to the umpire"
+  ],
+  "a": 0
+ },
+ {
+  "q": "For a ground ball, your feet and glove make a...",
+  "c": [
+   "Triangle",
+   "Circle",
+   "Straight line"
+  ],
+  "a": 0
+ },
+ {
+  "q": "A ball is coming at you and you can't get out of the way. What do you do?",
+  "c": [
+   "Turn your back to it",
+   "Face it",
+   "Close your eyes and stand still"
+  ],
+  "a": 0
+ },
+ {
+  "q": "Your teammate makes a great catch. What do you do?",
+  "c": [
+   "Cheer for them",
+   "Nothing",
+   "Look away"
+  ],
+  "a": 0
+ }
+]
