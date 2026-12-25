@@ -181,6 +181,16 @@ assert.strictEqual(rows.skipped.length, 1, 'a game with no field-team visitor st
 assert.strictEqual(T.gamesCsv(rows.games), 'date,time,home,away,location,duration\r\n04/06/2099,5:30 PM,LYBS 10U A,Team B,Fitzgerald Softball,90\r\n', 'GameChanger columns, GameChanger names where set');
 assert.strictEqual(T.practicesCsv(rows.practices), 'team,date,day,start,end,minutes,field,note\r\nTeam B,2099-04-11,Sat,9:00 AM,10:15 AM,75,Fitzgerald Softball,bring helmets\r\n');
 
+// a rained-out night stays out of every file, and is listed
+const wetRows = T.seasonRows([{ fieldId: 'fitz-softball', field: { name: 'Fitzgerald Softball' }, state: Object.assign({}, seasonState, { settings: Object.assign({}, seasonState.settings || settings, { blackouts: ['2099-04-06'] }) }) }]);
+deq([wetRows.games.length, wetRows.skipped.length, wetRows.practices.length, wetRows.off.length], [0, 0, 1, 2]);
+assert.match(T.offText(wetRows.off), /closed that night: Mon Apr 6 5:30 PM Team A game; Mon Apr 6 7:00 PM Team C game/);
+assert.strictEqual(T.forTeam(wetRows, 'b').off.length, 1, 'the visitor is told too');
+assert.strictEqual(T.offText([]), '');
+
+// a note that looks like a formula goes in as words
+assert.ok(T.practicesCsv([Object.assign({}, rows.practices[0], { note: '=HYPERLINK("http://x.test","tap")' })]).includes(`"'=HYPERLINK(`));
+
 // the LYBS website (Crossbar) export: games and practices in one file, by upload code
 seasonState.teams.a.cbCode = 'SB10A'; seasonState.settings = Object.assign({}, seasonState.settings || settings, { cbFacility: 'Fitzgerald Fields', cbSpace: 'Softball' });
 const cbRows = T.seasonRows([{ fieldId: 'fitz-softball', field: { name: 'Fitzgerald Softball' }, state: seasonState }]);
