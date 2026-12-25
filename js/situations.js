@@ -99,6 +99,19 @@
     TRAIL_DEEP_L: [218, 238], TRAIL_DEEP_R: [302, 238],
   };
   Object.keys(STARTS).forEach(p => { LM['POS_' + p] = STARTS[p]; });
+  // Positions that come from the rules table (this file's CSVs, or the shared
+  // copy in the database) go into the drawing's markup, so they are always
+  // turned into plain numbers first. Anything that isn't one puts the ball on
+  // the mound, and a landmark name nobody defined counts as no landmark.
+  function plainNum(v, fallback) {
+    const n = v === null || typeof v === 'object' || String(v).trim() === '' ? NaN : Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  }
+  function ballAt(sit) { return [plainNum(sit.ball_x, MOUND[0]), plainNum(sit.ball_y, MOUND[1])]; }
+  function landmark(name) {
+    const own = o => (Object.prototype.hasOwnProperty.call(o, name) ? o[name] : null);
+    return own(LM) || own(STARTS);
+  }
   const POSN = { P: '1', C: '2', '1B': '3', '2B': '4', '3B': '5', SS: '6', LF: '7', CF: '8', RF: '9' };
   const POSLIST = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF'];
   // Spelled out under each chip: first-time parents and young players don't
@@ -333,8 +346,7 @@
         return out;
       }
       function pt(name, sit) {
-        if (!name || name === 'BALL') return [+sit.ball_x, +sit.ball_y];
-        return LM[name] || STARTS[name] || [+sit.ball_x, +sit.ball_y];
+        return (name && name !== 'BALL' && landmark(name)) || ballAt(sit);
       }
 
       let S = { ball: SITS[0].ball_id, bases: '_', outs: 0, infIn: false, me: null, tapType: 'ground' };
@@ -358,8 +370,9 @@
       function renderField(svg, assign, sit, opts) {
         opts = opts || {};
         let s = fieldBase() + (opts.plan ? planRunnersSVG(opts.plan) : runnersSVG(S.bases));
-        s += `<circle cx="${sit.ball_x}" cy="${sit.ball_y}" r="6" fill="none" stroke="#fff" stroke-width="2.5" opacity=".95"/>`;
-        s += `<circle cx="${sit.ball_x}" cy="${sit.ball_y}" r="13" fill="none" stroke="#fff" stroke-width="1.5" opacity=".5"/>`;
+        const [ballX, ballY] = ballAt(sit);
+        s += `<circle cx="${ballX}" cy="${ballY}" r="6" fill="none" stroke="#fff" stroke-width="2.5" opacity=".95"/>`;
+        s += `<circle cx="${ballX}" cy="${ballY}" r="13" fill="none" stroke="#fff" stroke-width="1.5" opacity=".5"/>`;
         if (!opts.hideRoutes) {
           POSLIST.forEach(p => {
             const a = assign[p]; const from = STARTS[p]; const to = pt(a.target, sit);
@@ -472,8 +485,8 @@
       function buildPlay() {
         const sit = sitById(S.ball), assign = resolve(S.ball, S.bases, S.outs, S.infIn);
         const type = sit.ball_type || 'ground';
-        const bp = [+sit.ball_x, +sit.ball_y];
-        const origin = (sit.ball_from && LM[sit.ball_from]) ? LM[sit.ball_from].slice() : HOME.slice();
+        const bp = ballAt(sit);
+        const origin = ((sit.ball_from && landmark(sit.ball_from)) || HOME).slice();
         const legs = []; let t = 0;
         const fl = TIME.hang[type] || Math.max(.3, dist(origin, bp) / (TIME.ball[type] || 150));
         legs.push({ from: origin, to: bp, start: 0, dur: fl, arc: (type === 'fly' || type === 'pop') ? 38 : ((type === 'hit' || type === 'gap') ? 14 : 0) });
@@ -652,7 +665,7 @@
         let best = null, bd = 1e9;
         SITS.forEach(s => {
           if (s.tap === 'no' || !types.includes(s.ball_type)) return;
-          const d = Math.hypot(x - s.ball_x, y - s.ball_y); if (d < bd) { bd = d; best = s; }
+          const [bx, by] = ballAt(s), d = Math.hypot(x - bx, y - by); if (d < bd) { bd = d; best = s; }
         });
         return best;
       }
@@ -984,7 +997,7 @@
         const c = e.target.closest('[data-tt]'); if (!c) return;
         S.tapType = c.dataset.tt; buildTypeChips();
         const cur = sitById(S.ball);
-        const hit = nearestSituation(+cur.ball_x, +cur.ball_y);
+        const hit = nearestSituation(...ballAt(cur));
         if (hit && hit.ball_id !== S.ball) { setSituation(hit.ball_id); runPlay(); }
       });
       containerEl.querySelector('#sitMeChips').addEventListener('click', e => {
