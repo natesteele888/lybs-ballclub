@@ -2075,3 +2075,32 @@ a { color: var(--lybs-blue-bright); }
 .facHas { margin-top: 6px; }
 .facHas .fdPill { padding: 3px 9px; font-size: 12px; }
 .facHas .fdDiamonds { font-size: 12px; }
+
+/* ---- Phones: the top bar and sideways rows ----
+   At 360-390px the bar's fixed buttons left the "tap to log out" name 0 to
+   35px, so nobody on a small phone could log out, and a board member or a
+   two-team coach had buttons past the edge of the screen. The name and the
+   Dashboard link live at the bottom of More as well (index.html renderMore),
+   so a phone drops them from the bar. */
+.moreFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--card-border); }
+.moreFoot .helpText { margin: 0; flex: 1 1 140px; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  #appShell .topBar { padding: 10px 12px; gap: 8px; flex-wrap: wrap; }
+  #appShell .topBarLogo { height: 30px; }
+  #appShell .topBarBrand { gap: 8px; }
+  #appShell .topBarActions { gap: 8px; margin-left: auto; }
+  #appShell .topBar .whoami, #appShell #topBarSwitchBtn { display: none; }
+  #appShell .topBarManyTeams .topBarBrand h1 { display: none; }
+  #appShell .topBarManyTeams .topBarShareBtn { padding: 10px; }
+  #topBarTeamSwitchName { max-width: 10ch; }
+  .navCatBar { padding: 12px; gap: 6px; }
+  .navCatBtn { padding: 9px 15px; }
+  /* Rows of buttons that ran off the edge with nothing to show there was
+     more (Around the Horn, League Ages): two lines instead. */
+  .coachingToggle, .leagueSectionTabs { flex-wrap: wrap; }
+  /* These two tables are always wider than a phone. */
+  .rosterTableWrap::before, .pitchCalendarWrap::before {
+    content: 'Swipe sideways to see it all'; display: block; position: sticky; left: 0; width: max-content;
+    padding: 8px 12px; font-size: 12px; color: var(--text2);
+  }
+}
