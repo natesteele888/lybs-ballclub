@@ -1170,7 +1170,7 @@
   function shortWhy(why) {
     if (/practices? that week/.test(why)) return 'you’re at your limit this week';
     if (/can’t do|can't do|off/.test(why)) return 'you marked this night off';
-    if (/game that night/.test(why)) return 'you have a game that night';
+    if (/game that night/.test(why)) return 'you have a game that day';
     if (/picks first/.test(why)) return why.replace(/\.$/, '');
     return why.replace(/\.$/, '');
   }
