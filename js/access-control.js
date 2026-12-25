@@ -87,6 +87,9 @@
       try {
         if (teamIdOrBoard === 'board') await window.dbPut(window.boardMemberPath(uid), true, token);
         else await window.dbPut(window.accessPath(teamIdOrBoard, uid), invite.role, token);
+        // Someone who signs in by emailed link has no name; use the one the league typed.
+        const u = invite.name && window.googleAuth && window.googleAuth.setName ? window.googleAuth.currentUser() : null;
+        if (u && !u.realName) await window.googleAuth.setName(invite.name).catch(() => {});
       } catch (e) {
         console.error('Could not redeem invite for', teamIdOrBoard, e);
         continue; // leave the invite in place -- retried next sign-in
@@ -299,6 +302,9 @@
 
     if (grants.teams.length) {
       let grant = grants.teams[0];
+      // Lets the database rules see this person is on a team (js/backend.js).
+      if (window.noteHomeTeam) await window.noteHomeTeam(user.uid, grant.teamId, token).catch(() => {});
+      if (window.__identityResolved) return;
       if (grants.teams.length > 1) {
         const remembered = getRememberedChoice();
         const rememberedGrant = remembered && grants.teams.find(g => g.teamId === remembered);
@@ -386,6 +392,7 @@
         const token = await window.googleAuth.getIdToken();
         await syncFromDashboard(user.uid, token);
         await redeemInvites(user.uid, user.email, token);
+        user = Object.assign({}, user, window.googleAuth.currentUser() || {}); // a name may have just been added
         await enter(user, token);
         // A board member who opened a coach link from the Dashboard
         // (js/board-invite.js). Never throws, so it can't undo the entry.
