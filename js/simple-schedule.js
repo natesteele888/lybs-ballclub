@@ -2594,6 +2594,7 @@
       el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
         const give = (el.querySelector('#ssGive') || {}).value || '';
         const ok = await A.ask(view.fieldId, key, m, give, el.querySelector('#ssWhy').value.trim(), opts(), 'other', slot.team);
+        if (ok === 'no') return; // said why; the pop-up stays so they can offer another time
         if (ok === false) { window.showToast('That didn’t send. Try again.'); return; }
         close(); await reload();
       }));

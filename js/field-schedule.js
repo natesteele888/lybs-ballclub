@@ -560,6 +560,22 @@
   function fieldName(fieldId) { const f = (fieldsCache || {})[fieldId]; return (f && f.name) || fieldId; }
   function teamName(state, id) { return (state.teams[id] && state.teams[id].name) || id || 'Unknown team'; }
 
+  // Does this swap (or given time) put either team over its weekly number?
+  // Only when it adds to that week: trading two times in one week is fine.
+  function swapOver(state, req) {
+    const cap = Number(state.settings.practicesPerWeek) || 0, want = slotAt(state.slots, req.want), give = req.give ? slotAt(state.slots, req.give) : null;
+    if (!cap || !want) return null;
+    const slots = JSON.parse(JSON.stringify(state.slots || {}));
+    const move = (key, slot, to, from) => { const [d, t] = key.split('/'); slots[d][t] = Object.assign({}, slot, { team: to, oppTeam: slot.oppTeam === to ? from : slot.oppTeam }); };
+    move(req.want, want, req.from, req.to); if (give) move(req.give, give, req.to, req.from);
+    const after = Object.assign({}, state, { slots });
+    const hit = [[req.from, req.want], give && [req.to, req.give]].filter(Boolean).find(([team, key]) => {
+      const mo = mondayOf(key.split('/')[0]), n = weekUse(after, team, mo);
+      return n > cap && n > weekUse(state, team, mo);
+    });
+    return hit ? { team: hit[0], why: `That would put ${teamName(state, hit[0])} over the limit of ${plural(cap, state.settings.gamesCount ? 'time' : 'practice')} that week.` } : null;
+  }
+
   // The one atomic update that answers "yes" to a request: the wanted
   // block goes to the asking team, the offered block (a swap) goes to the
   // answering team, the request is marked accepted, and both teams hear
@@ -581,6 +597,8 @@
     put(req.want, newWant); if (req.give) put(req.give, newGive);
     const clash = nightClash(state, after, req.want, newWant) || (req.give ? nightClash(state, after, req.give, newGive) : '');
     if (clash) return { error: clash };
+    const over = byCoordinator ? null : swapOver(state, req); // the board can go past it, as it can when it books
+    if (over) return { error: over.why };
     const u = {};
     u[path.slot(fieldId, req.want)] = newWant;
     if (req.give) u[path.slot(fieldId, req.give)] = newGive;
@@ -1601,7 +1619,7 @@
     go('book', () => book(key, me || val('team'), kind(), { oppTeam: val('oppTeam'), opp: val('opp') }, val('note'), opts.isBoard && val('locked'), opts, mins()));
     go('save', () => saveOwn(key, slot, { kind: kind(), mins: mins(), oppTeam: val('oppTeam'), opp: val('opp'), note: val('note'), team: opts.isBoard ? val('team') : slot.team, locked: opts.isBoard ? val('locked') : !!slot.locked }, opts));
     go('release', async () => { if (!(await window.confirmModal(`Give up ${title}? Every team on this field can book it after.`))) return false; return release(key, slot, opts); });
-    go('ask', () => ask(key, slot, me, val('give'), val('note'), opts, val('why')));
+    go('ask', async () => { const ok = await ask(key, slot, me, val('give'), val('note'), opts, val('why')); return ok === 'no' ? false : ok; });
   }
   // A phone's day sheet: every block that day, booked or open. Tapping a
   // row opens the same sheet a week-view block does.
@@ -1751,6 +1769,9 @@
     const fieldId = view.fieldId, state = cache[fieldId], now = nowStamp();
     const dup = Object.values(state.requests).some(r => r && r.st === 'pending' && r.from === me && r.want === key);
     if (dup) { window.showToast('You already asked for that time. It’s waiting on their answer.'); return 'changed'; }
+    // Said before it's sent, not after the other coach has already said yes.
+    const over = swapOver(state, { from: me, to: slot.team, want: key, give });
+    if (over) { window.showToast(`${over.why} ${over.team === me && !give ? 'Offer one of your times from that week in return, or drop one first.' : 'Pick a different time to trade.'}`); return 'no'; }
     const rid = newId('r');
     why = SWAP_WHY[why] ? why : '';
     const req = clean({ from: me, to: slot.team, want: key, give, why, note, st: 'pending', at: now, by: opts.name || '' });
@@ -2056,6 +2077,6 @@
   window.FieldSchedule = {
     api,
     render, unreadCount, teamBookings, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, FIELD_SETTINGS, GC_COLUMNS,
-    _test: { weekUse, withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, reqOpen, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
+    _test: { weekUse, withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, reqOpen, swapOver, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();
