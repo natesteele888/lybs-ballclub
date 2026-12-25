@@ -39,6 +39,11 @@ checks('two-places', [
     } });
     await p.tap('.ssTabsBottom [data-tab="chat"]'); await p.tap('[data-accept]'); await p.wait(100);
     assert.match(p.text('.ssClash'), /10U Green/); assert.strictEqual(at(p, '2027-05-06'), 'team-c');
+    assert.ok(p.q('[data-decline]').disabled, 'No waits while Yes is being answered');
+    const st = () => p.db().fieldSched.requests[F].r1.st;
+    await p.tap('.ssSheet [data-close]'); assert.strictEqual(st(), 'pending'); assert.ok(!p.q('[data-decline]').disabled);
+    await p.tap('[data-accept]'); await p.wait(100); await p.tap('[data-clash-go]'); await p.wait(150);
+    assert.strictEqual(st(), 'accepted'); assert.strictEqual(at(p, '2027-05-06'), 'team-a');
     p.close();
   }],
   ['a free night, a closed night and a one-team coach get no warning', async () => {

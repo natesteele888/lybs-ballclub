@@ -2374,8 +2374,11 @@
   function busy(btn, fn) {
     if (btn.disabled) return;
     const label = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…';
+    // Yes and No on one request: the other one waits too.
+    const beside = [...(btn.closest('.ssReqBtns') || btn).querySelectorAll('button')].filter(x => x !== btn && !x.disabled);
+    beside.forEach(x => { x.disabled = true; });
     // e.told: js/backend.js already said what went wrong.
-    return Promise.resolve(fn()).catch(e => { if (!e || !e.told) throw e; }).finally(() => { btn.disabled = false; btn.textContent = label; });
+    return Promise.resolve(fn()).catch(e => { if (!e || !e.told) throw e; }).finally(() => { btn.disabled = false; btn.textContent = label; beside.forEach(x => { x.disabled = false; }); });
   }
 
   /* ---------- One coach, two places ----------
