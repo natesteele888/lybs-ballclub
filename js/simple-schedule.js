@@ -1049,7 +1049,8 @@
     const s = st.settings, t = today();
     return T.weekDates(view.monday).map(d => {
       const p = dayParts(d), inSeason = d >= s.seasonStart && d <= s.seasonEnd;
-      const cards = inSeason ? dayRows(d, m, t) : [];
+      // A closed day with nothing booked needs one line, not a card per time.
+      const cards = inSeason && !(p.closed && !Object.keys(st.slots[d] || {}).length) ? dayRows(d, m, t) : [];
       const note = !inSeason ? 'No field time' : p.closed ? (cards.length ? '' : p.closed) : (cards.length ? '' : 'No field time');
       return deskRow(d, t, cards, note, p.closed && cards.length ? p.closed : '');
     }).join('');
@@ -1255,7 +1256,7 @@
     }).join('');
     return `<div class="ssWkNav ssTmHead">
         <button class="ssArrow" data-week="-1" aria-label="Previous week">‹</button>
-        <div class="ssWkLabel">${esc(MONTHS[a.getMonth()])} ${a.getDate()} – ${b.getMonth() !== a.getMonth() ? `${esc(MONTHS[b.getMonth()])} ` : ''}${b.getDate()}${view.monday !== T.mondayOf(t) ? ' <button class="ssLink" data-thisweek>Today</button>' : ''}</div>
+        <div class="ssWkLabel">${esc(MONTHS[a.getMonth()])} ${a.getDate()} – ${b.getMonth() !== a.getMonth() ? `${esc(MONTHS[b.getMonth()])} ` : ''}${b.getDate()}${view.monday !== T.mondayOf(t) ? ' <button class="ssLink" data-thisweek>Today</button>' : ''}</div>
         <button class="ssArrow" data-week="1" aria-label="Next week">›</button>
         ${tmToggle()}
       </div>
@@ -1317,7 +1318,7 @@
     }).join('');
     return `<div class="ssWkNav">
         <button class="ssArrow" data-week="-1" aria-label="Previous week">‹</button>
-        <div class="ssWkLabel">${esc(MONTHS[parse(view.monday).getMonth()])} ${parse(view.monday).getDate()} – ${parse(end).getMonth() !== parse(view.monday).getMonth() ? esc(MONTHS[parse(end).getMonth()]) + ' ' : ''}${parse(end).getDate()}${view.monday !== T.mondayOf(t) ? ' <button class="ssLink" data-thisweek>Today</button>' : ''}</div>
+        <div class="ssWkLabel">${esc(MONTHS[parse(view.monday).getMonth()])} ${parse(view.monday).getDate()} – ${parse(end).getMonth() !== parse(view.monday).getMonth() ? esc(MONTHS[parse(end).getMonth()]) + ' ' : ''}${parse(end).getDate()}${view.monday !== T.mondayOf(t) ? ' <button class="ssLink" data-thisweek>Today</button>' : ''}</div>
         <button class="ssArrow" data-week="1" aria-label="Next week">›</button>
         ${wkToggle('week')}
       </div>
@@ -1677,7 +1678,7 @@
       <h3 class="ssExpH">1. Games</h3>
       <p class="ssMuted ssSmall">On web.gc.com, open the Organization’s schedule, then Add Games and Import Teams’ Schedule from Spreadsheet. Org admins only, and every team has to be in the Organization first. Use the All teams file once, so no game goes in twice.</p>
       ${row('data-gcgames', id => part(id, 'games').length > 0)}
-      ${r.skipped.length ? `<p class="ssMuted ssSmall">Left out because GameChanger won’t take a game with no opponent team: ${r.skipped.map(g => esc(`${dayShort(g.date)} ${T.fmtTime(g.start)} ${g.homeName}`)).join('; ')}.</p>` : ''}
+      ${r.skipped.length ? `<details class="ssMuted ssSmall ssExpOut"><summary>${pl(r.skipped.length, 'game')} left out because GameChanger won’t take a game with no opponent team</summary><ul>${r.skipped.map(g => `<li>${esc(`${dayShort(g.date)} ${T.fmtTime(g.start)} ${g.homeName}`)}</li>`).join('')}</ul></details>` : ''}
       <h3 class="ssExpH">2. Practices</h3>
       <p class="ssMuted ssSmall">GameChanger’s import takes games only, so practices go onto each team’s schedule from this list: team, date, start, end and field.</p>
       ${row('data-gcprac', id => part(id, 'practices').length > 0)}
@@ -2312,7 +2313,7 @@
       <div class="ssLens" data-lens>${lens.map((l, i) => `<button class="ssLen ${i === lens.length - 1 ? 'ssLenOn' : ''}" data-len="${l}">${esc(lenWords(l))}<span class="ssMuted"> to ${esc(T.fmtTime(addMins(t, l)))}</span></button>`).join('')}</div>
       ${weekly > 1 ? `<label class="ssCheck"><input type="checkbox" data-weekly><span>Every ${esc(DAY_LONG[parse(d).getDay()])} at ${esc(T.fmtTime(t))} while it’s open${forTeam ? '' : ` <span class="ssMuted">(about ${weekly} weeks)</span>`}</span></label>` : ''}
       <label class="ssLabel" for="ssBookNote">Note <span class="ssMuted">(optional)</span></label>
-      <input id="ssBookNote" class="ssInput" maxlength="120" placeholder="Pitchers only, bring helmets">
+      <input id="ssBookNote" class="ssInput" maxlength="120" placeholder="${s.gamesCount ? 'Bring helmets' : 'Pitchers only, bring helmets'}">
       <div class="ssSheetBtns"><button class="ssBtn ssBtnBig" data-do>Book it</button><button class="ssBtn ssBtnGhost" data-close>Cancel</button></div>`,
     (el, close) => {
       let len = lens[lens.length - 1];
@@ -2361,7 +2362,7 @@
       ${slot.note ? `<p class="ssMuted">“${esc(slot.note)}”</p>` : ''}
       ${canOffer ? (slot.swap
         ? '<p class="ssMuted">You’re offering this time for a swap. Other coaches on the field see it and can ask to trade one of theirs. It stays yours until you say yes.</p><button class="ssBtn ssBtnGhost ssWide" data-offer="0">Stop offering it for a swap</button>'
-        : '<p class="ssMuted">Can’t make it but want a different time? Offer it for a swap. It stays yours, and other coaches on the field can ask to trade.</p><button class="ssBtn ssBtnGhost ssWide" data-offer="1">Offer this time for a swap</button>') : ''}
+        : `<p class="ssMuted">${slot.team === me() ? 'Can’t make it but want a different time?' : 'They can’t make it but want a different time?'} Offer it for a swap. It stays ${slot.team === me() ? 'yours' : 'theirs'}, and other coaches on the field can ask to trade.</p><button class="ssBtn ssBtnGhost ssWide" data-offer="1">Offer this time for a swap</button>`) : ''}
       <p class="ssMuted">Need a different time? Cancel this one, then book an open time.</p>
       <div class="ssSheetBtns"><button class="ssBtn ssBtnDanger" data-do>Cancel this ${slot.kind === 'game' ? 'game' : 'practice'}</button><button class="ssBtn ssBtnGhost" data-close>Keep it</button></div>`,
     (el, close) => {
@@ -2431,7 +2432,7 @@
       <div class="ssFacts">
         ${fact('when', dayLong(d) + (soonWord(d, t) ? ` · ${soonWord(d, t)}` : ''), when)}
         ${fact('where', f.name || 'The field', '')}
-        ${game ? fact('vs', away ? `At ${opp}’s home field` : `Opponent: ${opp}`, '') : ''}
+        ${game ? fact('vs', away && !(st.teams[mt]) ? `At ${opp}’s home field` : `Opponent: ${opp}`, '') : ''}
         ${x.note && (ours || who.isBoard) ? fact('note', x.note, '') : ''}
       </div>
       <div class="ssEvWhere" data-ev-where>${window.FieldPhotos ? window.FieldPhotos.bannerHtml(f.name || 'The field', '') : ''}</div>

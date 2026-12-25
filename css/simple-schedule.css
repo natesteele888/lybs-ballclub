@@ -867,6 +867,15 @@ a.ssBtn { display: inline-flex; align-items: center; justify-content: center; te
 /* Team page: one width for the roster and the next date. */
 .ssMain-team { max-width: 720px; }
 .ssMain-team .ssTmList { max-width: none; }
+/* Second look (Dec 25), after the crews' work came together. */
+/* A link or an email is read left to right, not spaced out like a code. */
+.ssSignIn .ssInput[type="email"], .ssSignIn .ssInput[type="url"] { text-align: left; font-size: 1rem; letter-spacing: 0; }
+:root[data-ss-theme="dark"] .ssBtnDanger, :root[data-ss-theme="dark"] .toastError { background: #C0392B; }
+.ssEvBtns { flex-wrap: wrap; }
+.fdNoInfo { padding: 0 12px 10px; }
+.fdDiamonds + .fdNoInfo { display: none; }
+.ssExpOut summary { cursor: pointer; padding: 6px 0; }
+.ssExpOut ul { margin: 4px 0 8px; padding-left: 20px; columns: 260px; }
 /* An iPhone zooms the page in when a box with small type is tapped. */
 @supports (-webkit-touch-callout: none) { .ssInput, .ssFieldSel select, .cz .input, .cz .dfSel select { font-size: 16px !important; } }
 
@@ -905,6 +914,7 @@ a.ssBtn { display: inline-flex; align-items: center; justify-content: center; te
 #app.ssDesk .ssMain-home, #app.ssDesk .ssMain-team, #app.ssDesk .ssMain-chat, #app.ssDesk .ssMain-more { max-width: 860px; }
 #app.ssDesk .ssMain-coach { max-width: 1100px; }
 #app.ssDesk .ssMain-week .ssWkNav, #app.ssDesk .ssMain-week .ssMo, #app.ssDesk .ssMain-week .ssTmList { max-width: none; }
+#app.ssDesk .ssTmList + .ssBtn { max-width: none; }
 #app.ssDesk .ssSides { max-width: 360px; margin: 0 0 14px; }
 #app.ssDesk .ssWkNav { margin: 0 0 14px; gap: 10px; }
 #app.ssDesk .ssWkNav .ssWkLabel { font-size: 22px; font-weight: 800; text-align: left; order: -1; flex: 1; }
