@@ -98,8 +98,9 @@
     const t = opts.teamId, coach = !ro && !!(opts.isCoach || opts.isBoard);
     const canPost = !ro && (coach || !!(opts.personal && opts.uid));
     el.innerHTML = '<div class="emptyState">Loading&hellip;</div>';
+    let failed = false;
     const [posts, queue, mine] = await Promise.all([
-      window.dbGet(`${base(t)}/posts`).catch(() => null),
+      window.dbGet(`${base(t)}/posts`).catch(() => { failed = true; return null; }),
       coach ? window.dbGet(`${base(t)}/queue`).catch(() => null) : null,
       !coach && !ro && opts.uid ? window.dbGet(`${base(t)}/mine/${opts.uid}`).catch(() => null) : null,
     ]);
@@ -142,7 +143,7 @@
 
     function draw() {
       el.innerHTML = ro ? `
-        ${list.length ? list.slice(0, shown).map(postHtml).join('') : '<div class="emptyState">Nothing posted yet.</div>'}
+        ${list.length ? list.slice(0, shown).map(postHtml).join('') : `<div class="emptyState">${failed ? 'Couldn’t load the feed. Check your signal and try again.' : 'Nothing posted yet.'}</div>`}
         ${list.length > shown ? '<button class="btn btnGhost" id="feedMore" type="button" style="width:100%;">Show more</button>' : ''}` : `
         <div class="drillHero">
           <div class="drillHeroTitle">Team Feed</div>
@@ -160,7 +161,7 @@
         ${coach && waiting.length ? `<div class="sectionLabel">Waiting for your OK (${waiting.length})</div>${waiting.map(q => waitingHtml(q, false)).join('')}` : ''}
         ${myQueue.length ? `<div class="sectionLabel">Your posts</div>${myQueue.map(q => waitingHtml(q, true)).join('')}` : ''}
         <div class="sectionLabel">Latest</div>
-        ${list.length ? list.slice(0, shown).map(postHtml).join('') : '<div class="emptyState">Nothing posted yet. Be the first.</div>'}
+        ${list.length ? list.slice(0, shown).map(postHtml).join('') : `<div class="emptyState">${failed ? 'Couldn’t load the feed. Check your signal and try again.' : 'Nothing posted yet. Be the first.'}</div>`}
         ${list.length > shown ? '<button class="btn btnGhost" id="feedMore" type="button" style="width:100%;">Show more</button>' : ''}`;
       wire();
       el.querySelectorAll('[data-feed-photo]').forEach(box => {

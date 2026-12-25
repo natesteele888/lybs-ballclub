@@ -102,6 +102,35 @@
   // practices.js's three item types, labeled -- shared so a practice
   // reads the same whether it's listed from practices.js, the Schedule
   // tab's calendar view, the homepage, or a family's combined .ics export.
+  // Times are saved two ways: "17:30" from a time box, "5:30 PM" from older
+  // entries and imports. People see "5:30 PM"; a time box needs "17:30".
+  // Anything else ("TBD", "after school") is left as written.
+  function timeParts(t) {
+    const m = String(t || '').trim().match(/^(\d{1,2})(?::?(\d{2}))?\s*([ap])?\.?m?\.?$/i);
+    if (!m || (!m[2] && !m[3])) return null;
+    let h = Number(m[1]); const mi = Number(m[2] || 0);
+    if (m[3]) { if (h < 1 || h > 12) return null; h = h % 12 + (/p/i.test(m[3]) ? 12 : 0); }
+    // A bare "5:30" typed by hand means the evening; a time box always writes "05:30".
+    else if (/^[1-7]\b|^[1-7]\d\d$/.test(m[0])) h += 12;
+    return h > 23 || mi > 59 ? null : { h, mi };
+  }
+  window.fmtTime = function fmtTime(t) {
+    const p = timeParts(t);
+    return p ? `${((p.h + 11) % 12) + 1}:${String(p.mi).padStart(2, '0')} ${p.h < 12 ? 'AM' : 'PM'}` : String(t || '');
+  };
+  window.timeForInput = function timeForInput(t) {
+    const p = timeParts(t);
+    return p ? `${String(p.h).padStart(2, '0')}:${String(p.mi).padStart(2, '0')}` : '';
+  };
+  window.timeSortKey = function timeSortKey(t) { return window.timeForInput(t) || '99:99'; };
+  // "2027-05-04" -> "Tue, May 4", with the year when it isn't this year.
+  window.fmtDay = function fmtDay(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return String(iso || '');
+    const d = new Date(iso + 'T12:00:00'), o = { weekday: 'short', month: 'short', day: 'numeric' };
+    if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
+    return d.toLocaleDateString('en-US', o);
+  };
+
   window.TYPE_LABEL = { practice: 'Practice', cage: 'Batting Cage', film: 'Film / Walkthrough' };
 
   // The small value/label tile (.pcStatRow > .pcStatTile) team-page.js and

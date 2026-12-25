@@ -108,7 +108,7 @@
     pending[teamId] = (async () => {
       try {
         const data = await window.dbGet(window.teamPath(teamId, 'practicePlans'));
-        cache[teamId] = Array.isArray(data) ? data : [];
+        cache[teamId] = window.ListSync.fillInner(window.ListSync.cleanList(data), 'blocks');
         return cache[teamId];
       } finally {
         delete pending[teamId];
@@ -120,8 +120,8 @@
   // cache, because the list gets reassigned (not just mutated) on delete --
   // see the #ppDelete handler below. Updates the cache to match.
   async function savePlans(teamId, plans) {
-    cache[teamId] = plans;
     await window.dbPut(window.teamPath(teamId, 'practicePlans'), plans);
+    cache[teamId] = window.ListSync.fillInner(plans, 'blocks'); // another coach's may have come in with the save
   }
   function totalMinutes(plan) {
     return (plan.blocks || []).reduce((sum, b) => sum + (Number(b.minutes) || 0), 0);
@@ -343,7 +343,7 @@
           <div class="listRow" data-id="${escapeHtml(p.id)}">
             <div class="listRowMain">
               <div class="listRowTitle">${escapeHtml(p.name || 'Untitled plan')}</div>
-              <div class="listRowSub">${escapeHtml(p.date || '')} &middot; ${p.blocks.length} block${p.blocks.length === 1 ? '' : 's'} &middot; ${totalMinutes(p)} min</div>
+              <div class="listRowSub">${escapeHtml(fmtDay(p.date))} &middot; ${p.blocks.length} block${p.blocks.length === 1 ? '' : 's'} &middot; ${totalMinutes(p)} min</div>
             </div>
           </div>`).join('');
         return `
@@ -518,7 +518,7 @@
         if (view.mode === 'list') {
           containerEl.innerHTML = listHtml();
           containerEl.querySelector('#ppNew').addEventListener('click', () => {
-            const p = { id: uid('pp'), name: '', date: new Date().toISOString().slice(0, 10), blocks: [] };
+            const p = { id: uid('pp'), name: '', date: todayIso(), blocks: [] };
             plans.unshift(p);
             unsavedIds.add(p.id);
             view = { mode: 'edit', id: p.id };
@@ -532,30 +532,38 @@
               const src = (entry.plans || [])[Number(btn.dataset.copyleague)];
               if (!src) return;
               const copy = teamPlanFromLeague(src);
-              plans.unshift(copy);
-              await savePlans(teamId, plans);
+              await window.ListSync.addAndSave(plans, copy, () => savePlans(teamId, plans), true);
               window.showToast('Copied to your plans', 'info');
               view = { mode: 'edit', id: copy.id };
               refresh();
             });
           });
           containerEl.querySelectorAll('[data-gendivision]').forEach(btn => {
-            btn.addEventListener('click', () => { genForm.division = btn.dataset.gendivision; refresh(); });
+            btn.addEventListener('click', () => { readGenForm(); genForm.division = btn.dataset.gendivision; refresh(); });
           });
+          // Kept across a redraw, so picking a level doesn't reset the weeks typed.
+          const readGenForm = () => {
+            if (!containerEl.querySelector('#genWeeks')) return;
+            genForm.weeks = Number(containerEl.querySelector('#genWeeks').value) || genForm.weeks;
+            genForm.practicesPerWeek = Number(containerEl.querySelector('#genPerWeek').value) || genForm.practicesPerWeek;
+            genForm.minutesPerPractice = Number(containerEl.querySelector('#genMinutes').value) || genForm.minutesPerPractice;
+            genForm.startDate = containerEl.querySelector('#genStart').value || genForm.startDate;
+          };
+          containerEl.querySelectorAll('#genWeeks, #genPerWeek').forEach(i => i.addEventListener('input', () => {
+            readGenForm();
+            const n = genForm.weeks * genForm.practicesPerWeek, b = containerEl.querySelector('#genSubmit');
+            if (b) b.textContent = `Generate ${n || ''} practice${n === 1 ? '' : 's'}`;
+          }));
           const genSubmit = containerEl.querySelector('#genSubmit');
           if (genSubmit) {
             genSubmit.addEventListener('click', async btnEvt => {
-              genForm.weeks = Number(containerEl.querySelector('#genWeeks').value) || genForm.weeks;
-              genForm.practicesPerWeek = Number(containerEl.querySelector('#genPerWeek').value) || genForm.practicesPerWeek;
-              genForm.minutesPerPractice = Number(containerEl.querySelector('#genMinutes').value) || genForm.minutesPerPractice;
-              genForm.startDate = containerEl.querySelector('#genStart').value || genForm.startDate;
+              readGenForm();
               let addedCount = 0;
               await withBusyButton(btnEvt.target, 'Generating...', async () => {
                 const drills = window.PracticeCatalog.getDrills().filter(d => d.division === genForm.division);
                 const newPlans = buildSeasonPlan(genForm.division, drills, genForm);
                 addedCount = newPlans.length;
-                plans.unshift(...newPlans);
-                await savePlans(teamId, plans);
+                await window.ListSync.addAndSave(plans, newPlans, () => savePlans(teamId, plans), true);
               });
               genOpen = false;
               window.showToast(`${addedCount} practice${addedCount === 1 ? '' : 's'} added`, 'info');
@@ -631,8 +639,7 @@
               const drill = window.PracticeCatalog.getDrills().find(d => d.id === btn.dataset.adddrill);
               if (!drill) return;
               withBusyButton(btn, 'Adding...', async () => {
-                p.blocks.push(blockFromDrill(drill));
-                await savePlans(teamId, plans); refresh();
+                await window.ListSync.addAndSave(p.blocks, blockFromDrill(drill), () => savePlans(teamId, plans)); refresh();
               });
             });
           });
@@ -642,8 +649,7 @@
           containerEl.querySelectorAll('[data-addpreset]').forEach(btn => {
             btn.addEventListener('click', () => {
               withBusyButton(btn, 'Adding...', async () => {
-                p.blocks.push({ id: uid('blk'), label: btn.dataset.addpreset, minutes: 10 });
-                await savePlans(teamId, plans); refresh();
+                await window.ListSync.addAndSave(p.blocks, { id: uid('blk'), label: btn.dataset.addpreset, minutes: 10 }, () => savePlans(teamId, plans)); refresh();
               });
             });
           });
@@ -680,7 +686,7 @@
               const input = containerEl.querySelector('#ppCustomInput');
               const label = (input.value || '').trim();
               addingCustom = false;
-              if (label) { p.blocks.push({ id: uid('blk'), label, minutes: 10 }); await savePlans(teamId, plans); }
+              if (label) await window.ListSync.addAndSave(p.blocks, { id: uid('blk'), label, minutes: 10 }, () => savePlans(teamId, plans));
               refresh();
             });
           }
@@ -693,8 +699,9 @@
           });
           containerEl.querySelector('#ppDelete').addEventListener('click', async () => {
             if (!(await confirmModal('Delete this practice plan?'))) return;
-            plans = plans.filter(x => x.id !== p.id);
-            await savePlans(teamId, plans);
+            const left = plans.filter(x => x.id !== p.id);
+            await savePlans(teamId, left);
+            plans = left;
             view = { mode: 'list' }; refresh();
           });
         }

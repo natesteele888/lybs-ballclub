@@ -59,7 +59,9 @@
     return pending[teamId];
   }
   async function saveChart(teamId) {
-    await window.dbPut(window.teamPath(teamId, 'depthChart'), cache[teamId]);
+    const chart = cache[teamId];
+    try { await window.dbPutOrUndo(window.teamPath(teamId, 'depthChart'), chart); }
+    finally { POSITIONS.forEach(p => { if (!Array.isArray(chart[p])) chart[p] = []; }); }
   }
 
   // A kid can only start one spot at a time -- if whoever now sits at
@@ -234,7 +236,7 @@
               const movedFrom = enforceStarterExclusivity(chart, selected);
               if (movedFrom) banner = { name: nameFor(list[0]), from: movedFrom, to: selected };
             }
-            await saveChart(teamId); busy = false; refresh();
+            try { await saveChart(teamId); } finally { busy = false; refresh(); }
           });
         });
         containerEl.querySelectorAll('[data-down]').forEach(btn => {
@@ -248,7 +250,7 @@
               const movedFrom = enforceStarterExclusivity(chart, selected);
               if (movedFrom) banner = { name: nameFor(list[0]), from: movedFrom, to: selected };
             }
-            await saveChart(teamId); busy = false; refresh();
+            try { await saveChart(teamId); } finally { busy = false; refresh(); }
           });
         });
         containerEl.querySelectorAll('[data-remove]').forEach(btn => {
@@ -262,7 +264,7 @@
               const movedFrom = enforceStarterExclusivity(chart, selected);
               if (movedFrom) banner = { name: nameFor(list[0]), from: movedFrom, to: selected };
             }
-            await saveChart(teamId); busy = false; refresh();
+            try { await saveChart(teamId); } finally { busy = false; refresh(); }
           });
         });
         containerEl.querySelectorAll('[data-add]').forEach(btn => {
@@ -276,7 +278,7 @@
               const movedFrom = enforceStarterExclusivity(chart, selected);
               if (movedFrom) banner = { name: btn.dataset.name, from: movedFrom, to: selected };
             }
-            await saveChart(teamId); busy = false; refresh();
+            try { await saveChart(teamId); } finally { busy = false; refresh(); }
           });
         });
       }

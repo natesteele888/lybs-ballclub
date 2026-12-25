@@ -85,7 +85,9 @@
       // macleague.org page -- see this file's header comment. Only
       // resolvable when LeagueTeams could match a team id, same as
       // standingsRow above.
-      const details = leagueMatch ? window.TeamDetails.getTeam(leagueMatch.teamId) : null;
+      // The database keeps no empty lists, so a team with no roster published comes back without one.
+      const found = leagueMatch ? window.TeamDetails.getTeam(leagueMatch.teamId) : null;
+      const details = found && Object.assign({}, found, { staff: found.staff || [], games: found.games || [], roster: found.roster || [] });
 
       // Every game we have on record against them -- current schedule plus
       // every archived season, our own history, not anyone else's.

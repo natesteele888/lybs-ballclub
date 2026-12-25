@@ -237,7 +237,7 @@
             await window.GameChanger.save(teamId, val, opts.addedBy);
             window.GameChanger.render(teamId, containerEl, opts);
           } catch (e) {
-            containerEl.querySelector('#gcError').textContent = e.message;
+            containerEl.querySelector('#gcError').textContent = /^db(Put|Get|Update) /.test(e.message) ? 'That didn’t save. Check your signal and try again.' : e.message;
           }
         });
         const removeBtn = containerEl.querySelector('#gcRemoveBtn');

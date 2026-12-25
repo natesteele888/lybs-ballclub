@@ -125,8 +125,7 @@
   // one team (see js/team-registry.js's header for what a second team
   // would need instead).
   function isOurTeam(name) {
-    const ours = (window.TeamConfig.current().shortName || '').trim().toLowerCase();
-    return !!ours && !!name && name.toLowerCase().includes(ours);
+    return !!window.LeagueTeams.isOursName(name, window.TeamConfig.current());
   }
 
   async function resolveTeamId(side, divisionId) {
@@ -165,8 +164,8 @@
     const [a, b] = m.sides;
     const centerHtml = m.final
       ? `<div class="gameResultCenter">
-           <div class="gameResultScore${b && a.score < b.score ? ' tonightFinalScoreLoss' : ''}">${escapeHtml(String(a.score))}</div>
-           <div class="gameResultScore${a && b.score < a.score ? ' tonightFinalScoreLoss' : ''}">${escapeHtml(String(b.score))}</div>
+           <div class="gameResultScore${b && Number(a.score) < Number(b.score) ? ' tonightFinalScoreLoss' : ''}">${escapeHtml(String(a.score))}</div>
+           <div class="gameResultScore${a && Number(b.score) < Number(a.score) ? ' tonightFinalScoreLoss' : ''}">${escapeHtml(String(b.score))}</div>
          </div>`
       : '<div class="gameResultCenter"><span class="tonightVs">vs</span></div>';
     return `
