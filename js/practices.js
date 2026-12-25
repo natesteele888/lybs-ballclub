@@ -54,7 +54,7 @@
             <div class="listRowTitle">${TYPE_LABEL[p.type] || 'Practice'}</div>
             <div class="listRowSub">${escapeHtml(p.date ? fmtDay(p.date) : 'No date yet')}${p.time ? ' · ' + escapeHtml(fmtTime(p.time)) : ''}${p.location ? ' · ' + escapeHtml(p.location) : ''}</div>
           </div>
-        </div>`).join('') || '<div class="emptyState">No practices scheduled yet.</div>';
+        </div>`).join('') || '<div class="emptyState">No practices added here yet.</div>';
       containerEl.innerHTML = `
         <div class="sectionHeader">
           <div></div>
