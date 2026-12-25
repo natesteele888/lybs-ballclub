@@ -2262,6 +2262,15 @@
     return named.length > 3 ? `${named.slice(0, 3).join(', ')} and ${named.length - 3} more` : named.join(', ');
   }
 
+  // A request nobody has answered: how long it's been, and after a day the
+  // coach can hand it to the board. Their own copy of that note says it went.
+  function waited(at) {
+    const h = Math.floor((Date.now() - (at || Date.now())) / 36e5), d = Math.floor(h / 24);
+    return h < 1 ? 'just now' : h < 24 ? `${h} hour${h === 1 ? '' : 's'} ago` : `${d} day${d === 1 ? '' : 's'} ago`;
+  }
+  const isoOf = ms => { const x = new Date(ms); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const passText = r => `No answer yet from ${tname(r.to)} about ${T.fmtKey(r.want, st.settings, T.slotAt(st.slots, r.want))}, asked ${dayShort(isoOf(r.at))}. Can you help?`;
+  const passed = r => Object.values(inbox).some(n => n && n.kind === 'sent' && (n.at || 0) >= (r.at || 0) && String(n.text || '').includes(passText(r)));
   function msgsHtml(m, toAnswer, toOk) {
     const s = st.settings;
     const when = key => { const sl = T.slotAt(st.slots, key); return key ? T.fmtKey(key, s, sl) : ''; };
@@ -2300,8 +2309,8 @@
       ${asked.length || waitingOk.length ? `<section class="ssCard"><h2>Waiting</h2>
         ${asked.map(([rid, r]) => trade(`Your change request to <b>${esc(tname(r.to))}</b>`,
           [r.give && ['You give', r.give, false], ['You get', r.want, true]], r.note,
-          r.st === 'agreed' ? `${esc(tname(r.to))} said yes. The coordinator OKs it next.` : `Waiting on ${esc(tname(r.to))}.`,
-          `<button class="ssBtn ssBtnGhost" data-withdraw="${esc(rid)}">Cancel</button>`)).join('')}
+          r.st === 'agreed' ? `${esc(tname(r.to))} said yes. The coordinator OKs it next.` : `Asked ${esc(waited(r.at))}. ${passed(r) ? `Passed to ${esc(coordName().replace(/^The/, 'the'))}.` : `Waiting on ${esc(tname(r.to))}.`}`,
+          `${r.st === 'pending' && !passed(r) && Date.now() - (r.at || 0) >= 864e5 ? `<button class="ssBtn" data-passon="${esc(rid)}">Pass it to the board</button>` : ''}<button class="ssBtn ssBtnGhost" data-withdraw="${esc(rid)}">Cancel</button>`)).join('')}
         ${waitingOk.map(([, r]) => trade(`Change request from <b>${esc(tname(r.from))}</b>`,
           [['You give', r.want, false], r.give && ['You get', r.give, true]], r.note, 'You said yes. The coordinator OKs it next.', '')).join('')}</section>` : ''}
       ${who.isBoard ? boardMsgHtml() : ''}
@@ -2742,6 +2751,12 @@
     on('[data-mine]', b => openMine(b.dataset.mine));
     on('[data-ev]', b => openEvent(b.dataset.ev));
     on('[data-ask]', b => openAsk(b.dataset.ask));
+    on('[data-passon]', b => busy(b, async () => {
+      const r = (st.requests || {})[b.dataset.passon], m = me(); if (!r || !m) return;
+      const ok = await A.sendNote(view.fieldId, m, A.LEAGUE_INBOX, passText(r), opts());
+      if (!ok) { window.showToast('That didn’t send. Try again.'); return; }
+      window.showToast(`Passed to ${coordName().replace(/^The/, 'the')}.`, 'info'); await reload();
+    }));
     on('[data-accept]', b => busy(b, async () => { await A.accept(view.fieldId, b.dataset.accept, opts()); await reload(); }));
     on('[data-decline]', b => busy(b, async () => { await A.decline(view.fieldId, b.dataset.decline, opts()); await reload(); }));
     on('[data-withdraw]', b => busy(b, async () => { await A.withdraw(view.fieldId, b.dataset.withdraw, opts()); await reload(); }));
