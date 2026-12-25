@@ -154,6 +154,15 @@ let n = 0; const ok = async (name, fn) => { await fn(); n++; console.log('ok - '
     assert.strictEqual(await c.A.moveGame(at('2027-05-04/1730'), at('2027-05-11/1730'), board), true); assert.strictEqual(c.get(`${SLOTS}/2027-05-11/1730`).locked, true);
     assert.match(Object.values(c.get(`fieldSched/inbox/${T2}`)).pop().text, /moved to Tue May 11/);
   });
+  await ok('a lineup made for a game day goes with the game when it moves', async () => {
+    const db = league(), c = phone(db, { name: 'c' }), s = phone(db, { name: 's' }); vm.runInContext(read('lineup-builder.js'), s.ctx);
+    const L = s.ctx.LineupBuilder._test, lus = [{ id: 'l1', date: '2027-05-04', slots: [] }, { id: 'l2', date: '2027-05-05', slots: [] }];
+    await c.A.bookGameVs(F, '2027-05-04/1730', T1, { opp: 'Ashford' }, '', coach); const [g] = await s.look();
+    assert.strictEqual(L.tieToGames(lus, await s.look()), true); assert.strictEqual(lus[0].game, g.sg); assert.strictEqual(lus[1].game, undefined);
+    await c.A.moveGame(at('2027-05-04/1730'), at('2027-05-11/1730'), coach, T1);
+    L.tieToGames(lus, await s.look()); assert.deepStrictEqual(lus.map(l => l.date), ['2027-05-11', '2027-05-05']);
+    L.setDate(lus[0], '2027-05-20', T1); assert.strictEqual(lus[0].game, undefined, 'a date picked by hand is a coach’s own'); L.tieToGames(lus, await s.look()); assert.strictEqual(lus[0].date, '2027-05-20');
+  });
   await ok('no signal shows the last copy and takes nothing off', async () => {
     const db = league(), c = phone(db, { name: 'c' }), s = phone(db, { name: 's' });
     await c.A.bookGameVs(F, '2027-05-04/1730', T1, { opp: 'Ashford' }, '', coach); await s.look();
