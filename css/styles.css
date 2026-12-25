@@ -2085,7 +2085,7 @@ a { color: var(--lybs-blue-bright); }
 .moreFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--card-border); }
 .moreFoot .helpText { margin: 0; flex: 1 1 140px; overflow-wrap: anywhere; }
 @media (max-width: 480px) {
-  #appShell .topBar { padding: 10px 12px; gap: 8px; flex-wrap: wrap; }
+  #appShell .topBar { padding: 10px 12px; gap: 8px; }
   #appShell .topBarLogo { height: 30px; }
   #appShell .topBarBrand { gap: 8px; }
   #appShell .topBarActions { gap: 8px; margin-left: auto; }
@@ -2103,4 +2103,7 @@ a { color: var(--lybs-blue-bright); }
     content: 'Swipe sideways to see it all'; display: block; position: sticky; left: 0; width: max-content;
     padding: 8px 12px; font-size: 12px; color: var(--text2);
   }
+}
+@media (max-width: 350px) {
+  #appShell .topBarManyTeams .topBarThemeBtn { display: none; }
 }
