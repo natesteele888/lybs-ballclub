@@ -37,6 +37,7 @@ async function openPage(o) {
   w.__at = start - real;
   w.localStorage.setItem(KEY, JSON.stringify(tree));
   ['Coach', 'Board'].forEach(k => w.localStorage.setItem('lybsScheduleTourDone' + k, '1'));
+  if (!w.CSS) w.CSS = { escape: s => String(s).replace(/[^\w-]/g, c => '\\' + c) }; // older jsdom has none
   w.scrollTo = () => {}; w.requestAnimationFrame = f => w.setTimeout(f, 0);
   w.matchMedia = () => ({ matches: false, addEventListener() {} });
   const saved = [], toasts = [];

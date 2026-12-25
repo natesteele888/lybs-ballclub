@@ -2266,6 +2266,15 @@
     return named.length > 3 ? `${named.slice(0, 3).join(', ')} and ${named.length - 3} more` : named.join(', ');
   }
 
+  // A request nobody has answered: how long it's been, and after a day the
+  // coach can hand it to the board. Their own copy of that note says it went.
+  function waited(at) {
+    const h = Math.floor((Date.now() - (at || Date.now())) / 36e5), d = Math.floor(h / 24);
+    return h < 1 ? 'just now' : h < 24 ? `${h} hour${h === 1 ? '' : 's'} ago` : `${d} day${d === 1 ? '' : 's'} ago`;
+  }
+  const isoOf = ms => { const x = new Date(ms); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const passText = r => `No answer yet from ${tname(r.to)} about ${T.fmtKey(r.want, st.settings, T.slotAt(st.slots, r.want))}, asked ${dayShort(isoOf(r.at))}. Can you help?`;
+  const passed = r => Object.values(inbox).some(n => n && n.kind === 'sent' && (n.at || 0) >= (r.at || 0) && String(n.text || '').includes(passText(r)));
   function msgsHtml(m, toAnswer, toOk) {
     const s = st.settings;
     const when = key => { const sl = T.slotAt(st.slots, key); return key ? T.fmtKey(key, s, sl) : ''; };
@@ -2304,8 +2313,8 @@
       ${asked.length || waitingOk.length ? `<section class="ssCard"><h2>Waiting</h2>
         ${asked.map(([rid, r]) => trade(`Your change request to <b>${esc(tname(r.to))}</b>`,
           [r.give && ['You give', r.give, false], ['You get', r.want, true]], r.note,
-          r.st === 'agreed' ? `${esc(tname(r.to))} said yes. The coordinator OKs it next.` : `Waiting on ${esc(tname(r.to))}.`,
-          `<button class="ssBtn ssBtnGhost" data-withdraw="${esc(rid)}">Cancel</button>`)).join('')}
+          r.st === 'agreed' ? `${esc(tname(r.to))} said yes. The coordinator OKs it next.` : `Asked ${esc(waited(r.at))}. ${passed(r) ? `Passed to ${esc(coordName().replace(/^The/, 'the'))}.` : `Waiting on ${esc(tname(r.to))}.`}`,
+          `${r.st === 'pending' && !passed(r) && Date.now() - (r.at || 0) >= 864e5 ? `<button class="ssBtn" data-passon="${esc(rid)}">Pass it to the board</button>` : ''}<button class="ssBtn ssBtnGhost" data-withdraw="${esc(rid)}">Cancel</button>`)).join('')}
         ${waitingOk.map(([, r]) => trade(`Change request from <b>${esc(tname(r.from))}</b>`,
           [['You give', r.want, false], r.give && ['You get', r.give, true]], r.note, 'You said yes. The coordinator OKs it next.', '')).join('')}</section>` : ''}
       ${who.isBoard ? boardMsgHtml() : ''}
@@ -2350,7 +2359,7 @@
     open.click(); // the same as a tap beside it
     if (document.querySelector('.ssSheetBack, .czScrim')) window.ssBackCloses();
   });
-  function sheet(html, onWire) {
+  function sheet(html, onWire, onClose) {
     const back = document.createElement('div');
     back.className = 'ssSheetBack';
     back.innerHTML = `<div class="ssSheet" role="dialog" aria-modal="true">${html}</div>`;
@@ -2359,7 +2368,7 @@
     // Escape closes the top pop-up, and the keyboard goes back to where it was.
     const from = document.activeElement;
     const onKey = e => { const all = document.querySelectorAll('.ssSheetBack'); if (e.key === 'Escape' && all[all.length - 1] === back) { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
-    const close = () => { document.removeEventListener('keydown', onKey); back.remove(); if (from && document.contains(from)) from.focus({ preventScroll: true }); if (live.dirty) liveKick(); };
+    const close = () => { document.removeEventListener('keydown', onKey); back.remove(); if (from && document.contains(from)) from.focus({ preventScroll: true }); if (live.dirty) liveKick(); if (onClose) onClose(); };
     document.addEventListener('keydown', onKey);
     back.addEventListener('click', e => { if (e.target === back || e.target.closest('[data-close]')) close(); });
     onWire(back.querySelector('.ssSheet'), close);
@@ -2369,8 +2378,41 @@
   function busy(btn, fn) {
     if (btn.disabled) return;
     const label = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…';
+    // Yes and No on one request: the other one waits too.
+    const beside = [...(btn.closest('.ssReqBtns') || btn).querySelectorAll('button')].filter(x => x !== btn && !x.disabled);
+    beside.forEach(x => { x.disabled = true; });
     // e.told: js/backend.js already said what went wrong.
-    return Promise.resolve(fn()).catch(e => { if (!e || !e.told) throw e; }).finally(() => { btn.disabled = false; btn.textContent = label; });
+    return Promise.resolve(fn()).catch(e => { if (!e || !e.told) throw e; }).finally(() => { btn.disabled = false; btn.textContent = label; beside.forEach(x => { x.disabled = false; }); });
+  }
+
+  /* ---------- One coach, two places ----------
+     A coach of two teams (or with a team on two fields) hears it before a
+     time lands on top of another of theirs. It's a warning, not a stop:
+     another coach may have that team that night. spans = [{date, start,
+     end}] on this field; resolves true to go ahead. */
+  async function clashOk(spans, skipKeys) {
+    const mine = coachTeams(), ids = Object.keys(fields).filter(id => fields[id].live);
+    if (!me() || (mine.length < 2 && (view.teamFields || []).length < 2)) return true;
+    const got = await Promise.all(ids.map(async id => {
+      const [set, slots] = await Promise.all([window.dbGet(T.path.settings(id)), window.dbGet(T.path.slots(id))]).catch(() => []);
+      const s = T.mergeSettings(set, id);
+      return T.flatSlots(slots || {}).filter(x => mine.some(t => T.involves(x, t)) && !T.closedWhy(s, x.date) && !(id === view.fieldId && (skipKeys || []).includes(x.key))).map(x => {
+        const b = x.kind === 'practice' && x.mins ? null : T.blocksFor(s, x.date, true).find(k => k.start === x.time);
+        return { team: mine.find(t => T.involves(x, t)), kind: x.kind, date: x.date, start: x.time, end: b ? b.end : addMins(x.time, Number(x.mins) || 90), field: id };
+      });
+    }));
+    const hits = got.flat().filter(x => spans.some(s => s.date === x.date && s.start < x.end && x.start < s.end)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+    if (!hits.length) return true;
+    const nm = id => (who.teamNames && who.teamNames[id]) || tname(id);
+    return new Promise(done => {
+      let ok = false;
+      sheet(`<h2>You’d be in two places at once</h2>
+        <p class="ssMuted">You already have:</p>
+        <ul class="ssClash">${hits.slice(0, 5).map(x => `<li><b>${esc(nm(x.team))}</b> ${esc(x.kind)}, ${esc(dayShort(x.date))}, ${esc(range(x.start, x.end))} at ${esc((fields[x.field] || {}).name || '')}</li>`).join('')}${hits.length > 5 ? `<li>and ${hits.length - 5} more</li>` : ''}</ul>
+        <p class="ssMuted">That’s fine if another coach has one of them.</p>
+        <div class="ssSheetBtns"><button class="ssBtn" data-clash-go>Go ahead anyway</button><button class="ssBtn ssBtnGhost" data-close>Go back</button></div>`,
+      (el, close) => { el.querySelector('[data-clash-go]').addEventListener('click', () => { ok = true; close(); }); }, () => done(ok));
+    });
   }
 
   function openBook(key) {
@@ -2418,12 +2460,14 @@
         if (forTeam) { const c = T.canBook(st, m, key, 'practice', today()); if (!c.ok && !/(practice|time)s? that week/.test(c.why || '')) { window.showToast(c.why || 'That time can’t be booked for them.', 'info'); return; } }
         const note = el.querySelector('#ssBookNote').value.trim();
         const wk = el.querySelector('[data-weekly]');
+        if (!forTeam && !(wk && wk.checked) && !(await clashOk([{ date: d, start: t, end: vsSel && vsSel.value ? b.end : addMins(t, len) }]))) return;
         if (vsSel && vsSel.value) {
           if (await A.bookGame(view.fieldId, key, m, vsSel.value, note, opts()) !== true) return;
           close();
         } else if (wk && wk.checked) {
           const fresh = await A.loadField(view.fieldId);
           const plan = T.planImport(fresh, [{ team: m, day: parse(d).getDay(), start: t, kind: 'practice', mins: len, note }], d);
+          if (!forTeam && !(await clashOk(plan.filter(p => p.ok).map(p => ({ date: p.key.split('/')[0], start: t, end: addMins(t, len) }))))) return;
           const res = await A.savePlan(view.fieldId, plan, opts(), 'from LYBS Coaches');
           close();
           const skipped = plan.filter(p => !p.ok).length;
@@ -2581,6 +2625,11 @@
     });
   }
 
+  // When a booked time on this field runs, for clashOk.
+  function spanOf(key, slot) {
+    const [date, start] = key.split('/'), b = T.blocksFor(st.settings, date, true).find(x => x.start === start);
+    return { date, start, end: slot.kind === 'practice' && slot.mins ? addMins(start, Number(slot.mins)) : b ? b.end : addMins(start, 90) };
+  }
   function openAsk(key) {
     const m = me(), slot = T.slotAt(st.slots, key), [d, t] = key.split('/');
     if (!slot) return;
@@ -2597,7 +2646,9 @@
     (el, close) => {
       el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
         const give = (el.querySelector('#ssGive') || {}).value || '';
+        if (!(await clashOk([spanOf(key, slot)], [give]))) return;
         const ok = await A.ask(view.fieldId, key, m, give, el.querySelector('#ssWhy').value.trim(), opts(), 'other', slot.team);
+        if (ok === 'no') return; // said why; the pop-up stays so they can offer another time
         if (ok === false) { window.showToast('That didn’t send. Try again.'); return; }
         close(); await reload();
       }));
@@ -2745,7 +2796,17 @@
     on('[data-mine]', b => openMine(b.dataset.mine));
     on('[data-ev]', b => openEvent(b.dataset.ev));
     on('[data-ask]', b => openAsk(b.dataset.ask));
-    on('[data-accept]', b => busy(b, async () => { await A.accept(view.fieldId, b.dataset.accept, opts()); await reload(); }));
+    on('[data-passon]', b => busy(b, async () => {
+      const r = (st.requests || {})[b.dataset.passon], m = me(); if (!r || !m) return;
+      const ok = await A.sendNote(view.fieldId, m, A.LEAGUE_INBOX, passText(r), opts());
+      if (!ok) { window.showToast('That didn’t send. Try again.'); return; }
+      window.showToast(`Passed to ${coordName().replace(/^The/, 'the')}.`, 'info'); await reload();
+    }));
+    on('[data-accept]', b => busy(b, async () => {
+      const r = (st.requests || {})[b.dataset.accept], got = r && r.give && T.slotAt(st.slots, r.give);
+      if (got && !(await clashOk([spanOf(r.give, got)], [r.want]))) return;
+      await A.accept(view.fieldId, b.dataset.accept, opts()); await reload();
+    }));
     on('[data-decline]', b => busy(b, async () => { await A.decline(view.fieldId, b.dataset.decline, opts()); await reload(); }));
     on('[data-withdraw]', b => busy(b, async () => { await A.withdraw(view.fieldId, b.dataset.withdraw, opts()); await reload(); }));
     on('[data-approve]', b => busy(b, async () => { await A.approve(view.fieldId, b.dataset.approve, opts()); await reload(); }));

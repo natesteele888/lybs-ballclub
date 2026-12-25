@@ -560,6 +560,22 @@
   function fieldName(fieldId) { const f = (fieldsCache || {})[fieldId]; return (f && f.name) || fieldId; }
   function teamName(state, id) { return (state.teams[id] && state.teams[id].name) || id || 'Unknown team'; }
 
+  // Does this swap (or given time) put either team over its weekly number?
+  // Only when it adds to that week: trading two times in one week is fine.
+  function swapOver(state, req) {
+    const cap = Number(state.settings.practicesPerWeek) || 0, want = slotAt(state.slots, req.want), give = req.give ? slotAt(state.slots, req.give) : null;
+    if (!cap || !want) return null;
+    const slots = JSON.parse(JSON.stringify(state.slots || {}));
+    const move = (key, slot, to, from) => { const [d, t] = key.split('/'); slots[d][t] = Object.assign({}, slot, { team: to, oppTeam: slot.oppTeam === to ? from : slot.oppTeam }); };
+    move(req.want, want, req.from, req.to); if (give) move(req.give, give, req.to, req.from);
+    const after = Object.assign({}, state, { slots });
+    const hit = [[req.from, req.want], give && [req.to, req.give]].filter(Boolean).find(([team, key]) => {
+      const mo = mondayOf(key.split('/')[0]), n = weekUse(after, team, mo);
+      return n > cap && n > weekUse(state, team, mo);
+    });
+    return hit ? { team: hit[0], why: `That would put ${teamName(state, hit[0])} over the limit of ${plural(cap, state.settings.gamesCount ? 'time' : 'practice')} that week.` } : null;
+  }
+
   // The one atomic update that answers "yes" to a request: the wanted
   // block goes to the asking team, the offered block (a swap) goes to the
   // answering team, the request is marked accepted, and both teams hear
@@ -581,6 +597,8 @@
     put(req.want, newWant); if (req.give) put(req.give, newGive);
     const clash = nightClash(state, after, req.want, newWant) || (req.give ? nightClash(state, after, req.give, newGive) : '');
     if (clash) return { error: clash };
+    const over = byCoordinator ? null : swapOver(state, req); // the board can go past it, as it can when it books
+    if (over) return { error: over.why };
     const u = {};
     u[path.slot(fieldId, req.want)] = newWant;
     if (req.give) u[path.slot(fieldId, req.give)] = newGive;
@@ -1601,7 +1619,7 @@
     go('book', () => book(key, me || val('team'), kind(), { oppTeam: val('oppTeam'), opp: val('opp') }, val('note'), opts.isBoard && val('locked'), opts, mins()));
     go('save', () => saveOwn(key, slot, { kind: kind(), mins: mins(), oppTeam: val('oppTeam'), opp: val('opp'), note: val('note'), team: opts.isBoard ? val('team') : slot.team, locked: opts.isBoard ? val('locked') : !!slot.locked }, opts));
     go('release', async () => { if (!(await window.confirmModal(`Give up ${title}? Every team on this field can book it after.`))) return false; return release(key, slot, opts); });
-    go('ask', () => ask(key, slot, me, val('give'), val('note'), opts, val('why')));
+    go('ask', async () => { const ok = await ask(key, slot, me, val('give'), val('note'), opts, val('why')); return ok === 'no' ? false : ok; });
   }
   // A phone's day sheet: every block that day, booked or open. Tapping a
   // row opens the same sheet a week-view block does.
@@ -1751,6 +1769,9 @@
     const fieldId = view.fieldId, state = cache[fieldId], now = nowStamp();
     const dup = Object.values(state.requests).some(r => r && r.st === 'pending' && r.from === me && r.want === key);
     if (dup) { window.showToast('You already asked for that time. It’s waiting on their answer.'); return 'changed'; }
+    // Said before it's sent, not after the other coach has already said yes.
+    const over = swapOver(state, { from: me, to: slot.team, want: key, give });
+    if (over) { window.showToast(`${over.why} ${over.team === me && !give ? 'Offer one of your times from that week in return, or drop one first.' : 'Pick a different time to trade.'}`); return 'no'; }
     const rid = newId('r');
     why = SWAP_WHY[why] ? why : '';
     const req = clean({ from: me, to: slot.team, want: key, give, why, note, st: 'pending', at: now, by: opts.name || '' });
@@ -1827,6 +1848,23 @@
     done();
   }
 
+  /* ---------- Closing a night that has bookings on it ----------
+     What a change to the closed nights takes off, and the message each team
+     on it gets. Nothing is moved or deleted: a booking on a closed night
+     stays put, crossed out, until someone moves it. */
+  function closingTakes(state, next, from) {
+    return flatSlots(state.slots).filter(x => x.date >= from && closedWhy(next, x.date) && !closedWhy(state.settings, x.date)).sort((a, b) => a.key.localeCompare(b.key));
+  }
+  function closingNotes(state, off, field, note) {
+    const by = {};
+    off.forEach(x => (x.kind === 'game' ? gameTeams(x) : [x.team]).forEach(t => { (by[t] = by[t] || []).push(x); }));
+    return Object.keys(by).filter(t => state.teams[t]).map(t => {
+      const list = by[t], say = list.slice(0, list.length > 3 ? 2 : 3).map(x => `${fmtDay(x.date)} ${fmtTime(x.time)} ${x.kind}`);
+      if (list.length > 3) say.push(`${list.length - 2} more`);
+      return { team: t, text: `${field} is closed${note ? ` (${note})` : ''}. Your ${say.length > 1 ? say.slice(0, -1).join(', ') + ' and ' : ''}${say[say.length - 1]} ${list.length > 1 ? 'are' : 'is'} off and need${list.length > 1 ? '' : 's'} a new time.`.slice(0, 240) };
+    });
+  }
+
   function wireSettings(el, opts, fields, state, done) {
     el.querySelectorAll('[data-add-block]').forEach(b => b.addEventListener('click', () => {
       b.insertAdjacentHTML('beforebegin', blockInputs({ start: '1730', end: '1930', kind: 'any' }));
@@ -1891,6 +1929,15 @@
       if (removed.length && flatSlots(state.slots).some(x => removed.includes(x.team) && x.date >= today())) {
         if (!(await window.confirmModal(`${removed.map(id => teamName(state, id)).join(', ')} still ha${removed.length > 1 ? 've' : 's'} upcoming bookings. Remove anyway? Their bookings stay until you clear them.`))) return;
       }
+      // Closing nights that teams are already on: show who, and tell them.
+      const closing = [{ id: fieldId, state }], allToo = el.querySelector('[data-closed-all]').checked;
+      if (allToo) (await Promise.all(Object.keys(fields).filter(id => id !== fieldId && fields[id].live).map(id => loadField(id).then(st => ({ id, state: st }), () => null)))).forEach(x => { if (x) closing.push(x); });
+      const taken = closing.map(x => ({ id: x.id, state: x.state, off: closingTakes(x.state, settings, today()) })).filter(x => x.off.length);
+      if (taken.length) {
+        const n = taken.reduce((a, x) => a + x.off.length, 0);
+        const lines = taken.flatMap(x => x.off.map(o => `${fmtDay(o.date)} ${fmtTime(o.time)}: ${o.kind === 'game' ? gameTeams(o).map(t => teamName(x.state, t)).join(' and ') + ' game' : teamName(x.state, o.team) + ' practice'}${taken.length > 1 ? `, ${fieldName(x.id)}` : ''}`));
+        if (!(await window.confirmModal(`Closing ${n === 1 ? 'that night takes this' : `those nights takes these ${n}`} off:\n${lines.slice(0, 12).join('\n')}${lines.length > 12 ? `\nand ${lines.length - 12} more` : ''}\n\nEach team gets a message that it needs a new time. Close?`))) return;
+      }
       const field = Object.assign({}, fields[fieldId], { live: get('live').checked });
       try {
         await window.dbUpdate({ [path.settings(fieldId)]: settings, [path.teams(fieldId)]: Object.keys(teams).length ? teams : null, [`${path.fields()}/${fieldId}`]: field, [path.logItem(fieldId, newId('l'))]: { text: 'The league updated this field’s settings.', team: '', at: nowStamp() } });
@@ -1910,6 +1957,12 @@
         });
         try { await window.dbUpdate(u); also = ` Closed nights copied to ${others.length} other field${others.length === 1 ? '' : 's'}.`; } catch (err) { also = ' The other fields didn’t take the closed nights.'; }
       }
+      const told = {}, at = nowStamp();
+      const heard = new Set();
+      taken.filter(x => x.id === fieldId || !/didn’t take/.test(also)).forEach(x => closingNotes(x.state, x.off, fieldName(x.id), settings.closedNote).forEach(m => {
+        told[path.inboxItem(m.team, newId('n'))] = { text: m.text, from: m.team, field: x.id, kind: 'board', at }; heard.add(m.team);
+      }));
+      if (heard.size) try { await window.dbUpdate(told); also += ` ${plural(heard.size, 'team')} told.`; } catch (err) { also += ' The teams weren’t told, so send them a message.'; }
       window.showToast('Settings saved.' + also, 'info');
       view.panel = 'week';
       done();
@@ -2056,6 +2109,6 @@
   window.FieldSchedule = {
     api,
     render, unreadCount, teamBookings, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, FIELD_SETTINGS, GC_COLUMNS,
-    _test: { weekUse, withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, reqOpen, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
+    _test: { weekUse, withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, reqOpen, swapOver, closingTakes, closingNotes, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();
