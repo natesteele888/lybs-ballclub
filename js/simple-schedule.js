@@ -1480,7 +1480,12 @@
       if (!boardDirBusy) { boardDirBusy = true; loadBoardDir().then(() => { boardDirBusy = false; draw(); }, () => { boardDirBusy = false; boardDir = { fieldIds: [], teams: [] }; draw(); }); }
       return '<section class="ssCard"><h2>Coaching focus</h2><p class="ssMuted">Getting every field\u2019s teams…</p></section>';
     }
-    if (focusReads === null) { focusReads = {}; window.dbGet(FOCUS_READS).then(r => { focusReads = r || {}; draw(); }, () => {}); }
+    // Read one post at a time: the rules only open coachingFocusReads/{post},
+    // never the whole list, so asking for all of it was refused.
+    if (focusReads === null) {
+      const ids = focusList().slice(0, 8).map(f => f.id); focusReads = {};
+      if (ids.length) Promise.all(ids.map(id => window.dbGet(`${FOCUS_READS}/${id}`).catch(() => null))).then(got => { ids.forEach((id, i) => { focusReads[id] = got[i] || {}; }); if (view.morePage === 'focus') draw(); });
+    }
     const skills = window.LYBSCoaching ? window.LYBSCoaching.skills() : [];
     const opts = bmOptions().filter(([g]) => ['Everyone', 'Programs', 'Divisions'].includes(g));
     const pick = view.fcSkill || (skills[0] || {}).id || '';
