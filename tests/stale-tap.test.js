@@ -26,6 +26,13 @@ checks('stale-tap', [
     assert.match(p.toasts.join('|'), /It’s open now/);
     p.close();
   }],
+  ['asking twice for the same time says you already did', async () => {
+    const p = await openPage({ db });
+    const ask = () => p.w.FieldSchedule.api.ask(F, '2027-05-07/1730', 'team-a', '', '', { teamId: 'team-a', name: 'Pat' }, 'other', 'team-b');
+    await ask(); assert.notStrictEqual(await ask(), false, 'false reads as “didn’t send, try again”');
+    assert.match(p.toasts.join('|'), /You already asked for that time/);
+    p.close();
+  }],
   ['a normal cancel still works', async () => {
     const p = await openPage({ db });
     await p.tap('.ssNext'); await p.tap('[data-ev-change]'); await p.tap('.ssSheet [data-do]'); await p.wait(100);

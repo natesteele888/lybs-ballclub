@@ -1669,7 +1669,7 @@
   async function ask(key, slot, me, give, note, opts, why) {
     const fieldId = view.fieldId, state = cache[fieldId], now = nowStamp();
     const dup = Object.values(state.requests).some(r => r && r.st === 'pending' && r.from === me && r.want === key);
-    if (dup) { window.showToast('You already asked for that block.'); return false; }
+    if (dup) { window.showToast('You already asked for that time. It’s waiting on their answer.'); return 'changed'; }
     const rid = newId('r');
     why = SWAP_WHY[why] ? why : '';
     const req = clean({ from: me, to: slot.team, want: key, give, why, note, st: 'pending', at: now, by: opts.name || '' });
