@@ -188,6 +188,9 @@ assert.match(T.offText(wetRows.off), /closed that night: Mon Apr 6 5:30 PM Team 
 assert.strictEqual(T.forTeam(wetRows, 'b').off.length, 1, 'the visitor is told too');
 assert.strictEqual(T.offText([]), '');
 
+// a note that looks like a formula goes in as words
+assert.ok(T.practicesCsv([Object.assign({}, rows.practices[0], { note: '=HYPERLINK("http://x.test","tap")' })]).includes(`"'=HYPERLINK(`));
+
 // the LYBS website (Crossbar) export: games and practices in one file, by upload code
 seasonState.teams.a.cbCode = 'SB10A'; seasonState.settings = Object.assign({}, seasonState.settings || settings, { cbFacility: 'Fitzgerald Fields', cbSpace: 'Softball' });
 const cbRows = T.seasonRows([{ fieldId: 'fitz-softball', field: { name: 'Fitzgerald Softball' }, state: seasonState }]);

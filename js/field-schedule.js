@@ -590,7 +590,9 @@
     { header: 'location', confirmed: true, note: 'One column: the field', value: g => g.location },
     { header: 'duration', confirmed: true, note: 'Minutes, a whole number', value: g => String(g.duration) },
   ];
-  function csvCell(v) { const t = String(v == null ? '' : v); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }
+  // A coach's note like "=1+1" or "@coach" stays words: Excel and Sheets run
+  // a cell that starts with = + - or @ unless an apostrophe comes first.
+  function csvCell(v) { let t = String(v == null ? '' : v); if (/^[=+\-@\t]/.test(t)) t = `'${t}`; return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }
   function toCsv(header, rows) { return [header].concat(rows).map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n'; }
   const gcName = (state, id) => ((state.teams[id] || {}).gcName || '').trim() || teamName(state, id);
   const cbCode = (state, id) => ((state.teams[id] || {}).cbCode || '').trim();
