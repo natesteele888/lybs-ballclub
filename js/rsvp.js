@@ -5,7 +5,7 @@
    Each answer is its own little record:
      teams/{teamId}/rsvp/{eventKey}/{whoKey} = {a: 'in'|'out'|'ride', n: name, at}
      ('ride' = going, but needs a ride.)
-   eventKey: 'g-{gameId}' (Schedule), 'p-{practiceId}' (Practices) or
+   eventKey: 'g-{gameId}' (a game; its id in LYBS Coaches), 'p-{practiceId}' (Practices) or
              'f-{fieldId}_{YYYY-MM-DD}_{HHMM}' (a Field Time booking).
    whoKey:   the name, made safe for a database key.
 
@@ -49,9 +49,25 @@
   const esc = s => window.escapeHtml(s == null ? '' : String(s));
 
   function whoKey(name) { return String(name || '').trim().slice(0, 60).replace(/[.#$\[\]\/]/g, '_') || '_'; }
-  function gameKey(id) { return 'g-' + String(id).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 70); }
+  // A game from LYBS Coaches booked before games had ids goes by its first
+  // time and field, the same key a field booking has always had.
+  function gameKey(id) { return (/^f-/.test(String(id)) ? '' : 'g-') + String(id).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 70); }
   function practiceKey(id) { return 'p-' + String(id).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 70); }
   function fieldKey(fieldId, date, hhmm) { return ('f-' + fieldId + '_' + date + '_' + hhmm).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80); }
+
+  // One game that has gone by two names (typed into LYBS Select, then matched
+  // to the one in LYBS Coaches): answers under the old one count too, and the
+  // newer name wins. teamId -> {key: old key}
+  const olds = {};
+  function sameAs(teamId, key, old) {
+    if (key === old) return;
+    (olds[teamId] = olds[teamId] || {})[key] = old;
+    foldIn(teamId, key, old);
+  }
+  function foldIn(teamId, key, old) {
+    [cache, rides, drivers].forEach(s => { const t = s[teamId]; if (t && t[old]) t[key] = Object.assign({}, t[old], t[key]); });
+  }
+  const oldKey = (teamId, key) => (olds[teamId] || {})[key];
 
   const OK = a => a === 'in' || a === 'out' || a === 'ride';
   // Old answers on the item plus new records; a new record wins for the same name.
@@ -77,6 +93,7 @@
     cache[teamId] = r || {};
     rides[teamId] = d || {};
     drivers[teamId] = v || {};
+    Object.keys(olds[teamId] || {}).forEach(k => foldIn(teamId, k, olds[teamId][k]));
     return cache[teamId];
   }
   const cleanSeats = n => Math.max(1, Math.min(4, Math.round(Number(n) || 0)));
@@ -115,8 +132,10 @@
     const k = whoKey(name), u = {};
     const rec = seats ? { n: String(name).trim().slice(0, 60), seats: cleanSeats(seats), at: Date.now() } : null;
     u[`teams/${teamId}/drivers/${eventKey}/${k}`] = rec;
+    const was = oldKey(teamId, eventKey);
+    if (!rec && was) u[`teams/${teamId}/drivers/${was}/${k}`] = null;
     const mineRides = seats ? [] : Object.keys((rides[teamId] || {})[eventKey] || {}).filter(rk => rides[teamId][eventKey][rk].by === String(name).trim());
-    mineRides.forEach(rk => { u[`teams/${teamId}/rides/${eventKey}/${rk}`] = null; });
+    mineRides.forEach(rk => { u[`teams/${teamId}/rides/${eventKey}/${rk}`] = null; if (was) u[`teams/${teamId}/rides/${was}/${rk}`] = null; });
     await window.dbUpdate(u);
     setCache(drivers, teamId, eventKey, k, rec);
     mineRides.forEach(rk => setCache(rides, teamId, eventKey, rk, null));
@@ -135,7 +154,9 @@
   }
   async function putRide(teamId, eventKey, rider, rec) {
     const k = whoKey(rider);
-    await window.dbPut(`teams/${teamId}/rides/${eventKey}/${k}`, rec);
+    const was = oldKey(teamId, eventKey);
+    if (!rec && was) await window.dbUpdate({ [`teams/${teamId}/rides/${eventKey}/${k}`]: null, [`teams/${teamId}/rides/${was}/${k}`]: null });
+    else await window.dbPut(`teams/${teamId}/rides/${eventKey}/${k}`, rec);
     rides[teamId] = rides[teamId] || {};
     const ev = Object.assign({}, rides[teamId][eventKey]);
     if (rec) ev[k] = rec; else delete ev[k];
@@ -171,6 +192,8 @@
     if (others.length || !mine || Number(mine.seats) !== 1) return dropRide(teamId, eventKey, rider);
     const u = {};
     u[`teams/${teamId}/rides/${eventKey}/${whoKey(rider)}`] = null;
+    const was = oldKey(teamId, eventKey);
+    if (was) { u[`teams/${teamId}/rides/${was}/${whoKey(rider)}`] = null; u[`teams/${teamId}/drivers/${was}/${whoKey(by)}`] = null; }
     u[`teams/${teamId}/drivers/${eventKey}/${whoKey(by)}`] = null;
     await window.dbUpdate(u);
     setCache(rides, teamId, eventKey, whoKey(rider), null);
@@ -358,7 +381,7 @@
 
   window.Rsvp = {
     detailHtml, wireDetail, summary, panelHtml,
-    ensureLoaded, answers, set, chipHtml, listHtml, wireList, wireChips, gameKey, practiceKey, fieldKey,
+    sameAs, ensureLoaded, answers, set, chipHtml, listHtml, wireList, wireChips, gameKey, practiceKey, fieldKey,
     rideFor, offerRide, confirmRide, dropRide, takeBack, setSeats, driversOf,
     _test: { whoKey, merge, counts, rideState, driverState, openSeats, seatsLine, summary, gameKey, practiceKey, fieldKey },
   };

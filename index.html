@@ -1060,9 +1060,8 @@
         window.Schedule.renderList(TEAM_ID, el.querySelector('#scheduleListSlot'), {
           canEdit: canEdit(),
           onOpen: id => { scheduleView = { mode: 'detail', kind: 'game', id }; renderScheduleTab(); },
-          onAdd: () => { scheduleView = { mode: 'edit', kind: 'game', item: {} }; renderScheduleTab(); },
         });
-        // This team's Field Time bookings (home, away, practice), under its own games.
+        // Its practices booked on a field, under its games.
         if (window.FieldSchedule && window.FieldSchedule.renderTeamCard) window.FieldSchedule.renderTeamCard(TEAM_ID, el.querySelector('#fieldTimeSlot'), () => switchTab('fields'));
       } else {
         el.innerHTML = '<div id="scheduleViewToggle"></div><div id="calSlot"></div>';
@@ -1076,7 +1075,7 @@
           canEdit: canEdit(),
           onOpenGame: id => { scheduleView = { mode: 'detail', kind: 'game', id }; renderScheduleTab(); },
           onOpenPractice: id => { scheduleView = { mode: 'detail', kind: 'practice', id }; renderScheduleTab(); },
-          onAddGame: date => { scheduleView = { mode: 'edit', kind: 'game', item: { date } }; renderScheduleTab(); },
+          onAddGame: () => { location.href = 'schedule.html'; }, // games are added in LYBS Coaches
           onAddPractice: date => { scheduleView = { mode: 'edit', kind: 'practice', item: { type: 'practice', date } }; renderScheduleTab(); },
         });
       }

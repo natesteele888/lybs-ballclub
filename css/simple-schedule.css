@@ -1027,3 +1027,7 @@ body:has(#app.ssDesk) .ssSheet { max-width: 560px; }
   .ssTabsSide .ssTab { gap: 9px; padding: 10px; }
   #app.ssDesk .ssMoBar b { display: block; margin: 0; }
 }
+
+/* Date and time side by side (Add a game somewhere else). */
+.ssTwo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ssTwo > div { min-width: 0; }
