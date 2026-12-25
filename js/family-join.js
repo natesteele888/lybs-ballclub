@@ -67,6 +67,9 @@
 
   function knownTeamIds() { return Object.keys((window.TEAM_REGISTRY && window.TEAM_REGISTRY.teams) || {}); }
   async function teamLabel(teamId, token) {
+    // The team's own page can't be read until they're let in, so use the name the app ships with.
+    const known = ((window.TEAM_REGISTRY && window.TEAM_REGISTRY.teams) || {})[teamId];
+    if (known) return known.shortName || known.name;
     try {
       const c = window.TeamConfig && await window.TeamConfig.peek(teamId, token);
       return (c && (c.shortName || c.name)) || teamId;

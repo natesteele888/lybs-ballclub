@@ -36,6 +36,7 @@
   const MAX_FILE = 7 * 1024 * 1024;
   const PUSH_KEY_URL = 'https://us-central1-lybs-ballclub.cloudfunctions.net/pushKey';
   const cache = {}; // teamId -> { requests: {rid: r}, songs: {pid: s} }
+  const loadedAt = {}; // teamId -> when cache was read
   const pending = {};
   let library = null; // { id: {title, type, size, at} }
 
@@ -126,16 +127,21 @@
   }
 
   async function ensureLoaded(teamId) {
-    if (cache[teamId]) return cache[teamId];
+    // A coach's Roster used to keep saying "No requests waiting" all day.
+    if (cache[teamId] && Date.now() - (loadedAt[teamId] || 0) < 20000) return cache[teamId];
     if (pending[teamId]) return pending[teamId];
     pending[teamId] = (async () => {
       try {
+        let failed = false;
+        const no = () => { failed = true; return null; };
         const [requests, songs] = await Promise.all([
-          window.dbGet(window.teamPath(teamId, 'songRequests')).catch(() => null),
-          window.dbGet(window.teamPath(teamId, 'walkupSongs')).catch(() => null),
+          window.dbGet(window.teamPath(teamId, 'songRequests')).catch(no),
+          window.dbGet(window.teamPath(teamId, 'walkupSongs')).catch(no),
         ]);
-        cache[teamId] = { requests: requests || {}, songs: songs || {} };
-        return cache[teamId];
+        const got = { requests: requests || {}, songs: songs || {} };
+        if (failed) return cache[teamId] || got; // not kept, so the next visit tries again
+        cache[teamId] = got; loadedAt[teamId] = Date.now();
+        return got;
       } finally { delete pending[teamId]; }
     })();
     return pending[teamId];
