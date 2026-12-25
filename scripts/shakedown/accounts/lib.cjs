@@ -49,7 +49,7 @@ async function db(method, p, body, tok, hdrs) {
   const r = await fetch(`${DB}/${p}.json?ns=${NS}${tok && tok !== 'none' ? '&auth=' + tok : ''}`, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
   let j = null; try { j = await r.json(); } catch (e) {} return { ok: r.ok, status: r.status, v: j };
 }
-async function loadRules(file) { const r = await fetch(`${DB}/.settings/rules.json?ns=${NS}`, { method: 'PUT', headers: { authorization: 'Bearer owner' }, body: fs.readFileSync(file || REPO + '/database.rules.json') }); if (!r.ok) throw new Error('rules: ' + await r.text()); }
+async function loadRules(file) { const r = await fetch(`${DB}/.settings/rules.json?ns=${NS}`, { method: 'PUT', headers: { authorization: 'Bearer owner' }, body: fs.readFileSync(file || process.env.RULES || REPO + '/database.rules.json') }); if (!r.ok) throw new Error('rules: ' + await r.text()); }
 async function browser() {
   const req = require('module').createRequire('/tmp/emu/chrome.cjs'), c = req('@sparticuz/chromium'), C = c.default || c, { chromium } = req('playwright-core');
   return chromium.launch({ executablePath: await C.executablePath(), args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'], headless: true });
