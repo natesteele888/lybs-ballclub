@@ -121,8 +121,8 @@
       "name": "Marshall Park",
       "address": "855 Massachusetts Ave, Lunenburg, MA 01462",
       "home": true,
-      "lat": 42.5874777,
-      "lng": -71.7686126,
+      "lat": 42.597966,
+      "lng": -71.728709,
       "amenities": [
         "restrooms",
         "snack"
@@ -137,8 +137,8 @@
       "name": "Powell Field",
       "address": "855 Massachusetts Ave, Lunenburg, MA 01462",
       "home": true,
-      "lat": 42.5874777,
-      "lng": -71.7686126,
+      "lat": 42.597966,
+      "lng": -71.728709,
       "amenities": [
         "restrooms",
         "snack"
