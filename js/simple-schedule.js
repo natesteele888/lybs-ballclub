@@ -2111,8 +2111,15 @@
     return facilitiesP;
   }
   // My team can show a time on the team's other field: go to that field first.
+  // Shows another field. When it can't load (no signal) the page stays whole
+  // on the field it had: its name must never sit over another field's times.
+  async function goField(id, set) {
+    const was = Object.assign({}, view), wasSt = st;
+    Object.assign(view, { fieldId: id }, set);
+    try { await reload(); return true; } catch (e) { view = was; st = wasSt; draw(); return false; }
+  }
   async function openTeamEvent(fieldId, key) {
-    if (fieldId !== view.fieldId) { view.fieldId = fieldId; await reload(); }
+    if (fieldId !== view.fieldId && !(await goField(fieldId))) return;
     openEvent(key);
   }
   function openEvent(key) {
@@ -2296,8 +2303,8 @@
     on('[data-goday]', b => { const d = b.dataset.goday; view.tab = 'week'; view.side = 'field'; view.day = d; view.monday = T.mondayOf(d); draw(); window.scrollTo(0, 0); });
     on('[data-evpast]', b => { view.evPast = b.dataset.evpast === '1'; draw(); });
     on('[data-roster]', () => openRoster());
-    on('[data-field]', async b => { view.fieldId = b.dataset.field; view.monday = null; view.actAs = ''; await reload(); });
-    app.querySelectorAll('[data-fieldsel]').forEach(sel => sel.addEventListener('change', async () => { view.fieldId = sel.value; view.monday = null; view.actAs = ''; await reload(); }));
+    on('[data-field]', b => goField(b.dataset.field, { monday: null, actAs: '' }));
+    app.querySelectorAll('[data-fieldsel]').forEach(sel => sel.addEventListener('change', () => goField(sel.value, { monday: null, actAs: '' })));
     on('[data-wkday]', b => openWeekDay(b.dataset.wkday));
     on('[data-teampage]', () => { view.tab = 'team'; view.morePage = ''; draw(); window.scrollTo(0, 0); });
     on('[data-schside]', b => { view.side = b.dataset.schside; draw(); window.scrollTo(0, 0); });
