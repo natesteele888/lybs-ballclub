@@ -236,7 +236,8 @@
   const range = (a, b) => { const x = T.fmtTime(a), y = T.fmtTime(b); return `${(a < '1200') === (b < '1200') ? x.replace(/ (AM|PM)$/, '') : x} – ${y}`; };
   const lenWords = m => (m % 60 ? (m > 60 ? `1 hr ${m - 60} min` : `${m} min`) : (m === 60 ? '1 hour' : `${m / 60} hours`)).replace('1.5 hours', '1½ hours');
   const tname = id => (st && st.teams[id] && st.teams[id].name) || id || 'Unknown team';
-  const opts = () => ({ name: who.name || '', isBoard: who.isBoard, teamId: who.teamId });
+  // 60 characters is the most the database takes for a name on a booking.
+  const opts = () => ({ name: String(who.name || '').slice(0, 60), isBoard: who.isBoard, teamId: who.teamId });
   // The team this person books for: their own, or the one the board picked.
   // A board member who also coaches (Nathan, Dec 22: "Nearly all board
   // members are also coaches") picks Board view at the top to run every
@@ -272,10 +273,11 @@
   const RELS = [['coach', 'Coach'], ['player', 'Player'], ['parent', 'Parent'], ['family', 'Family']];
   const relWord = r => (RELS.find(x => x[0] === r) || [0, 'Family'])[1];
   const cleanCode = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const pendingCode = () => { try { return localStorage.getItem(JOIN_KEY) || ''; } catch (e) { return ''; } };
   const keepCode = c => { try { if (c) localStorage.setItem(JOIN_KEY, c); else localStorage.removeItem(JOIN_KEY); } catch (e) {} };
   let waitTimer = null;
-  function screen(html) { clearTimeout(waitTimer); installReady = false; app.classList.remove('ssFill'); app.innerHTML = `<main class="ssSignIn"><img src="assets/images/lybs-icon.png" alt="" class="ssCrest" width="72" height="72">${html}</main>`; }
+  function screen(html) { clearTimeout(waitTimer); installReady = false; app.classList.remove('ssFill', 'ssDesk'); app.innerHTML = `<main class="ssSignIn"><img src="assets/images/lybs-icon.png" alt="" class="ssCrest" width="72" height="72">${html}</main>`; }
   function signInScreen(msg) {
     if (!familiesOn()) return coachSignIn(msg);
     screen(`
@@ -329,11 +331,12 @@
     code.addEventListener('keydown', e => { if (e.key === 'Enter') tryCode(code.value); });
     app.querySelector('[data-go-google]').addEventListener('click', tryGoogle);
   }
-  function coachesOnlyScreen(user) {
+  function coachesOnlyScreen(user, isAdmin) {
     screen(`
         <h1>This is for coaches</h1>
         <p class="ssLead">${user && (user.email || user.name) ? `You’re signed in as <b>${esc(user.email || user.name)}</b>, which isn’t set up as a coach yet.` : 'This account isn’t set up as a coach yet.'}</p>
-        <p class="ssMuted">Team schedules for players and families are in GameChanger. Coaches: ask the league to add you to your team.</p>
+        <p class="ssMuted">Team schedules for players and families are in GameChanger. Coaches: ask the league to add ${user && user.email ? 'this email' : 'you'} to your team, then open this page again.${user && user.email ? ' If they already added a different email, sign out and use that one.' : ''}</p>
+        ${isAdmin ? '<a class="ssBtn ssWide" href="access.html">Open the Access page</a>' : ''}
         <button class="ssBtn ssBtnGhost ssWide" data-signout>Sign out</button>`);
     app.querySelector('[data-signout]').addEventListener('click', signOut);
   }
@@ -353,7 +356,7 @@
     const email = app.querySelector('#ssEmail');
     const send = async () => {
       const e = email.value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return accountScreen(c, 'Type your email address.');
+      if (!EMAIL_OK.test(e)) return accountScreen(c, 'Type your email address.');
       if (!window.googleAuth || !window.googleAuth.sendEmailLink) return accountScreen(c, 'Email sign-in isn’t available here. Try Google.');
       const btn = app.querySelector('[data-email-link]'); btn.disabled = true; btn.textContent = 'Sending…';
       const back = location.origin + location.pathname + (c ? `?join=${c}` : '');
@@ -371,30 +374,81 @@
         <h1>Check your email</h1>
         <p class="ssLead">We sent a sign-in link to <b>${esc(email)}</b>. Open it on this phone to finish.</p>
         <p class="ssMuted ssSmall">Don’t see it in a minute? Look in spam, or send it again.</p>
+        ${isIos() && standalone() ? pasteLinkHtml() : ''}
         <button class="ssBtn ssBtnGhost ssWide" data-again>Send it again</button>
         <button class="ssLink" data-back>Use a different email</button>`);
     app.querySelector('[data-again]').addEventListener('click', async () => { try { await window.googleAuth.sendEmailLink(email, location.origin + location.pathname + (c ? `?join=${c}` : '')); window.showToast('Sent again.', 'info'); } catch (e) { window.showToast('That didn’t send.'); } });
     app.querySelector('[data-back]').addEventListener('click', () => accountScreen(c));
+    const paste = app.querySelector('[data-paste-go]');
+    if (paste) paste.addEventListener('click', () => {
+      const href = emailedLink(app.querySelector('#ssPaste').value);
+      if (!href) { app.querySelector('.ssErr').textContent = 'That doesn’t look like the sign-in link. Press and hold it in the email, then tap Copy Link.'; return; }
+      finishEmailLink(email, href);
+    });
+  }
+  // On an iPhone, a tapped link always opens in Safari, and an app saved to
+  // the home screen doesn't share Safari's sign-in. Without this a coach who
+  // signs in by email could never get into the home screen app, the only
+  // place an iPhone allows phone alerts.
+  function pasteLinkHtml() {
+    return `<div class="ssOther"><p><b>Using the app from your home screen?</b> In the email, press and hold the link, tap Copy Link, and paste it here. Don’t open it first, it works once.</p>
+        <label class="ssLabel" for="ssPaste">Sign-in link</label>
+        <input id="ssPaste" class="ssInput" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the link">
+        <button class="ssBtn ssWide" data-paste-go>Sign in with this link</button>
+        <p class="ssErr" role="alert"></p></div>`;
+  }
+  // The sign-in link from what was pasted, or ''. Some mail apps wrap links in one of their own.
+  function emailedLink(text) {
+    const m = String(text || '').match(/https?:\/\/\S+/); if (!m) return '';
+    const tries = [m[0]];
+    try { new URL(m[0]).searchParams.forEach(v => { if (/^https?:\/\//.test(v)) tries.push(v); }); } catch (e) {}
+    return tries.find(h => { try { return window.googleAuth.isEmailLink(h); } catch (e) { return false; } }) || '';
   }
   // The emailed link brings them back here.
-  async function finishEmailLink(typed) {
-    const href = location.href;
+  // href: the link itself, when it was pasted in (pasteLinkHtml) rather than opened.
+  async function finishEmailLink(typed, href, msg) {
+    const pasted = !!href; href = href || location.href;
     const fromUrl = cleanCode(new URLSearchParams(location.search).get('join'));
     if (CODE_OK.test(fromUrl)) keepCode(fromUrl);
-    const email = typed || window.googleAuth.savedEmail();
+    const email = typed || (msg ? '' : window.googleAuth.savedEmail());
     if (!email) {
       screen(`<h1>One more step</h1><p class="ssLead">Type the email you asked for the link with.</p>
-        <label class="ssLabel" for="ssEmail">Your email</label><input id="ssEmail" class="ssInput" type="email" autocomplete="email">
-        <button class="ssBtn ssBtnBig" data-finish>Sign in</button>`);
-      const go = () => finishEmailLink(app.querySelector('#ssEmail').value.trim());
+        <label class="ssLabel" for="ssEmail">Your email</label><input id="ssEmail" class="ssInput" type="email" autocomplete="email" inputmode="email">
+        <button class="ssBtn ssBtnBig" data-finish>Sign in</button>
+        <p class="ssErr" role="alert">${esc(msg || '')}</p>`);
+      const box = app.querySelector('#ssEmail');
+      const go = () => { const v = box.value.trim(); return finishEmailLink(EMAIL_OK.test(v) ? v : '', pasted ? href : '', EMAIL_OK.test(v) ? '' : 'Type your email address.'); };
       app.querySelector('[data-finish]').addEventListener('click', go);
+      box.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
       return;
     }
     let user;
+    app.innerHTML = '<div class="ssLoading">Signing you in…</div>';
     try { user = await window.googleAuth.finishEmailLink(href, email); }
-    catch (e) { return accountScreen(pendingCode(), 'That sign-in link didn’t work. It may be old or already used. Send a new one.'); }
+    catch (e) {
+      const code = (e && e.code) || '';
+      // The link is still good for these two, so don't send them back for a new one.
+      if (code === 'auth/invalid-email') return finishEmailLink('', pasted ? href : '', `That link wasn’t sent to ${email}. Type the email it came to.`);
+      if (code === 'auth/network-request-failed') return noSignalScreen(() => finishEmailLink(email, pasted ? href : ''));
+      try { history.replaceState(null, '', location.pathname); } catch (x) {}
+      return accountScreen(pendingCode(), 'That sign-in link didn’t work. It may be old or already used. Send a new one.');
+    }
+    // An older sign-in with a team's coach code would win on the next visit.
+    if (window.hasGateSession && window.hasGateSession() && window.signOutOfGate) window.signOutOfGate();
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     await fromAccount(user);
+  }
+  // No signal while signing in or opening the app: say so, keep them signed
+  // in, and try again, rather than telling a coach they aren't one.
+  function noSignalScreen(again) {
+    screen(`
+        <h1>Can’t reach the schedule</h1>
+        <p class="ssLead">Your signal may be weak here. You’re not signed out, and nothing is lost.</p>
+        <button class="ssBtn ssBtnBig" data-again>Try again</button>`);
+    let going = false;
+    const go = () => { if (going) return; going = true; window.removeEventListener('online', go); app.innerHTML = '<div class="ssLoading">Trying again…</div>'; Promise.resolve().then(again).catch(() => noSignalScreen(again)); };
+    app.querySelector('[data-again]').addEventListener('click', go);
+    window.addEventListener('online', go);
   }
   // No email way in (Nathan, Dec 15: "i dont want an email option").
   // The spreadsheet way shows only once the league Sheet is shared and its
@@ -429,18 +483,20 @@
       if (user) await fromAccount(user);
     } catch (e) { signInScreen('Google sign-in didn’t finish.'); }
   }
+  // Reads for working out who someone is. A refusal is an answer (null);
+  // no signal is not, so it's counted, and a coach on a weak signal is never
+  // told they aren't a coach because a read got lost.
+  const lookups = token => {
+    const q = { lost: 0, get: p => window.dbGet(p, token, { quiet: true }).catch(e => { if (!(e && (e.status === 401 || e.status === 403))) q.lost++; return null; }) };
+    return q;
+  };
   // Every team on any field, with its name, plus the Coaches app's teams.
-  // The teams on the fields, by id: what the board's Add a coach picks from.
-  let fieldTeams = {};
-  async function allTeams(token) {
-    const out = {}, onFields = {};
+  async function allTeams(q) {
+    const out = {};
     Object.keys((window.TEAM_REGISTRY && window.TEAM_REGISTRY.teams) || {}).forEach(id => { out[id] = window.TEAM_REGISTRY.teams[id].name || id; });
-    try {
-      const fs = await A.loadFields();
-      const lists = await Promise.all(Object.keys(fs || {}).map(f => window.dbGet(T.path.teams(f), token).catch(() => null)));
-      lists.forEach(l => Object.keys(l || {}).forEach(id => { out[id] = (l[id] && l[id].name) || out[id] || id; onFields[id] = out[id]; }));
-    } catch (e) {}
-    fieldTeams = onFields;
+    const fids = Object.keys(Object.assign({}, window.FieldSchedule.DEFAULT_FIELDS, (await q.get(T.path.fields())) || {}));
+    const lists = await Promise.all(fids.map(f => q.get(T.path.teams(f))));
+    lists.forEach(l => Object.keys(l || {}).forEach(id => { out[id] = (l[id] && l[id].name) || out[id] || id; }));
     return out;
   }
   // A coach the board added by email (Add a coach, or the full Coaches
@@ -448,10 +504,10 @@
   // that email. Same invites/{emailKey}/{teamId|board} records and rules
   // as js/access-control.js's redeemInvites, which this page doesn't load.
   const emailKey = e => String(e || '').trim().toLowerCase().replace(/\./g, ',');
-  async function redeemInvites(user, ids, token) {
+  async function redeemInvites(user, ids, token, q) {
     if (!user || !user.uid || !user.email) return;
     const key = emailKey(user.email), list = ids.concat('board');
-    const got = await Promise.all(list.map(id => window.dbGet(window.invitePath(key, id), token).catch(() => null)));
+    const got = await Promise.all(list.map(id => q.get(window.invitePath(key, id))));
     for (let i = 0; i < list.length; i++) {
       const inv = got[i], id = list[i];
       if (!inv || !inv.role) continue;
@@ -463,24 +519,38 @@
     }
   }
   // Signed in with an account (emailed link or Google): who are they here?
-  async function fromAccount(user) {
+  // full: look through every team again, not just the ones this phone knows.
+  async function fromAccount(user, full) {
     window.__activeAuthMode = 'google';
+    let known = null;
+    try { const v = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); known = v && v.known && v.known.uid === user.uid ? v.known : null; } catch (e) {}
     // Remember the sign-in, so someone waiting to be let in comes straight back.
-    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ kind: 'account' })); } catch (e) {}
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(known ? { kind: 'account', known } : { kind: 'account' })); } catch (e) {}
     app.innerHTML = '<div class="ssLoading">Signing you in…</div>';
-    const token = await window.googleAuth.getIdToken();
-    const teams = await allTeams(token), ids = Object.keys(teams);
-    await redeemInvites(user, ids, token);
-    const [isBoard, ...roles] = await Promise.all([window.dbGet(window.boardMemberPath(user.uid), token).catch(() => null)].concat(ids.map(id => window.dbGet(window.accessPath(id, user.uid), token).catch(() => null))));
+    let token;
+    try { token = await window.googleAuth.getIdToken(); }
+    catch (e) { if (e && e.code === 'auth/network-request-failed') return noSignalScreen(() => fromAccount(user)); throw e; }
+    const q = lookups(token);
+    // A coach who's been here before: check only the teams they had (a few
+    // reads), open the schedule, then look for anything new behind it. The
+    // full look takes two reads for every team in the league, which is a
+    // long wait on a weak signal at the field.
+    const quick = !full && !pendingCode() && !!known && !!(known.isBoard || (known.teams || []).length);
+    const teams = quick ? known.names || {} : await allTeams(q), ids = quick ? known.teams || [] : Object.keys(teams);
+    if (!quick) await redeemInvites(user, ids, token, q);
     // Access admins (a short list of board emails) get one tile under More
     // that opens access.html. Nobody else sees anything about access.
-    const isAdmin = window.isAccessAdmin ? await window.isAccessAdmin(user.email, token) : false;
     // Development directors (set on the Access page) post the weekly coaching focus.
-    const isDev = (await window.dbGet(`coachingDirectors/${user.uid}`, token).catch(() => null)) === true;
+    const [isBoard, admin, dev, ...roles] = await Promise.all([q.get(window.boardMemberPath(user.uid)), user.email && window.accessAdminPath ? q.get(window.accessAdminPath(emailKey(user.email))) : null, q.get(`coachingDirectors/${user.uid}`)]
+      .concat(ids.map(id => q.get(window.accessPath(id, user.uid)))));
+    const isAdmin = admin === true, isDev = dev === true;
+    if (q.lost && !isBoard && !roles.some(Boolean)) return noSignalScreen(() => fromAccount(user, full));
+    // Something this phone knew is gone: look properly before saying so.
+    if (quick && !q.lost && (!!isBoard !== !!known.isBoard || !roles.every(Boolean))) return fromAccount(user, true);
     // Name and email for the access page's lists (only access admins can read them).
     if (user.email) window.dbPut(window.personPath(user.uid), { name: user.name || '', email: user.email }, token).catch(() => {});
     const coachOf = ids.filter((id, i) => roles[i] === 'coach'), famOf = familiesOn() ? ids.filter((id, i) => roles[i] === 'parent') : [];
-    if (!familiesOn()) { keepCode(''); if (!isBoard && !coachOf.length) return coachesOnlyScreen(user); }
+    if (!familiesOn()) { keepCode(''); if (!isBoard && !coachOf.length) { who = null; await dropOldAlerts(); return coachesOnlyScreen(user, isAdmin); } }
     const code = pendingCode();
     let joinTeam = '';
     if (code) {
@@ -496,12 +566,59 @@
       if (i >= 0) return reqs[i].st === 'pending' ? waitScreen(user, ids[i], teams[ids[i]], reqs[i]) : declinedScreen(user, teams[ids[i]], reqs[i]);
       return codeAgainScreen(user, '');
     }
+    rolesAt = Date.now();
     const pick = savedHat();
     const teamId = (pick && coachOf.includes(pick) && pick) || coachOf[0] || famOf[0] || '';
     who = { teamId, isCoach: !!coachOf.length, isFamily: !coachOf.length && !!famOf.length, isBoard: !!isBoard, isAdmin: !!isAdmin, isDev, name: user.name || '', email: user.email || '', uid: user.uid, kind: 'account', teams: coachOf.concat(famOf), coachTeams: coachOf, teamNames: teams };
     view.asBoard = !!isBoard && (!coachOf.length || pick === HAT_BOARD);
-    start();
+    if (!q.lost) { const names = {}; who.teams.forEach(id => { names[id] = teams[id] || id; }); try { localStorage.setItem(SESSION_KEY, JSON.stringify({ kind: 'account', known: { uid: user.uid, isBoard: !!isBoard, teams: who.teams, names } })); } catch (e) {} }
+    if (!q.lost) dropOldAlerts();
+    await start();
+    if (quick && who && who.uid === user.uid) { clearTimeout(newTimer); newTimer = setTimeout(() => findNew(user).catch(() => {}), 5000); }
   }
+  // Alerts this phone turned on for a team it no longer coaches, or for the
+  // board after leaving it, come off (who null: every one of them).
+  async function dropOldAlerts() {
+    const SA = window.ScheduleAlerts; if (!SA || !SA._saved) return;
+    const w = who, mine = w ? (w.teams || []).concat(w.isBoard ? [A.LEAGUE_INBOX] : []) : [];
+    for (const id of Object.keys(SA._saved())) if (!mine.includes(id)) await SA.turnOff(id).catch(() => {});
+  }
+  // Behind the open page: a new team or a board spot added since last time.
+  let newTimer = null;
+  async function findNew(user) {
+    const w = who; if (!w || w.uid !== user.uid) return;
+    const q = lookups(), teams = await allTeams(q), others = Object.keys(teams).filter(id => !(w.teams || []).includes(id));
+    const key = emailKey(user.email);
+    const got = await Promise.all((user.email ? others.concat(w.isBoard ? [] : 'board').map(id => q.get(window.invitePath(key, id))) : []).concat(others.map(id => q.get(window.accessPath(id, w.uid)))));
+    if (who !== w || !got.some(Boolean)) { if (who === w) w.teamNames = Object.assign({}, teams, w.teamNames); return; }
+    if (document.querySelector('.ssSheetBack')) { newTimer = setTimeout(() => findNew(user).catch(() => {}), 15000); return; }
+    window.showToast('You’ve been added to something new. Opening it now.', 'info');
+    await fromAccount(user, true);
+  }
+  // Someone's access can change while their page is open (a coach leaves
+  // midseason, a board member steps down). Looked at again when the database
+  // refuses something, and when the page has been open a while. Their page
+  // catches up without waiting for them to close the app.
+  const ROLES_EVERY_MS = 15 * 60000;
+  let rolesAt = 0, deniedAt = 0, rolesBusy = false;
+  async function checkRoles(min) {
+    if (rolesBusy || !who || who.kind !== 'account' || !who.uid || Date.now() - rolesAt < min) return;
+    rolesBusy = true; rolesAt = Date.now();
+    try {
+      const w = who, had = (w.teams || []).slice(), q = lookups();
+      const [isBoard, dev, ...roles] = await Promise.all([q.get(window.boardMemberPath(w.uid)), q.get(`coachingDirectors/${w.uid}`)].concat(had.map(id => q.get(window.accessPath(id, w.uid)))));
+      if (q.lost || who !== w) return;
+      const gone = had.filter((id, i) => !roles[i]);
+      if (!gone.length && !!isBoard === w.isBoard && (dev === true) === !!w.isDev) return;
+      const user = window.googleAuth && window.googleAuth.currentUser();
+      if (!user) return;
+      liveStop(); document.querySelectorAll('.ssSheetBack').forEach(x => x.remove());
+      if (gone.length || (w.isBoard && !isBoard)) window.showToast('Your access to the schedule changed.', 'info');
+      view = { tab: 'home', monday: null, fieldId: '', actAs: '', side: 'team' };
+      await fromAccount(user, true);
+    } finally { rolesBusy = false; }
+  }
+  window.onDbDenied = () => { if (Date.now() - deniedAt < 10000) return; deniedAt = Date.now(); checkRoles(0).catch(() => {}); };
   function codeAgainScreen(user, msg) {
     screen(`
         <h1>Enter your team code</h1>
@@ -561,7 +678,7 @@
         <p class="ssLead">You asked to join <b>${esc(teamName || teamId)}</b> as a ${esc(relWord(rec.rel).toLowerCase())}. The coach lets you in, and this page opens your team’s schedule as soon as they do.</p>
         <button class="ssBtn ssBtnBig" data-again>Check again</button>
         <button class="ssLink" data-signout>Sign out</button>`);
-    app.querySelector('[data-again]').addEventListener('click', () => fromAccount(user));
+    app.querySelector('[data-again]').addEventListener('click', () => fromAccount(user, true));
     app.querySelector('[data-signout]').addEventListener('click', signOut);
     // Look every 20 seconds while this screen is up.
     const look = async () => {
@@ -580,7 +697,7 @@
     app.querySelector('[data-signout]').addEventListener('click', signOut);
   }
   async function signOut() {
-    liveStop();
+    liveStop(); clearTimeout(newTimer);
     if (window.ScheduleAlerts) await window.ScheduleAlerts.forget();
     try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
     if (who && who.kind !== 'coach' && window.googleAuth) window.googleAuth.signOut();
@@ -612,7 +729,7 @@
       await reload();
       refreshAlerts();
     } catch (e) {
-      app.innerHTML = `<div class="ssLoading">Couldn’t load the schedule. <button class="ssBtn" data-retry>Try again</button></div>`;
+      app.innerHTML = `<div class="ssLoading"><p>Couldn’t load the schedule.<br>Check your internet connection, then try again.</p><button class="ssBtn" data-retry>Try again</button></div>`;
       app.querySelector('[data-retry]').addEventListener('click', start);
     }
   }
@@ -626,8 +743,8 @@
     SA.refresh(team => team === A.LEAGUE_INBOX ? (who.isBoard ? 'coach' : '') : ct.includes(team) ? 'coach' : (who.teams || []).includes(team) ? 'family' : '').catch(() => {});
   }
   async function reload() {
-    st = await A.loadField(view.fieldId);
-    features = (await window.dbGet(FEATURES).catch(() => null)) || {};
+    const [field, feat, foc] = await Promise.all([A.loadField(view.fieldId), window.dbGet(FEATURES).catch(() => null), window.dbGet(FOCUS).catch(() => null)]);
+    st = field; features = feat || {}; focus = foc || {};
     const m = me(), mt = myTeam();
     const got = await Promise.all([
       m ? A.loadInbox(m) : {},
@@ -638,7 +755,6 @@
       mt && familiesOn() ? window.dbGet(window.teamPath ? window.teamPath(mt, 'roster') : `teams/${mt}/roster`).catch(() => null) : null,
     ]);
     roster = (Array.isArray(got[5]) ? got[5] : Object.values(got[5] || {})).filter(x => x && x.name);
-    focus = (await window.dbGet(FOCUS).catch(() => null)) || {};
     const fm = who.isFamily ? mt : '';
     homeP = !familiesOn() ? {} : m ? ((await window.dbGet(`${HOMEP}/${m}`).catch(() => null)) || {})
       : fm ? ((await window.dbGet(`${FAMH}/${fm}/${ukey(who.uid)}`).catch(() => null)) || {}) : {};
@@ -661,9 +777,11 @@
       const s = st.settings, t = today();
       view.monday = T.mondayOf(t < s.seasonStart ? s.seasonStart : (t > s.seasonEnd ? s.seasonEnd : t));
     }
+    opensCache = null; // other fields may have changed too
     if (window.LYBSCoaching && window.LYBSCoaching.hasShared() && coachOn()) view.tab = 'coach';
     if (!['home', 'team', 'events', 'week', 'chat', 'coach', 'more'].includes(view.tab) || (view.tab === 'chat' && !chatOn()) || (view.tab === 'coach' && !coachOn())) view.tab = 'home';
     draw();
+    if (deskOn && view.opensOpen) loadOpens();
     liveStart();
   }
 
@@ -721,15 +839,40 @@
       : pick.length === 1 && slim ? `<div class="ssFieldSel ssFieldOne" title="Your team's field">${esc((fields[pick[0]] || {}).name || '')}</div>` : '';
     const hat = hatHtml();
     const extras = !!(fieldPick || hat);
+    // A computer gets its own layout (Nathan, Dec 16: "big calendar windows
+    // ... and side panels"): the tabs and dropdowns down the left, the week
+    // or month filling the middle, and on the right how the week stands,
+    // the open times and what's next. The phone layout is untouched.
+    watchWidth();
+    deskOn = slim && wideNow();
+    app.classList.toggle('ssDesk', deskOn);
     // The Schedule screen fills the phone, so the tabs sit at the bottom.
-    app.classList.toggle('ssFill', slim && view.tab === 'week' && !(teamSide && tmModeNow() !== 'week'));
+    app.classList.toggle('ssFill', !deskOn && slim && view.tab === 'week' && !(teamSide && tmModeNow() !== 'week'));
     // Brand strip with the knight helmet and the app's name (Nathan,
     // Dec 15: "it needs a header bar with the knight helmet and the app
     // title at the top strip"). Not sticky: it scrolls away with the page.
+    const brand = '<div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30"></span><b>LYBS Coaches</b></div>';
+    const picks = hat || fieldPick ? `<div class="ssPicks ${hat && fieldPick ? 'ssPicks2' : ''}">${hat}${fieldPick}</div>` : '';
+    if (deskOn) {
+      const panel = view.tab === 'week';
+      if (panel && !teamSide) deskDay();
+      const body = main(m, toAnswer, toOk);
+      app.innerHTML = `${brand}
+        <div class="ssDeskGrid ${panel ? '' : 'ssDeskNoPanel'}">
+          <aside class="ssSide" aria-label="Sections">${picks}<nav class="ssTabs ssTabsSide" role="tablist" aria-label="Sections">${tabs}</nav>${panel ? keyHtml(m, teamSide) : ''}</aside>
+          <main class="ssMain ssMain-${esc(view.tab)}">${body}</main>
+          ${panel ? `<aside class="ssPanel" aria-label="The week">${deskPanelHtml(m, teamSide)}${sideHtml(m, toAnswer.length + toOk.length)}</aside>` : ''}
+        </div>`;
+      wire();
+      installNudge(true);
+      tourMaybe();
+      if (view.tab === 'coach') mountCoaching();
+      return;
+    }
     app.innerHTML = `
-      <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30"></span><b>LYBS Coaches</b></div>
+      ${brand}
       <header class="ssTop ${extras ? '' : 'ssTopBare'}">
-        ${hat || fieldPick ? `<div class="ssPicks ${hat && fieldPick ? 'ssPicks2' : ''}">${hat}${fieldPick}</div>` : ''}
+        ${picks}
         <nav class="ssTabs ssTabsTop" role="tablist">${tabs}</nav>
       </header>
       <main class="ssMain ssMain-${esc(view.tab)}">${main(m, toAnswer, toOk)}</main>
@@ -739,6 +882,133 @@
     tourMaybe();
     if (view.tab === 'coach') mountCoaching();
   }
+  /* ---------- Computer layout (Nathan, Dec 16) ---------- */
+  const wideMq = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
+  // Wide window, and the page itself wide too (a page squeezed into a
+  // phone-sized box stays the phone layout).
+  const wideNow = () => !!(wideMq && wideMq.matches) && !(app.clientWidth && app.clientWidth < 1000);
+  let deskOn = false, widthRo = null;
+  const wideRedraw = () => { if (who && st && app.querySelector('.ssMain') && (slimNow() && wideNow()) !== deskOn) draw(); };
+  if (wideMq) { if (wideMq.addEventListener) wideMq.addEventListener('change', wideRedraw); else if (wideMq.addListener) wideMq.addListener(wideRedraw); }
+  function watchWidth() {
+    if (widthRo || !window.ResizeObserver) return;
+    widthRo = new ResizeObserver(wideRedraw);
+    widthRo.observe(app);
+  }
+  function wkModeNow() {
+    if (!view.wkMode) { try { view.wkMode = localStorage.getItem('lybsScheduleWkMode') === 'month' ? 'month' : 'week'; } catch (e) { view.wkMode = 'week'; } }
+    if (view.wkMode === 'month' && !view.month) view.month = ymOf(view.monday);
+    return view.wkMode;
+  }
+  // The field month's picked day: the one tapped, else today when it's in
+  // that month, else the month's first day with field time.
+  function deskDay() {
+    if (wkModeNow() !== 'month' || (view.day && ymOf(view.day) === view.month)) return;
+    const t = today(), first = `${view.month}-01`;
+    view.day = first;
+    if (ymOf(t) === view.month) { view.day = t; return; }
+    for (let i = 0; i < 31; i++) {
+      const d = T.addDays(first, i);
+      if (ymOf(d) !== view.month) return;
+      const x = dayLook(d, '');
+      if (x.inSeason && (x.p.blocks.length || x.list.length)) { view.day = d; return; }
+    }
+  }
+  // The right side's top box in a month: the picked day's times.
+  function deskPanelHtml(m, teamSide) {
+    if (teamSide) return tmModeNow() === 'month' ? `<section class="ssPanelDay">${teamDayHtml(m)}</section>` : '';
+    if (wkModeNow() !== 'month') return '';
+    const d = view.day;
+    return `<section class="ssPanelDay"><div class="ssPanelTop"><button class="ssArrow ssArrowSm" data-pstep="-1" aria-label="Previous day">‹</button><h2>${esc(dayLong(d))}</h2><button class="ssArrow ssArrowSm" data-pstep="1" aria-label="Next day">›</button></div>${dayBodyHtml(d)}</section>`;
+  }
+  // The week the right side is about: the one on screen, or in a month the
+  // picked day's.
+  function deskMonday(m) {
+    const team = !!m && view.side !== 'field', mode = team ? tmModeNow() : wkModeNow();
+    const d = mode === 'month' ? (team ? view.tmDay : view.day) : '';
+    return d ? T.mondayOf(d) : mode === 'list' ? T.mondayOf(today()) : view.monday || T.mondayOf(today());
+  }
+  // How the week stands, what needs them, what's next.
+  function sideHtml(m, waiting) {
+    const t = today(), cap = Number(st.settings.practicesPerWeek) || 0, mon = deskMonday(m), days = T.weekDates(mon);
+    const x = parse(mon), label = mon === T.mondayOf(t) ? 'This week' : `Week of ${MONTHS[x.getMonth()]} ${x.getDate()}`;
+    const open = openTimesIn(st, days).length;
+    const booked = T.flatSlots(st.slots).filter(e => days.includes(e.date)).length;
+    const n = m ? T.weekUse(st, m, mon) : 0;
+    const go = `<span class="ssSumGo">${view.opensOpen ? 'Hide open times' : m && (view.teamFields || []).length < 2 ? 'See open times' : 'See every open time'} <i aria-hidden="true">${view.opensOpen ? '▴' : '▾'}</i></span>`;
+    const opens = `<button class="ssSumOpen ${view.opensOpen ? 'ssSumOpenOn' : ''}" data-opens aria-expanded="${!!view.opensOpen}"><span>${open ? `<b>${open}</b> open ${open === 1 ? 'time' : 'times'}` : 'No open times'} at ${esc((fields[view.fieldId] || {}).name || 'this field')}</span>${go}</button>${opensHtml(m, days)}`;
+    const head = m && cap ? `<p class="ssSumBig"><b>${n}</b> of ${cap} ${timesWord(cap)} booked</p><div class="ssMeter" role="img" aria-label="${n} of ${cap}"><i style="width:${Math.min(100, Math.round(100 * n / cap))}%"></i></div>`
+      : `<p class="ssSumBig"><b>${m ? n : booked}</b> ${m ? `${timesWord(n)} booked` : `time${booked === 1 ? '' : 's'} booked`}</p>`;
+    const up = (m ? teamEvents(m) : eventsFor('').sort((a, b) => a.key.localeCompare(b.key))).filter(e => e.date >= t).slice(0, 5);
+    const line = e => {
+      const d = parse(e.date);
+      return `<li><button class="${e.kind === 'game' ? 'ssUpG' : 'ssUpP'}" ${evAct(e)}><span class="ssUpDate"><small>${DAY_SHORT[d.getDay()]}</small><b>${d.getDate()}</b></span><span class="ssUpText"><b>${esc(e.kind === 'game' && !m ? `${short(e.team)} v ${e.oppTeam ? short(e.oppTeam) : e.opp || 'TBD'}` : evTitle(e, m))}</b><small>${MONTHS[d.getMonth()]} ${d.getDate()} · ${esc(T.fmtTime(e.time))}</small></span></button></li>`;
+    };
+    return `<section class="ssSum"><h3>${esc(label)}${m ? ` · ${esc(tname(m))}` : ''}</h3>${head}${opens}</section>
+      ${waiting ? `<button class="ssSumAsk" data-tab="chat"><b>${waiting}</b> ${waiting === 1 ? 'request needs' : 'requests need'} you <span aria-hidden="true">›</span></button>` : ''}
+      <section class="ssSum"><h3>Coming up</h3>${up.length ? `<ul class="ssUp">${up.map(line).join('')}</ul>` : '<p class="ssMuted">Nothing booked yet.</p>'}</section>`;
+  }
+  function keyHtml(m, teamSide) {
+    return `<div class="ssDKey" aria-label="What the colors mean"><span><i class="ssDKeyP"></i>${m ? 'Your practice' : 'Practice'}</span>${m && !teamSide ? '<span><i class="ssDKeyX"></i>Other team</span>' : ''}<span><i class="ssDKeyG"></i>Game</span>${teamSide ? '' : '<span><i class="ssDKeyO"></i>Open to book</span>'}</div>`;
+  }
+  /* Every open practice time in the week, field by field (Nathan, Dec 16:
+     "press it and see those openings, like what times they are, what
+     fields they are"). A coach sees the fields their team plays on. The
+     list opens in the column and folds away again. */
+  function openTimesIn(state, days) {
+    const s = state.settings, t = today(), out = [];
+    days.forEach(d => {
+      if (d < t || d < s.seasonStart || d > s.seasonEnd || T.closedWhy(s, d)) return;
+      T.blocksFor(s, d).forEach(b => { if ((b.kinds || []).includes('practice') && !T.slotAt(state.slots, `${d}/${b.start}`)) out.push({ date: d, start: b.start, end: b.end }); });
+    });
+    return out;
+  }
+  let opensCache = null; // { fieldId: state } for the board, which can look at every field
+  const opensFields = m => Object.keys(fields).filter(id => fields[id].live && (!m || id === view.fieldId || otherFields.some(f => f.id === id)));
+  const opensState = id => id === view.fieldId ? st : (otherFields.find(f => f.id === id) || {}).st || (opensCache || {})[id];
+  async function loadOpens() {
+    const ids = opensFields(me()).filter(id => !opensState(id));
+    if (!ids.length) return;
+    try { const got = await Promise.all(ids.map(id => A.loadField(id))); opensCache = Object.assign({}, opensCache); ids.forEach((id, i) => { opensCache[id] = got[i]; }); }
+    catch (e) { view.opensOpen = false; window.showToast('The fields didn’t load. Try again.'); }
+    draw();
+  }
+  function opensHtml(m, days) {
+    if (!view.opensOpen) return '';
+    const order = id => (id === view.fieldId ? -1 : (fields[id].order || 99)), ids = opensFields(m).sort((a, b) => order(a) - order(b));
+    if (ids.some(id => !opensState(id))) return '<div class="ssOpens"><p class="ssMuted">Getting every field’s open times…</p></div>';
+    const groups = ids.map(id => ({ id, list: openTimesIn(opensState(id), days) })).filter(g => g.list.length);
+    if (!groups.length) return `<div class="ssOpens"><p class="ssMuted">Nothing is open that week${m ? ` on the fields ${esc(tname(m))} plays on` : ''}.</p></div>`;
+    return `<div class="ssOpens">${groups.map(g => `<h4>${esc(fields[g.id].name)} <span>${g.list.length} open</span></h4><ul class="ssUp">${g.list.map(o => { const x = parse(o.date); return `<li><button class="ssOpenRow" data-opengo="${esc(g.id)}|${esc(o.date)}"><span class="ssUpDate"><small>${DAY_SHORT[x.getDay()]}</small><b>${x.getDate()}</b></span><span class="ssOpenWhen"><b>${esc(o.end !== o.start ? range(o.start, o.end) : T.fmtTime(o.start))}</b></span></button></li>`; }).join('')}</ul>`).join('')}</div>`;
+  }
+  async function goToOpen(fid, d) {
+    view.tab = 'week'; view.side = 'field';
+    if (fid !== view.fieldId) { view.fieldId = fid; view.actAs = ''; await reload(); }
+    view.day = d; view.monday = T.mondayOf(d); view.month = ymOf(d); view.pick = d;
+    draw();
+    const r = app.querySelector(`[data-dday="${d}"]`); if (r) r.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  /* On a computer the week runs top to bottom (Nathan, Dec 16: "would
+     have the dates listed top to bottom to provide space to view
+     details"): one row per day with every time as a card, its button
+     right on it, so nothing hides behind a tap. */
+  const deskRow = (d, t, cards, note, warn) => {
+    const x = parse(d);
+    return `<section data-dday="${d}" class="ssDRow ${d === t ? 'ssDToday' : ''} ${d === view.pick ? 'ssDPick' : ''} ${d < t ? 'ssDPast' : ''} ${cards.length ? '' : 'ssDEmpty'}" aria-label="${esc(dayLong(d))}">
+        <div class="ssDDate"><span>${DAY_SHORT[x.getDay()]}</span><b>${x.getDate()}</b>${d === t ? '<em>Today</em>' : ''}</div>
+        <div class="ssDCards">${warn ? `<p class="ssDNote ssDClosed">${esc(warn)}</p>` : ''}${cards.join('')}${note ? `<p class="ssDNote">${esc(note)}</p>` : ''}</div>
+      </section>`;
+  };
+  function deskWeekRows(m) {
+    const s = st.settings, t = today();
+    return T.weekDates(view.monday).map(d => {
+      const p = dayParts(d), inSeason = d >= s.seasonStart && d <= s.seasonEnd;
+      const cards = inSeason ? dayRows(d, m, t) : [];
+      const note = !inSeason ? 'No field time' : p.closed ? (cards.length ? '' : p.closed) : (cards.length ? '' : 'No field time');
+      return deskRow(d, t, cards, note, p.closed && cards.length ? p.closed : '');
+    }).join('');
+  }
+  const dayRows = (d, m, t) => { const p = dayParts(d); return p.blocks.map(b => rowHtml(d, b, T.slotAt(st.slots, `${d}/${b.start}`), p.closed, m, t)).concat(p.extra.map(e => rowHtml(d, { start: e.time, end: e.time, kinds: [] }, e, '', m, t))); };
   function coachLevel() {
     const mt = myTeam(), t = mt ? (st.teams[mt] || {}) : {};
     return window.LYBSCoaching ? window.LYBSCoaching.levelFor(t.division || tname(mt)) : '';
@@ -841,11 +1111,12 @@
         const who2 = !own ? 'Booked' : game ? (m ? `${e.team === m ? 'vs' : '@'} ${e.team === m ? opp : short(e.team)}` : `${short(e.team)} v ${opp}`) : (m ? 'Practice' : short(e.team));
         return `<i class="ssMoBar ${!own ? 'ssMoX' : game ? 'ssMoG' : 'ssMoP'}"><b>${esc(T.shortTime(e.time).replace(/p$/, ''))}</b>${esc(who2)}</i>`;
       };
-      const dots = all.slice(0, 2).map(bar).join('') + (all.length > 2 ? `<i class="ssMoMore">+${all.length - 2} more</i>` : '');
+      const fit = deskOn ? 4 : 2;
+      const dots = all.slice(0, fit).map(bar).join('') + (all.length > fit ? `<i class="ssMoMore">+${all.length - fit} more</i>` : '');
       const tap = x.inSeason && (x.p.blocks.length || all.length);
       const dim = !all.length && (!x.inSeason || !x.p.blocks.length || x.p.closed);
       const say = `${dayLong(d)}${all.length ? `, ${all.length} booked` : ''}${x.open ? `, ${x.open} open` : ''}${x.p.closed && x.inSeason ? ', closed' : ''}`;
-      cells += `<${tap ? `button data-wkday="${d}"` : 'span'} class="ssMoCell ${d === t ? 'ssMoToday' : ''} ${x.past ? 'ssMoPast' : ''} ${dim ? 'ssMoDim' : ''}" aria-label="${esc(say)}"><b>${i}</b><span class="ssMoBars">${dots}</span>${x.open ? `<em>${x.open} open</em>` : ''}</${tap ? 'button' : 'span'}>`;
+      cells += `<${tap ? `button data-wkday="${d}"` : 'span'} class="ssMoCell ${d === t ? 'ssMoToday' : ''} ${deskOn && d === view.day ? 'ssMoSel' : ''} ${x.past ? 'ssMoPast' : ''} ${dim ? 'ssMoDim' : ''}" aria-label="${esc(say)}"><b>${i}</b><span class="ssMoBars">${dots}</span>${x.open ? `<em>${x.open} open</em>` : ''}</${tap ? 'button' : 'span'}>`;
     }
     return `<div class="ssWkNav">
         <button class="ssArrow" data-wkmonth="-1" aria-label="Previous month">‹</button>
@@ -908,20 +1179,24 @@
     for (let i = 1; i <= n; i++) {
       const d = `${view.month}-${String(i).padStart(2, '0')}`, list = by[d] || [];
       cells += `<button data-tmday="${d}" aria-pressed="${d === view.tmDay}" class="ssMoCell ssTmCell ${d === t ? 'ssMoToday' : ''} ${d < t ? 'ssMoPast' : ''} ${d === view.tmDay ? 'ssTmSel' : ''}" aria-label="${esc(`${dayLong(d)}, ${list.length ? list.map(x => `${x.title} at ${T.fmtTime(x.time)}`).join(', ') : 'nothing on'}`)}"><b>${i}</b><span class="ssMoBars">${
-        list.slice(0, 2).map(x => `<i class="ssMoBar ${x.kind === 'game' ? 'ssMoG' : 'ssMoP'} ${x.off ? 'ssTmStruck' : ''}"><b>${esc(T.shortTime(x.time).replace(/p$/, ''))}</b>${esc(x.tag)}</i>`).join('')}${list.length > 2 ? `<i class="ssMoMore">+${list.length - 2} more</i>` : ''}</span></button>`;
+        list.slice(0, deskOn ? 4 : 2).map(x => `<i class="ssMoBar ${x.kind === 'game' ? 'ssMoG' : 'ssMoP'} ${x.off ? 'ssTmStruck' : ''}"><b>${esc(T.shortTime(x.time).replace(/p$/, ''))}</b>${esc(x.tag)}</i>`).join('')}${list.length > (deskOn ? 4 : 2) ? `<i class="ssMoMore">+${list.length - (deskOn ? 4 : 2)} more</i>` : ''}</span></button>`;
     }
-    const sel = view.tmDay, day = sel ? by[sel] || [] : [], open = sel ? dayLook(sel, m).open : 0;
     return `<div class="ssWkNav ssTmHead">
         <button class="ssArrow" data-wkmonth="-1" aria-label="Previous month">‹</button>
         <div class="ssWkLabel">${esc(MONTHS_LONG[first.getMonth()])}${view.month !== ymOf(t) ? ' <button class="ssLink" data-wktoday>Today</button>' : ''}</div>
         <button class="ssArrow" data-wkmonth="1" aria-label="Next month">›</button>
         ${tmToggle()}
       </div>
-      <div class="ssMo ssTmMo">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(w => `<span class="ssMoDow">${w}</span>`).join('')}${cells}</div>
-      <section class="ssTmDay" aria-live="polite">${sel ? `<h2>${esc(dayLong(sel))}</h2>
+      <div class="ssMo ssTmMo" style="--weeks:${Math.ceil((lead + n) / 7)}">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(w => `<span class="ssMoDow">${w}</span>`).join('')}${cells}</div>
+      ${deskOn ? '' : `<section class="ssTmDay" aria-live="polite">${teamDayHtml(m)}</section>`}`;
+  }
+  // The picked day's times: under the month on a phone, beside it on a computer.
+  function teamDayHtml(m) {
+    const t = today(), sel = view.tmDay, day = sel ? teamEvents(m).filter(x => x.date === sel) : [], open = sel ? dayLook(sel, m).open : 0;
+    return sel ? `<h2>${esc(dayLong(sel))}</h2>
         ${day.length ? `<div class="ssTmList">${day.map(x => teamRow(x, t)).join('')}</div>` : `<p class="ssMuted">Nothing on for ${esc(tname(m))}.</p>`}
         ${open ? `<button class="ssBtn ${day.length ? 'ssBtnGhost' : ''} ssWide" data-wkday="${sel}">Book a time · ${open} open</button>` : ''}`
-        : '<p class="ssMuted">Tap a day to see what’s on it.</p>'}</section>`;
+        : '<p class="ssMuted">Tap a day to see what’s on it.</p>';
   }
   // The same one-screen week as the Field side, with only this team on it.
   function teamWeekHtml(m) {
@@ -934,11 +1209,11 @@
     }).join('');
     return `<div class="ssWkNav ssTmHead">
         <button class="ssArrow" data-week="-1" aria-label="Previous week">‹</button>
-        <div class="ssWkLabel">${esc(MONTHS[a.getMonth()])} ${a.getDate()} – ${b.getMonth() !== a.getMonth() ? `${esc(MONTHS[b.getMonth()])} ` : ''}${b.getDate()}</div>
+        <div class="ssWkLabel">${esc(MONTHS[a.getMonth()])} ${a.getDate()} – ${b.getMonth() !== a.getMonth() ? `${esc(MONTHS[b.getMonth()])} ` : ''}${b.getDate()}${view.monday !== T.mondayOf(t) ? ' <button class="ssLink" data-thisweek>Today</button>' : ''}</div>
         <button class="ssArrow" data-week="1" aria-label="Next week">›</button>
         ${tmToggle()}
       </div>
-      <div class="ssWk">${rows}</div>`;
+      ${deskOn ? `<div class="ssDWeek">${days.map(d => { const list = evs.filter(e => e.date === d); return deskRow(d, t, list.map(e => teamRow(e, t)), list.length ? '' : 'Nothing on', ''); }).join('')}</div>` : `<div class="ssWk">${rows}</div>`}`;
   }
   // Every date this season, as cards under each month.
   function teamListHtml(m) {
@@ -971,8 +1246,7 @@
       <button class="ssBtn ssBtnGhost ssWide" data-gomore="name">${team.nick ? 'Change the team name' : 'Name your team'}</button>`;
   }
   function slimWeekHtml(m) {
-    if (!view.wkMode) { try { view.wkMode = localStorage.getItem('lybsScheduleWkMode') === 'month' ? 'month' : 'week'; } catch (e) { view.wkMode = 'week'; } }
-    if (view.wkMode === 'month') return slimMonthHtml(m);
+    if (wkModeNow() === 'month') return slimMonthHtml(m);
     const s = st.settings, t = today(), days = T.weekDates(view.monday), end = T.addDays(view.monday, 6);
     const rows = days.map(d => {
       const x = parse(d), p = dayParts(d), past = d < t, inSeason = d >= s.seasonStart && d <= s.seasonEnd;
@@ -1001,18 +1275,18 @@
         <button class="ssArrow" data-week="1" aria-label="Next week">›</button>
         ${wkToggle('week')}
       </div>
-      <div class="ssWk">${rows}</div>`;
+      ${deskOn ? `<div class="ssDWeek">${deskWeekRows(m)}</div>` : `<div class="ssWk">${rows}</div>`}`;
   }
   // The day's sheet: every time on the field that day, with its button.
-  function openWeekDay(d) {
-    const m = me(), t = today(), p = dayParts(d), cap = Number(st.settings.practicesPerWeek) || 0;
-    const n = m ? T.practiceCount(st.slots, m, T.mondayOf(d)) : 0;
-    const rows = p.blocks.map(b => rowHtml(d, b, T.slotAt(st.slots, `${d}/${b.start}`), p.closed, m, t))
-      .concat(p.extra.map(e => rowHtml(d, { start: e.time, end: e.time, kinds: [] }, e, '', m, t))).join('');
-    sheet(`<div class="ssSheetTop"><h2>${esc(dayLong(d))}</h2><button class="ssX" data-close aria-label="Close">×</button></div>
-      <p class="ssMuted">${esc(fields[view.fieldId] ? fields[view.fieldId].name : '')}${m && cap ? ` · ${esc(tname(m))}: ${n} of ${cap} practices that week` : ''}</p>
+  function dayBodyHtml(d) {
+    const m = me(), p = dayParts(d), cap = Number(st.settings.practicesPerWeek) || 0;
+    const n = m ? T.weekUse(st, m, T.mondayOf(d)) : 0, rows = dayRows(d, m, today()).join('');
+    return `<p class="ssMuted">${esc(fields[view.fieldId] ? fields[view.fieldId].name : '')}${m && cap ? ` · ${esc(tname(m))}: ${n} of ${cap} ${timesWord(cap)} that week` : ''}</p>
       ${p.closed ? `<p class="ssWkWarn">${esc(p.closed)}</p>` : ''}
-      <div class="ssWkRows">${rows || '<p class="ssMuted">No field time this day.</p>'}</div>`,
+      <div class="ssWkRows">${rows || '<p class="ssMuted">No field time this day.</p>'}</div>`;
+  }
+  function openWeekDay(d) {
+    sheet(`<div class="ssSheetTop"><h2>${esc(dayLong(d))}</h2><button class="ssX" data-close aria-label="Close">×</button></div>${dayBodyHtml(d)}`,
     (el, close) => {
       const go = (attr, fn) => el.querySelectorAll(`[${attr}]`).forEach(b => b.addEventListener('click', () => { const v = b.getAttribute(attr); close(); fn(v); }));
       go('data-book', openBook); go('data-ask', openAsk); go('data-ev', openEvent); go('data-mine', openMine);
@@ -1168,9 +1442,9 @@
     return `<div class="ssRow ssRowOpen"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open</div><button class="ssBtn" data-book="${esc(key)}">Book</button></div>`;
   }
   function shortWhy(why) {
-    if (/practices? that week/.test(why)) return 'you’re at your limit this week';
+    if (/(practice|time)s? that week/.test(why)) return 'you’re at your limit this week';
     if (/can’t do|can't do|off/.test(why)) return 'you marked this night off';
-    if (/game that night/.test(why)) return 'you have a game that night';
+    if (/game that night/.test(why)) return 'you have a game that day';
     if (/picks first/.test(why)) return why.replace(/\.$/, '');
     return why.replace(/\.$/, '');
   }
@@ -1249,12 +1523,14 @@
      division under it), the roster, what's up next and anything waiting
      on the coach. The board without a team sees the field's. */
   // This week's practices against the league's weekly limit, on the home page.
+  // On a T-ball field games count toward the week too, so it says "times".
+  const timesWord = n => `${st.settings.gamesCount ? 'time' : 'practice'}${n === 1 ? '' : 's'}`;
   function weekCountHtml(m) {
-    const mo = T.mondayOf(today()), days = Array.from({ length: 7 }, (_, i) => { const x = parse(mo); x.setDate(x.getDate() + i); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; });
-    const n = T.flatSlots(st.slots).filter(x => x.kind === 'practice' && x.team === m && days.includes(x.date)).length;
+    const mo = T.mondayOf(today());
+    const n = T.weekUse(st, m, mo);
     const cap = Number(st.settings.practicesPerWeek) || 0;
     const left = cap ? Math.max(0, cap - n) : 0;
-    return `<button class="ssWeekCount" data-tab="week" data-side="field"><b>${n}${cap ? ` of ${cap}` : ''}</b><span>practice${(cap || n) === 1 ? '' : 's'} booked this week${cap ? (left ? `. You can book ${left} more.` : '. That’s the weekly limit.') : '.'}</span><span class="ssChev" aria-hidden="true">›</span></button>`;
+    return `<button class="ssWeekCount" data-tab="week" data-side="field"><b>${n}${cap ? ` of ${cap}` : ''}</b><span>${timesWord(cap || n)} booked this week${cap ? (left ? `. You can book ${left} more.` : '. That’s the weekly limit.') : '.'}</span><span class="ssChev" aria-hidden="true">›</span></button>`;
   }
   function homeHtml(m, toAnswer, toOk) {
     const mt = myTeam(), t = today(), f = fields[view.fieldId] || {};
@@ -1374,6 +1650,7 @@
   // Nathan, Dec 9: not every setting open and stacked; a tile for each
   // ("bento cards"), and a tap opens that one on its own page.
   const MORE_ICONS = {
+    use: '<path d="M4 4v16h16M8.5 16v-4M13 16V8M17.5 16v-6"/>',
     team: ICONS.mine,
     name: '<path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4"/>',
     code: '<path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v-3h2v-2h2l1.1-1.1A4 4 0 0 1 15 7z"/><circle cx="16" cy="10" r="1"/>',
@@ -1396,7 +1673,7 @@
     const offDays = Object.keys(off.days || {}).filter(k => off.days[k]).map(Number);
     const team = coach ? (st.teams[m] || {}) : {};
     const pages = [
-      who.isBoard && !familiesOn() && { id: 'use', title: 'Field use by week', sub: 'Each team’s times, six weeks out', html: () => usageHtml() || '<p class="ssMuted">No teams on this field yet.</p>' },
+      who.isBoard && { id: 'use', title: 'Field use by week', sub: 'Each team’s times, six weeks out', html: () => usageHtml() || '<p class="ssMuted">No teams on this field yet.</p>' },
       who.isBoard && { id: 'export', title: 'GameChanger export', sub: 'Once the schedule is final', hot: true, html: exportHtml },
       coach && { id: 'team', go: 'team', title: 'Team', sub: czRoster.length ? `Roster, ${czRoster.length} players` : 'Roster' },
       coach && { id: 'name', title: team.nick ? 'Team name' : 'Name your team', sub: team.nick || 'Not named yet', hot: !team.nick, html: () => teamNameHtml(m) },
@@ -1480,13 +1757,17 @@
       if (!boardDirBusy) { boardDirBusy = true; loadBoardDir().then(() => { boardDirBusy = false; draw(); }, () => { boardDirBusy = false; boardDir = { fieldIds: [], teams: [] }; draw(); }); }
       return '<section class="ssCard"><h2>Coaching focus</h2><p class="ssMuted">Getting every field\u2019s teams…</p></section>';
     }
-    if (focusReads === null) { focusReads = {}; window.dbGet(FOCUS_READS).then(r => { focusReads = r || {}; draw(); }, () => {}); }
+    // One read for each focus: the rules open coachingFocusReads one focus at a time, not as a whole.
+    if (focusReads === null) {
+      const fids = focusList().slice(0, 8).map(f => f.id), into = focusReads = {};
+      Promise.all(fids.map(id => window.dbGet(`${FOCUS_READS}/${id}`, undefined, { quiet: true }).catch(() => null))).then(got => { fids.forEach((id, i) => { into[id] = got[i] || {}; }); if (view.morePage === 'focus') draw(); });
+    }
     const skills = window.LYBSCoaching ? window.LYBSCoaching.skills() : [];
     const opts = bmOptions().filter(([g]) => ['Everyone', 'Programs', 'Divisions'].includes(g));
     const pick = view.fcSkill || (skills[0] || {}).id || '';
     const drillsAt = pick && window.LYBSCoaching ? ['tball', 'rookies', 'minors', 'majors'].map(l => window.LYBSCoaching.drillsForSkill(pick, l, 'baseball').length + '/' + window.LYBSCoaching.drillsForSkill(pick, l, 'softball').length) : [];
     const list = focusList().slice(0, 8);
-    const seeReads = who.isBoard || who.isAdmin;
+    const seeReads = canPostFocus(); // the Access page tells a development director they can see this
     return `<section class="ssCard"><h2>Coaching focus</h2>
       <p class="ssMuted">Post the league\u2019s focus for the week. It shows on each coach\u2019s Home page with the drills for their level, and buzzes their phone if they have alerts on.</p>
       <label class="ssLabel" for="ssFcSkill">Focus</label>
@@ -1812,7 +2093,7 @@
     const teams = Object.values(byId);
     teams.forEach(t => {
       const sport = (fields[t.fields[0]] || {}).sport || '';
-      t.program = /softball/i.test(t.division) ? 'Softball' : /baseball|t-?ball|minors|majors|rookies/i.test(t.division) ? 'Baseball' : sport || 'Other';
+      t.program = /\bt(ee)?[\s-]*ball\b/i.test(t.division) ? 'T-Ball' : /softball/i.test(t.division) ? 'Softball' : /baseball|minors|majors|rookies/i.test(t.division) ? 'Baseball' : sport || 'Other';
       if (!t.division) t.division = 'No division';
     });
     teams.sort((a, b) => a.program.localeCompare(b.program) || a.division.localeCompare(b.division, undefined, { numeric: true }) || a.name.localeCompare(b.name));
@@ -1825,7 +2106,7 @@
     const ts = boardDir ? boardDir.teams : [], groups = [];
     const by = keyOf => { const out = []; ts.forEach(t => { const k = keyOf(t); let g = out.find(x => x[1] === k); if (!g) out.push(g = ['', k, []]); g[2].push(t.id); }); return out; };
     groups.push(['Everyone', [['all', 'Every team in the league', ts.map(t => t.id)]]]);
-    groups.push(['Programs', by(t => t.program).map(g => ['p:' + g[1], 'All ' + g[1].toLowerCase(), g[2]])]);
+    groups.push(['Programs', by(t => t.program).map(g => ['p:' + g[1], 'All ' + (g[1] === 'T-Ball' ? 'T-Ball' : g[1].toLowerCase()), g[2]])]);
     groups.push(['Divisions', by(t => t.division).map(g => ['d:' + g[1], g[1], g[2]])]);
     groups.push(['Fields', (boardDir ? boardDir.fieldIds : []).map(fid => ['f:' + fid, 'Teams on ' + ((fields[fid] || {}).name || fid), ts.filter(t => t.fields.includes(fid)).map(t => t.id)]).filter(g => g[2].length)]);
     groups.push(['One team', ts.map(t => ['t:' + t.id, t.name + (t.division && t.division !== 'No division' ? ` (${t.division})` : ''), [t.id]])]);
@@ -1941,7 +2222,11 @@
     back.className = 'ssSheetBack';
     back.innerHTML = `<div class="ssSheet" role="dialog" aria-modal="true">${html}</div>`;
     document.body.appendChild(back);
-    const close = () => { back.remove(); if (live.dirty) liveKick(); };
+    // Escape closes the top pop-up, and the keyboard goes back to where it was.
+    const from = document.activeElement;
+    const onKey = e => { const all = document.querySelectorAll('.ssSheetBack'); if (e.key === 'Escape' && all[all.length - 1] === back) { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
+    const close = () => { document.removeEventListener('keydown', onKey); back.remove(); if (from && document.contains(from)) from.focus({ preventScroll: true }); if (live.dirty) liveKick(); };
+    document.addEventListener('keydown', onKey);
     back.addEventListener('click', e => { if (e.target === back || e.target.closest('[data-close]')) close(); });
     onWire(back.querySelector('.ssSheet'), close);
     const first = back.querySelector('button:not([data-close]), input, select, textarea');
@@ -1965,28 +2250,43 @@
     const lens = T.practiceLengths(s, d, b);
     const weeklyFor = team => team ? T.planImport(st, [{ team, day: parse(d).getDay(), start: t, kind: 'practice', mins: lens[lens.length - 1] }], d).filter(p => p.ok).length : 0;
     const weekly = forTeam ? 2 : weeklyFor(m);
+    // T-ball teams play each other in their own practice times and nothing
+    // is scored, so there a coach can pick a team to play.
+    const canPlay = !forTeam && !!s.gamesCount && (b.kinds || []).includes('game');
+    const rivals = canPlay ? T.opponentsFor(st, m).map(id => ({ id, why: T.canBook(st, m, key, 'game', today(), 0, id) })).sort((x, y) => tname(x.id).localeCompare(tname(y.id))) : [];
     sheet(`
-      <h2>Book a practice</h2>
+      <h2>${rivals.length ? 'Book this time' : 'Book a practice'}</h2>
       <p class="ssBig">${esc(dayLong(d))}<br>${esc(T.fmtTime(t))} · ${esc(fields[view.fieldId].name)}</p>
       ${forTeam ? `<label class="ssLabel" for="ssBookTeam">For which team?</label>
       <select id="ssBookTeam" class="ssInput"><option value="">Pick a team</option>${teamIds.map(id => `<option value="${esc(id)}">${esc(tname(id))}</option>`).join('')}</select>` : ''}
-      <p class="ssLabel">How long?</p>
-      <div class="ssLens">${lens.map((l, i) => `<button class="ssLen ${i === lens.length - 1 ? 'ssLenOn' : ''}" data-len="${l}">${esc(lenWords(l))}<span class="ssMuted"> to ${esc(T.fmtTime(addMins(t, l)))}</span></button>`).join('')}</div>
-      ${weekly > 1 ? `<label class="ssCheck"><input type="checkbox" data-weekly> Every ${esc(DAY_LONG[parse(d).getDay()])} at ${esc(T.fmtTime(t))} while it’s open${forTeam ? '' : ` <span class="ssMuted">(about ${weekly} weeks)</span>`}</label>` : ''}
+      ${rivals.length ? `<label class="ssLabel" for="ssBookVs">Practice, or play another team?</label>
+      <select id="ssBookVs" class="ssInput"><option value="">Practice</option>${rivals.map(r => `<option value="${esc(r.id)}" ${r.why.ok ? '' : 'disabled'}>Play ${esc(tname(r.id))}${r.why.ok ? '' : /that week/.test(r.why.why) ? ' (full that week)' : ' (busy)'}</option>`).join('')}</select>` : ''}
+      <p class="ssLabel" data-len-label>How long?</p>
+      <div class="ssLens" data-lens>${lens.map((l, i) => `<button class="ssLen ${i === lens.length - 1 ? 'ssLenOn' : ''}" data-len="${l}">${esc(lenWords(l))}<span class="ssMuted"> to ${esc(T.fmtTime(addMins(t, l)))}</span></button>`).join('')}</div>
+      ${weekly > 1 ? `<label class="ssCheck"><input type="checkbox" data-weekly><span>Every ${esc(DAY_LONG[parse(d).getDay()])} at ${esc(T.fmtTime(t))} while it’s open${forTeam ? '' : ` <span class="ssMuted">(about ${weekly} weeks)</span>`}</span></label>` : ''}
       <label class="ssLabel" for="ssBookNote">Note <span class="ssMuted">(optional)</span></label>
       <input id="ssBookNote" class="ssInput" maxlength="120" placeholder="Pitchers only, bring helmets">
       <div class="ssSheetBtns"><button class="ssBtn ssBtnBig" data-do>Book it</button><button class="ssBtn ssBtnGhost" data-close>Cancel</button></div>`,
     (el, close) => {
       let len = lens[lens.length - 1];
       el.querySelectorAll('[data-len]').forEach(x => x.addEventListener('click', () => { len = Number(x.dataset.len); el.querySelectorAll('[data-len]').forEach(y => y.classList.toggle('ssLenOn', y === x)); }));
+      const vsSel = el.querySelector('#ssBookVs');
+      if (vsSel) vsSel.addEventListener('change', () => {
+        const play = !!vsSel.value, wkRow = el.querySelector('[data-weekly]');
+        [el.querySelector('[data-len-label]'), el.querySelector('[data-lens]'), wkRow && wkRow.closest('label')].forEach(x => { if (x) x.hidden = play; });
+        if (play && wkRow) wkRow.checked = false;
+      });
       const teamSel = el.querySelector('#ssBookTeam');
       if (teamSel) teamSel.addEventListener('change', () => { m = teamSel.value; });
       el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
         if (forTeam && !m) { window.showToast('Pick the team first.', 'info'); return; }
-        if (forTeam) { const c = T.canBook(st, m, key, 'practice', today()); if (!c.ok && !/practices? that week/.test(c.why || '')) { window.showToast(c.why || 'That time can’t be booked for them.', 'info'); return; } }
+        if (forTeam) { const c = T.canBook(st, m, key, 'practice', today()); if (!c.ok && !/(practice|time)s? that week/.test(c.why || '')) { window.showToast(c.why || 'That time can’t be booked for them.', 'info'); return; } }
         const note = el.querySelector('#ssBookNote').value.trim();
         const wk = el.querySelector('[data-weekly]');
-        if (wk && wk.checked) {
+        if (vsSel && vsSel.value) {
+          if (await A.bookGame(view.fieldId, key, m, vsSel.value, note, opts()) !== true) return;
+          close();
+        } else if (wk && wk.checked) {
           const fresh = await A.loadField(view.fieldId);
           const plan = T.planImport(fresh, [{ team: m, day: parse(d).getDay(), start: t, kind: 'practice', mins: len, note }], d);
           const res = await A.savePlan(view.fieldId, plan, opts(), 'from the Practice Schedule');
@@ -2009,14 +2309,14 @@
     const end = slot.mins ? addMins(t, slot.mins) : '';
     const canOffer = !!(A.offerSwap && slot.kind === 'practice' && !slot.locked && d >= today() && (slot.team === me() || (who.isBoard && !me())));
     sheet(`
-      <h2>${slot.team === me() ? 'Your practice' : esc(tname(slot.team))}</h2>
+      <h2>${slot.kind === 'game' ? esc(`${tname(slot.team)} vs ${T.oppName(st, slot) || 'TBD'}`) : slot.team === me() ? 'Your practice' : esc(tname(slot.team))}</h2>
       <p class="ssBig">${esc(dayLong(d))}<br>${esc(end ? range(t, end) : T.fmtTime(t))}</p>
       ${slot.note ? `<p class="ssMuted">“${esc(slot.note)}”</p>` : ''}
       ${canOffer ? (slot.swap
         ? '<p class="ssMuted">You’re offering this time for a swap. Other coaches on the field see it and can ask to trade one of theirs. It stays yours until you say yes.</p><button class="ssBtn ssBtnGhost ssWide" data-offer="0">Stop offering it for a swap</button>'
         : '<p class="ssMuted">Can’t make it but want a different time? Offer it for a swap. It stays yours, and other coaches on the field can ask to trade.</p><button class="ssBtn ssBtnGhost ssWide" data-offer="1">Offer this time for a swap</button>') : ''}
       <p class="ssMuted">Need a different time? Cancel this one, then book an open time.</p>
-      <div class="ssSheetBtns"><button class="ssBtn ssBtnDanger" data-do>Cancel this practice</button><button class="ssBtn ssBtnGhost" data-close>Keep it</button></div>`,
+      <div class="ssSheetBtns"><button class="ssBtn ssBtnDanger" data-do>Cancel this ${slot.kind === 'game' ? 'game' : 'practice'}</button><button class="ssBtn ssBtnGhost" data-close>Keep it</button></div>`,
     (el, close) => {
       const off = el.querySelector('[data-offer]');
       if (off) off.addEventListener('click', e => busy(e.target, async () => {
@@ -2026,7 +2326,8 @@
         close(); await reload();
       }));
       el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
-        const ok = await A.release(view.fieldId, key, opts());
+        const ok = await A.release(view.fieldId, key, opts(), slot.team);
+        if (ok === 'changed') { window.showToast('That time changed since you opened it. Here’s how it stands now.', 'info'); close(); await reload(); return; }
         if (ok === false) { window.showToast('That didn’t save. Try again.'); return; }
         close(); await reload();
       }));
@@ -2072,7 +2373,7 @@
     const opp = game ? (away ? tname(x.team) : T.oppName(st, x) || 'Opponent to be set') : '';
     const kind = game ? `Game${ours ? (away ? ' · Away' : ' · Home') : ''}` : 'Practice';
     const title = game ? (ours ? T.gameLabel(st, x, mt) : `${tname(x.team)} vs ${T.oppName(st, x) || 'TBD'}`) : (ours ? `${tname(mt)} practice` : `${tname(x.team)} practice`);
-    const canChange = !past && ((m && x.team === m && !game) || (who.isBoard && !m));
+    const canChange = !past && ((m && x.team === m && (!game || (st.settings.gamesCount && !x.locked))) || (who.isBoard && !m));
     const viewer = String(who.name || '').trim();
     const rsvpOn = !!(team && window.Rsvp);
     const evKey = rsvpOn ? window.Rsvp.fieldKey(view.fieldId, d, time) : '';
@@ -2140,7 +2441,7 @@
     sheet(`
       <h2>Change request to ${esc(tname(slot.team))}</h2>
       <p class="ssBig">${esc(dayLong(d))}<br>${esc(T.fmtTime(t))}</p>
-      <p class="ssMuted">They get your request in Messages. If they say yes, the time moves to you right away, and the league board gets told.</p>
+      <p class="ssMuted">They see it under Requests. If they say yes, the time moves to you right away, and the league board gets told.</p>
       ${mineUp.length ? `<label class="ssLabel" for="ssGive">Offer one of your times in return? <span class="ssMuted">(optional)</span></label>
       <select id="ssGive" class="ssInput"><option value="">Nothing in return, just ask</option>${mineUp.map(x => `<option value="${esc(x.key)}">${esc(T.fmtKey(x.key, st.settings, x))}</option>`).join('')}</select>` : ''}
       <label class="ssLabel" for="ssWhy">Note <span class="ssMuted">(optional)</span></label>
@@ -2158,14 +2459,16 @@
 
   /* ---------- Calendar file ---------- */
   function icsFor(m, only) {
-    const t = today(), f = fields[view.fieldId];
-    const list = only || T.flatSlots(st.slots).filter(x => x.date >= t && T.involves(x, m));
+    const t = today();
+    const list = only || (myTeam() === m ? teamEvents(m) : T.flatSlots(st.slots).filter(x => T.involves(x, m))).filter(x => x.date >= t && !x.off);
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
     const ev = list.map(x => {
-      const end = x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : addMins(x.time, 90);
+      const fid = x.fieldId || view.fieldId, f = fields[fid], fst = fid === view.fieldId ? st : (otherFields.find(o => o.id === fid) || {}).st || st;
+      const blk = x.kind === 'game' ? T.blocksFor(fst.settings, x.date, true).find(b => b.start === x.time) : null;
+      const end = x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : blk ? blk.end : addMins(x.time, 90);
       const d = x.date.replace(/-/g, '');
       return ['BEGIN:VEVENT', `UID:${x.key.replace(/\W/g, '')}-${m}@lybs-practice`, `DTSTAMP:${stamp}`, `DTSTART;TZID=America/New_York:${d}T${x.time}00`, `DTEND;TZID=America/New_York:${d}T${end}00`,
-        `SUMMARY:${(x.kind === 'practice' ? `${tname(m)} practice` : T.gameLabel(st, x, m)).replace(/[,;]/g, ' ')}`, `LOCATION:${String(f ? f.name : '').replace(/[,;]/g, ' ')}`, 'END:VEVENT'].join('\r\n');
+        `SUMMARY:${(x.kind === 'practice' ? `${tname(m)} practice` : T.gameLabel(fst, x, m)).replace(/[,;]/g, ' ')}`, `LOCATION:${String(f ? f.name : '').replace(/[,;]/g, ' ')}`, 'END:VEVENT'].join('\r\n');
     });
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LYBS//Practice Schedule//EN'].concat(ev, ['END:VCALENDAR']).join('\r\n') + '\r\n';
   }
@@ -2186,7 +2489,7 @@
     const on = (sel, fn) => app.querySelectorAll(sel).forEach(b => b.addEventListener('click', e => fn(b, e)));
     on('[data-signout]', signOut);
     on('[data-theme-toggle]', () => { try { localStorage.setItem(THEME_KEY, themeNow() === 'dark' ? 'light' : 'dark'); } catch (e) {} applyTheme(); draw(); });
-    on('[data-theme-set]', b => { try { if (b.dataset.themeSet === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, b.dataset.themeSet); } catch (e) {} applyTheme(); draw(); });
+    on('[data-theme-set]', b => { try { localStorage.setItem(THEME_KEY, b.dataset.themeSet); } catch (e) {} applyTheme(); draw(); });
     on('[data-feedswitch]', b => busy(b, async () => {
       if (!who.isBoard) return;
       const on = !feedOn();
@@ -2231,7 +2534,7 @@
       await reload();
     }));
     const openMore = id => { view.morePage = id; if (id === 'export') { exportData = null; loadExport().then(draw, () => { window.showToast('The schedule didn’t load. Try again.'); }); } draw(); window.scrollTo(0, 0); };
-    on('[data-morepage]', b => openMore(b.dataset.morepage));
+    on('[data-morepage]', b => { focusReads = null; openMore(b.dataset.morepage); });
     on('[data-gomore]', b => { view.tab = 'more'; openMore(b.dataset.gomore); });
     const expName = id => id ? (exportData.teams.find(t => t.id === id) || {}).name || id : 'all-teams';
     on('[data-gcgames]', b => { const id = b.dataset.gcgames, r = exportData.rows; saveCsv(`gamechanger-games-${expName(id)}.csv`, T.gamesCsv(id ? T.forTeam(r, id).games : r.games)); });
@@ -2243,7 +2546,14 @@
     on('[data-roster]', () => openRoster());
     on('[data-field]', async b => { view.fieldId = b.dataset.field; view.monday = null; view.actAs = ''; await reload(); });
     app.querySelectorAll('[data-fieldsel]').forEach(sel => sel.addEventListener('change', async () => { view.fieldId = sel.value; view.monday = null; view.actAs = ''; await reload(); }));
-    on('[data-wkday]', b => openWeekDay(b.dataset.wkday));
+    // On a computer the field's month opens the day beside it, not over it.
+    on('[data-wkday]', b => {
+      if (!deskOn || !b.classList.contains('ssMoCell')) { openWeekDay(b.dataset.wkday); return; }
+      view.day = b.dataset.wkday; draw(); const c = app.querySelector('.ssMoSel'); if (c) c.focus({ preventScroll: true });
+    });
+    on('[data-opens]', () => { view.opensOpen = !view.opensOpen; draw(); const b = app.querySelector('[data-opens]'); if (b) b.focus({ preventScroll: true }); if (view.opensOpen) loadOpens(); });
+    on('[data-opengo]', b => { const [f, d] = b.dataset.opengo.split('|'); goToOpen(f, d); });
+    on('[data-pstep]', b => { const n = b.dataset.pstep; view.day = T.addDays(view.day, Number(n)); view.month = ymOf(view.day); draw(); const a = app.querySelector(`[data-pstep="${n}"]`); if (a) a.focus({ preventScroll: true }); });
     on('[data-teampage]', () => { view.tab = 'team'; view.morePage = ''; draw(); window.scrollTo(0, 0); });
     on('[data-schside]', b => { view.side = b.dataset.schside; draw(); window.scrollTo(0, 0); });
     on('[data-tmday]', b => { view.tmDay = b.dataset.tmday; const y = window.scrollY || 0; draw(); window.scrollTo(0, y); const c = app.querySelector('.ssTmSel'); if (c) c.focus({ preventScroll: true }); });
@@ -2259,12 +2569,13 @@
     on('[data-wkmode]', b => {
       const to = b.dataset.wkmode;
       if (to === 'month') view.month = ymOf(view.monday >= T.mondayOf(today()) && ymOf(today()) === ymOf(view.monday) ? today() : view.monday);
+      else if (deskOn && view.day && ymOf(view.day) === view.month) { view.monday = T.mondayOf(view.day); view.pick = view.day; }
       else if (view.month && ymOf(view.monday) !== view.month && ymOf(T.addDays(view.monday, 6)) !== view.month) view.monday = T.mondayOf(view.month === ymOf(today()) ? today() : `${view.month}-01`);
       view.wkMode = to; try { localStorage.setItem('lybsScheduleWkMode', to); } catch (e) {} draw();
     });
     on('[data-wkmonth]', b => { view.month = ymAdd(view.month, Number(b.dataset.wkmonth)); draw(); });
     on('[data-wktoday]', () => { view.month = ymOf(today()); draw(); });
-    on('[data-week]', b => { view.monday = T.addDays(view.monday, 7 * Number(b.dataset.week)); draw(); });
+    on('[data-week]', b => { view.monday = T.addDays(view.monday, 7 * Number(b.dataset.week)); view.pick = ''; draw(); });
     on('[data-thisweek]', () => { view.monday = T.mondayOf(today()); draw(); });
     on('[data-spday]', b => { const d = b.dataset.spday; view.day = d; view.monday = T.mondayOf(d); draw(); const g = app.querySelector('.ssWeekNav'); if (g && g.scrollIntoView) g.scrollIntoView({ block: 'start' }); });
     on('[data-gotoweek]', b => { view.monday = b.dataset.gotoweek; draw(); window.scrollTo(0, 0); });
@@ -2420,28 +2731,36 @@
   }
 
   /* ---------- Live: a change anyone makes shows up for everyone ----------
-     On the real database each open page listens to the field's bookings,
-     swaps and log, the coach's messages and join requests, and the team's
-     updates (Firebase's streaming REST API), and redraws when one changes.
-     A one-minute check and a check when the phone comes back to the page
-     cover a dropped connection. While a pop-up is open or someone is
-     typing, the redraw waits until they're done. */
+     On the real database each open page listens to the field's bookings and
+     the coach's messages (Firebase's streaming REST API), and redraws when
+     one changes. Everything else that can change comes with a booking or a
+     message, or waits for the one-minute check. A check also runs when the
+     phone comes back to the page. While a pop-up is open or someone is
+     typing, the redraw waits until they're done.
+
+     Keep this list short. Each stream holds a connection open the whole
+     time, and a browser allows six to one address over HTTP/1.1, shared by
+     every tab. A coach's page used to hold six, so the next tap (Book it)
+     could wait forever. The streams also close while the page is hidden. */
   const live = { srcs: [], key: '', poll: null, timer: null, dirty: false, quietUntil: 0 };
   function livePaths() {
-    const f = view.fieldId, m = me(), mt = myTeam();
-    return [T.path.slots(f), T.path.requests(f), T.path.log(f)].concat(m ? [T.path.inbox(m), `joinRequests/${m}`] : [], mt ? [`teamFeed/${mt}/posts`] : [], who.isBoard ? [T.path.inbox(A.LEAGUE_INBOX)] : []);
+    const m = me();
+    return [T.path.slots(view.fieldId)].concat(m ? [T.path.inbox(m)] : [], who.isBoard ? [T.path.inbox(A.LEAGUE_INBOX)] : []);
   }
   function liveStart() {
     live.quietUntil = Date.now() + 1500;
+    if (document.visibilityState === 'hidden') return;
     const key = livePaths().join('|');
-    if (live.key === key) return;
+    if (live.key === key && !live.srcs.some(es => es.readyState === 2)) return;
     liveStop(); live.key = key;
     live.poll = setInterval(liveKick, 60000);
     const mock = window.__isMockBackend ? window.__isMockBackend() : true;
     if (mock || !window.EventSource || !window.firebaseAuthed) return;
     livePaths().forEach(async p => {
       try {
-        const es = new EventSource(await window.firebaseAuthed(`${window.FIREBASE_DB_URL}/${p}.json`));
+        const url = await window.firebaseAuthed(`${window.FIREBASE_DB_URL}/${p}.json`);
+        if (live.key !== key) return; // moved on to another field or signed out while waiting
+        const es = new EventSource(url);
         let first = true;
         es.addEventListener('put', () => { if (first) { first = false; return; } liveKick(); });
         es.addEventListener('patch', liveKick);
@@ -2457,6 +2776,7 @@
     live.srcs = []; live.key = ''; clearInterval(live.poll); live.poll = null; clearTimeout(live.timer);
   }
   function liveKick() {
+    checkRoles(ROLES_EVERY_MS).catch(() => {});
     if (Date.now() < live.quietUntil) return;
     clearTimeout(live.timer);
     live.timer = setTimeout(liveRefresh, 400);
@@ -2467,30 +2787,45 @@
     if (document.querySelector('.ssSheetBack') || typing) { live.dirty = true; return; }
     live.dirty = false;
     const y = window.scrollY || 0;
-    try { await reload(); } catch (e) { return; }
+    try { await reload(); } catch (e) { liveStart(); return; } // no signal: keep checking every minute
     window.scrollTo(0, y);
   }
   // The test copy (no database) hears another tab's change this way.
   window.addEventListener('storage', e => { if (e.key === 'lybsBallclubMockDb') liveKick(); });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') liveKick(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { if (who && st) { live.quietUntil = 0; liveKick(); } }
+    else liveStop();
+  });
   document.addEventListener('focusout', () => { if (live.dirty) setTimeout(liveKick, 50); });
 
   /* ---------- Start ---------- */
   window.SimpleSchedule = { start: () => { liveStop(); tourChecked = false; view = { tab: 'home', monday: null, fieldId: '', actAs: '', side: 'team' }; return boot(); }, reload: () => reload(), liveRefresh: () => liveRefresh(), _view: () => view, _who: () => who };
+  // Signed out in another tab: this one would go on looking signed in while
+  // every tap failed.
+  if (window.googleAuth && window.googleAuth.onSignedOut) window.googleAuth.onSignedOut(() => {
+    if (!who || who.kind !== 'account') return;
+    liveStop(); clearTimeout(newTimer);
+    document.querySelectorAll('.ssSheetBack').forEach(x => x.remove());
+    who = null; st = null;
+    signInScreen('You signed out in another tab. Sign in again to go on.');
+  });
   async function boot() {
     app = document.getElementById('app');
     // The test copy sets who itself (window.__ssTestWho).
     if (window.__ssTestWho) { const w = window.__ssTestWho(); if (w) { who = w; if (!familiesOn() && !w.isCoach && !w.isBoard) return coachesOnlyScreen({ name: w.name }); return start(); } }
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
+    // An emailed sign-in link comes first, even on a phone that once used a coach code.
+    if (window.googleAuth && window.googleAuth.isEmailLink && window.googleAuth.isEmailLink(location.href)) return finishEmailLink();
     if (saved && saved.kind === 'coach' && saved.teamId && window.hasGateSession && window.hasGateSession()) {
       who = { teamId: saved.teamId, isCoach: true, isBoard: false, name: 'Coach', kind: 'coach' };
       return start();
     }
-    if (window.googleAuth && window.googleAuth.isEmailLink && window.googleAuth.isEmailLink(location.href)) return finishEmailLink();
     const fromUrl = cleanCode(new URLSearchParams(location.search).get('join'));
     if (CODE_OK.test(fromUrl)) keepCode(fromUrl);
     if (saved && (saved.kind === 'google' || saved.kind === 'account') && window.googleAuth) {
+      // Google's sign-in script didn't load (no signal): without this the page sat on Loading for good.
+      if (typeof firebase === 'undefined' && !(window.__isMockBackend && window.__isMockBackend())) return noSignalScreen(() => location.reload());
       window.googleAuth.onReady(user => { if (user) fromAccount(user).catch(() => signInScreen()); else signInScreen(); });
       return;
     }

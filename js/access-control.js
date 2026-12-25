@@ -154,6 +154,21 @@
     return { board: !!isBoard, teams };
   }
 
+  // The name of a field team (fieldSched/teams) this account coaches, or is
+  // invited to coach, that isn't one of this app's own teams. '' for none.
+  async function coachesAppTeam(user, token) {
+    const byField = (await window.dbGet('fieldSched/teams', token)) || {}, known = new Set(knownTeamIds()), names = {};
+    Object.values(byField).forEach(list => Object.keys(list || {}).forEach(id => { if (!known.has(id)) names[id] = (list[id] && list[id].name) || id; }));
+    const key = user.email ? emailKey(user.email) : '';
+    const hit = await Promise.all(Object.keys(names).map(async id => {
+      if (await window.dbGet(window.accessPath(id, user.uid), token).catch(() => null) === 'coach') return id;
+      const inv = key ? await window.dbGet(window.invitePath(key, id), token).catch(() => null) : null;
+      return inv && inv.role === 'coach' ? id : '';
+    }));
+    const id = hit.find(Boolean);
+    return id ? names[id] : '';
+  }
+
   function showMessage(text) {
     const el = document.getElementById('loginError');
     if (el) el.textContent = text;
@@ -338,6 +353,16 @@
     }
 
     forgetLastEntry(); // a live check found nothing to enter with
+    // This app only knows the baseball teams in js/team-registry.js. A
+    // T-ball or softball coach's team lives on a field in LYBS Coaches, so
+    // point them there instead of asking for a team code.
+    const elsewhere = await coachesAppTeam(user, token).catch(() => '');
+    if (window.__identityResolved) return;
+    if (elsewhere) {
+      const el = document.getElementById('loginError');
+      if (el) el.innerHTML = `${escapeHtml(elsewhere)} is in the LYBS Coaches app. <a href="schedule.html">Open LYBS Coaches</a> and sign in with this same account.`;
+      return;
+    }
     // A family with no team yet: type the team code and wait for the
     // coach's yes (js/family-join.js), the GameChanger way.
     if (!grants.board && window.FamilyJoin) {

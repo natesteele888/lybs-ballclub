@@ -245,8 +245,13 @@ await ok('a pin is two numbers in range', assertFails(set(ref(board, `${R}/ameni
   const unverified = as('unverU', { email: 'newcoach@example.com', email_verified: false });
   const stranger = as('strangerU', { email: 'someone@example.com', email_verified: true });
   await ok('a coach cannot invite another coach', assertFails(update(ref(coachC), { [`invites/${key}/${C}`]: inv, [`invitesByTeam/${C}/${key}`]: inv })));
-  await ok('the board adds a coach by email', assertSucceeds(update(ref(board), { [`invites/${key}/${C}`]: inv, [`invitesByTeam/${C}/${key}`]: inv })));
-  await ok('the board sees who is waiting', assertSucceeds(get(ref(board, `invitesByTeam/${C}`))));
+  const admin = as('adminU', { email: 'admin@example.com', email_verified: true });
+  await env.withSecurityRulesDisabled(c => set(ref(c.database(), 'accessAdmins/admin@example,com'), true));
+  // Only access admins add people (Nathan, Dec 17); a board member alone can't.
+  await ok('the board cannot add a coach by email', assertFails(update(ref(board), { [`invites/${key}/${C}`]: inv, [`invitesByTeam/${C}/${key}`]: inv })));
+  await ok('an access admin adds a coach by email', assertSucceeds(update(ref(admin), { [`invites/${key}/${C}`]: inv, [`invitesByTeam/${C}/${key}`]: inv })));
+  await ok('the access admin sees who is waiting', assertSucceeds(get(ref(admin, `invitesByTeam/${C}`))));
+  await ok('the board does not', assertFails(get(ref(board, `invitesByTeam/${C}`))));
   await ok('someone else cannot read the invite', assertFails(get(ref(stranger, `invites/${key}/${C}`))));
   await ok('someone else cannot claim it', assertFails(set(ref(stranger, `access/${C}/strangerU`), 'coach')));
   await ok('an unverified email cannot claim it', assertFails(set(ref(unverified, `access/${C}/unverU`), 'coach')));
@@ -255,7 +260,10 @@ await ok('a pin is two numbers in range', assertFails(set(ref(board, `${R}/ameni
   await ok('the invited coach claims coach rights', assertSucceeds(set(ref(fresh, `access/${C}/freshU`), 'coach')));
   await ok('the coach clears the used invite', assertSucceeds(update(ref(fresh), { [`invites/${key}/${C}`]: null, [`invitesByTeam/${C}/${key}`]: null })));
   await ok('and can now book for their team', assertSucceeds(set(ref(fresh, slot('2099-05-13/1730')), { team: C, kind: 'practice', at })));
-  await ok('the board removes an invite', assertSucceeds(update(ref(board), { [`invites/x@example,com/${C}`]: inv, [`invitesByTeam/${C}/x@example,com`]: inv }).then(() => update(ref(board), { [`invites/x@example,com/${C}`]: null, [`invitesByTeam/${C}/x@example,com`]: null }))));
+  await ok('taking a coach off takes back a waiting invite in the same step', assertSucceeds(update(ref(admin), { [`invites/${key}/${C}`]: inv, [`invitesByTeam/${C}/${key}`]: inv }).then(() => update(ref(admin), { [`access/${C}/freshU`]: null, [`invites/${key}/${C}`]: null, [`invitesByTeam/${C}/${key}`]: null }))));
+  await ok('and they cannot come back in', assertFails(set(ref(fresh, `access/${C}/freshU`), 'coach')));
+  await ok('or book', assertFails(set(ref(fresh, slot('2099-05-14/1730')), { team: C, kind: 'practice', at })));
+  await ok('the access admin removes an invite', assertSucceeds(update(ref(admin), { [`invites/x@example,com/${C}`]: inv, [`invitesByTeam/${C}/x@example,com`]: inv }).then(() => update(ref(admin), { [`invites/x@example,com/${C}`]: null, [`invitesByTeam/${C}/x@example,com`]: null }))));
 }
 
 console.log(`\n${n} checks passed`);

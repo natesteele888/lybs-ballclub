@@ -36,6 +36,15 @@ window.window = window;
   window.dbGet = function (p) { return Promise.resolve().then(function () { return call(p, 'get'); }); };
   window.dbPut = function (p, v) { return Promise.resolve().then(function () { return call(p, 'put', v); }); };
   window.dbUpdate = function (u) { return Promise.resolve().then(function () { return call('', 'patch', u); }); };
+  // This account can write over anything, so a new booking is saved only
+  // while the block is still empty (js/field-schedule.js, saveNew).
+  window.dbWritesAnywhere = true;
+  window.dbCreate = function (p, v) { return Promise.resolve().then(function () {
+    var r = UrlFetchApp.fetch(url(p), { method: 'put', muteHttpExceptions: true, contentType: 'application/json', headers: { 'if-match': 'null_etag' }, payload: JSON.stringify(v) }), code = r.getResponseCode();
+    if (code === 412) return false;
+    if (code < 200 || code >= 300) throw new Error('Database create ' + p + ': ' + code);
+    return true;
+  }); };
   window.escapeHtml = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   window.uid = function (p) { return (p || '') + Utilities.getUuid().replace(/-/g, '').slice(0, 14); };
   window.todayIso = function () { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'); };

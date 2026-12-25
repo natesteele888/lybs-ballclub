@@ -63,6 +63,7 @@ async function sendAlerts_() {
   if (until <= since) return { sent: 0 };
 
   const subs = (await window.dbGet('schedPush')) || {};
+  await dropGone_(subs);
   const teamIds = Object.keys(subs).filter(t => subs[t] && Object.keys(subs[t]).length);
   if (!teamIds.length) { props.setProperty('ALERTS_SINCE', String(until)); return { sent: 0 }; }
 
@@ -87,20 +88,45 @@ async function sendAlerts_() {
   const batches = alertBatches_(data, teamIds, since, until);
 
   const link = prop_('SCHEDULE_LINK');
+  // Marked done before anything goes out: if this run dies partway, a phone
+  // misses one buzz (it's all in the app) instead of getting the same ones
+  // again every five minutes.
+  props.setProperty('ALERTS_SINCE', String(until));
+  // One phone can be on several lists (a coach of two teams, a board member
+  // who coaches). told: what each phone has heard this time, by the moment
+  // it happened and the words, so the same swap doesn't buzz as a message and again as
+  // field news. own: the teams that phone is on.
+  const told = {}, own = {};
+  teamIds.forEach(t => Object.keys(subs[t]).forEach(key => { const k = (subs[t][key] || {}).t; if (k) (own[k] = own[k] || {})[t] = true; }));
+  const order = { coach: 0, family: 1, field: 2 };
   let sent = 0;
-  for (const b of batches) {
+  for (const b of batches.slice().sort((x, y) => order[x.who] - order[y.who])) {
     const list = subs[b.team] || {};
     for (const key of Object.keys(list)) {
-      const rec = list[key];
-      const msg = rec && rec.t ? alertFor_(b, rec) : null;
+      const rec = list[key], heard = rec && rec.t ? (told[rec.t] = told[rec.t] || {}) : null;
+      const msg = heard ? alertFor_(b, rec, heard, own[rec.t]) : null;
       if (!msg) continue;
-      const r = fcmSend_(rec.t, { title: msg.title, body: msg.body, tag: msg.tag, link });
+      let r = 'failed';
+      try { r = fcmSend_(rec.t, { title: msg.title, body: msg.body, tag: msg.tag, link }); } catch (e) { console.warn('Alert not sent: ' + e); }
       if (r === 'gone') await window.dbPut(`schedPush/${b.team}/${key}`, null).catch(() => {});
-      else if (r === 'ok') sent++;
+      else if (r === 'ok') { sent++; (msg.said || []).forEach(x => { heard[x.at] = (heard[x.at] || '') + '\n' + x.text; }); }
     }
   }
-  props.setProperty('ALERTS_SINCE', String(until));
   return { sent };
+}
+
+// Takes phones off the list when the person lost their access: a coach
+// taken off a team, or someone who left the board. Their phone only does
+// that itself the next time they open the app. A phone signed in with a
+// team's coach code has no person on file (people/) and stays.
+async function dropGone_(subs) {
+  const access = (await window.dbGet('access')) || {}, board = (await window.dbGet('boardMembers')) || {}, people = (await window.dbGet('people')) || {};
+  for (const t of Object.keys(subs)) for (const key of Object.keys(subs[t] || {})) {
+    const uid = key.slice(0, key.lastIndexOf('_'));
+    if (!uid || !people[uid] || board[uid] === true || (t !== '_league' && (access[t] || {})[uid])) continue;
+    delete subs[t][key];
+    await window.dbPut(`schedPush/${t}/${key}`, null).catch(() => {});
+  }
 }
 
 // Which kind of field change a log entry is. Entries written before Dec 22
@@ -121,16 +147,16 @@ function logKind_(l) {
 //           what it wants (it hears its own team's news as 'coach')
 //   coach   coach phones; f.me false turns it off
 //   field   coach phones that picked kinds; only those kinds
-function alertFor_(b, rec) {
+function alertFor_(b, rec, heard, own) {
   const f = rec.f && typeof rec.f === 'object' ? rec.f : null;
   if (b.who === 'family') return f && rec.who === 'coach' ? null : b;
   if (rec.who !== 'coach') return null;
   if (b.who === 'coach') return f && f.me === false ? null : b;
   if (b.who !== 'field' || !f) return null;
-  const items = b.items.filter(x => f[x.k] === true);
+  const items = b.items.filter(x => f[x.k] === true && !String((heard || {})[x.at] || '').includes(x.text.replace(/\.$/, '')) && !(own || {})[x.team]);
   if (!items.length) return null;
   const first = items[0].text.slice(0, 180);
-  return { title: items.length === 1 ? b.fieldName : `${b.fieldName}: ${items.length} updates`, body: items.length === 1 ? first : `${first} (and ${items.length - 1} more)`, tag: b.tag };
+  return { title: items.length === 1 ? b.fieldName : `${b.fieldName}: ${items.length} updates`, body: items.length === 1 ? first : `${first} (and ${items.length - 1} more)`, tag: b.tag, said: items };
 }
 
 // What to say, per team and audience. who 'family' goes to every phone
@@ -141,23 +167,23 @@ function alertBatches_(data, teamIds, since, until) {
   const relWord = r => ({ coach: 'a coach', player: 'a player', parent: 'a parent', family: 'family' })[r] || 'family';
   const out = [];
   teamIds.forEach(t => {
-    const fam = [], coach = [];
-    (data.logs || []).filter(l => l && l.team === t && inWin(l.at)).sort((a, b) => a.at - b.at).forEach(l => fam.push(String(l.text || '')));
+    const fam = [], coach = [], famSaid = [], coachSaid = [];
+    (data.logs || []).filter(l => l && l.team === t && inWin(l.at)).sort((a, b) => a.at - b.at).forEach(l => { fam.push(String(l.text || '')); famSaid.push({ at: l.at, text: String(l.text || '') }); });
     Object.values(data.posts[t] || {}).filter(p => p && p.text && inWin(p.ok || p.at)).sort((a, b) => (a.ok || a.at) - (b.ok || b.at)).forEach(p => fam.push(`${p.by || 'Coach'}: ${p.text}`));
-    Object.values(data.inbox[t] || {}).filter(n => n && n.kind !== 'sent' && inWin(n.at)).sort((a, b) => a.at - b.at).forEach(n => coach.push(String(n.text || '')));
+    Object.values(data.inbox[t] || {}).filter(n => n && n.kind !== 'sent' && inWin(n.at)).sort((a, b) => a.at - b.at).forEach(n => { coach.push(String(n.text || '')); coachSaid.push({ at: n.at, text: String(n.text || '') }); });
     Object.values(data.joins[t] || {}).filter(r => r && r.st === 'pending' && inWin(r.at)).sort((a, b) => a.at - b.at).forEach(r => coach.push(`${r.name || 'Someone'} asked to join as ${relWord(r.rel)}. Open My team to let them in.`));
-    const one = (who, items, tag) => {
+    const one = (who, items, tag, said) => {
       if (!items.length) return;
       const title = items.length === 1 ? name(t) : `${name(t)}: ${items.length} updates`;
       const first = items[0].slice(0, 180);
-      out.push({ team: t, who, title, body: items.length === 1 ? first : `${first} (and ${items.length - 1} more)`, tag: `${t}-${tag}` });
+      out.push({ team: t, who, title, body: items.length === 1 ? first : `${first} (and ${items.length - 1} more)`, tag: `${t}-${tag}`, said });
     };
-    one('family', fam, 'team');
-    one('coach', coach, 'coach');
+    one('family', fam, 'team', famSaid);
+    one('coach', coach, 'coach', coachSaid);
     // Other teams' changes on each field this team uses, one batch per field.
     ((data.onField || {})[t] || []).forEach(f => {
       const items = (data.logs || []).filter(l => l && l.field === f && l.team && l.team !== t && inWin(l.at)).sort((a, b) => a.at - b.at)
-        .map(l => ({ k: logKind_(l), text: String(l.text || '') }));
+        .map(l => ({ k: logKind_(l), text: String(l.text || ''), at: l.at, team: l.team }));
       if (items.length) out.push({ team: t, who: 'field', field: f, fieldName: String((data.fieldNames || {})[f] || f).slice(0, 60), items, tag: `${t}-field-${f}` });
     });
   });

@@ -82,7 +82,12 @@ await ok('a second family asks', assertSucceeds(set(ref(fam2, `joinRequests/${A}
 await ok('the coach says not now, with a reason', assertSucceeds(set(ref(coachA, `joinRequests/${A}/fam2`), Object.assign(reqRec(CODE, 'lee@example.com'), { st: 'declined', why: 'Wrong team', by: 'Coach A' }))));
 await ok('the coach cannot sneak in extra fields', assertFails(set(ref(coachA, `joinRequests/${A}/fam2/extra`), 'x')));
 await ok('the family clears it and asks again', assertSucceeds(set(ref(fam2, `joinRequests/${A}/fam2`), reqRec(CODE, 'lee@example.com'))));
-await ok('the board can let a family in too', assertSucceeds(update(ref(board), { [`access/${A}/fam2`]: 'parent', [`joinRequests/${A}/fam2`]: null })));
+// Only the coach or an access admin lets people in (Nathan, Dec 17).
+await env.withSecurityRulesDisabled(c => set(ref(c.database(), 'accessAdmins/admin@example,com'), true));
+const admin = google('adminU', 'admin@example.com');
+await ok('the board alone cannot let a family in', assertFails(update(ref(board), { [`access/${A}/fam2`]: 'parent', [`joinRequests/${A}/fam2`]: null })));
+await ok('an access admin can', assertSucceeds(set(ref(admin, `access/${A}/fam2`), 'parent')));
+await ok('and the coach clears the request', assertSucceeds(set(ref(coachA, `joinRequests/${A}/fam2`), null)));
 
 // team feed
 const pend = { uid: 'famU', by: 'Pat Example', kind: 'shout', text: 'Great game!', st: 'pending', at: 2 };

@@ -1,5 +1,5 @@
 {
-  "source": "macleague.org (About Us, Our Facilities, Important Dates and League Ages pages), checked Oct 3, 2026. Lunenburg field details are from each field's own page there, Dec 3, 2026.",
+  "source": "macleague.org (About Us, Our Facilities, Important Dates and League Ages pages), checked Oct 3, 2026. Lunenburg field details are from each field's own page there, Dec 3, 2026. TC Passios Fields from lunenburgybs.com (Our Facilities, Coed T-Ball) and the building's address from the town's TC Passios Building Reuse report, Dec 25, 2026.",
   "facilities": [
     {
       "town": "Acton",
@@ -145,6 +145,16 @@
       ],
       "diamonds": [
         "Baseball diamond, bases at 60 & 70"
+      ]
+    },
+    {
+      "town": "Lunenburg",
+      "name": "TC Passios Fields",
+      "address": "1025 Massachusetts Ave, Lunenburg, MA 01462",
+      "home": true,
+      "amenities": [],
+      "diamonds": [
+        "T-ball, on the green space behind the building"
       ]
     },
     {
