@@ -879,13 +879,16 @@
     return `<div class="ssSides" role="group" aria-label="Whose schedule">${side('team', 'My team', team)}${side('field', 'Field', !team)}</div>${
       team ? { month: teamMonthHtml, week: teamWeekHtml, list: teamListHtml }[tmModeNow()](m) : slimWeekHtml(m)}`;
   }
+  // Rained out or closed: a booking still on that night is off.
+  const offNote = why => `${why}, so this is off`;
+  const offWhy = (s, date) => (date >= s.settings.seasonStart && date <= s.settings.seasonEnd ? T.closedWhy(s.settings, date) : '');
   // This team's times on every field it's on, oldest first.
   function teamEvents(m) {
     const on = (id, s) => T.flatSlots(s.slots).filter(x => T.involves(x, m)).map(x => Object.assign({}, x, {
       fieldId: id, end: x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : '',
       title: x.kind === 'game' ? T.gameLabel(s, x, m) : 'Practice',
       tag: x.kind === 'game' ? `${x.oppTeam === m ? '@' : 'vs'} ${x.oppTeam === m ? T.shortName(s, x.team) : x.oppTeam ? T.shortName(s, x.oppTeam) : (x.opp || 'TBD')}` : 'Practice',
-      off: x.date >= s.settings.seasonStart && x.date <= s.settings.seasonEnd ? T.closedWhy(s.settings, x.date) : '' }));
+      off: offWhy(s, x.date) }));
     return otherFields.reduce((a, f) => a.concat(on(f.id, f.st)), on(view.fieldId, st)).sort((a, b) => a.key.localeCompare(b.key));
   }
   const tevAct = x => `data-tev="${esc(x.fieldId)}|${esc(x.key)}"`;
@@ -896,7 +899,7 @@
     return `<button class="ssEv ssTmRow ${x.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'} ${x.date < t ? 'ssEvPast' : ''}" ${tevAct(x)}>
       ${dated ? `<span class="ssEvDate"><span>${DAY_SHORT[dt.getDay()]}</span><b>${dt.getDate()}</b>${x.date === t ? '<em>Today</em>' : ''}</span>` : ''}
       <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(x.title)}</b><span class="ssEvTime">${esc(x.end ? range(x.time, x.end) : T.fmtTime(x.time))}</span></span>
-        <span class="ssEvPlace">${esc((fields[x.fieldId] || {}).name || '')}${x.note ? ` · ${esc(x.note)}` : ''}</span>${x.off ? `<span class="ssTmOff">Field closed: ${esc(x.off)}</span>` : ''}</span></button>`;
+        <span class="ssEvPlace">${esc((fields[x.fieldId] || {}).name || '')}${x.note ? ` · ${esc(x.note)}` : ''}</span>${x.off ? `<span class="ssTmOff">${esc(offNote(x.off))}</span>` : ''}</span></button>`;
   }
   function teamMonthHtml(m) {
     const t = today(), evs = teamEvents(m);
@@ -1207,7 +1210,7 @@
      the time each ends. Practices have a blue bar, games a navy one. */
   function eventsFor(team) {
     return T.flatSlots(st.slots).filter(x => !team || T.involves(x, team))
-      .map(x => Object.assign({}, x, { end: x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : '' }));
+      .map(x => Object.assign({}, x, { end: x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : '', off: offWhy(st, x.date) }));
   }
   function evTitle(x, team) {
     if (x.title) return x.title; // from teamEvents, already named on its own field
@@ -1226,7 +1229,7 @@
     return `<button class="ssEv ${x.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'} ${x.date < t ? 'ssEvPast' : ''}" ${evAct(x)}>
       <span class="ssEvDate"><span>${DAY_SHORT[dt.getDay()]}</span><b>${dt.getDate()}</b>${soon ? '<em>Today</em>' : ''}</span>
       <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(evTitle(x, team))}</b><span class="ssEvTime">${esc(x.end ? range(x.time, x.end) : T.fmtTime(x.time))}</span></span>
-        <span class="ssEvPlace">${esc(place)}${x.note && team ? ` · ${esc(x.note)}` : ''}</span></span></button>`;
+        <span class="ssEvPlace">${esc(place)}${x.note && team ? ` · ${esc(x.note)}` : ''}</span>${x.off ? `<span class="ssTmOff">${esc(offNote(x.off))}</span>` : ''}</span></button>`;
   }
   function eventsHtml() {
     const mt = myTeam(), t = today(), all = !mt;
@@ -1287,7 +1290,7 @@
       return `<button class="ssNext ${next.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'}" ${evAct(next)}>
         <span class="ssEvDate"><span>${MONTHS[dt.getMonth()]}</span><b>${dt.getDate()}</b><em>${esc(when || DAY_SHORT[dt.getDay()])}</em></span>
         <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(evTitle(next, mt))}</b><span class="ssEvTime">${esc(next.end ? range(next.time, next.end) : T.fmtTime(next.time))}</span></span>
-          <span class="ssEvPlace">${esc((fields[next.fieldId] || f).name || '')}</span>${next.note && mt ? `<span class="ssEvNote">${esc(next.note)}</span>` : ''}</span></button>`;
+          <span class="ssEvPlace">${esc((fields[next.fieldId] || f).name || '')}</span>${next.off ? `<span class="ssTmOff">${esc(offNote(next.off))}</span>` : ''}${next.note && mt ? `<span class="ssEvNote">${esc(next.note)}</span>` : ''}</span></button>`;
     })() : `<div class="ssEmpty">${m ? 'Nothing booked yet.<br><button class="ssBtn" data-tab="week" data-side="field">Book a practice time</button>' : 'Nothing on the calendar yet.'}</div>`;
     return `
       <section class="ssHero" style="--team:${esc(mt ? teamColor(mt) : '#2E52E8')}">
@@ -2088,6 +2091,7 @@
       <div class="ssEvSheet ${game ? 'ssEvGame' : 'ssEvPractice'}">
       <div class="ssSheetTop"><span class="ssKind">${esc(kind)}</span><button class="ssX" data-close aria-label="Close">×</button></div>
       <h2 class="ssEvH">${esc(title)}</h2>
+      ${offWhy(st, d) ? `<p class="ssTmOff">${esc(offNote(offWhy(st, d)))}.</p>` : ''}
       <div class="ssFacts">
         ${fact('when', dayLong(d) + (soonWord(d, t) ? ` · ${soonWord(d, t)}` : ''), when)}
         ${fact('where', f.name || 'The field', '')}
