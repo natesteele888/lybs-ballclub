@@ -1740,6 +1740,18 @@ window.window = window;
       await window.dbUpdate({ [path.request(fieldId, rid) + '/st']: 'declined', [path.request(fieldId, rid) + '/answeredAt']: nowStamp(), [path.inboxItem(req.from, newId('n'))]: why }).catch(() => {});
       done(); return;
     }
+    // Anyone else waiting on the time that just moved hears it's gone, and a
+    // request that offered it is taken back. (Only this team's own requests:
+    // the rules let a coach close no one else's.)
+    Object.entries(state.requests).forEach(([id2, q]) => {
+      if (id2 === rid || !reqOpen(q) || q.st !== 'pending') return;
+      const asked = q.to === req.to && q.want === req.want, offered = q.from === req.to && q.give === req.want;
+      if (!asked && !offered) return;
+      const at = nowStamp();
+      res.updates[path.request(fieldId, id2) + '/st'] = asked ? 'declined' : 'cancelled';
+      res.updates[path.request(fieldId, id2) + '/answeredAt'] = at;
+      res.updates[path.inboxItem(asked ? q.from : q.to, newId('n'))] = { text: `Your change request with ${teamName(state, req.to)} is off: their ${fmtKey(req.want, state.settings, slotAt(state.slots, req.want))} went to ${teamName(state, req.from)}.`.slice(0, 240), from: req.to, field: fieldId, kind: 'answer', at };
+    });
     if (!opts.isBoard) {
       const said = Object.keys(res.updates).filter(k => k.indexOf('/log/') >= 0).map(k => res.updates[k].text)[0] || '';
       res.updates[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${said.slice(0, -1)} on ${fieldName(fieldId)}.`.slice(0, 240), from: req.to, field: fieldId, kind: 'swap', at: nowStamp() };

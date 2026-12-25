@@ -42,6 +42,18 @@ checks('request-ends', [
     assert.match(inbox(p, 'team-b'), /10U Red said yes, but the change can’t happen/);
     p.close();
   }],
+  ['two teams ask for the same time: a yes to one tells the other', async () => {
+    const p = await openPage({ db: d => {
+      db('team-b', A, '')(d);
+      d.fieldSched.teams[F]['team-c'] = { name: '10U Blue', division: '10U Softball' };
+      d.fieldSched.requests[F].r2 = { from: 'team-c', to: 'team-a', want: A, st: 'pending', at: 2 };
+    } });
+    await p.tap('.ssTabsBottom [data-tab="chat"]'); await p.tap('[data-accept="r1"]'); await p.wait(100);
+    assert.strictEqual(st(p), 'accepted');
+    assert.strictEqual(p.db().fieldSched.requests[F].r2.st, 'declined');
+    assert.match(inbox(p, 'team-c'), /is off: their Thu May 6.* went to 10U Green/);
+    p.close();
+  }],
   ['a request for a day that’s gone by stops asking', async () => {
     const p = await openPage({ now: '2027-05-07T12:00:00-04:00', db: db('team-b', A, '') });
     assert.ok(!p.q('.ssAlert[data-chatgo]'), 'no alert on Home');
