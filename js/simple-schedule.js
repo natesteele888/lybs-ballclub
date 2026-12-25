@@ -1312,7 +1312,7 @@
       ${deskOn ? '' : `<section class="ssTmDay" aria-live="polite">${teamDayHtml(m)}</section>`}
       ${addGameBtn()}`;
   }
-  const addGameBtn = () => '<button class="ssBtn ssBtnGhost ssWide" data-addgame>Add a game somewhere else</button>';
+  const addGameBtn = () => '<button class="ssBtn ssBtnGhost ssWide" data-addgame>Add an away game</button>';
   // The picked day's times: under the month on a phone, beside it on a computer.
   function teamDayHtml(m) {
     const t = today(), sel = view.tmDay, day = sel ? teamEvents(m).filter(x => x.date === sel) : [], open = sel ? dayLook(sel, m).open : 0;
@@ -1387,7 +1387,7 @@
       const tail = p.closed && inSeason ? `<span class="ssWkNote">${esc(p.closed)}</span>`
         : !inSeason ? (list.length ? '' : '<span class="ssWkNote">No field time</span>')
         : (open ? `<button class="ssWkOpen" data-wkday="${d}">Open + ${open}</button>` : '') + (swaps ? `<button class="ssWkOpen ssWkSwap" data-wkday="${d}" aria-label="${swaps} up for swap">Swap ${swaps}</button>` : '')
-          || (!list.length && !past && p.blocks.length ? '<span class="ssWkNote">Full</span>' : '');
+          || (!list.length && !past && p.blocks.length ? `<span class="ssWkNote">${p.blocks.some(b => (b.kinds || []).includes('game') && !T.slotAt(st.slots, `${d}/${b.start}`)) ? 'Kept for games' : 'Full'}</span>` : '');
       const tap = inSeason && (p.blocks.length || list.length);
       return `<div class="ssWkRow ${d === t ? 'ssWkToday' : ''} ${past ? 'ssWkPast' : ''} ${!list.length && (!inSeason || !p.blocks.length || p.closed) ? 'ssWkDim' : ''}">
         <${tap ? `button data-wkday="${d}"` : 'div'} class="ssWkDay" aria-label="${esc(dayLong(d))}"><span>${DAY_SHORT[x.getDay()]}</span><b>${x.getDate()}</b></${tap ? 'button' : 'div'}>
@@ -2616,8 +2616,8 @@
   function openAwayForm(id) {
     const m = gamesTeam(), g = (id && awayGames[id]) || {};
     if (!m) return;
-    sheet(`<h2>${id ? 'Change the details' : 'Add a game somewhere else'}</h2>
-      ${id ? '' : '<p class="ssMuted">For away games, or any game that isn’t on a league field here. A home game on your field goes in from the Field calendar.</p>'}
+    sheet(`<h2>${id ? 'Change the details' : 'Add an away game'}</h2>
+      ${id ? '' : '<p class="ssMuted">No field time is booked for it. A home game goes in from the Field calendar. If your home field isn’t in this app, put the game in here and pick Home.</p>'}
       <label class="ssLabel" for="ssAwOpp">Who are you playing?</label><input id="ssAwOpp" class="ssInput" maxlength="60" autocomplete="off" placeholder="Ashford" value="${esc(g.opp || '')}">
       ${awayFields(g)}
       <label class="ssLabel" for="ssAwNote">Note <span class="ssMuted">(optional)</span></label><input id="ssAwNote" class="ssInput" maxlength="120" autocomplete="off" value="${esc(g.note || '')}">

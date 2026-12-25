@@ -1858,7 +1858,7 @@ window.window = window;
     const state = await loadField(at.field), slot = slotAt(state.slots, at.key);
     return slot && slot.kind === 'game' ? { slot, id: gameId(at.field, at.key, slot), state, was: `${fmtKey(at.key, state.settings)} at ${fieldName(at.field)}` } : null;
   }
-  const mayChange = (now, opts, team) => opts.isBoard ? true : !now.slot.locked && now.slot.team === team;
+  const mayChange = (now, opts, team) => opts.isBoard ? true : !now.slot.locked && now.slot.team === (team || opts.teamId);
   // Can this game go to that time? '' or why not. The board can go past a
   // field's limits, as it can when it books.
   function moveWhy(state, now, at, toField, toKey, opts) {

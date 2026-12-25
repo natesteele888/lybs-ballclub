@@ -166,8 +166,8 @@
         <div class="sectionLabel">${game.gone ? 'Taken off in LYBS Coaches' : 'Not in LYBS Coaches yet'}</div>
         <div class="helpText">${game.gone ? 'This game isn’t on the schedule there anymore. What your team logged on it is kept here.' : 'This game was typed in here. Add it in LYBS Coaches too, and the two become one, with everything logged here.'}</div>
         ${picks.length ? `<label>Same game as<select id="strayPick"><option value="">Pick the game</option>${picks.map(g => `<option value="${escapeHtml(g.sg)}">${escapeHtml(`${fmtDay(g.date)}, ${fmtTime(g.gameTime)} ${g.homeAway === 'Away' ? '@' : 'vs'} ${g.opponent || 'TBD'}`)}</option>`).join('')}</select></label>
-          <button class="btn btnSmall" id="strayLink" type="button">Make them one game</button>` : ''}
-        ${game.typed ? coachesLink('Add it in LYBS Coaches', 'btnSmall btnGhost') : ''}
+          ` : ''}
+        <div class="detailActions">${picks.length ? '<button class="btn btnSmall" id="strayLink" type="button">Make them one game</button>' : ''}${game.typed ? coachesLink('Add it in LYBS Coaches', 'btnSmall btnGhost') : ''}</div>
       </div>`;
   }
   function wireStray(containerEl, teamId, game, opts) {
@@ -657,7 +657,7 @@
             <div class="sectionLabel" style="margin-top:16px;">Pitching</div>
             <div id="pitchingSlot"></div>
             <div class="detailActions">
-              ${opts.canEdit ? `<button class="btn" id="editBtn">Score and notes</button>${game.shared ? coachesLink('Change the time or place in LYBS Coaches', 'btnGhost') : ''}` : ''}
+              ${opts.canEdit ? `<button class="btn" id="editBtn">Score and notes</button>${game.shared ? coachesLink('Change time or place in LYBS Coaches', 'btnGhost') : ''}` : ''}
               <button class="btn btnGhost" id="icsBtn">Add to calendar</button>
               <button class="btn btnGhost" id="backBtn">Back</button>
             </div>
