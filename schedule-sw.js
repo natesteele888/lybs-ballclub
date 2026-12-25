@@ -1,8 +1,8 @@
-// Team Schedule phone alerts (schedule.html, js/schedule-alerts.js).
+// LYBS Coaches phone alerts (schedule.html, js/schedule-alerts.js).
 // Its own small service worker, registered with the scope
 // ./schedule-alerts/ so it never takes over the Coaches app's sw.js: it
 // only shows the alerts the league's script sends through Firebase Cloud
-// Messaging, and opens the Team Schedule when one is tapped.
+// Messaging, and opens the page when one is tapped.
 //
 // It reads each push itself rather than through Firebase's own worker
 // code, which hands an alert to an open page instead of showing it. Here
@@ -30,7 +30,7 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
 self.addEventListener('push', event => {
   const d = payload(event);
-  event.waitUntil(self.registration.showNotification(String(d.title || 'LYBS Practice Schedule').slice(0, 80), {
+  event.waitUntil(self.registration.showNotification(String(d.title || 'LYBS Coaches').slice(0, 80), {
     body: String(d.body || 'Something changed on the schedule.').slice(0, 240),
     icon: './assets/images/icon-192.png',
     badge: './assets/images/badge-96.png',

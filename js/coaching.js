@@ -482,23 +482,43 @@
   // Majors 1-3 are Matt's; every other plan is a draft for Matt to review.
   const CL = () => D.clinics || { plans: [] };
   const clinicsHere = lv => sport() === 'baseball' ? CL().plans.filter(p => p.level === lv.id) : [];
-  const clinicById = id => CL().plans.find(p => p.id === id) || null;
+  // The plans carry notes and questions written for Matt. The board, the
+  // development director and the admin see them (opts.planNotes); every other
+  // coach gets the same plan without them, and a blank reads "Not set yet".
+  const clNotesOn = () => !!OPTS.planNotes;
+  const FOR_MATT = /question \d+|[Ff]or Matt\b|in Matt’s (copy|plan)|Matt’s wording|once he fills|with nothing under it/;
+  function clPlain(s, blank) {
+    if (typeof s !== 'string' || !FOR_MATT.test(s)) return s;
+    // A note in brackets goes and the step around it stays; then any sentence that is a note.
+    return s.replace(/\s*\([^()]*\)/g, x => (FOR_MATT.test(x) ? '' : x)).split(/([.!?])\s+/).reduce((a, x, i) => (i % 2 ? a[a.length - 1] += x : a.push(x), a), []).filter(x => !FOR_MATT.test(x)).join(' ') || blank || '';
+  }
+  function clForCoach(p) {
+    const list = a => a.map(x => clPlain(x)).filter(Boolean);
+    return Object.assign({}, p, {
+      notes: list(p.notes.filter(n => !/question \d+/.test(n))),
+      common: list(p.common), rotationNote: clPlain(p.rotationNote),
+      bays: p.bays.map(b => Object.assign({}, b, { what: clPlain(b.what, 'Not set yet') })),
+      drills: p.drills.map(d => Object.assign({}, d, { goal: clPlain(d.goal, 'Not set yet.'), keys: list(d.keys), steps: list(d.steps), extra: list(d.extra) })),
+    });
+  }
+  const clinicById = id => { const p = CL().plans.find(x => x.id === id); return !p ? null : clNotesOn() ? p : clForCoach(p); };
   const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const clDate = iso => { const [y, m, d] = iso.split('-').map(Number); return { mon: MONS[m - 1], day: d }; };
-  const clBadge = p => p.status === 'matt' ? '<span class="clBadge matt">Matt’s plan</span>' : '<span class="clBadge draft">Draft for Matt to review</span>';
+  const clBadge = p => p.status === 'matt' ? '<span class="clBadge matt">Matt’s plan</span>' : `<span class="clBadge draft">${clDraft()}</span>`;
+  const clDraft = () => (clNotesOn() ? 'Draft for Matt to review' : 'Draft, may change');
   const clTimeOf = w => String(w || '').split(', ').slice(2).join(', ');
   function renderClinics(lv) {
     const list = clinicsHere(lv), c = CL();
     return `<section class="card">
         <div class="kicker">${esc(c.place)} · Sundays</div>
         <h2>${esc(c.name.replace(/^\w/, x => x.toUpperCase()))}: ${esc(lv.label)}</h2>
-        <p class="muted small" style="margin:6px 0 0">${esc(c.source)}</p>
+        <p class="muted small" style="margin:6px 0 0">${esc(clNotesOn() ? c.source : c.source.replace('are drafts for Matt to review', 'are drafts and may change'))}</p>
       </section>
       <div class="clList">${list.map(p => { const dt = clDate(p.date); return `<button class="clRow" data-clinic="${p.id}">
         <span class="clDay"><span>${dt.mon}</span><b>${dt.day}</b></span>
         <span class="clBody"><b>Clinic ${p.num}: ${esc(p.title)}</b><span class="muted small">${esc(clTimeOf(p.when))} · ${p.drills.length} drills</span>${clBadge(p)}</span></button>`; }).join('')}</div>
-      ${c.questions.length ? `<details class="card clQ"><summary><b>Questions for Matt</b> <span class="muted small">(${c.questions.length}, still open)</span></summary><ol>${c.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ol></details>` : ''}
-      ${c.fixes.length ? `<details class="card clQ"><summary><b>Fixes made to Matt’s Majors plans</b></summary><ul class="plain">${c.fixes.map(q => `<li>${esc(q)}</li>`).join('')}</ul></details>` : ''}`;
+      ${clNotesOn() && c.questions.length ? `<details class="card clQ"><summary><b>Questions for Matt</b> <span class="muted small">(${c.questions.length}, still open)</span></summary><ol>${c.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ol></details>` : ''}
+      ${clNotesOn() && c.fixes.length ? `<details class="card clQ"><summary><b>Fixes made to Matt’s Majors plans</b></summary><ul class="plain">${c.fixes.map(q => `<li>${esc(q)}</li>`).join('')}</ul></details>` : ''}`;
   }
   const bayNums = s => { const n = (s.match(/\d/g) || []).map(Number); return /-/.test(s) && n.length === 2 ? Array.from({ length: n[1] - n[0] + 1 }, (_, i) => n[0] + i) : n; };
   const CLCOL = ['#2E52E8', '#2f8a4c', '#E0A82E', '#c2410c', '#7c3aed', '#0e7490'];
@@ -543,12 +563,12 @@
   function showClinicDrill(p, i) {
     const d = p && p.drills[i]; if (!d) return;
     openSheet(`<div class="kicker">${esc(levelLabel(p.level))} Clinic ${p.num} · ${esc(d.tag)}</div><h2>${esc(d.name)}</h2>${clDrillHtml(d)}
-      <p class="muted small src">From the 2027 winter clinic plans. ${p.status === 'matt' ? 'Matt’s plan.' : 'Draft for Matt to review.'}</p>`);
+      <p class="muted small src">From the 2027 winter clinic plans. ${p.status === 'matt' ? 'Matt’s plan.' : `${clDraft()}.`}</p>`);
   }
   function clinicPrintHtml(p) {
     const dt = clDate(p.date);
     return `<div class="page" style="max-width:none;margin:0"><h2>${esc(levelLabel(p.level))} Clinic ${p.num}: ${esc(p.title)}</h2>
-      <p>${dt.mon} ${dt.day} · ${esc(clTimeOf(p.when))} · ${esc(CL().place)} · <b>${p.status === 'matt' ? 'Matt’s plan' : 'Draft for Matt to review'}</b></p>
+      <p>${dt.mon} ${dt.day} · ${esc(clTimeOf(p.when))} · ${esc(CL().place)} · <b>${p.status === 'matt' ? 'Matt’s plan' : clDraft()}</b></p>
       ${p.notes.map(n => `<p class="small">${esc(n)}</p>`).join('')}
       <h3>The hour</h3><ul class="plain">${p.hour.map(h => `<li><b>${esc(h.t)}</b> ${esc(h.label || 'Not set in the plan')} (${h.min} min)</li>`).join('')}</ul>
       <h3>The bays</h3><ul class="plain">${p.bays.map(b => `<li><b>${esc(b.bay)}:</b> ${esc(b.what)}</li>`).join('')}</ul>${p.rotation ? `<p class="small"><b>Rotation:</b> ${esc(p.rotation)}</p>` : ''}
@@ -901,7 +921,7 @@
        <p>${esc(b.welcome)}</p>
        <div class="msg">${esc(D.message)}</div>
        <h3>Every player at practice</h3>
-       <ul class="plain"><li>Bring a glove, water, and a hat. Helmets are worn to bat and run the bases.</li><li>Tell your coach when you can't make it. Families can mark Going or Not going in Team Schedule.</li><li>Try every drill, and cheer for your teammates.</li></ul>`,
+       <ul class="plain"><li>Bring a glove, water, and a hat. Helmets are worn to bat and run the bases.</li><li>Tell your coach when you can't make it. Families can mark Going or Not going in LYBS Coaches.</li><li>Try every drill, and cheer for your teammates.</li></ul>`,
       `<h2>What's new at ${esc(lv.label)}</h2>
        <ul class="plain">${lv.unlocks.map(u => `<li>${esc(u)}</li>`).join('')}</ul>
        <h2 style="margin-top:20px">What we're working on</h2>

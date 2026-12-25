@@ -1,7 +1,7 @@
 {
-  "name": "LYBS Team Schedule",
-  "short_name": "Team Schedule",
-  "description": "Practices, games and team updates for LYBS teams.",
+  "name": "LYBS Coaches",
+  "short_name": "LYBS Coaches",
+  "description": "Practice times, games and coaching help for LYBS coaches.",
   "id": "./schedule.html",
   "start_url": "./schedule.html",
   "scope": "./",

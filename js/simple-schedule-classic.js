@@ -1,5 +1,5 @@
 /* ============================================================
-   Practice Schedule -- the simple page for coaches (schedule.html).
+   LYBS Coaches -- the simple page for coaches (schedule.html).
 
    The board asked (Dec 8, 2026) for scheduling only: a handful of coaches
    booking practice time on a shared field and talking to each other,
@@ -124,7 +124,7 @@
   function signInScreen(msg) {
     if (!familiesOn()) return coachSignIn(msg);
     screen(`
-        <h1>Team Schedule</h1>
+        <h1>LYBS Coaches</h1>
         <p class="ssLead">Practices, games and team updates for LYBS teams.</p>
         <label class="ssLabel" for="ssJoin">Team code</label>
         <input id="ssJoin" class="ssInput ssCodeInput" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="ABC234" value="${esc(pendingCode())}">
@@ -157,10 +157,11 @@
   function coachSignIn(msg) {
     keepCode('');
     screen(`
-        <h1>Practice Schedule</h1>
+        <h1>LYBS Coaches</h1>
         <p class="ssLead">Book practice times on the LYBS fields. For coaches and the league board.</p>
-        <button class="ssBtn ssBtnBig" data-go-account>Sign in with your email</button>
-        <button class="ssBtn ssBtnGhost ssWide" data-go-google>Continue with Google</button>
+        <button class="ssBtn ssBtnBig" data-go-google>Continue with Google</button>
+        <button class="ssBtn ssBtnGhost ssWide" data-go-account>Email me a sign-in link</button>
+        <p class="ssMuted">Use the email address the league added for you.</p>
         <p class="ssErr" role="alert">${esc(msg || '')}</p>
         <details class="ssMore"><summary>Have a coach code instead?</summary>
           <label class="ssLabel" for="ssCode">Your team’s coach code</label>
@@ -901,7 +902,7 @@
       on: `<p class="ssMuted">This phone gets a buzz when ${esc(what)}.</p><button class="ssBtn ssBtnGhost ssWide" data-alerts-off>Turn off alerts</button>`,
       off: `<p class="ssMuted">Get a buzz on this phone when ${esc(what)}.</p><button class="ssBtn ssWide" data-alerts-on>Turn on alerts</button>`,
       blocked: '<p class="ssMuted">This phone has alerts blocked for this page. Allow notifications for this site in your browser’s settings, then come back here.</p>',
-      iphone: '<p class="ssMuted">On an iPhone, tap Share, then Add to Home Screen. Open the Team Schedule from your home screen and turn alerts on there.</p>',
+      iphone: '<p class="ssMuted">On an iPhone, tap Share, then Add to Home Screen. Open LYBS Coaches from your home screen and turn alerts on there.</p>',
       unsupported: '<p class="ssMuted">This browser can’t show alerts. Chrome on Android works, and so does an iPhone once the page is on its home screen.</p>',
       soon: '<p class="ssMuted">Phone alerts are coming soon.</p>',
     }[s] || '';
@@ -1252,7 +1253,7 @@
         if (wk && wk.checked) {
           const fresh = await A.loadField(view.fieldId);
           const plan = T.planImport(fresh, [{ team: m, day: parse(d).getDay(), start: t, kind: 'practice', mins: len, note }], d);
-          const res = await A.savePlan(view.fieldId, plan, opts(), 'from the Practice Schedule');
+          const res = await A.savePlan(view.fieldId, plan, opts(), 'from LYBS Coaches');
           close();
           const skipped = plan.filter(p => !p.ok).length;
           window.showToast(`Booked ${res.saved} ${DAY_LONG[parse(d).getDay()]}${res.saved === 1 ? '' : 's'}.${skipped || res.failed.length ? ` ${skipped + res.failed.length} couldn’t be booked (taken, your weekly limit, or kept for games).` : ''}`, 'info');
@@ -1414,7 +1415,7 @@
       return ['BEGIN:VEVENT', `UID:${x.key.replace(/\W/g, '')}-${m}@lybs-practice`, `DTSTAMP:${stamp}`, `DTSTART;TZID=America/New_York:${d}T${x.time}00`, `DTEND;TZID=America/New_York:${d}T${end}00`,
         `SUMMARY:${(x.kind === 'practice' ? `${tname(m)} practice` : T.gameLabel(st, x, m)).replace(/[,;]/g, ' ')}`, `LOCATION:${String(f ? f.name : '').replace(/[,;]/g, ' ')}`, 'END:VEVENT'].join('\r\n');
     });
-    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LYBS//Practice Schedule//EN'].concat(ev, ['END:VCALENDAR']).join('\r\n') + '\r\n';
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LYBS//LYBS Coaches//EN'].concat(ev, ['END:VCALENDAR']).join('\r\n') + '\r\n';
   }
 
   // A page that can't start downloads itself (the test copy) hands the file over.
@@ -1550,7 +1551,7 @@
     window.showToast(`Your team code is ${fresh}.`, 'info'); await reload();
   }
   async function copyInvite() {
-    const text = `Join ${tname(me())} on the LYBS Team Schedule. Open ${location.origin}${location.pathname}, enter team code ${teamCode}, and sign in with your email.`;
+    const text = `Join ${tname(me())} on LYBS Coaches. Open ${location.origin}${location.pathname}, enter team code ${teamCode}, and sign in with your email.`;
     try { await navigator.clipboard.writeText(text); window.showToast('Invite copied. Paste it in a text or email.', 'info'); }
     catch (e) { sheet(`<h2>Your invite</h2><textarea class="ssInput" rows="4" readonly>${esc(text)}</textarea><button class="ssBtn ssWide" data-close>Done</button>`, el => { const x = el.querySelector('textarea'); x.focus(); x.select(); }); }
   }
