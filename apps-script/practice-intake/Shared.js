@@ -2003,11 +2003,11 @@ window.window = window;
         try { await window.dbUpdate(u); also = ` Closed nights copied to ${others.length} other field${others.length === 1 ? '' : 's'}.`; } catch (err) { also = ' The other fields didn’t take the closed nights.'; }
       }
       const told = {}, at = nowStamp();
-      let teamsTold = 0;
+      const heard = new Set();
       taken.filter(x => x.id === fieldId || !/didn’t take/.test(also)).forEach(x => closingNotes(x.state, x.off, fieldName(x.id), settings.closedNote).forEach(m => {
-        told[path.inboxItem(m.team, newId('n'))] = { text: m.text, from: m.team, field: x.id, kind: 'board', at }; teamsTold++;
+        told[path.inboxItem(m.team, newId('n'))] = { text: m.text, from: m.team, field: x.id, kind: 'board', at }; heard.add(m.team);
       }));
-      if (teamsTold) try { await window.dbUpdate(told); also += ` ${plural(teamsTold, 'team')} told.`; } catch (err) { also += ' The teams weren’t told, so send them a message.'; }
+      if (heard.size) try { await window.dbUpdate(told); also += ` ${plural(heard.size, 'team')} told.`; } catch (err) { also += ' The teams weren’t told, so send them a message.'; }
       window.showToast('Settings saved.' + also, 'info');
       view.panel = 'week';
       done();
