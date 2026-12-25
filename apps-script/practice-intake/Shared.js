@@ -84,7 +84,7 @@ window.window = window;
      fields/{fieldId}              {name, site, sport, divisions, live, order}
      settings/{fieldId}            {seasonStart, seasonEnd, gameStart, gameEnd, homeGames,
                                     gameEarliest, practiceMin, practiceMax, practiceDoneEarly,
-                                    practiceDoneLate, lateFrom, practicesPerWeek, minPractices,
+                                    practiceDoneLate, lateFrom, practicesPerWeek, gamesCount, minPractices,
                                     planTeams, blackouts[], placeholder,
                                     blocks{0..6:[{start, end, kind: any|practice|game}]}}
      teams/{fieldId}/{teamId}      {name, division, color, nick}
@@ -172,8 +172,8 @@ window.window = window;
     mcnally: { name: 'McNally Park', site: 'McNally Park', sport: 'Baseball', divisions: ['Minors'], live: false, order: 4 },
     'fitz-baseball': { name: 'Fitzgerald Park Baseball', site: 'Fitzgerald Park', sport: 'Baseball', divisions: ['Rookies'], live: false, order: 5 },
     // Coed T-Ball plays on two fields in the green space behind TC Passios.
-    'passios-tball-1': { name: 'TC Passios Field 1', site: 'TC Passios Fields', sport: 'Baseball', divisions: ['Coed T-Ball'], live: false, order: 6 },
-    'passios-tball-2': { name: 'TC Passios Field 2', site: 'TC Passios Fields', sport: 'Baseball', divisions: ['Coed T-Ball'], live: false, order: 7 },
+    'passios-tball-1': { name: 'TC Passios Field 1', site: 'TC Passios Fields', sport: 'T-Ball', divisions: ['Coed T-Ball'], live: false, order: 6 },
+    'passios-tball-2': { name: 'TC Passios Field 2', site: 'TC Passios Fields', sport: 'T-Ball', divisions: ['Coed T-Ball'], live: false, order: 7 },
   };
   // A block's kind: 'any' (practice, or a home game inside the game
   // window), 'practice' (practices only) or 'game' (home games only).
@@ -193,6 +193,7 @@ window.window = window;
     lateFrom: '2027-05-17', // CHOICE -- when the later finish starts (sunset passes 8 PM around then)
     minPractices: 5, // CHOICE -- read as field-wide: the field should offer at least 5 practices a week
     practicesPerWeek: 2, // CHOICE -- per team, per week (Mon-Sun), so no team takes them all; 0 = no cap
+    gamesCount: false, // true: games count toward that weekly number too (T-ball)
     planTeams: 5, // teams sharing the field, for the season check until the teams are added
     blackouts: [], // dates the field is closed (YYYY-MM-DD)
     closedDays: [], // weekdays the field is closed every week (0 = Sunday), until the board clears them
@@ -210,6 +211,31 @@ window.window = window;
       6: [{ start: '0900', end: '1030', kind: 'practice' }, { start: '1030', end: '1200', kind: 'practice' }, { start: '1200', end: '1330', kind: 'practice' }], // CHOICE
     },
   };
+  /* T-ball runs on its own numbers, not softball's (Nathan, Dec 25: "we're
+     probably going to have to add t-ball fields into it so they could use
+     it"). From the league's Coed T-Ball page, read Dec 25, 2026: weeknights
+     5:00 to 7:30 PM, 40 to 50 minutes a session, two practices and/or games a
+     week per team, about 8 teams, mid-April to early June, nothing on
+     weekends or in April vacation week, games aren't scored.
+     Lines marked PLACEHOLDER are a pick until the league says. */
+  const TBALL_NIGHT = [{ start: '1700', end: '1750', kind: 'any' }, { start: '1750', end: '1840', kind: 'any' }, { start: '1840', end: '1930', kind: 'any' }]; // PLACEHOLDER -- how the 5:00-7:30 window splits
+  const TBALL_SETTINGS = {
+    seasonStart: '2027-04-12', // PLACEHOLDER -- "mid-April"
+    seasonEnd: '2027-06-04', // PLACEHOLDER -- "early June (8 weeks)"
+    gameStart: '2027-04-12', gameEnd: '2027-06-04', // a game can be any session
+    homeGames: 0, // nobody counts T-ball home games
+    gameEarliest: '1700',
+    practiceMin: 45, practiceMax: 45,
+    practiceDoneEarly: '1930', practiceDoneLate: '1930', lateFrom: '2027-04-12',
+    minPractices: 8, // 4 teams on a field, twice a week
+    practicesPerWeek: 2, gamesCount: true, // two a week, practices and games together
+    planTeams: 4, // PLACEHOLDER -- 8 teams split over two fields
+    blackouts: ['2027-04-19', '2027-04-20', '2027-04-21', '2027-04-22', '2027-04-23', '2027-05-31'], // April vacation week, Memorial Day
+    closedNote: 'No T-ball in April vacation week or on Memorial Day',
+    blocks: { 0: [], 1: TBALL_NIGHT, 2: TBALL_NIGHT, 3: TBALL_NIGHT, 4: TBALL_NIGHT, 5: TBALL_NIGHT, 6: [] },
+  };
+  // A field's starter numbers until the board saves its Settings.
+  const FIELD_SETTINGS = { 'passios-tball-1': TBALL_SETTINGS, 'passios-tball-2': TBALL_SETTINGS };
   const TEAM_COLORS = ['#2E52E8', '#E8599E', '#F0C84B', '#5fd989', '#b98af0', '#FF9A5A', '#6ea8c9', '#B4BBBF'];
   const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const DAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -336,6 +362,18 @@ window.window = window;
     const t = state.teams[id];
     if (!t) return String(id || '?').slice(0, 4);
     if (t.short) return t.short;
+    // Two teams with the same initials on one field ("Rookies Black" and
+    // "Rookies Blue", or T-Ball Green, Gold and Gray) show their last word
+    // instead, so the week never says RB for both.
+    const mine = initials(t, id), twins = Object.keys(state.teams).filter(x => x !== id && !state.teams[x].short && initials(state.teams[x], x) === mine);
+    if (!twins.length) return mine;
+    const last = x => {
+      const w = String(state.teams[x].name || x).trim().split(/\s+/), end = w[w.length - 1].replace(/[^A-Za-z0-9]/g, '');
+      return (w.length > 1 && /^\d/.test(w[0]) ? w[0] + end.slice(0, 3) : end.slice(0, 5)).toUpperCase();
+    };
+    return twins.some(x => last(x) === last(id)) ? mine : last(id);
+  }
+  function initials(t, id) {
     const w = String(t.name || id).trim().split(/\s+/);
     return (w.length > 1 && w[0].length <= 3 ? w[0] + w.slice(1).map(x => x[0]).join('') : w.length > 1 ? w.map(x => x[0]).join('') : w[0].slice(0, 3)).toUpperCase().slice(0, 5);
   }
@@ -429,6 +467,20 @@ window.window = window;
     const days = new Set(weekDates(monday));
     return flatSlots(tree).filter(s => s.team === team && s.kind === 'practice' && days.has(s.date)).length;
   }
+  // What counts toward a team's weekly number: its practices, and on a
+  // T-ball field (gamesCount) its games too, home or away.
+  function weekUse(state, team, monday) {
+    if (!state.settings.gamesCount) return practiceCount(state.slots, team, monday);
+    const days = new Set(weekDates(monday));
+    return flatSlots(state.slots).filter(s => days.has(s.date) && involves(s, team)).length;
+  }
+  // Why this team can't take another time that week, or ''.
+  function weekFull(state, team, date) {
+    const cap = Number(state.settings.practicesPerWeek) || 0;
+    if (!cap || weekUse(state, team, mondayOf(date)) < cap) return '';
+    return state.settings.gamesCount ? `${teamName(state, team)} already has ${plural(cap, 'time')} that week. Drop one first.`
+      : `${teamName(state, team)} already has ${plural(cap, 'practice')} that week. Drop one first.`;
+  }
   function gameCount(tree, team) { return flatSlots(tree).filter(s => s.team === team && s.kind === 'game').length; }
   // The field teams in a game: the home team, then the visitor when the
   // visitor is a team on this field.
@@ -521,6 +573,8 @@ window.window = window;
       if (oppTeam && isOff(state.unavail, oppTeam, d)) return { ok: false, why: offWhy(state, oppTeam, d) };
       const clash = nightClash(state, state.slots, key, { team, kind: 'game', oppTeam }, true);
       if (clash) return { ok: false, why: clash };
+      const full = s.gamesCount ? weekFull(state, team, d) || (oppTeam ? weekFull(state, oppTeam, d) : '') : '';
+      if (full) return { ok: false, why: full };
       return { ok: true };
     }
     if (!b.kinds.includes('practice')) return { ok: false, why: (b.kind === 'game') ? 'This block is for home games only.' : `A practice here can’t be done by ${fmtTime(practiceDoneBy(s, d))}.` };
@@ -529,10 +583,8 @@ window.window = window;
     if (!lens.includes(m)) return { ok: false, why: `A ${m}-minute practice here would run past ${fmtTime(practiceLimit(s, d, b))}.` };
     const busy = (teamThatNight(state.slots, team, d, key) || null);
     if (busy && busy.kind === 'game') return { ok: false, why: `${teamName(state, team)} has a game that night (${fmtKey(busy.key, s, busy)}).` };
-    const cap = Number(s.practicesPerWeek) || 0;
-    if (cap > 0 && practiceCount(state.slots, team, mondayOf(d)) >= cap) {
-      return { ok: false, why: `${teamName(state, team)} already has ${cap} practice${cap === 1 ? '' : 's'} that week. Drop one first.` };
-    }
+    const full = weekFull(state, team, d);
+    if (full) return { ok: false, why: full };
     return { ok: true, mins: m };
   }
   // The same check for changing a booking a team already holds.
@@ -587,9 +639,10 @@ window.window = window;
     return { updates: u };
   }
   function clean(o) { const out = {}; Object.keys(o).forEach(k => { if (o[k] !== '' && o[k] != null) out[k] = o[k]; }); return out; }
-  function mergeSettings(saved) {
-    const s = Object.assign({}, DEFAULT_SETTINGS, saved || {});
-    s.blocks = Object.assign({}, DEFAULT_SETTINGS.blocks, (saved && saved.blocks) || {});
+  function mergeSettings(saved, fieldId) {
+    const start = Object.assign({}, DEFAULT_SETTINGS, FIELD_SETTINGS[fieldId] || {});
+    const s = Object.assign({}, start, saved || {});
+    s.blocks = Object.assign({}, start.blocks, (saved && saved.blocks) || {});
     // RTDB turns an empty array into "missing" and a dense numeric-key
     // object back into an array, so normalize both ways.
     [0, 1, 2, 3, 4, 5, 6].forEach(i => { s.blocks[i] = Array.isArray(s.blocks[i]) ? s.blocks[i] : Object.values(s.blocks[i] || {}); });
@@ -600,6 +653,10 @@ window.window = window;
     s.cbFacility = String(s.cbFacility || ''); s.cbSpace = String(s.cbSpace || '');
     s.firstPick = String(s.firstPick || ''); s.firstPickUntil = String(s.firstPickUntil || '');
     ['homeGames', 'practiceMin', 'practiceMax', 'minPractices', 'practicesPerWeek', 'planTeams'].forEach(k => { s[k] = Number(s[k]) || 0; });
+    // An empty list saves as nothing at all: once the board has saved, no
+    // closed dates means none, not the starter ones.
+    if (saved && saved.placeholder !== true && !saved.blackouts) s.blackouts = [];
+    s.gamesCount = s.gamesCount === true;
     s.placeholder = !saved || saved.placeholder === true; // saved by the board = real settings
     return s;
   }
@@ -730,10 +787,12 @@ window.window = window;
     else if (!ap && h >= 8 && h <= 11 && !weekend) h += 12;
     return pad(h) + min;
   }
+  // However a coach writes it: "T-Ball", "tball", "Tee ball".
+  const plainTball = v => String(v || '').trim().toLowerCase().replace(/\bt(?:ee)?[\s-]*ball\b/g, 'tball');
   function findTeam(state, word) {
-    const w = String(word || '').trim().toLowerCase();
+    const w = plainTball(word);
     if (!w) return '';
-    return Object.keys(state.teams).find(id => id === w || teamName(state, id).toLowerCase() === w || (state.teams[id].gcName || '').toLowerCase() === w) || '';
+    return Object.keys(state.teams).find(id => id === w || plainTball(teamName(state, id)) === w || (state.teams[id].gcName || '').toLowerCase() === w) || '';
   }
   // Template rows (first row is the header) -> import rows, with a
   // problem noted on any row it couldn't read.
@@ -889,7 +948,7 @@ window.window = window;
       window.dbGet(path.settings(fieldId)), window.dbGet(path.teams(fieldId)), window.dbGet(path.slots(fieldId)),
       window.dbGet(path.requests(fieldId)), window.dbGet(path.log(fieldId)), window.dbGet(path.unavailAll()).catch(() => null),
     ]);
-    const state = { settings: mergeSettings(settings), teams: withNicks(teams || {}), slots: slots || {}, requests: requests || {}, log: log || {}, unavail: unavail || {} };
+    const state = { settings: mergeSettings(settings, fieldId), teams: withNicks(teams || {}), slots: slots || {}, requests: requests || {}, log: log || {}, unavail: unavail || {} };
     cache[fieldId] = state;
     return state;
   }
@@ -964,12 +1023,12 @@ window.window = window;
       : '<span class="helpText">No teams on this field yet.' + (opts.isBoard ? ' Add them in Settings.' : ' The board adds them.') + '</span>';
 
     const cap = Number(s.practicesPerWeek) || 0;
-    const myCount = me ? practiceCount(state.slots, me, view.monday) : 0;
+    const myCount = me ? weekUse(state, me, view.monday) : 0;
 
     let html = `
       <div class="fsHead">
         <div class="fsFieldRow">${fieldChips}</div>
-        ${s.placeholder && opts.isBoard ? '<div class="fsBanner">Starter settings from the league’s softball numbers. Check them, and the season check, in Settings, then save once.</div>' : ''}
+        ${s.placeholder && opts.isBoard ? `<div class="fsBanner">Starter settings from ${FIELD_SETTINGS[fieldId] ? 'the league’s Coed T-Ball page' : 'the league’s softball numbers'}. Check them, and the season check, in Settings, then save once.</div>` : ''}
         ${firstPickWhy(state, '', today()) ? `<div class="fsBanner">${esc(s.firstPick)} picks first on this field until ${esc(fmtDay(s.firstPickUntil))}. Everyone else books from then.</div>` : ''}
         ${!field.live ? '<div class="fsBanner">This field is off. Coaches can’t see it until the board turns it on in Settings.</div>' : ''}
         <div class="fsToolbar">
@@ -1086,7 +1145,7 @@ window.window = window;
         <div class="fsWeekLabel">Week of ${esc(fmtDay(view.monday))}</div>
         <button class="calNavBtn" data-week="1" aria-label="Next week">›</button>
       </div>
-      ${me ? `<div class="helpText fsCap">${esc(teamName(state, me))}: ${cap ? `${myCount} of ${cap} practices this week` : `${myCount} practice${myCount === 1 ? '' : 's'} this week`}${s.homeGames ? ` · ${gameCount(state.slots, me)} of ${s.homeGames} home games booked` : ''}.</div>` : ''}
+      ${me ? `<div class="helpText fsCap">${esc(teamName(state, me))}: ${cap ? `${myCount} of ${cap} ${s.gamesCount ? 'times' : 'practices'} this week` : `${plural(myCount, s.gamesCount ? 'time' : 'practice')} this week`}${s.homeGames ? ` · ${gameCount(state.slots, me)} of ${s.homeGames} home games booked` : ''}.</div>` : ''}
       ${!me && !opts.isBoard ? '<div class="helpText fsCap">Coaches of the teams on this field can book here. Everyone else can see who has the field.</div>' : ''}
       <div class="fsWideOnly">${rows}
       ${me || opts.isBoard ? '<p class="helpText">Tap an open block to book it. For a home game, pick the visiting team; it shows on their schedule too. Tap another team’s block to ask for it or offer a swap.</p>' : ''}</div>
@@ -1311,7 +1370,8 @@ window.window = window;
         <label>Practices done by (early season)<input type="time" data-set="practiceDoneEarly" value="${esc(fromHHMM(s.practiceDoneEarly))}"></label>
         <label>Practices done by (late season)<input type="time" data-set="practiceDoneLate" value="${esc(fromHHMM(s.practiceDoneLate))}"></label>
         <label>Late season starts<input type="date" data-set="lateFrom" value="${esc(s.lateFrom)}"><span class="helpText">From this date, the late finish applies.</span></label>
-        <label>Practices per team per week<input type="number" min="0" max="7" data-set="practicesPerWeek" value="${esc(s.practicesPerWeek)}"><span class="helpText">0 means no limit. Games don’t count.</span></label>
+        <label>Practices per team per week<input type="number" min="0" max="7" data-set="practicesPerWeek" value="${esc(s.practicesPerWeek)}"><span class="helpText">0 means no limit.</span></label>
+        <label class="fsSetRow"><input type="checkbox" data-set="gamesCount" ${s.gamesCount ? 'checked' : ''}> Games count toward that number (T-ball)</label>
         <label>Practices a week the field should offer<input type="number" min="0" max="40" data-set="minPractices" value="${esc(s.minPractices)}"><span class="helpText">All teams together. Used by the season check.</span></label>
         <label>Teams planned<input type="number" min="0" max="20" data-set="planTeams" value="${esc(s.planTeams)}"><span class="helpText">For the season check until the teams are added below.</span></label>
         <label>Division that picks first<select data-set="firstPick"><option value="">Nobody: first come, first served</option>${Array.from(new Set(teams.map(([, t]) => (t.division || '').trim()).filter(Boolean))).map(d => `<option value="${esc(d)}" ${d === s.firstPick ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select><span class="helpText">For divisions sharing this field. Either way, the weekly practice cap keeps it fair.</span></label>
@@ -1781,7 +1841,7 @@ window.window = window;
         practiceMin: num('practiceMin', 180), practiceMax: num('practiceMax', 180),
         practiceDoneEarly: toHHMM(get('practiceDoneEarly').value), practiceDoneLate: toHHMM(get('practiceDoneLate').value),
         lateFrom: get('lateFrom').value,
-        practicesPerWeek: num('practicesPerWeek', 7), minPractices: num('minPractices', 40), planTeams: num('planTeams', 20),
+        practicesPerWeek: num('practicesPerWeek', 7), gamesCount: get('gamesCount').checked, minPractices: num('minPractices', 40), planTeams: num('planTeams', 20),
         blackouts: get('blackouts').value.split(/\s+/).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)),
         closedDays: [...el.querySelectorAll('[data-closed-day]')].filter(x => x.checked).map(x => Number(x.dataset.closedDay)),
         closedNote: get('closedNote').value.trim().slice(0, 80),
@@ -1851,7 +1911,7 @@ window.window = window;
       await Promise.all(Object.keys(fields).filter(id => fields[id].live).map(async fid => {
         const [settings, teams, slots] = await Promise.all([window.dbGet(path.settings(fid)), window.dbGet(path.teams(fid)), window.dbGet(path.slots(fid))]);
         if (!teams || !teams[teamId]) return;
-        const st = { settings: mergeSettings(settings), teams: withNicks(teams), slots: slots || {} };
+        const st = { settings: mergeSettings(settings, fid), teams: withNicks(teams), slots: slots || {} };
         flatSlots(st.slots).filter(x => x.date >= (from || '') && involves(x, teamId)).forEach(x => {
           // closed: the league closed that night after it was booked (a
           // blackout or a closed weekday), so families see it's off.
@@ -1935,6 +1995,9 @@ window.window = window;
   const api = {
     loadFields, loadField, loadInbox, savePlan, sendNote, LEAGUE_INBOX, renameTeam, NICK_RE,
     book: (f, key, team, mins, note, opts) => onField(f, () => book(key, team, 'practice', {}, note, null, opts, mins)),
+    // A game two coaches on the field arrange themselves (T-ball: "practices
+    // and/or games", nothing scored). Same checks and rules as the board's.
+    bookGame: (f, key, team, oppTeam, note, opts) => onField(f, () => book(key, team, 'game', { oppTeam }, note, null, opts, 0)),
     release: (f, key, opts) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? release(key, slot, opts) : false; }),
     offerSwap: (f, key, on, opts) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? offerSwap(key, slot, on, opts) : false; }),
     ask: (f, key, me, give, note, opts, why) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? ask(key, slot, me, give, note, opts, why) : false; }),
@@ -1949,8 +2012,8 @@ window.window = window;
 
   window.FieldSchedule = {
     api,
-    render, unreadCount, teamBookings, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, GC_COLUMNS,
-    _test: { withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
+    render, unreadCount, teamBookings, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, FIELD_SETTINGS, GC_COLUMNS,
+    _test: { weekUse, withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();
 
@@ -1982,6 +2045,8 @@ window.window = window;
      status(sum)                            -> one line for the sheet's Status cell
      handleEmail(teamId, text, opts)        -> {field, sum, text}: cancels, books, writes the answer
      handleSheetRow(row, opts)              -> {field, team, status}
+     grid(state, dates, today)              -> {cols, rows}: the Sheet's open-times grid for one field
+     claimCell(field, date, start, team)    -> {ok, team, why}: book a cell a coach claimed in the Sheet
    ============================================================ */
 (function (root) {
   const FS = () => root.FieldSchedule;
@@ -2000,7 +2065,7 @@ window.window = window;
   // A team named the way a coach might type it: "10U Blue", "10u blue",
   // "LYBS 10U Blue", "Blue 10U". '' when it matches no team or several.
   function findTeam(state, word) {
-    const norm = s => String(s || '').toLowerCase().replace(/\blybs\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const norm = s => String(s || '').toLowerCase().replace(/\blybs\b/g, '').replace(/\bt(?:ee)?[\s-]*ball\b/g, 'tball').replace(/[^a-z0-9]+/g, ' ').trim();
     const w = norm(word);
     if (!w) return '';
     const ids = Object.keys(state.teams || {});
@@ -2213,5 +2278,56 @@ window.window = window;
     return { field: f, team: teamId, status: status(summary(state, planned, teamId, today)) };
   }
 
-  root.ScheduleIntake = { handleEmail, handleSheetRow, loadAll, fieldForTeam, findTeam, rowsFromSheet, rowsFromEmail, cancelsFromEmail, plan, summary, reply, status, cleanWhen };
+  /* ---------- The open-times grid ----------
+     Nathan, Dec 16: coaches "have no clue what's available", so the
+     league Sheet shows each field like the calendar: a row per day, a
+     column per start time, and every cell says what's there. A coach
+     claims a green "Open" cell by picking their team in it. The Apps
+     Script writes this grid into the Sheet and books a claimed cell with
+     claimCell; the test copy draws the same grid. */
+  function grid(state, dates, today) {
+    const t = T(), s = state.settings, slots = state.slots || {};
+    const times = new Set();
+    dates.forEach(d => {
+      t.blocksFor(s, d, true).forEach(b => times.add(b.start));
+      Object.keys(slots[d] || {}).forEach(x => { if (slots[d][x]) times.add(x); });
+    });
+    const cols = Array.from(times).sort();
+    const rows = dates.map(d => {
+      const closed = t.closedWhy(s, d), blocks = t.blocksFor(s, d);
+      const inSeason = !(s.seasonStart && d < s.seasonStart) && !(s.seasonEnd && d > s.seasonEnd);
+      const cells = cols.map(c => {
+        const slot = t.slotAt(slots, `${d}/${c}`), b = blocks.find(x => x.start === c);
+        if (slot && slot.kind === 'game') return { kind: 'game', text: `Game: ${teamName(state, slot.team)} vs ${(slot.oppTeam && teamName(state, slot.oppTeam)) || slot.opp || 'TBD'}` };
+        if (slot) return { kind: 'practice', text: teamName(state, slot.team), team: slot.team };
+        if (!b) return { kind: 'none', text: '' };
+        if (d < today) return { kind: 'past', text: '' };
+        if (!(b.kinds || []).includes('practice')) return { kind: 'kept', text: 'Kept for games' };
+        return { kind: 'open', text: 'Open', start: b.start, end: b.end };
+      });
+      return { date: d, closed: inSeason ? closed : '', cells };
+    });
+    return { cols, rows };
+  }
+  // A coach picked their team in an open cell. Same checks as the page.
+  async function claimCell(fieldId, date, start, teamWord, opts) {
+    opts = opts || {};
+    const A = FS().api, state = await A.loadField(fieldId), today = root.todayIso();
+    const team = findTeam(state, teamWord);
+    if (!team) return { ok: false, why: `No team called “${teamWord}” plays on this field.` };
+    const key = `${date}/${start}`, check = T().canBook(state, team, key, 'practice', today);
+    if (!check.ok) return { ok: false, team, why: check.why };
+    const b = T().blocksFor(state.settings, date).find(x => x.start === start);
+    const lens = b ? T().practiceLengths(state.settings, date, b) : [];
+    const mins = check.mins || (lens.length ? lens[lens.length - 1] : 60);
+    let why = '';
+    const keep = root.showToast;
+    root.showToast = m => { why = why || m; };
+    let ok = false;
+    try { ok = await A.book(fieldId, key, team, mins, '', { name: opts.label || 'league spreadsheet', isBoard: false, teamId: team }); }
+    finally { root.showToast = keep; }
+    return ok ? { ok: true, team, mins, text: T().fmtKey(key, state.settings, { mins }) } : { ok: false, team, why: why || 'That time didn’t book. Try again.' };
+  }
+
+  root.ScheduleIntake = { grid, claimCell, handleEmail, handleSheetRow, loadAll, fieldForTeam, findTeam, rowsFromSheet, rowsFromEmail, cancelsFromEmail, plan, summary, reply, status, cleanWhen };
 })(typeof window !== 'undefined' ? window : this);

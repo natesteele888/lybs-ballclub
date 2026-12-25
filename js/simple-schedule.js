@@ -1006,11 +1006,11 @@
   // The day's sheet: every time on the field that day, with its button.
   function openWeekDay(d) {
     const m = me(), t = today(), p = dayParts(d), cap = Number(st.settings.practicesPerWeek) || 0;
-    const n = m ? T.practiceCount(st.slots, m, T.mondayOf(d)) : 0;
+    const n = m ? T.weekUse(st, m, T.mondayOf(d)) : 0;
     const rows = p.blocks.map(b => rowHtml(d, b, T.slotAt(st.slots, `${d}/${b.start}`), p.closed, m, t))
       .concat(p.extra.map(e => rowHtml(d, { start: e.time, end: e.time, kinds: [] }, e, '', m, t))).join('');
     sheet(`<div class="ssSheetTop"><h2>${esc(dayLong(d))}</h2><button class="ssX" data-close aria-label="Close">×</button></div>
-      <p class="ssMuted">${esc(fields[view.fieldId] ? fields[view.fieldId].name : '')}${m && cap ? ` · ${esc(tname(m))}: ${n} of ${cap} practices that week` : ''}</p>
+      <p class="ssMuted">${esc(fields[view.fieldId] ? fields[view.fieldId].name : '')}${m && cap ? ` · ${esc(tname(m))}: ${n} of ${cap} ${timesWord(cap)} that week` : ''}</p>
       ${p.closed ? `<p class="ssWkWarn">${esc(p.closed)}</p>` : ''}
       <div class="ssWkRows">${rows || '<p class="ssMuted">No field time this day.</p>'}</div>`,
     (el, close) => {
@@ -1168,7 +1168,7 @@
     return `<div class="ssRow ssRowOpen"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open</div><button class="ssBtn" data-book="${esc(key)}">Book</button></div>`;
   }
   function shortWhy(why) {
-    if (/practices? that week/.test(why)) return 'you’re at your limit this week';
+    if (/(practice|time)s? that week/.test(why)) return 'you’re at your limit this week';
     if (/can’t do|can't do|off/.test(why)) return 'you marked this night off';
     if (/game that night/.test(why)) return 'you have a game that night';
     if (/picks first/.test(why)) return why.replace(/\.$/, '');
@@ -1249,12 +1249,14 @@
      division under it), the roster, what's up next and anything waiting
      on the coach. The board without a team sees the field's. */
   // This week's practices against the league's weekly limit, on the home page.
+  // On a T-ball field games count toward the week too, so it says "times".
+  const timesWord = n => `${st.settings.gamesCount ? 'time' : 'practice'}${n === 1 ? '' : 's'}`;
   function weekCountHtml(m) {
-    const mo = T.mondayOf(today()), days = Array.from({ length: 7 }, (_, i) => { const x = parse(mo); x.setDate(x.getDate() + i); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; });
-    const n = T.flatSlots(st.slots).filter(x => x.kind === 'practice' && x.team === m && days.includes(x.date)).length;
+    const mo = T.mondayOf(today());
+    const n = T.weekUse(st, m, mo);
     const cap = Number(st.settings.practicesPerWeek) || 0;
     const left = cap ? Math.max(0, cap - n) : 0;
-    return `<button class="ssWeekCount" data-tab="week" data-side="field"><b>${n}${cap ? ` of ${cap}` : ''}</b><span>practice${(cap || n) === 1 ? '' : 's'} booked this week${cap ? (left ? `. You can book ${left} more.` : '. That’s the weekly limit.') : '.'}</span><span class="ssChev" aria-hidden="true">›</span></button>`;
+    return `<button class="ssWeekCount" data-tab="week" data-side="field"><b>${n}${cap ? ` of ${cap}` : ''}</b><span>${timesWord(cap || n)} booked this week${cap ? (left ? `. You can book ${left} more.` : '. That’s the weekly limit.') : '.'}</span><span class="ssChev" aria-hidden="true">›</span></button>`;
   }
   function homeHtml(m, toAnswer, toOk) {
     const mt = myTeam(), t = today(), f = fields[view.fieldId] || {};
@@ -1375,6 +1377,7 @@
   // ("bento cards"), and a tap opens that one on its own page.
   const MORE_ICONS = {
     team: ICONS.mine,
+    use: '<path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/>',
     name: '<path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4"/>',
     code: '<path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v-3h2v-2h2l1.1-1.1A4 4 0 0 1 15 7z"/><circle cx="16" cy="10" r="1"/>',
     alerts: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 20a2 2 0 0 0 4 0"/>',
@@ -1396,7 +1399,7 @@
     const offDays = Object.keys(off.days || {}).filter(k => off.days[k]).map(Number);
     const team = coach ? (st.teams[m] || {}) : {};
     const pages = [
-      who.isBoard && !familiesOn() && { id: 'use', title: 'Field use by week', sub: 'Each team’s times, six weeks out', html: () => usageHtml() || '<p class="ssMuted">No teams on this field yet.</p>' },
+      who.isBoard && { id: 'use', title: 'Field use by week', sub: 'Each team’s times, six weeks out', html: () => usageHtml() || '<p class="ssMuted">No teams on this field yet.</p>' },
       who.isBoard && { id: 'export', title: 'GameChanger export', sub: 'Once the schedule is final', hot: true, html: exportHtml },
       coach && { id: 'team', go: 'team', title: 'Team', sub: czRoster.length ? `Roster, ${czRoster.length} players` : 'Roster' },
       coach && { id: 'name', title: team.nick ? 'Team name' : 'Name your team', sub: team.nick || 'Not named yet', hot: !team.nick, html: () => teamNameHtml(m) },
@@ -1812,7 +1815,7 @@
     const teams = Object.values(byId);
     teams.forEach(t => {
       const sport = (fields[t.fields[0]] || {}).sport || '';
-      t.program = /softball/i.test(t.division) ? 'Softball' : /baseball|t-?ball|minors|majors|rookies/i.test(t.division) ? 'Baseball' : sport || 'Other';
+      t.program = /\bt(ee)?[\s-]*ball\b/i.test(t.division) ? 'T-Ball' : /softball/i.test(t.division) ? 'Softball' : /baseball|minors|majors|rookies/i.test(t.division) ? 'Baseball' : sport || 'Other';
       if (!t.division) t.division = 'No division';
     });
     teams.sort((a, b) => a.program.localeCompare(b.program) || a.division.localeCompare(b.division, undefined, { numeric: true }) || a.name.localeCompare(b.name));
@@ -1825,7 +1828,7 @@
     const ts = boardDir ? boardDir.teams : [], groups = [];
     const by = keyOf => { const out = []; ts.forEach(t => { const k = keyOf(t); let g = out.find(x => x[1] === k); if (!g) out.push(g = ['', k, []]); g[2].push(t.id); }); return out; };
     groups.push(['Everyone', [['all', 'Every team in the league', ts.map(t => t.id)]]]);
-    groups.push(['Programs', by(t => t.program).map(g => ['p:' + g[1], 'All ' + g[1].toLowerCase(), g[2]])]);
+    groups.push(['Programs', by(t => t.program).map(g => ['p:' + g[1], 'All ' + (g[1] === 'T-Ball' ? 'T-Ball' : g[1].toLowerCase()), g[2]])]);
     groups.push(['Divisions', by(t => t.division).map(g => ['d:' + g[1], g[1], g[2]])]);
     groups.push(['Fields', (boardDir ? boardDir.fieldIds : []).map(fid => ['f:' + fid, 'Teams on ' + ((fields[fid] || {}).name || fid), ts.filter(t => t.fields.includes(fid)).map(t => t.id)]).filter(g => g[2].length)]);
     groups.push(['One team', ts.map(t => ['t:' + t.id, t.name + (t.division && t.division !== 'No division' ? ` (${t.division})` : ''), [t.id]])]);
@@ -1965,13 +1968,19 @@
     const lens = T.practiceLengths(s, d, b);
     const weeklyFor = team => team ? T.planImport(st, [{ team, day: parse(d).getDay(), start: t, kind: 'practice', mins: lens[lens.length - 1] }], d).filter(p => p.ok).length : 0;
     const weekly = forTeam ? 2 : weeklyFor(m);
+    // T-ball teams play each other in their own practice times and nothing
+    // is scored, so there a coach can pick a team to play.
+    const canPlay = !forTeam && !!s.gamesCount && (b.kinds || []).includes('game');
+    const rivals = canPlay ? T.opponentsFor(st, m).map(id => ({ id, why: T.canBook(st, m, key, 'game', today(), 0, id) })).sort((x, y) => tname(x.id).localeCompare(tname(y.id))) : [];
     sheet(`
-      <h2>Book a practice</h2>
+      <h2>${rivals.length ? 'Book this time' : 'Book a practice'}</h2>
       <p class="ssBig">${esc(dayLong(d))}<br>${esc(T.fmtTime(t))} · ${esc(fields[view.fieldId].name)}</p>
       ${forTeam ? `<label class="ssLabel" for="ssBookTeam">For which team?</label>
       <select id="ssBookTeam" class="ssInput"><option value="">Pick a team</option>${teamIds.map(id => `<option value="${esc(id)}">${esc(tname(id))}</option>`).join('')}</select>` : ''}
-      <p class="ssLabel">How long?</p>
-      <div class="ssLens">${lens.map((l, i) => `<button class="ssLen ${i === lens.length - 1 ? 'ssLenOn' : ''}" data-len="${l}">${esc(lenWords(l))}<span class="ssMuted"> to ${esc(T.fmtTime(addMins(t, l)))}</span></button>`).join('')}</div>
+      ${rivals.length ? `<label class="ssLabel" for="ssBookVs">Practice, or play another team?</label>
+      <select id="ssBookVs" class="ssInput"><option value="">Practice</option>${rivals.map(r => `<option value="${esc(r.id)}" ${r.why.ok ? '' : 'disabled'}>Play ${esc(tname(r.id))}${r.why.ok ? '' : /that week/.test(r.why.why) ? ' (full that week)' : ' (busy)'}</option>`).join('')}</select>` : ''}
+      <p class="ssLabel" data-len-label>How long?</p>
+      <div class="ssLens" data-lens>${lens.map((l, i) => `<button class="ssLen ${i === lens.length - 1 ? 'ssLenOn' : ''}" data-len="${l}">${esc(lenWords(l))}<span class="ssMuted"> to ${esc(T.fmtTime(addMins(t, l)))}</span></button>`).join('')}</div>
       ${weekly > 1 ? `<label class="ssCheck"><input type="checkbox" data-weekly> Every ${esc(DAY_LONG[parse(d).getDay()])} at ${esc(T.fmtTime(t))} while it’s open${forTeam ? '' : ` <span class="ssMuted">(about ${weekly} weeks)</span>`}</label>` : ''}
       <label class="ssLabel" for="ssBookNote">Note <span class="ssMuted">(optional)</span></label>
       <input id="ssBookNote" class="ssInput" maxlength="120" placeholder="Pitchers only, bring helmets">
@@ -1979,14 +1988,23 @@
     (el, close) => {
       let len = lens[lens.length - 1];
       el.querySelectorAll('[data-len]').forEach(x => x.addEventListener('click', () => { len = Number(x.dataset.len); el.querySelectorAll('[data-len]').forEach(y => y.classList.toggle('ssLenOn', y === x)); }));
+      const vsSel = el.querySelector('#ssBookVs');
+      if (vsSel) vsSel.addEventListener('change', () => {
+        const play = !!vsSel.value, wkRow = el.querySelector('[data-weekly]');
+        [el.querySelector('[data-len-label]'), el.querySelector('[data-lens]'), wkRow && wkRow.closest('label')].forEach(x => { if (x) x.hidden = play; });
+        if (play && wkRow) wkRow.checked = false;
+      });
       const teamSel = el.querySelector('#ssBookTeam');
       if (teamSel) teamSel.addEventListener('change', () => { m = teamSel.value; });
       el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
         if (forTeam && !m) { window.showToast('Pick the team first.', 'info'); return; }
-        if (forTeam) { const c = T.canBook(st, m, key, 'practice', today()); if (!c.ok && !/practices? that week/.test(c.why || '')) { window.showToast(c.why || 'That time can’t be booked for them.', 'info'); return; } }
+        if (forTeam) { const c = T.canBook(st, m, key, 'practice', today()); if (!c.ok && !/(practice|time)s? that week/.test(c.why || '')) { window.showToast(c.why || 'That time can’t be booked for them.', 'info'); return; } }
         const note = el.querySelector('#ssBookNote').value.trim();
         const wk = el.querySelector('[data-weekly]');
-        if (wk && wk.checked) {
+        if (vsSel && vsSel.value) {
+          if (await A.bookGame(view.fieldId, key, m, vsSel.value, note, opts()) !== true) return;
+          close();
+        } else if (wk && wk.checked) {
           const fresh = await A.loadField(view.fieldId);
           const plan = T.planImport(fresh, [{ team: m, day: parse(d).getDay(), start: t, kind: 'practice', mins: len, note }], d);
           const res = await A.savePlan(view.fieldId, plan, opts(), 'from the Practice Schedule');
@@ -2009,14 +2027,14 @@
     const end = slot.mins ? addMins(t, slot.mins) : '';
     const canOffer = !!(A.offerSwap && slot.kind === 'practice' && !slot.locked && d >= today() && (slot.team === me() || (who.isBoard && !me())));
     sheet(`
-      <h2>${slot.team === me() ? 'Your practice' : esc(tname(slot.team))}</h2>
+      <h2>${slot.kind === 'game' ? esc(`${tname(slot.team)} vs ${T.oppName(st, slot) || 'TBD'}`) : slot.team === me() ? 'Your practice' : esc(tname(slot.team))}</h2>
       <p class="ssBig">${esc(dayLong(d))}<br>${esc(end ? range(t, end) : T.fmtTime(t))}</p>
       ${slot.note ? `<p class="ssMuted">“${esc(slot.note)}”</p>` : ''}
       ${canOffer ? (slot.swap
         ? '<p class="ssMuted">You’re offering this time for a swap. Other coaches on the field see it and can ask to trade one of theirs. It stays yours until you say yes.</p><button class="ssBtn ssBtnGhost ssWide" data-offer="0">Stop offering it for a swap</button>'
         : '<p class="ssMuted">Can’t make it but want a different time? Offer it for a swap. It stays yours, and other coaches on the field can ask to trade.</p><button class="ssBtn ssBtnGhost ssWide" data-offer="1">Offer this time for a swap</button>') : ''}
       <p class="ssMuted">Need a different time? Cancel this one, then book an open time.</p>
-      <div class="ssSheetBtns"><button class="ssBtn ssBtnDanger" data-do>Cancel this practice</button><button class="ssBtn ssBtnGhost" data-close>Keep it</button></div>`,
+      <div class="ssSheetBtns"><button class="ssBtn ssBtnDanger" data-do>Cancel this ${slot.kind === 'game' ? 'game' : 'practice'}</button><button class="ssBtn ssBtnGhost" data-close>Keep it</button></div>`,
     (el, close) => {
       const off = el.querySelector('[data-offer]');
       if (off) off.addEventListener('click', e => busy(e.target, async () => {
@@ -2072,7 +2090,7 @@
     const opp = game ? (away ? tname(x.team) : T.oppName(st, x) || 'Opponent to be set') : '';
     const kind = game ? `Game${ours ? (away ? ' · Away' : ' · Home') : ''}` : 'Practice';
     const title = game ? (ours ? T.gameLabel(st, x, mt) : `${tname(x.team)} vs ${T.oppName(st, x) || 'TBD'}`) : (ours ? `${tname(mt)} practice` : `${tname(x.team)} practice`);
-    const canChange = !past && ((m && x.team === m && !game) || (who.isBoard && !m));
+    const canChange = !past && ((m && x.team === m && (!game || (st.settings.gamesCount && !x.locked))) || (who.isBoard && !m));
     const viewer = String(who.name || '').trim();
     const rsvpOn = !!(team && window.Rsvp);
     const evKey = rsvpOn ? window.Rsvp.fieldKey(view.fieldId, d, time) : '';
@@ -2158,14 +2176,16 @@
 
   /* ---------- Calendar file ---------- */
   function icsFor(m, only) {
-    const t = today(), f = fields[view.fieldId];
-    const list = only || T.flatSlots(st.slots).filter(x => x.date >= t && T.involves(x, m));
+    const t = today();
+    const list = only || (myTeam() === m ? teamEvents(m) : T.flatSlots(st.slots).filter(x => T.involves(x, m))).filter(x => x.date >= t && !x.off);
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
     const ev = list.map(x => {
-      const end = x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : addMins(x.time, 90);
+      const fid = x.fieldId || view.fieldId, f = fields[fid], fst = fid === view.fieldId ? st : (otherFields.find(o => o.id === fid) || {}).st || st;
+      const blk = x.kind === 'game' ? T.blocksFor(fst.settings, x.date, true).find(b => b.start === x.time) : null;
+      const end = x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : blk ? blk.end : addMins(x.time, 90);
       const d = x.date.replace(/-/g, '');
       return ['BEGIN:VEVENT', `UID:${x.key.replace(/\W/g, '')}-${m}@lybs-practice`, `DTSTAMP:${stamp}`, `DTSTART;TZID=America/New_York:${d}T${x.time}00`, `DTEND;TZID=America/New_York:${d}T${end}00`,
-        `SUMMARY:${(x.kind === 'practice' ? `${tname(m)} practice` : T.gameLabel(st, x, m)).replace(/[,;]/g, ' ')}`, `LOCATION:${String(f ? f.name : '').replace(/[,;]/g, ' ')}`, 'END:VEVENT'].join('\r\n');
+        `SUMMARY:${(x.kind === 'practice' ? `${tname(m)} practice` : T.gameLabel(fst, x, m)).replace(/[,;]/g, ' ')}`, `LOCATION:${String(f ? f.name : '').replace(/[,;]/g, ' ')}`, 'END:VEVENT'].join('\r\n');
     });
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LYBS//Practice Schedule//EN'].concat(ev, ['END:VCALENDAR']).join('\r\n') + '\r\n';
   }
