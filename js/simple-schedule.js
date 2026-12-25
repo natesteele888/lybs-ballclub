@@ -625,7 +625,8 @@
     const ct = coachTeams();
     SA.refresh(team => team === A.LEAGUE_INBOX ? (who.isBoard ? 'coach' : '') : ct.includes(team) ? 'coach' : (who.teams || []).includes(team) ? 'family' : '').catch(() => {});
   }
-  async function reload() {
+  async function reload(live1) {
+    live.dirty = false;
     st = await A.loadField(view.fieldId);
     features = (await window.dbGet(FEATURES).catch(() => null)) || {};
     const m = me(), mt = myTeam();
@@ -663,6 +664,7 @@
     }
     if (window.LYBSCoaching && window.LYBSCoaching.hasShared() && coachOn()) view.tab = 'coach';
     if (!['home', 'team', 'events', 'week', 'chat', 'coach', 'more'].includes(view.tab) || (view.tab === 'chat' && !chatOn()) || (view.tab === 'coach' && !coachOn())) view.tab = 'home';
+    if (live1 && halfDone()) { live.dirty = true; return; } // they started typing while it loaded
     draw();
     liveStart();
   }
@@ -738,6 +740,7 @@
     installNudge(true);
     tourMaybe();
     if (view.tab === 'coach') mountCoaching();
+    liveCatchUp();
   }
   function coachLevel() {
     const mt = myTeam(), t = mt ? (st.teams[mt] || {}) : {};
@@ -2296,7 +2299,7 @@
     on('[data-withdraw]', b => busy(b, async () => { await A.withdraw(view.fieldId, b.dataset.withdraw, opts()); await reload(); }));
     on('[data-approve]', b => busy(b, async () => { await A.approve(view.fieldId, b.dataset.approve, opts()); await reload(); }));
     on('[data-turndown]', b => busy(b, async () => { await A.turnDown(view.fieldId, b.dataset.turndown, opts()); await reload(); }));
-    on('[data-offday]', b => { b.classList.toggle('ssDayOff'); b.setAttribute('aria-pressed', b.classList.contains('ssDayOff')); });
+    on('[data-offday]', b => { b.classList.toggle('ssDayOff'); b.toggleAttribute('data-new'); b.setAttribute('aria-pressed', b.classList.contains('ssDayOff')); });
     const nickIn = app.querySelector('#ssNick');
     if (nickIn) nickIn.addEventListener('input', () => { const sh = app.querySelector('[data-nickshow]'); if (sh) sh.textContent = nickIn.value.trim() || 'Pixies'; });
     on('[data-savenick]', b => busy(b, async () => {
@@ -2430,7 +2433,8 @@
      updates (Firebase's streaming REST API), and redraws when one changes.
      A one-minute check and a check when the phone comes back to the page
      cover a dropped connection. While a pop-up is open or someone is
-     typing, the redraw waits until they're done. */
+     typing, or has typed or ticked something they haven't sent or saved,
+     the redraw waits until they're done. */
   const live = { srcs: [], key: '', poll: null, timer: null, dirty: false, quietUntil: 0 };
   function livePaths() {
     const f = view.fieldId, m = me(), mt = myTeam();
@@ -2462,17 +2466,28 @@
     live.srcs = []; live.key = ''; clearInterval(live.poll); live.poll = null; clearTimeout(live.timer);
   }
   function liveKick() {
-    if (Date.now() < live.quietUntil) return;
+    const quiet = live.quietUntil - Date.now();
+    if (quiet > 0 && !live.dirty) return;
     clearTimeout(live.timer);
-    live.timer = setTimeout(liveRefresh, 400);
+    live.timer = setTimeout(liveRefresh, Math.max(400, quiet));
   }
+  // Something on the page is typed, ticked or picked but not saved yet. A
+  // redraw would throw it away, so other people's changes wait for it.
+  function halfDone() {
+    if (app.querySelector('[data-offday][data-new]')) return true;
+    return [...app.querySelectorAll('.ssMain input, .ssMain textarea, .ssMain select')].some(x => {
+      if (x.tagName === 'SELECT') { const was = [...x.options].findIndex(o => o.defaultSelected); return x.selectedIndex !== Math.max(0, was); }
+      return x.type === 'checkbox' || x.type === 'radio' ? x.checked !== x.defaultChecked : x.value !== x.defaultValue;
+    });
+  }
+  // A change that waited for them to finish shows once they've moved on.
+  function liveCatchUp() { if (live.dirty) liveKick(); }
   async function liveRefresh() {
     if (!who || !st || !app.querySelector('.ssMain')) return;
     const typing = document.activeElement && /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName) && (document.activeElement.value || '').trim();
-    if (document.querySelector('.ssSheetBack') || typing) { live.dirty = true; return; }
-    live.dirty = false;
+    if (document.querySelector('.ssSheetBack, .czScrim') || typing || halfDone()) { live.dirty = true; return; }
     const y = window.scrollY || 0;
-    try { await reload(); } catch (e) { return; }
+    try { await reload(true); } catch (e) { return; }
     window.scrollTo(0, y);
   }
   // The test copy (no database) hears another tab's change this way.
