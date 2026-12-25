@@ -1938,7 +1938,7 @@
     book: (f, key, team, mins, note, opts) => onField(f, () => book(key, team, 'practice', {}, note, null, opts, mins)),
     // was: who held it on the page the tap came from. If a swap or the
     // board moved it since, nothing is cleared: 'changed' says so.
-    release: (f, key, opts, was) => onField(f, st => { const slot = slotAt(st.slots, key); return slot && (!was || slot.team === was) ? release(key, slot, opts) : 'changed'; }),
+    release: (f, key, opts, was) => onField(f, st => { const slot = slotAt(st.slots, key); return slot && (!was || slot.team === was) ? release(key, slot, opts) : was ? 'changed' : false; }),
     offerSwap: (f, key, on, opts) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? offerSwap(key, slot, on, opts) : false; }),
     ask: (f, key, me, give, note, opts, why) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? ask(key, slot, me, give, note, opts, why) : false; }),
     accept: (f, rid, opts) => onField(f, () => accept(rid, opts, () => {})),
