@@ -650,12 +650,22 @@
     const ct = coachTeams();
     SA.refresh(team => team === A.LEAGUE_INBOX ? (who.isBoard ? 'coach' : '') : ct.includes(team) ? 'coach' : (who.teams || []).includes(team) ? 'family' : '').catch(() => {});
   }
+  // Two loads can overlap (pick another team while the last change is still
+  // coming in). Only the newest one counts, or the old field's times land
+  // under the new team's name.
+  let loadNo = 0, loading = false;
   async function reload(live1) {
+    const n = ++loadNo; loading = true;
+    try { await loadAndDraw(live1, () => n !== loadNo); } finally { if (n === loadNo) loading = false; }
+    liveCatchUp();
+  }
+  async function loadAndDraw(live1, old) {
     live.dirty = false;
-    st = await A.loadField(view.fieldId);
+    const [field, now] = await Promise.all([A.loadField(view.fieldId), A.loadFields().catch(() => null)]);
+    if (old()) return;
+    st = field;
     // The board can switch a field off while a page sits open for days. Then
     // this page moves to a field that's on, so nobody books a closed one.
-    const now = await A.loadFields().catch(() => null);
     if (now) {
       fields = now;
       if (!(now[view.fieldId] || {}).live && Object.values(now).some(f => f.live)) { view.fieldId = ''; view.monday = null; return start(); }
@@ -671,6 +681,7 @@
       mt && familiesOn() ? window.dbGet(window.teamPath ? window.teamPath(mt, 'roster') : `teams/${mt}/roster`).catch(() => null) : null,
       loadElsewhere(),
     ]);
+    if (old()) return;
     elsewhere = got[6];
     roster = (Array.isArray(got[5]) ? got[5] : Object.values(got[5] || {})).filter(x => x && x.name);
     focus = (await window.dbGet(FOCUS).catch(() => null)) || {};
@@ -698,6 +709,7 @@
     }
     if (window.LYBSCoaching && window.LYBSCoaching.hasShared() && coachOn()) view.tab = 'coach';
     if (!['home', 'team', 'events', 'week', 'chat', 'coach', 'more'].includes(view.tab) || (view.tab === 'chat' && !chatOn()) || (view.tab === 'coach' && !coachOn())) view.tab = 'home';
+    if (old()) return;
     if (live1 && halfDone()) { live.dirty = true; return; } // they started typing while it loaded
     draw();
     liveStart();
@@ -2561,7 +2573,7 @@
   async function liveRefresh() {
     if (!who || !st || !app.querySelector('.ssMain')) return;
     const typing = document.activeElement && /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName) && (document.activeElement.value || '').trim();
-    if (document.querySelector('.ssSheetBack, .czScrim') || typing || halfDone()) { live.dirty = true; return; }
+    if (document.querySelector('.ssSheetBack, .czScrim') || typing || halfDone() || loading) { live.dirty = true; return; }
     const y = window.scrollY || 0;
     try { await reload(true); } catch (e) { return; }
     window.scrollTo(0, y);
