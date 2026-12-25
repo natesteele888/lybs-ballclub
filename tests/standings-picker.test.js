@@ -21,6 +21,7 @@ function page(data) {
     ensureLoaded: async () => data,
     availableDivisions: () => ['33694', '33695', '33696'].filter(id => data.divisions[id]).map(id => ({ id, name: NAMES[id] })),
     gameRowHtml: () => '',
+    allTodayGames: () => [],
   };
   w.ClubLogos = { ensureLoaded: async () => {}, badgeHtml: () => '' };
   w.LeagueInfo = { ensureLoaded: async () => {}, currentSeasonLabel: () => 'Fall 2026' };
@@ -65,7 +66,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   const missing = page({ divisions: { '33694': SEED.divisions['33694'], '33695': SEED.divisions['33695'] } });
   const c2 = missing.document.getElementById('c');
   await missing.Standings.render(c2, '33696');
-  assert.ok(c2.textContent.includes('No standings mirrored yet'));
+  assert.ok(c2.textContent.includes('No MAC League standings for this division yet'));
   assert.strictEqual(c2.querySelectorAll('[data-standings-div]').length, 2);
   pass++; console.log('  ok  own division not mirrored yet: the other divisions are still reachable');
 

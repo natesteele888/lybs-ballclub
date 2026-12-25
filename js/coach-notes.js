@@ -41,7 +41,7 @@
     return pending[teamId];
   }
   async function save(teamId) {
-    await window.dbPut(window.coachPrivatePath(teamId, 'notes'), cache[teamId]);
+    await window.dbPutOrUndo(window.coachPrivatePath(teamId, 'notes'), cache[teamId]);
   }
 
   window.CoachNotes = {
@@ -50,9 +50,10 @@
     // independently of the form around it.
     async render(containerEl, teamId, playerId) {
       const all = await ensureLoaded(teamId);
-      const notes = all[playerId] || (all[playerId] = []);
+      let notes = all[playerId] || (all[playerId] = []);
 
       function refresh() {
+        notes = all[playerId] || (all[playerId] = []); // the save may have brought in the other coach's notes
         containerEl.innerHTML = `
           <div class="sectionLabel" style="margin-top:18px;">Coach's Notes</div>
           <div class="helpText" style="margin-bottom:8px;">Private -- only you see these, never players or parents.</div>
@@ -64,7 +65,7 @@
             ${notes.length ? notes.map(n => `
               <div class="listRow" style="cursor:default;align-items:flex-start;">
                 <div class="listRowMain">
-                  <div class="listRowSub" style="margin-bottom:2px;">${escapeHtml(n.date)}</div>
+                  <div class="listRowSub" style="margin-bottom:2px;">${escapeHtml(fmtDay(n.date))}</div>
                   <div class="listRowTitle" style="font-weight:400;">${escapeHtml(n.text)}</div>
                 </div>
                 <button class="btn btnTiny btnGhost" data-cndelete="${n.id}">&times;</button>

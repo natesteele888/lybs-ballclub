@@ -7,7 +7,11 @@
    ============================================================ */
 (function () {
   const cache = {}; // teamId -> items[]
-  const pending = {}; // teamId -> in-flight ensureLoaded() promise
+  const ensureLoaded = window.ListSync.loader(cache, t => window.teamPath(t, 'practices'), window.ListSync.cleanList); // see js/list-sync.js
+  async function putItems(teamId, list) {
+    await window.dbPutList(window.teamPath(teamId, 'practices'), list, l => ({ [window.publicSchedulePath(teamId, 'practices')]: l.map(toPublicPractice) }));
+    cache[teamId] = list;
+  }
 
   // Public-mirror projection for js/public-view.js -- see js/schedule.js's
   // toPublicGame() and js/backend.js's publicSchedulePath() for why.
@@ -17,49 +21,28 @@
   }
 
   window.Practices = {
-    // Caches the in-flight fetch, not just the resolved value -- same
-    // reason as js/roster.js's ensureLoaded(). index.html calls this from
-    // two independent sites (renderScheduleTab and renderPracticesTab),
-    // so switching between those tabs before the first dbGet resolves
-    // starts a second one, and whichever resolves last clobbers
-    // cache[teamId] with its own stale snapshot, silently reverting a
-    // save made in between until a full reload.
-    async ensureLoaded(teamId) {
-      if (cache[teamId]) return cache[teamId];
-      if (pending[teamId]) return pending[teamId];
-      pending[teamId] = (async () => {
-        try {
-          const items = await window.dbGet(window.teamPath(teamId, 'practices'));
-          cache[teamId] = Array.isArray(items) ? items : [];
-          return cache[teamId];
-        } finally {
-          delete pending[teamId];
-        }
-      })();
-      return pending[teamId];
-    },
+    ensureLoaded,
     getItems(teamId) {
       return (cache[teamId] || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
     },
-    async saveItem(teamId, item) {
-      const list = cache[teamId] || (cache[teamId] = []);
-      item.updatedAt = new Date().toISOString();
-      const idx = list.findIndex(p => p.id === item.id);
-      if (idx === -1) { item.id = item.id || uid('p'); list.push(item); }
-      else list[idx] = item;
-      await Promise.all([
-        window.dbPut(window.teamPath(teamId, 'practices'), list),
-        window.dbPut(window.publicSchedulePath(teamId, 'practices'), list.map(toPublicPractice)),
-      ]);
-      return item;
+    // was, and nothing changing here until the save worked: same as
+    // js/schedule.js's saveGame().
+    async saveItem(teamId, item, was) {
+      const list = (cache[teamId] || []).slice();
+      const idx = item.id ? list.findIndex(p => p.id === item.id) : -1;
+      let saved = item;
+      if (was && idx !== -1) {
+        saved = Object.assign({}, list[idx]);
+        Object.keys(item).forEach(k => { if (!window.ListSync.eq(item[k], was[k])) saved[k] = item[k]; });
+      }
+      saved.updatedAt = new Date().toISOString();
+      if (idx === -1) { saved.id = saved.id || uid('p'); list.push(saved); }
+      else list[idx] = saved;
+      await putItems(teamId, list);
+      return saved;
     },
     async deleteItem(teamId, id) {
-      const list = cache[teamId] || [];
-      cache[teamId] = list.filter(p => p.id !== id);
-      await Promise.all([
-        window.dbPut(window.teamPath(teamId, 'practices'), cache[teamId]),
-        window.dbPut(window.publicSchedulePath(teamId, 'practices'), cache[teamId].map(toPublicPractice)),
-      ]);
+      await putItems(teamId, (cache[teamId] || []).filter(p => p.id !== id));
     },
 
     renderList(teamId, containerEl, opts) {
@@ -69,7 +52,7 @@
         <div class="listRow" data-id="${escapeHtml(p.id)}">
           <div class="listRowMain">
             <div class="listRowTitle">${TYPE_LABEL[p.type] || 'Practice'}</div>
-            <div class="listRowSub">${escapeHtml(p.date || '')}${p.time ? ' · ' + escapeHtml(p.time) : ''}${p.location ? ' · ' + escapeHtml(p.location) : ''}</div>
+            <div class="listRowSub">${escapeHtml(p.date ? fmtDay(p.date) : 'No date yet')}${p.time ? ' · ' + escapeHtml(fmtTime(p.time)) : ''}${p.location ? ' · ' + escapeHtml(p.location) : ''}</div>
           </div>
         </div>`).join('') || '<div class="emptyState">No practices scheduled yet.</div>';
       containerEl.innerHTML = `
@@ -97,7 +80,7 @@
         containerEl.innerHTML = `
           <div class="detailCard">
             <h3>${TYPE_LABEL[item.type] || 'Practice'}</h3>
-            <div class="detailRow">${escapeHtml(item.date || '')}${item.time ? ' · ' + escapeHtml(item.time) : ''}</div>
+            <div class="detailRow">${escapeHtml(item.date ? fmtDay(item.date) : 'No date yet')}${item.time ? ' · ' + escapeHtml(fmtTime(item.time)) : ''}</div>
             ${item.location ? `<div class="detailRow">${escapeHtml(item.location)}</div>` : ''}
             ${item.notes ? `<div class="detailRow">${escapeHtml(item.notes)}</div>` : ''}
             <div id="weatherSlot"></div>
@@ -123,6 +106,7 @@
         });
         containerEl.querySelector('#backBtn').addEventListener('click', () => opts.onBack && opts.onBack());
       } else {
+        const was = JSON.parse(JSON.stringify(item));
         containerEl.innerHTML = `
           <div class="detailCard">
             <label>Type
@@ -133,7 +117,7 @@
               </select>
             </label>
             <label>Date<input type="date" id="fDate" value="${escapeHtml(item.date || '')}"></label>
-            <label>Time<input type="time" id="fTime" value="${escapeHtml(item.time || '')}"></label>
+            <label>Time<input type="time" id="fTime" value="${escapeHtml(timeForInput(item.time))}"></label>
             <label>Location<input id="fLocation" value="${escapeHtml(item.location || '')}"></label>
             <label>Notes<textarea id="fNotes">${escapeHtml(item.notes || '')}</textarea></label>
             <div class="detailActions">
@@ -141,16 +125,20 @@
               <button class="btn btnGhost" id="cancelBtn">Cancel</button>
               ${item.id && opts.onDelete ? '<button class="btn btnDanger" id="deleteBtn">Delete</button>' : ''}
             </div>
+            <div id="formErr" role="alert" style="color:var(--status-red);font-size:13px;margin-top:8px;"></div>
           </div>`;
         containerEl.querySelector('#saveBtn').addEventListener('click', btnEvt => {
           const updated = Object.assign({}, item, {
             type: containerEl.querySelector('#fType').value,
             date: containerEl.querySelector('#fDate').value,
-            time: containerEl.querySelector('#fTime').value,
+            time: containerEl.querySelector('#fTime').value || (timeForInput(item.time) ? '' : item.time || ''),
             location: containerEl.querySelector('#fLocation').value.trim(),
             notes: containerEl.querySelector('#fNotes').value.trim(),
           });
-          if (opts.onSave) withBusyButton(btnEvt.target, 'Saving...', () => opts.onSave(updated));
+          const err = containerEl.querySelector('#formErr');
+          if (!updated.date) { err.textContent = 'Pick a date first. Without one the practice won’t show on the calendar.'; containerEl.querySelector('#fDate').focus(); return; }
+          err.textContent = '';
+          if (opts.onSave) withBusyButton(btnEvt.target, 'Saving...', () => opts.onSave(updated, was));
         });
         containerEl.querySelector('#cancelBtn').addEventListener('click', () => opts.onCancel && opts.onCancel());
         const deleteBtn = containerEl.querySelector('#deleteBtn');

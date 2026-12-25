@@ -67,7 +67,7 @@
     return pending[teamId];
   }
   async function save(teamId) {
-    await window.dbPut(window.teamPath(teamId, 'playerBenchmarks'), cache[teamId]);
+    await window.dbPutOrUndo(window.teamPath(teamId, 'playerBenchmarks'), cache[teamId]);
   }
 
   window.PlayerBenchmarks = {
@@ -132,8 +132,11 @@
             const id = cb.dataset.benchmark;
             if (cb.checked) cleared.add(id); else cleared.delete(id);
             all[playerId] = [...cleared];
-            await save(teamId);
-            refresh();
+            try { await save(teamId); }
+            finally { // show what is really saved, ticked or not
+              cleared.clear(); (all[playerId] || (all[playerId] = [])).forEach(x => cleared.add(x));
+              refresh();
+            }
           });
         });
       }

@@ -37,7 +37,7 @@
       pending[teamId] = (async () => {
         try {
           const data = await window.dbGet(window.teamPath(teamId, 'signups'));
-          cache[teamId] = Array.isArray(data) ? data : [];
+          cache[teamId] = window.ListSync.fillInner(window.ListSync.cleanList(data), 'items');
           return cache[teamId];
         } finally {
           delete pending[teamId];
@@ -46,7 +46,8 @@
       return pending[teamId];
     },
     async save(teamId) {
-      await window.dbPut(window.teamPath(teamId, 'signups'), cache[teamId]);
+      await window.dbPutOrUndo(window.teamPath(teamId, 'signups'), cache[teamId]);
+      window.ListSync.fillInner(cache[teamId], 'items');
     },
 
     render(containerEl, teamId, opts) {

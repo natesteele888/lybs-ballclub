@@ -53,6 +53,7 @@
    ============================================================ */
 (function () {
   let cache = null; // shared/macLeagueStandings contents
+  let cacheAt = 0;
   const DIVISION_NAMES = { '33694': 'Rookies', '33695': 'Minors', '33696': 'Majors' };
 
   // Same redundant "12u "/"10u "/"8u " prefix js/standings.js strips --
@@ -102,8 +103,7 @@
 
   // Scoped to this app's one configured team -- see header comment.
   function isOurTeam(name) {
-    const ours = (window.TeamConfig.current().shortName || '').trim().toLowerCase();
-    return !!ours && (name || '').toLowerCase().includes(ours);
+    return !!window.LeagueTeams.isOursName(name, window.TeamConfig.current());
   }
 
   // A finished game gets the same "big bold score, dimmed loser" box-score
@@ -123,8 +123,8 @@
     const [a, b] = game.teams || [];
     const ourGame = (a && isOurTeam(a.name)) || (b && isOurTeam(b.name));
     const played = !!(a && b && a.score != null && b.score != null);
-    const aWins = played && a.score > b.score;
-    const bWins = played && b.score > a.score;
+    const aWins = played && Number(a.score) > Number(b.score); // scraped as text: "10" sorts before "9"
+    const bWins = played && Number(b.score) > Number(a.score);
     const teamLine = (team, lost) => {
       if (!team) return '<div class="tonightMergedTeam"><span class="tonightTeamName">TBD</span></div>';
       // Only a real score occupies the right-hand slot now -- an unplayed
@@ -167,8 +167,13 @@
     DIVISION_NAMES,
 
     async ensureLoaded() {
-      if (cache) return cache;
-      cache = await window.dbGet(window.sharedPath('macLeagueStandings'));
+      // Read again after ten minutes: a phone left open all week was still
+      // showing the standings from the day it was opened.
+      if (cache && Date.now() - cacheAt < 10 * 60000) return cache;
+      const kept = cache;
+      cacheAt = Date.now();
+      try { cache = await window.dbGet(window.sharedPath('macLeagueStandings')); }
+      catch (e) { if (!kept) { cacheAt = 0; throw e; } cache = kept; }
       // Show a real one-time scrape (data/standings-seed.json, same shape
       // scripts/scrape-standings.mjs writes) when nothing is mirrored yet.
       // It is display only: browsers can't write this mirror. Otherwise a brand
@@ -240,6 +245,10 @@
       const all = [];
       pool.forEach(d => {
         const div = cache && cache.divisions && cache.divisions[d.id];
+        // The mirror keeps its last list after the season stops updating it, so
+        // only show it on the day it was read.
+        const read = div && div.fetchedAt ? new Date(div.fetchedAt) : null;
+        if (!read || read.toDateString() !== new Date().toDateString()) return;
         ((div && div.todayGames) || []).forEach(g => {
           all.push(typeof g === 'string' ? g : Object.assign({}, g, { divisionId: d.id, divisionName: d.name }));
         });

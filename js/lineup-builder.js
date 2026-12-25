@@ -23,6 +23,19 @@
 (function () {
   const POSITIONS = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH', 'Bench'];
 
+  // A new batter gets the next spot nobody has yet, then Bench: starting
+  // everyone at P left whole lineups of pitchers when a coach missed the box.
+  function nextPosition(slots) {
+    const used = new Set(slots.map(s => s.position));
+    return POSITIONS.find(p => p !== 'DH' && !used.has(p)) || 'Bench';
+  }
+  // Said under the batting order, never blocked: a coach may mean it.
+  function lineupWarning(slots) {
+    const twice = key => [...new Set(slots.map(key).filter((v, i, a) => v && a.indexOf(v) !== i))];
+    const names = twice(s => s.playerId && s.name), spots = twice(s => (s.playerId && s.position !== 'Bench' ? s.position : null));
+    return [names.length ? `${names.join(', ')} ${names.length === 1 ? 'is' : 'are'} in the order twice.` : '', spots.length ? `Two players at ${spots.join(', ')}.` : ''].filter(Boolean).join(' ');
+  }
+
   const cache = {}; // teamId -> lineups[]
   const pending = {}; // teamId -> in-flight ensureLineups() promise
 
@@ -37,7 +50,9 @@
     pending[teamId] = (async () => {
       try {
         const data = await window.dbGet(window.teamPath(teamId, 'lineups'));
-        cache[teamId] = Array.isArray(data) ? data : [];
+        // The database keeps no empty lists, so a lineup saved before any batter
+        // was added comes back without slots. That used to break this tab for good.
+        cache[teamId] = window.ListSync.fillInner(window.ListSync.cleanList(data), 'slots');
         return cache[teamId];
       } finally {
         delete pending[teamId];
@@ -49,8 +64,8 @@
   // cache, because the list gets reassigned (not just mutated) on delete --
   // see the #luDelete handler below. Updates the cache to match.
   async function saveLineups(teamId, lineups) {
-    cache[teamId] = lineups;
     await window.dbPut(window.teamPath(teamId, 'lineups'), lineups);
+    cache[teamId] = window.ListSync.fillInner(lineups, 'slots'); // another coach's may have come in with the save
   }
 
   window.LineupBuilder = {
@@ -58,12 +73,12 @@
     // since a slot can only ever reference a real roster player.
     async createFromOrder(teamId, order) {
       const lineups = await ensureLineups(teamId);
-      const today = new Date().toISOString().slice(0, 10);
+      const today = todayIso();
       const l = {
         id: uid('lu'),
-        name: `Suggested order -- ${today}`,
+        name: `Suggested order, ${fmtDay(today)}`,
         date: today,
-        slots: order.map(r => ({ playerId: r.playerId, name: r.name, position: POSITIONS[0] })),
+        slots: order.reduce((slots, r) => slots.concat([{ playerId: r.playerId, name: r.name, position: nextPosition(slots) }]), []),
       };
       lineups.unshift(l);
       await saveLineups(teamId, lineups);
@@ -92,7 +107,7 @@
           <div class="listRow" data-id="${escapeHtml(l.id)}">
             <div class="listRowMain">
               <div class="listRowTitle">${escapeHtml(l.name || 'Untitled lineup')}</div>
-              <div class="listRowSub">${escapeHtml(l.date || '')} &middot; ${l.slots.length} batter${l.slots.length === 1 ? '' : 's'}</div>
+              <div class="listRowSub">${escapeHtml(fmtDay(l.date))} &middot; ${l.slots.length} batter${l.slots.length === 1 ? '' : 's'}</div>
             </div>
           </div>`).join('');
         return `
@@ -141,7 +156,7 @@
           const name = p ? p.name : s.name;
           return `${i + 1}. ${name}${s.position ? ' - ' + s.position : ''}`;
         });
-        const header = [l.name || 'Lineup', l.date || ''].filter(Boolean).join(' -- ');
+        const header = [l.name || 'Lineup', fmtDay(l.date)].filter(Boolean).join(' -- ');
         return [header, ...lines].join('\n');
       }
 
@@ -159,6 +174,7 @@
           </label>
           <div class="sectionLabel" style="margin-top:16px;">Batting order</div>
           <div id="luSlots">${l.slots.map((s, i) => slotRow(s, i, l.slots.length)).join('') || '<div class="emptyState">No batters yet.</div>'}</div>
+          <div class="helpText" id="luWarn" style="color:var(--gold);">${escapeHtml(lineupWarning(l.slots))}</div>
           <button class="btn btnGhost" id="luAddSlot" style="width:100%;margin-top:10px;">+ Add batter</button>
           <div class="sectionHeader" style="margin-top:16px;">
             <button class="btn" id="luSave">Save lineup</button>
@@ -172,7 +188,7 @@
         if (view.mode === 'list') {
           containerEl.innerHTML = listHtml();
           containerEl.querySelector('#luNew').addEventListener('click', () => {
-            const l = { id: uid('lu'), name: '', date: new Date().toISOString().slice(0, 10), slots: [] };
+            const l = { id: uid('lu'), name: '', date: todayIso(), slots: [] };
             lineups.unshift(l);
             unsavedIds.add(l.id);
             view = { mode: 'edit', id: l.id };
@@ -208,19 +224,21 @@
           });
           containerEl.querySelector('#luName').addEventListener('change', e => { l.name = e.target.value.trim(); });
           containerEl.querySelector('#luDate').addEventListener('change', e => { l.date = e.target.value; });
+          const warn = () => { containerEl.querySelector('#luWarn').textContent = lineupWarning(l.slots); };
           containerEl.querySelectorAll('[data-player]').forEach(sel => {
             sel.addEventListener('change', () => {
               const i = Number(sel.dataset.player);
               const p = roster.find(r => r.id === sel.value);
               l.slots[i].playerId = sel.value || null;
               l.slots[i].name = p ? p.name : '';
+              warn();
             });
           });
           containerEl.querySelectorAll('[data-pos]').forEach(sel => {
-            sel.addEventListener('change', () => { l.slots[Number(sel.dataset.pos)].position = sel.value; });
+            sel.addEventListener('change', () => { l.slots[Number(sel.dataset.pos)].position = sel.value; warn(); });
           });
           containerEl.querySelector('#luAddSlot').addEventListener('click', () => {
-            l.slots.push({ playerId: null, name: '', position: POSITIONS[0] });
+            l.slots.push({ playerId: null, name: '', position: nextPosition(l.slots) });
             refresh();
           });
           containerEl.querySelectorAll('[data-slotup]').forEach(btn => {
@@ -244,7 +262,7 @@
             l.name = containerEl.querySelector('#luName').value.trim();
             l.date = containerEl.querySelector('#luDate').value;
             unsavedIds.delete(l.id);
-            await saveLineups(teamId, lineups);
+            await withBusyButton(btnEvt.target, 'Saving...', () => saveLineups(teamId, lineups));
             btnEvt.target.textContent = 'Saved!';
             setTimeout(() => refresh(), 500);
           });
@@ -271,8 +289,9 @@
           });
           containerEl.querySelector('#luDelete').addEventListener('click', async () => {
             if (!(await confirmModal('Delete this lineup?'))) return;
-            lineups = lineups.filter(x => x.id !== l.id);
-            await saveLineups(teamId, lineups);
+            const left = lineups.filter(x => x.id !== l.id);
+            await saveLineups(teamId, left);
+            lineups = left;
             view = { mode: 'list' }; refresh();
           });
         }

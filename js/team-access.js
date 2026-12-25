@@ -33,13 +33,13 @@
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }
 
-  async function loadAccessList(teamId) {
+  async function loadAccessList(teamId, isAdmin) {
     const access = await window.dbGet(window.accessPath(teamId));
     const uids = Object.keys(access || {});
     // people/ (names and emails) is readable only by the person themselves
     // and the access admins (database.rules.json), so a coach sees a role
     // without a name for anyone who isn't them.
-    const people = await Promise.all(uids.map(uid => window.dbGet(window.personPath(uid)).catch(() => null)));
+    const people = await Promise.all(uids.map(uid => isAdmin ? window.dbGet(window.personPath(uid)).catch(() => null) : null));
     return uids.map((uid, i) => ({
       uid, role: access[uid],
       name: (people[i] && people[i].name) || (access[uid] === 'coach' ? 'A coach' : 'A family member'),
@@ -54,7 +54,7 @@
 
   window.TeamAccess = {
     async render(containerEl, teamId, opts) {
-      let granted = await loadAccessList(teamId);
+      let granted = await loadAccessList(teamId, opts.isAdmin);
       let pending = await loadPendingInvites(teamId);
       let inviting = false;
 
@@ -141,7 +141,7 @@
         if (joinSlot && window.FamilyJoin) {
           window.FamilyJoin.renderCoachPanel(joinSlot, teamId, {
             name: opts.inviterName,
-            onChange: async () => { granted = await loadAccessList(teamId); refresh(); },
+            onChange: async () => { granted = await loadAccessList(teamId, opts.isAdmin); refresh(); },
           });
         }
 
@@ -188,7 +188,7 @@
           btn.addEventListener('click', async () => {
             if (!(await confirmModal('Remove this person’s access to the team?'))) return;
             await window.dbPut(window.accessPath(teamId, btn.dataset.revoke), null);
-            granted = await loadAccessList(teamId);
+            granted = await loadAccessList(teamId, opts.isAdmin);
             refresh();
           });
         });

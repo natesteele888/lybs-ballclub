@@ -2,6 +2,9 @@
   "source": "MAC League division rules (data/rules-seed.json's majors-pitch-13/minors-pitch-4/jrsr-pitch-4 entries)",
   "season": "2026",
   "note": "Regular-season (Spring) daily max + rest-day tiers only. Playoff tables differ slightly (see rules-seed.json's playoff-pc-* entries) and aren't modeled here yet. Summer & Fall don't track pitch counts at all -- those seasons use a flat 3-innings-per-game cap instead (see majors-pitch-10/minors rules), so this feature is mainly useful once Spring games start.",
+  "notes": {
+    "Rookies": "MAC League has no rest-day table for Rookies, so this can't tell who may pitch. When kids pitch, its rule is one inning per pitcher and 25 to 30 pitches at most."
+  },
   "divisions": {
     "Majors": { "dailyMax": 85, "tiers": [
       { "min": 1, "max": 20, "restDays": 0 },

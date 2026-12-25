@@ -57,7 +57,7 @@
     return pending[teamId];
   }
   async function saveSessions(teamId) {
-    await window.dbPut(window.teamPath(teamId, 'drills/pitchSessions'), cache[teamId]);
+    await window.dbPutOrUndo(window.teamPath(teamId, 'drills/pitchSessions'), cache[teamId]);
   }
 
   window.DrillPitching = {
@@ -177,7 +177,7 @@
           <div class="drillChipRow">
             ${PT_TYPES.filter(t => typeCounts[t.id] > 0).map(t => `<span class="pcTypeTag" style="--pt-color:${t.color};">${t.id} &middot; ${typeCounts[t.id]}</span>`).join('')}
           </div>
-          <button class="btn" id="pcSave" style="width:100%;margin-top:16px;">Save session</button>
+          <button class="btn" id="pcSave" style="width:100%;margin-top:16px;" ${PC.saved ? 'disabled' : ''}>${PC.saved ? 'Saved!' : 'Save session'}</button>
           <div class="sectionHeader" style="margin-top:10px;">
             <button class="btn btnGhost" id="pcNew">New session</button>
             ${sessions.length ? `<button class="btn btnGhost" id="pcHistoryBtn2">History</button>` : ''}
@@ -189,7 +189,7 @@
           <div class="listRow" style="cursor:default;">
             <div class="listRowMain">
               <div class="listRowTitle">${s.pitcher ? escapeHtml(s.pitcher) : 'No pitcher'}</div>
-              <div class="listRowSub">${escapeHtml(s.date)} &middot; ${s.total} pitches${s.avgSpeed ? ' &middot; ' + s.avgSpeed + ' mph avg' : ''}</div>
+              <div class="listRowSub">${escapeHtml(fmtDay(s.date))} &middot; ${s.total} pitches${s.avgSpeed ? ' &middot; ' + s.avgSpeed + ' mph avg' : ''}</div>
             </div>
             <div class="athBoardTime" style="color:${s.strikeRate >= 65 ? GREEN : s.strikeRate >= 55 ? GOLD : RED};">${s.strikeRate}%</div>
             <button class="btn btnTiny" data-del="${i}" title="Delete">&times;</button>
@@ -212,7 +212,7 @@
         containerEl.querySelector('#pcStart')?.addEventListener('click', () => {
           PC.pitcher = containerEl.querySelector('#pcPitcherInp').value.trim() || null;
           if (!PC.targetCount) PC.targetCount = 999;
-          PC.pitches = []; PC.pendingPitch = null; PC.state = 'plotting';
+          PC.pitches = []; PC.saved = false; PC.pendingPitch = null; PC.state = 'plotting';
           refresh();
         });
         containerEl.querySelector('#pcHistoryBtn')?.addEventListener('click', () => { PC.state = 'history'; refresh(); });
@@ -276,13 +276,14 @@
             let maxStreak = 0, cur = 0;
             PC.pitches.forEach(p => { if (p.zone !== 'ball') { cur++; maxStreak = Math.max(maxStreak, cur); } else cur = 0; });
             sessions.unshift({
-              id: Date.now(), date: new Date().toISOString().slice(0, 10), pitcher: PC.pitcher, pitches: PC.pitches,
+              id: Date.now(), date: todayIso(), pitcher: PC.pitcher, pitches: PC.pitches,
               total, strikes, balls: total - strikes, strikeRate: total ? Math.round(strikes / total * 100) : 0,
               avgSpeed: withSpeed.length ? Math.round(withSpeed.reduce((s, p) => s + p.speed, 0) / withSpeed.length) : null,
               topSpeed: withSpeed.length ? Math.max(...withSpeed.map(p => p.speed)) : null, maxStreak,
             });
             await saveSessions(teamId);
           });
+          PC.saved = true; // leaving and coming back must not offer to save it again
           btnEvt.target.textContent = 'Saved!';
           btnEvt.target.disabled = true;
         });

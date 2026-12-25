@@ -104,7 +104,7 @@
     return pending[teamId];
   }
   async function saveRuns(teamId) {
-    await window.dbPut(window.teamPath(teamId, 'drills/baseRunningRuns'), cache[teamId]);
+    await window.dbPutOrUndo(window.teamPath(teamId, 'drills/baseRunningRuns'), cache[teamId]);
   }
   function bestFor(runs, playerId, drillType) {
     const mine = runs.filter(r => r.playerId === playerId && r.drillType === drillType);
@@ -155,7 +155,8 @@
       function leaderboardHtml(drillType) {
         const bests = {};
         runs.filter(r => r.drillType === drillType).forEach(r => {
-          if (!bests[r.playerId] || r.timeMs < bests[r.playerId].timeMs) bests[r.playerId] = { name: r.name, timeMs: r.timeMs, date: r.date };
+          const who = r.playerId || 'none'; // no player picked: null here, missing once it's been saved
+          if (!bests[who] || r.timeMs < bests[who].timeMs) bests[who] = { name: r.name, timeMs: r.timeMs, date: r.date };
         });
         const rows = Object.values(bests).sort((a, b) => a.timeMs - b.timeMs);
         if (!rows.length) return '<div class="emptyState">No times logged yet for this drill.</div>';
@@ -164,7 +165,7 @@
             <div class="athBoardMedal">#${i + 1}</div>
             <div class="listRowMain">
               <div class="listRowTitle">${escapeHtml(r.name)}</div>
-              <div class="listRowSub">${escapeHtml(r.date)}</div>
+              <div class="listRowSub">${escapeHtml(fmtDay(r.date))}</div>
             </div>
             <div class="athBoardTime">${fmtShort(r.timeMs)}</div>
           </div>`).join('')}</div>`;
@@ -257,12 +258,12 @@
           // records for the same timed attempt, both persisted.
           await withBusyButton(btnEvt.target, 'Saving...', async () => {
             const prevDrillBest = drillBest(runs, ST.drillType);
-            const runnerLabel = ST.playerName || 'Unassigned';
-            runs.push({ id: uid('br'), playerId: ST.playerId, name: runnerLabel, drillType: ST.drillType, timeMs: ST.elapsedMs, date: new Date().toISOString().slice(0, 10) });
+            const runnerLabel = ST.playerName || 'Unassigned', ms = ST.elapsedMs;
+            runs.push({ id: uid('br'), playerId: ST.playerId, name: runnerLabel, drillType: ST.drillType, timeMs: ST.elapsedMs, date: todayIso() });
             await saveRuns(teamId);
             ST.newRecord = prevDrillBest === null || ST.elapsedMs < prevDrillBest;
             ST.state = 'accepted'; ST.elapsedMs = 0;
-            if (ST.newRecord) { confetti(); showBanner('New team best!', `${runnerLabel}: ${fmtShort(runs[runs.length - 1].timeMs)}`); }
+            if (ST.newRecord) { confetti(); showBanner('New team best!', `${runnerLabel}: ${fmtShort(ms)}`); }
           });
           refresh();
         });

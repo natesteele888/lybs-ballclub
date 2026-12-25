@@ -60,7 +60,7 @@
           <div class="listRow" style="cursor:default;${g.status === 'cancelled' ? 'opacity:0.55;' : ''}">
             <div class="listRowMain">
               <div class="listRowTitle">${g.homeAway === 'Away' ? '@' : 'vs'} ${escapeHtml(g.opponent || 'TBD')}</div>
-              <div class="listRowSub">${escapeHtml(fmtDate(g.date))}${g.gameTime ? ' · ' + escapeHtml(g.gameTime) : ''}${g.location ? ' · ' + escapeHtml(g.location) : ''}</div>
+              <div class="listRowSub">${escapeHtml(fmtDate(g.date))}${g.gameTime ? ' · ' + escapeHtml(fmtTime(g.gameTime)) : ''}${g.location ? ' · ' + escapeHtml(g.location) : ''}</div>
             </div>
             ${played ? `<span class="badge ${g.ourScore > g.oppScore ? 'badgeW' : g.ourScore < g.oppScore ? 'badgeL' : 'badgeT'}">${g.ourScore}-${g.oppScore}</span>` : statusBadge}
           </div>`;
@@ -70,7 +70,7 @@
         <div class="listRow" style="cursor:default;">
           <div class="listRowMain">
             <div class="listRowTitle">${escapeHtml(TYPE_LABEL[p.type] || 'Practice')}</div>
-            <div class="listRowSub">${escapeHtml(fmtDate(p.date))}${p.time ? ' · ' + escapeHtml(p.time) : ''}${p.location ? ' · ' + escapeHtml(p.location) : ''}</div>
+            <div class="listRowSub">${escapeHtml(fmtDate(p.date))}${p.time ? ' · ' + escapeHtml(fmtTime(p.time)) : ''}${p.location ? ' · ' + escapeHtml(p.location) : ''}</div>
           </div>
         </div>`;
     }).join('') || '<div class="emptyState">No games or practices scheduled yet.</div>';
@@ -79,8 +79,12 @@
   }
 
   async function renderPanel() {
-    const slot = document.getElementById('publicViewContent');
-    if (!slot || !activeTeamId) return;
+    const host = document.getElementById('publicViewContent');
+    if (!host || !activeTeamId) return;
+    // Each tap draws into its own box, so a slow answer for the tab before
+    // can't land under the one picked since.
+    const slot = document.createElement('div');
+    host.replaceChildren(slot);
     if (activePanel === 'league') {
       await window.LeagueInfo.ensureLoaded();
       window.LeagueInfo.render(slot);

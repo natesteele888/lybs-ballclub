@@ -56,7 +56,7 @@
       if (!f || !f.date) return;
       (map[f.date] = map[f.date] || []).push({ kind: f.kind === 'game' ? 'fieldGame' : 'fieldPractice', item: f, time: hhmmText(f.t) });
     });
-    Object.keys(map).forEach(date => map[date].sort((a, b) => (a.time || '').localeCompare(b.time || '')));
+    Object.keys(map).forEach(date => map[date].sort((a, b) => timeSortKey(a.time).localeCompare(timeSortKey(b.time))));
     return map;
   }
 
@@ -65,6 +65,7 @@
     const played = g.ourScore != null && g.oppScore != null;
     const badge = played
       ? `<span class="badge ${g.ourScore > g.oppScore ? 'badgeW' : g.ourScore < g.oppScore ? 'badgeL' : 'badgeT'}">${g.ourScore}-${g.oppScore}</span>`
+      : g.status === 'cancelled' || g.status === 'postponed' ? `<span class="badge badgeL">${g.status === 'cancelled' ? 'Cancelled' : 'Postponed'}</span>`
       : `<span class="badge calBadgeGame">${g.homeAway === 'Away' ? 'Away' : g.homeAway === 'Home' ? 'Home' : 'Game'}</span>`;
     const logo = g.opponent && window.ClubLogos && window.ClubLogos.badgeHtml ? window.ClubLogos.badgeHtml(g.opponent, 18) : '';
     return `
@@ -72,7 +73,7 @@
         <div class="listRowMain">
           <div class="calKind">Game</div>
           <div class="listRowTitle">${logo}${g.homeAway === 'Away' ? '@' : 'vs'} ${escapeHtml(g.opponent || 'TBD')}</div>
-          <div class="listRowSub">${escapeHtml(g.gameTime || '')}${g.location ? ' &middot; ' + escapeHtml(g.location) : ''}</div>
+          <div class="listRowSub">${escapeHtml(fmtTime(g.gameTime))}${g.location ? ' &middot; ' + escapeHtml(g.location) : ''}</div>
         </div>
         ${badge}
       </div>`;
@@ -84,7 +85,7 @@
         <div class="listRowMain">
           <div class="calKind">Practice</div>
           <div class="listRowTitle">${escapeHtml(TYPE_LABEL[p.type] || 'Practice')}</div>
-          <div class="listRowSub">${escapeHtml(p.time || '')}${p.location ? ' &middot; ' + escapeHtml(p.location) : ''}</div>
+          <div class="listRowSub">${escapeHtml(fmtTime(p.time))}${p.location ? ' &middot; ' + escapeHtml(p.location) : ''}</div>
         </div>
         <span class="badge calBadgePractice">Practice</span>
       </div>`;
@@ -116,7 +117,7 @@
   }
   function cellTagsHtml(entries) {
     const shown = entries.slice(0, 2).map(e =>
-      `<span class="calTag ${isGameKind(e.kind) ? 'calTagGame' : 'calTagPractice'}${e.item && e.item.closed ? ' calTagOff' : ''}">${escapeHtml(tagText(e))}</span>`);
+      `<span class="calTag ${isGameKind(e.kind) ? 'calTagGame' : 'calTagPractice'}${e.item && (e.item.closed || e.item.status === 'cancelled' || e.item.status === 'postponed') ? ' calTagOff' : ''}">${escapeHtml(tagText(e))}</span>`);
     if (entries.length > 2) shown.push(`<span class="calTagMore">+${entries.length - 2}</span>`);
     return shown.join('');
   }
