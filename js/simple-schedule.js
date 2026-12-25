@@ -2171,14 +2171,14 @@
 
   /* ---------- Calendar file ---------- */
   function icsFor(m, only) {
-    const t = today(), f = fields[view.fieldId];
-    const list = only || T.flatSlots(st.slots).filter(x => x.date >= t && T.involves(x, m));
+    // Every field the team is on, without the nights the field is closed.
+    const t = today(), all = m === me() ? teamEvents(m) : eventsFor(m), list = only || all.filter(x => x.date >= t && !x.off);
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
     const ev = list.map(x => {
       const end = x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : addMins(x.time, 90);
       const d = x.date.replace(/-/g, '');
       return ['BEGIN:VEVENT', `UID:${x.key.replace(/\W/g, '')}-${m}@lybs-practice`, `DTSTAMP:${stamp}`, `DTSTART;TZID=America/New_York:${d}T${x.time}00`, `DTEND;TZID=America/New_York:${d}T${end}00`,
-        `SUMMARY:${(x.kind === 'practice' ? `${tname(m)} practice` : T.gameLabel(st, x, m)).replace(/[,;]/g, ' ')}`, `LOCATION:${String(f ? f.name : '').replace(/[,;]/g, ' ')}`, 'END:VEVENT'].join('\r\n');
+        `SUMMARY:${(x.kind === 'practice' ? `${tname(m)} practice` : x.title || T.gameLabel(st, x, m)).replace(/[,;]/g, ' ')}`, `LOCATION:${String((fields[x.fieldId || view.fieldId] || {}).name || '').replace(/[,;]/g, ' ')}`, 'END:VEVENT'].join('\r\n');
     });
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LYBS//Practice Schedule//EN'].concat(ev, ['END:VCALENDAR']).join('\r\n') + '\r\n';
   }
