@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1624" height="814" viewBox="0 0 1624 814"><style><![CDATA[
+<svg xmlns="http://www.w3.org/2000/svg" width="1382" height="774" viewBox="0 0 1382 774"><style><![CDATA[
 .vp {
   --blue: #2E52E8; --blue-deep: #1A2CBD; --navy: #090D32;
   --bg: #F3F5FA; --card: #FFFFFF; --line: #DDE2EE; --text: #0B1030; --muted: #5B6482;
@@ -164,8 +164,8 @@ textarea.ssInput { resize: vertical; }
 
 
 .ssSheetBack { position: fixed; inset: 0; background: rgba(5,7,28,.55); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
-.ssSheet { background: var(--card); width: 100%; max-width: 520px; border-radius: 18px 18px 0 0; padding: 20px 18px; padding-bottom: max(20px, env(safe-area-inset-bottom)); max-height: 717.6px; overflow: auto; }
-@media not all { .ssSheetBack { align-items: center; } .ssSheet { border-radius: 18px; } }
+.ssSheet { background: var(--card); width: 100%; max-width: 520px; border-radius: 18px 18px 0 0; padding: 20px 18px; padding-bottom: max(20px, env(safe-area-inset-bottom)); max-height: 680.8px; overflow: auto; }
+@media all { .ssSheetBack { align-items: center; } .ssSheet { border-radius: 18px; } }
 .ssBig { font-size: 1.15rem; font-weight: 600; margin: 8px 0 4px; }
 .ssLens { display: grid; gap: 8px; }
 .ssLen { text-align: left; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); font-weight: 600; cursor: pointer; min-height: 48px; }
@@ -653,7 +653,7 @@ button.ssMoCell:active { background: var(--bg); }
 .ssMoBar.ssMoX { background: var(--line); color: var(--muted); }
 .ssMoMore { display: block; font-style: normal; font-size: 9.5px; color: var(--muted); font-weight: 600; text-align: left; padding-left: 2px; }
 .ssMoCell { min-height: 64px; justify-content: flex-start; }
-#app.ssFill { min-height: 780.0px; min-height: 780.0px; display: flex; flex-direction: column; }
+#app.ssFill { min-height: 740.0px; min-height: 740.0px; display: flex; flex-direction: column; }
 #app.ssFill > .ssMain { flex: 1; display: flex; flex-direction: column; width: 100%; box-sizing: border-box; }
 #app.ssFill > .ssMain > .ssMo, #app.ssFill > .ssMain > .ssWk { flex: 1; width: 100%; }
 #app.ssFill .ssMo { grid-template-rows: auto repeat(var(--weeks, 5), minmax(64px, 1fr)); align-content: stretch; }
@@ -680,7 +680,7 @@ button.ssMoCell:active { background: var(--bg); }
 .ssInstallText span { font-size: .8rem; opacity: .85; }
 .ssInstallGo { background: #fff; color: var(--navy); border: 0; font-weight: 800; padding: 8px 14px; border-radius: 10px; min-height: 0; }
 .ssInstallX { background: transparent; border: 0; color: #fff; font-size: 1.5rem; line-height: 1; width: 32px; height: 32px; cursor: pointer; opacity: .8; }
-@media all { .ssInstall { bottom: calc(70px + env(safe-area-inset-bottom)); } }
+@media not all { .ssInstall { bottom: calc(70px + env(safe-area-inset-bottom)); } }
 
 
 .ssBmChips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
@@ -815,7 +815,7 @@ button.ssTmSel { background: var(--mine); box-shadow: inset 0 0 0 1.5px var(--ac
 .cz .hero .kicker, .cz .hero .muted { color: rgba(255,255,255,.82); }
 .cz .hero h2 { font-size: 1.4rem; }
 .cz .grid2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
-@media not all { .cz .grid2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .cz .grid2 > .card { margin-bottom: 0; } }
+@media all { .cz .grid2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .cz .grid2 > .card { margin-bottom: 0; } }
 .cz ul.plain { margin: 6px 0 0; padding-left: 20px; }
 .cz ul.plain li { margin: 5px 0; }
 
@@ -857,13 +857,13 @@ button.ssTmSel { background: var(--mine); box-shadow: inset 0 0 0 1.5px var(--ac
 .cz .drill h4 { font-size: 1.02rem; }
 .cz .drill .meta { color: var(--muted); font-size: .88rem; margin: 2px 0 4px; }
 .cz .drillGrid { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
-@media not all { .cz .drillGrid { grid-template-columns: 1fr 1fr; } }
+@media all { .cz .drillGrid { grid-template-columns: 1fr 1fr; } }
 
 
 .czScrim { position: fixed; inset: 0; background: rgba(5,7,28,.55); z-index: 1000; display: flex; align-items: flex-end; justify-content: center; }
-@media not all { .czScrim { align-items: center; } }
-.czScrim .sheet { background: var(--card); width: 100%; max-width: 640px; max-height: 717.6px; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 18px 18px max(22px, env(safe-area-inset-bottom)); }
-@media not all { .czScrim .sheet { border-radius: 20px; } }
+@media all { .czScrim { align-items: center; } }
+.czScrim .sheet { background: var(--card); width: 100%; max-width: 640px; max-height: 680.8px; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 18px 18px max(22px, env(safe-area-inset-bottom)); }
+@media all { .czScrim .sheet { border-radius: 20px; } }
 .czScrim .sheet h2 { font-size: 1.3rem; margin-right: 40px; }
 .czScrim .sheet .close { float: right; border: 0; background: var(--soft); color: var(--blue); width: 38px; height: 38px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; }
 .czScrim .sheet ol, .czScrim .sheet ul { padding-left: 22px; margin: 6px 0; }
@@ -919,7 +919,7 @@ button.ssTmSel { background: var(--mine); box-shadow: inset 0 0 0 1.5px var(--ac
 .cz .page .foot { margin-top: 18px; font-size: .8rem; color: #5B6482; text-align: center; }
 
 
-.czToast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 1001; font-weight: 600; max-width: 351.0px; }
+.czToast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 1001; font-weight: 600; max-width: 1229.4px; }
 .cz .empty { text-align: center; color: var(--muted); padding: 24px 10px; }
 .cz .note { background: var(--warn-wash); border-radius: 12px; padding: 10px 12px; font-size: .92rem; margin-bottom: 14px; }
 
@@ -928,7 +928,7 @@ button.ssTmSel { background: var(--mine); box-shadow: inset 0 0 0 1.5px var(--ac
 
 
 
-@media all {
+@media not all {
   .cz .block { grid-template-columns: 62px minmax(0, 1fr); }
   .cz .block .tools { grid-column: 1 / -1; justify-content: flex-start; padding-left: 62px; }
   .cz .cover .name { width: 40%; }
@@ -1017,62 +1017,125 @@ button.ssTmSel { background: var(--mine); box-shadow: inset 0 0 0 1.5px var(--ac
 .cz .clPrintDrill { break-inside: avoid; margin-bottom: 10px; }
 .cz .clPrintDrill .diag svg { max-width: 220px; }
 .cz .clDrill .thumb { float: none; order: 2; margin: 0 0 0 auto; }
-]]></style><rect width="1624" height="814" fill="#bbb"/><text x="4" y="13" font-size="12" font-family="sans-serif">blue-m-alertson</text><foreignObject x="0" y="18" width="390" height="780"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:780px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
-<div id="app" class="">
+]]></style><rect width="1382" height="774" fill="#bbb"/><text x="4" y="13" font-size="12" font-family="sans-serif">cs-level</text><foreignObject x="0" y="18" width="1366" height="740"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:1366px;height:740px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
+<div id="app">
       <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30" /></span><b>LYBS Coaches</b></div>
       <header class="ssTop ">
         <div class="ssPicks "><div class="ssFieldSel ssFieldOne" title="Your team's field">Fitzgerald Park Softball</div></div>
-        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
+        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">2</span></span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
       </header>
-      <main class="ssMain ssMain-more"><button class="ssBack" data-morepage="">‹ More</button><section class="ssCard ssAlerts"><h2>Phone alerts are on</h2><p class="ssMuted">This phone is set to buzz.</p><fieldset class="ssKinds"><legend>Buzz this phone when</legend><label class="ssCheck"><input type="checkbox" data-alert-kind="me" checked="" /><span>A coach asks your team to switch a time, answers your request or sends you a note</span></label><label class="ssCheck"><input type="checkbox" data-alert-kind="offer" checked="" /><span>A coach on Fitzgerald Park Softball offers a practice for a swap</span></label><label class="ssCheck"><input type="checkbox" data-alert-kind="open" checked="" /><span>A time opens up on Fitzgerald Park Softball</span></label><label class="ssCheck"><input type="checkbox" data-alert-kind="book" checked="" /><span>Someone books an open time on Fitzgerald Park Softball</span></label><label class="ssCheck"><input type="checkbox" data-alert-kind="swap" checked="" /><span>A swap goes through on Fitzgerald Park Softball</span></label><label class="ssCheck"><input type="checkbox" data-alert-kind="change" /><span>Any other change to another team’s times on Fitzgerald Park Softball</span></label></fieldset><p class="ssMuted ssSmall">Changes save as you tap.</p><p class="ssMuted ssSmall">Alerts show as a banner at the top of your screen. If one only lands in the pull-down list, press and hold it, tap Settings, and turn on Pop on screen.</p><button class="ssBtn ssBtnGhost ssWide" data-alerts-off="">Turn off alerts</button></section></main>
-      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
+      <main class="ssMain ssMain-coach"><div id="czHost"><div class="cz">
+      <div class="czTop">
+        <div class="teamLine"><span><b>10U Blue</b> · Softball 10U</span><button class="link" data-otherlv="">Other levels</button></div>
+        <div class="secs" role="group" aria-label="Coaching sections"><button data-csec="level" aria-pressed="true">Level</button><button data-csec="drills" aria-pressed="false">Drills</button><button data-csec="plans" aria-pressed="false">Practices</button><button data-csec="players" aria-pressed="false">Home practice</button><button data-csec="guide" aria-pressed="false">Coach guide</button><button data-csec="families" aria-pressed="false">Kids &amp; families</button></div>
+      </div>
+      <div id="czMain">
+      <section class="card hero">
+        <div class="kicker">10U · ages about 8 to 10</div>
+        <h2>Getting players ready for 12U</h2>
+        <p class="muted" style="margin:6px 0 0">Full game, faster pitching, and playing without prompts. Drills of 12 to 15 minutes. With 3 or more coaches, run stations.</p>
+        <div class="row" style="margin-top:14px">
+          <button class="btn quiet" data-csec="plans">Plan a practice</button>
+          <button class="btn quiet" data-csec="families">Family booklet</button>
+        </div>
+      </section>
+      <section class="card core">
+        <div class="kicker">Core at 10U</div>
+        <h2>Throws strikes from the mound · Keeps the ball in front behind the plate</h2>
+        <p class="muted small" style="margin:4px 0 6px">10U is kid pitch the whole season. Windmill pitching and catching go in every practice, and every throw counts toward the day's limits.</p>
+        <button class="skill" data-skill="p_strikes">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 4.6c1.9 2.1 1.9 12.7 0 14.8M15.7 4.6c-1.9 2.1-1.9 12.7 0 14.8"/><path d="M7.2 8h1.8M7 12h2M7.2 16h1.8M15 8h1.8M15 12h2M15 16h1.8"/></svg></span>
+      <span><b>Throws strikes from the mound</b><span class="why">Can put the ball in the zone when asked to, over an inning.</span></span>
+      <span class="count">9 drills</span></button><button class="skill" data-skill="c_blocks">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 4.6c1.9 2.1 1.9 12.7 0 14.8M15.7 4.6c-1.9 2.1-1.9 12.7 0 14.8"/><path d="M7.2 8h1.8M7 12h2M7.2 16h1.8M15 8h1.8M15 12h2M15 16h1.8"/></svg></span>
+      <span><b>Keeps the ball in front behind the plate</b><span class="why">Drops and blocks rather than reaching, on a ball in the dirt.</span></span>
+      <span class="count">10 drills</span></button>
+      </section>
+      <div>
+        <section class="card">
+          <div class="kicker">What 12U asks for</div>
+          <h2>Ready for 12U</h2>
+          <p class="muted small" style="margin:0 0 6px">From the league's development standard. Tap a skill for its drills.</p>
+          <button class="skill" data-skill="f_clean_field">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 19.5C4.4 17.8 3.4 15 3.8 12L4.4 7.2c.3-1.5 2.4-1.4 2.6.1l.4 3.2V5c0-1.6 2.5-1.6 2.6 0v4.6V4c0-1.6 2.6-1.6 2.6 0v5.6V5c0-1.5 2.5-1.5 2.5.1v6.3l1.6-1.7c1.1-1.1 2.9.1 2.2 1.5l-3 5.2c-1.2 2.2-3.4 3.6-5.9 3.6z"/><path d="M4.3 9.6c1.1.6 2.2.7 3.1.6M7.4 13.2h8.5M8.6 16.4h6"/></svg></span>
+      <span><b>Fields a routine ground ball cleanly</b><span class="why">Glove down early, body in front, ball secured before the throw.</span></span>
+      <span class="count">7 drills</span></button><button class="skill" data-skill="f_slow_roller">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 19.5C4.4 17.8 3.4 15 3.8 12L4.4 7.2c.3-1.5 2.4-1.4 2.6.1l.4 3.2V5c0-1.6 2.5-1.6 2.6 0v4.6V4c0-1.6 2.6-1.6 2.6 0v5.6V5c0-1.5 2.5-1.5 2.5.1v6.3l1.6-1.7c1.1-1.1 2.9.1 2.2 1.5l-3 5.2c-1.2 2.2-3.4 3.6-5.9 3.6z"/><path d="M4.3 9.6c1.1.6 2.2.7 3.1.6M7.4 13.2h8.5M8.6 16.4h6"/></svg></span>
+      <span><b>Charges a slow ground ball</b><span class="why">Moves in on it rather than waiting, and fields it moving forward.</span></span>
+      <span class="count">2 drills</span></button><button class="skill" data-skill="f_throw_target">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 19.5C4.4 17.8 3.4 15 3.8 12L4.4 7.2c.3-1.5 2.4-1.4 2.6.1l.4 3.2V5c0-1.6 2.5-1.6 2.6 0v4.6V4c0-1.6 2.6-1.6 2.6 0v5.6V5c0-1.5 2.5-1.5 2.5.1v6.3l1.6-1.7c1.1-1.1 2.9.1 2.2 1.5l-3 5.2c-1.2 2.2-3.4 3.6-5.9 3.6z"/><path d="M4.3 9.6c1.1.6 2.2.7 3.1.6M7.4 13.2h8.5M8.6 16.4h6"/></svg></span>
+      <span><b>Throws to the right base</b><span class="why">Knows where the play is before the ball arrives.</span></span>
+      <span class="count">4 drills</span></button><button class="skill" data-skill="f_fly_ball">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 19.5C4.4 17.8 3.4 15 3.8 12L4.4 7.2c.3-1.5 2.4-1.4 2.6.1l.4 3.2V5c0-1.6 2.5-1.6 2.6 0v4.6V4c0-1.6 2.6-1.6 2.6 0v5.6V5c0-1.5 2.5-1.5 2.5.1v6.3l1.6-1.7c1.1-1.1 2.9.1 2.2 1.5l-3 5.2c-1.2 2.2-3.4 3.6-5.9 3.6z"/><path d="M4.3 9.6c1.1.6 2.2.7 3.1.6M7.4 13.2h8.5M8.6 16.4h6"/></svg></span>
+      <span><b>Settles under a fly ball</b><span class="why">Gets to the spot and camps, rather than reaching at the last moment.</span></span>
+      <span class="count">4 drills</span></button><button class="skill" data-skill="h_contact">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 3.4c-.8-.8-2-.8-2.8 0L7.6 13.6l2.8 2.8L20.6 6.2c.8-.8.8-2 0-2.8z"/><path d="M7.6 13.6l-3.5 3.5a1 1 0 0 0 0 1.4l1.4 1.4a1 1 0 0 0 1.4 0l3.5-3.5"/><circle cx="6" cy="6" r="2.7"/><path d="M4.4 4.9c.9.4 1.6 1.2 1.9 2.2"/></svg></span>
+      <span><b>Puts the ball in play</b><span class="why">Makes contact in live at-bats, not only off a tee or front toss.</span></span>
+      <span class="count">5 drills</span></button><button class="skill" data-skill="h_strike_zone">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 3.4c-.8-.8-2-.8-2.8 0L7.6 13.6l2.8 2.8L20.6 6.2c.8-.8.8-2 0-2.8z"/><path d="M7.6 13.6l-3.5 3.5a1 1 0 0 0 0 1.4l1.4 1.4a1 1 0 0 0 1.4 0l3.5-3.5"/><circle cx="6" cy="6" r="2.7"/><path d="M4.4 4.9c.9.4 1.6 1.2 1.9 2.2"/></svg></span>
+      <span><b>Lays off pitches out of the zone</b><span class="why">Takes a ball that is clearly high, low or wide.</span></span>
+      <span class="count">3 drills</span></button><button class="skill" data-skill="h_two_strike">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 3.4c-.8-.8-2-.8-2.8 0L7.6 13.6l2.8 2.8L20.6 6.2c.8-.8.8-2 0-2.8z"/><path d="M7.6 13.6l-3.5 3.5a1 1 0 0 0 0 1.4l1.4 1.4a1 1 0 0 0 1.4 0l3.5-3.5"/><circle cx="6" cy="6" r="2.7"/><path d="M4.4 4.9c.9.4 1.6 1.2 1.9 2.2"/></svg></span>
+      <span><b>Battles with two strikes</b><span class="why">Shortens up and keeps the at-bat alive rather than swinging bigger.</span></span>
+      <span class="count">2 drills</span></button><button class="skill" data-skill="b_run_through">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5.5l6.5 6.5-6.5 6.5L6.5 12z"/><path d="M2.5 9.5h2.5M2 12h2.5M2.5 14.5h2.5"/></svg></span>
+      <span><b>Runs out a single</b><span class="why">Runs hard through the bag every time, including on a routine ground ball.</span></span>
+      <span class="count">4 drills</span></button><button class="skill" data-skill="b_read_ball">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5.5l6.5 6.5-6.5 6.5L6.5 12z"/><path d="M2.5 9.5h2.5M2 12h2.5M2.5 14.5h2.5"/></svg></span>
+      <span><b>Picks up the ball in play</b><span class="why">Finds the ball rather than watching the base coach the whole way.</span></span>
+      <span class="count">4 drills</span></button><button class="skill" data-skill="b_secondary">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5.5l6.5 6.5-6.5 6.5L6.5 12z"/><path d="M2.5 9.5h2.5M2 12h2.5M2.5 14.5h2.5"/></svg></span>
+      <span><b>Takes a secondary lead</b><span class="why">Moves with the pitch and is ready to advance on a passed ball.</span></span>
+      <span class="count">4 drills</span></button><button class="skill" data-skill="a_signs">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg></span>
+      <span><b>Looks for signs from the coach</b><span class="why">Checks the third-base coach before stepping in and between pitches.</span></span>
+      <span class="count">2 drills</span></button><button class="skill" data-skill="a_backup">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg></span>
+      <span><b>Backs up the play</b><span class="why">Moves to back up a base or the throw without being told.</span></span>
+      <span class="count">3 drills</span></button><button class="skill" data-skill="a_count">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg></span>
+      <span><b>Knows the situation</b><span class="why">Can say the count, the outs and where the play is if asked.</span></span>
+      <span class="count">4 drills</span></button><button class="skill" data-skill="x_attendance">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.3"/><path d="M15.5 14.3A5 5 0 0 1 21 19"/></svg></span>
+      <span><b>Comes to practice</b><span class="why">Turns up to the sessions they can, and lets the coach know when they cannot.</span></span>
+      <span class="count">2 drills</span></button><button class="skill" data-skill="x_coachable">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.3"/><path d="M15.5 14.3A5 5 0 0 1 21 19"/></svg></span>
+      <span><b>Takes a coaching point and tries it</b><span class="why">Has a go at the adjustment in the next rep rather than the next week.</span></span>
+      <span class="count">3 drills</span></button>
+        </section>
+        <div>
+          <section class="card">
+            <div class="kicker">Also at this level</div>
+            <h2>Worth working on here</h2>
+            <button class="skill" data-skill="x_teammate">
+      <span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.3"/><path d="M15.5 14.3A5 5 0 0 1 21 19"/></svg></span>
+      <span><b>Supports teammates</b><span class="why">On the rail, first out of the dugout, encourages after a mistake.</span></span>
+      <span class="count">4 drills</span></button>
+          </section>
+          <section class="card">
+            <div class="kicker">What the rules add</div>
+            <h2>New at 10U</h2>
+            <ul class="plain"><li>Kid pitch the whole season, windmill from 35 feet</li><li>Runners can leave once the pitch crosses the plate, and steal any base but first</li><li>Slide or avoid on a close play at second, third or home</li><li>Catchers in full gear</li></ul>
+          </section>
+          <section class="card tourney">
+      <div class="kicker">All-Stars</div>
+      <h2>Babe Ruth Softball tournament rules</h2>
+      <p class="muted small" style="margin:4px 0 8px">All-Star teams play the tournament rules, which are a little different at 10U:</p>
+      <ul class="plain"><li>Games are 6 innings, and no new inning starts after 1 hour 30 minutes.</li><li>Every extra inning starts with a runner on second base.</li><li>The pitcher and catcher can have a courtesy runner every time they get on base.</li></ul>
+      <p class="muted small src">From <a href="https://baberuthleague.org/latest-rule-changes/2025-rule-changes" target="_blank" rel="noopener">Babe Ruth League 2025 rule changes</a>.</p>
+    </section>
+          <section class="card">
+            <div class="kicker">Late season</div>
+            <h2>Head start for 12U</h2>
+            <p class="muted small" style="margin:0 0 6px">Late in the season, kids moving up to 12U can start on playing without prompts and knowing the situation.</p>
+            
+            <button class="skill" data-drill="u_leads"><span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 2 4.5 5 4.5 9l-2 4h-5l-2-4c0-4 1.5-7 4.5-9z"/><circle cx="12" cy="10" r="1.6"/><path d="M9.5 16l-2 4M14.5 16l2 4"/></svg></span><span><b>Lead-off drill</b><span class="why">Head start only. Leads come in Majors.</span></span></button><button class="skill" data-drill="u_dropped_third"><span class="ico"><svg xmlns="http://www.w3.org/2000/svg" class="czIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 2 4.5 5 4.5 9l-2 4h-5l-2-4c0-4 1.5-7 4.5-9z"/><circle cx="12" cy="10" r="1.6"/><path d="M9.5 16l-2 4M14.5 16l2 4"/></svg></span><span><b>Uncaught third strike: run it out</b><span class="why">Head start only. The dropped third strike is in Majors.</span></span></button>
+          </section>
+        </div>
+      </div></div>
+    </div></div></main>
+      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">2</span></span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
 
 
 
-<div class="tcPush" role="status"><span class="tcPushTag">Sample phone alert</span><b>Phone alerts are on</b><span>This is what an alert looks like on this phone.</span></div></div></div></foreignObject><text x="410" y="13" font-size="12" font-family="sans-serif">blue-m-off</text><foreignObject x="406" y="18" width="390" height="780"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:780px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
-<div id="app" class="">
-      <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30" /></span><b>LYBS Coaches</b></div>
-      <header class="ssTop ">
-        <div class="ssPicks "><div class="ssFieldSel ssFieldOne" title="Your team's field">Fitzgerald Park Softball</div></div>
-        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
-      </header>
-      <main class="ssMain ssMain-more"><button class="ssBack" data-morepage="">‹ More</button><section class="ssCard">
-        <h2>Nights you can’t coach</h2>
-        <p class="ssMuted">Tap the nights that never work. Other coaches see those nights are more likely open.</p>
-        <div class="ssDays"><button class="ssDayBtn " data-offday="1" aria-pressed="false">Mon</button><button class="ssDayBtn " data-offday="2" aria-pressed="false">Tue</button><button class="ssDayBtn " data-offday="3" aria-pressed="false">Wed</button><button class="ssDayBtn " data-offday="4" aria-pressed="false">Thu</button><button class="ssDayBtn " data-offday="5" aria-pressed="false">Fri</button><button class="ssDayBtn " data-offday="6" aria-pressed="false">Sat</button><button class="ssDayBtn " data-offday="0" aria-pressed="false">Sun</button></div>
-        <button class="ssBtn ssWide" data-saveoff="">Save</button>
-      </section></main>
-      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
-
-
-
-</div></div></foreignObject><text x="816" y="13" font-size="12" font-family="sans-serif">blue-m-coaching</text><foreignObject x="812" y="18" width="390" height="780"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:780px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
-<div id="app" class="">
-      <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30" /></span><b>LYBS Coaches</b></div>
-      <header class="ssTop ">
-        <div class="ssPicks "><div class="ssFieldSel ssFieldOne" title="Your team's field">Fitzgerald Park Softball</div></div>
-        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
-      </header>
-      <main class="ssMain ssMain-more"><button class="ssBack" data-morepage="">‹ More</button><section class="ssCard"><h2>Coaching</h2>
-      <p class="ssMuted">Pick what shows in your Coaching tab. Switch everything off and the tab goes away.</p>
-      <div class="ssSwitchRow"><span>Level and skills<span class="ssMuted ssSmall" style="display:block">What the next level asks for, and what the rules add</span></span><button class="ssSwitch ssSwitchOn" role="switch" aria-checked="true" aria-label="Level and skills" data-czsw="level"></button></div><div class="ssSwitchRow"><span>Drills<span class="ssMuted ssSmall" style="display:block">Every drill, with a diagram and its source</span></span><button class="ssSwitch ssSwitchOn" role="switch" aria-checked="true" aria-label="Drills" data-czsw="drills"></button></div><div class="ssSwitchRow"><span>Practices<span class="ssMuted ssSmall" style="display:block">Season plans, the practice builder and your saved practices</span></span><button class="ssSwitch ssSwitchOn" role="switch" aria-checked="true" aria-label="Practices" data-czsw="plans"></button></div><div class="ssSwitchRow"><span>Home practice<span class="ssMuted ssSmall" style="display:block">Drills to send home for one of your players</span></span><button class="ssSwitch ssSwitchOn" role="switch" aria-checked="true" aria-label="Home practice" data-czsw="players"></button></div><div class="ssSwitchRow"><span>Coach guide<span class="ssMuted ssSmall" style="display:block">Running a practice, how long is too long</span></span><button class="ssSwitch ssSwitchOn" role="switch" aria-checked="true" aria-label="Coach guide" data-czsw="guide"></button></div><div class="ssSwitchRow"><span>Kids and families<span class="ssMuted ssSmall" style="display:block">Quizzes and the family booklet</span></span><button class="ssSwitch ssSwitchOn" role="switch" aria-checked="true" aria-label="Kids and families" data-czsw="families"></button></div>
-      <div class="ssSwitchRow"><span>Coaching focus on Home<span class="ssMuted ssSmall" style="display:block">The league’s focus for the week, on your Home page</span></span><button class="ssSwitch ssSwitchOn" role="switch" aria-checked="true" aria-label="Coaching focus on Home" data-czsw="focus"></button></div>
-      <p class="ssMuted ssSmall">Saved on this phone.</p></section></main>
-      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
-
-
-
-</div></div></foreignObject><text x="1222" y="13" font-size="12" font-family="sans-serif">blue-m-look</text><foreignObject x="1218" y="18" width="390" height="780"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:780px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
-<div id="app" class="">
-      <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30" /></span><b>LYBS Coaches</b></div>
-      <header class="ssTop ">
-        <div class="ssPicks "><div class="ssFieldSel ssFieldOne" title="Your team's field">Fitzgerald Park Softball</div></div>
-        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
-      </header>
-      <main class="ssMain ssMain-more"><button class="ssBack" data-morepage="">‹ More</button><section class="ssCard"><h2>Light or dark</h2><p class="ssMuted">Pick how this page looks on this phone.</p>
-        <div class="ssLookBtns"><button class="ssLookBtn ssLookOn" data-theme-set="light" aria-pressed="true"><svg xmlns="http://www.w3.org/2000/svg" class="ssThemeIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg><span>Light</span></button><button class="ssLookBtn " data-theme-set="dark" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" class="ssThemeIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span>Dark</span></button><button class="ssLookBtn " data-theme-set="auto" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" class="ssThemeIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg><span>Match my phone</span></button></div></section></main>
-      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
-
-
-
-</div></div></foreignObject></svg>
+<div id="czPrint" class="cz"></div></div></div></foreignObject></svg>

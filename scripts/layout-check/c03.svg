@@ -1017,157 +1017,376 @@ button.ssTmSel { background: var(--mine); box-shadow: inset 0 0 0 1.5px var(--ac
 .cz .clPrintDrill { break-inside: avoid; margin-bottom: 10px; }
 .cz .clPrintDrill .diag svg { max-width: 220px; }
 .cz .clDrill .thumb { float: none; order: 2; margin: 0 0 0 auto; }
-]]></style><rect width="1624" height="814" fill="#bbb"/><text x="4" y="13" font-size="12" font-family="sans-serif">spr-home</text><foreignObject x="0" y="18" width="390" height="780"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:780px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
+]]></style><rect width="1624" height="814" fill="#bbb"/><text x="4" y="13" font-size="12" font-family="sans-serif">cs-build</text><foreignObject x="0" y="18" width="390" height="780"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:780px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
 <div id="app">
       <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30" /></span><b>LYBS Coaches</b></div>
       <header class="ssTop ">
         <div class="ssPicks "><div class="ssFieldSel ssFieldOne" title="Your team's field">Fitzgerald Park Softball</div></div>
-        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">5</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
+        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">2</span></span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
       </header>
-      <main class="ssMain ssMain-home">
-      <section class="ssHero" style="--team:#2E52E8">
-        <div class="ssBanner" aria-hidden="true"></div>
-        <button class="ssThemeBtn" data-theme-toggle="" aria-label="Switch to dark mode" title="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" class="ssThemeIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
-        <div class="ssCrestRing"><img src="assets/images/lybs-icon.png" alt="LYBS" /></div>
-        <h1 class="ssTeamName">Lunenburg Thunderbolts</h1>
-        <p class="ssTeamSub">10U Softball · Fitzgerald Park Softball · <span class="ssLiveDot" title="Changes show up here as they happen">Live</span></p>
-        <p class="ssHeroNote">You’re scheduling for this team.</p>
-        <button class="ssPeople" data-teampage=""><span class="ssFaces"><i>9</i></span>
-        <span class="ssPeopleText"><b>Team roster</b><span>9 players</span></span><span class="ssChev" aria-hidden="true">›</span></button>
-      </section>
-      <div class="ssChipRow"><button class="ssChipBtn ssChipBtnOn" data-tab="week" data-side="field">Book a time</button><button class="ssChipBtn" data-chatgo="coaches">Requests <span class="ssBadge">5</span></button><button class="ssChipBtn" data-gomore="alerts">Phone alerts</button></div>
-      
-      
-      
-      <button class="ssWeekCount" data-tab="week" data-side="field"><b>1 of 2</b><span>practices booked this week. You can book 1 more.</span><span class="ssChev" aria-hidden="true">›</span></button>
-      <div class="ssSecHead"><h2>Up next</h2><button class="ssLink" data-tab="week" data-side="team">See the calendar</button></div>
-      <button class="ssNext ssEvGame" data-tev="fitz-softball|2027-05-01/1200">
-        <span class="ssEvDate"><span>May</span><b>1</b><em>In 3 days</em></span>
-        <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Softball Silver Lightning Bolts</b><span class="ssEvTime">12:00 PM</span></span>
-          <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button>
-      <div class="ssEvList ssLater"><button class="ssEv ssEvPractice " data-tev="fitz-softball|2027-05-02/1300">
-      <span class="ssEvDate"><span>Sun</span><b>2</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssEvGame " data-tev="fitz-softball|2027-05-04/1800">
-      <span class="ssEvDate"><span>Tue</span><b>4</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssEvPractice " data-tev="fitz-softball|2027-05-08/1030">
-      <span class="ssEvDate"><span>Sat</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button></div>
-      
-      <div class="ssSecHead ssFocusHead"><h2>Coaching</h2><button class="ssLink" data-tab="coach">Open Coaching</button></div>
-    <section class="ssCard ssFocus"><div class="ssMuted ssSmall">This week’s focus · Development director (sample) · 3 hr ago</div>
-      <h2>This week: ground balls</h2>
-      <p>A lot of kids are missing routine grounders. Spend 10 minutes on it at every practice this week.</p>
-      <div class="ssChipRow"><button class="ssChipBtn" data-focusdrill="f1_alligator">Alligator hands</button><button class="ssChipBtn" data-focusdrill="f1_ready_field">Five steps of fielding</button><button class="ssChipBtn" data-focusdrill="f1_gate">Side-to-side pick-ups</button></div>
-    </section>
-      </main>
-      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">5</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
+      <main class="ssMain ssMain-coach"><div id="czHost"><div class="cz">
+      <div class="czTop">
+        <div class="teamLine"><span><b>10U Blue</b> · Softball 10U</span><button class="link" data-otherlv="">Other levels</button></div>
+        <div class="secs" role="group" aria-label="Coaching sections"><button data-csec="level" aria-pressed="false">Level</button><button data-csec="drills" aria-pressed="false">Drills</button><button data-csec="plans" aria-pressed="true">Practices</button><button data-csec="players" aria-pressed="false">Home practice</button><button data-csec="guide" aria-pressed="false">Coach guide</button><button data-csec="families" aria-pressed="false">Kids &amp; families</button></div>
+      </div>
+      <div id="czMain"><div class="seg"><button data-seg="season" aria-pressed="false">Season plan</button><button data-seg="build" aria-pressed="true">Build</button><button data-seg="mine" aria-pressed="false">My practices</button><button data-seg="track" aria-pressed="false">This season</button></div>
+      <section class="card">
+        <h2>Build a practice</h2>
+        <p class="muted small" style="margin:4px 0 0">Pick 2 to 4 skills. The app fills in the warm-up, catch, a drill for each skill, a water break, a game and the huddle. Change anything after.</p>
+        <label class="lbl" for="bt">Name</label><input class="input" id="bt" value="10U practice" />
+        <div class="grid2" style="gap:0 12px">
+          <div><label class="lbl" for="bd">Date</label><input class="input" id="bd" type="date" value="2027-05-04" /></div>
+          <div><label class="lbl" for="bs">Start time</label><input class="input" id="bs" type="time" value="17:30" /></div>
+          <div><label class="lbl" for="bl">Length</label><select class="input" id="bl"><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="75">75 minutes</option><option value="90" selected="">90 minutes</option><option value="120">120 minutes</option></select></div>
+          <div><label class="lbl" for="bc">Coaches and helpers</label><select class="input" id="bc"><option value="1">1</option><option value="2" selected="">2</option><option value="3">3 (stations)</option><option value="4">4 (stations)</option><option value="5">5 (stations)</option></select></div>
+        </div>
+        <h3>Skills for this practice</h3>
+        <div class="kicker">Core at 10U</div><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="p_strikes" checked="" style="width:22px;height:22px;flex:none" /> <span>Throws strikes from the mound</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="c_blocks" checked="" style="width:22px;height:22px;flex:none" /> <span>Keeps the ball in front behind the plate</span></label>
+        <div class="kicker" style="margin-top:10px">Ready for 12U</div>
+        <label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="f_clean_field" checked="" style="width:22px;height:22px;flex:none" /> <span>Fields a routine ground ball cleanly</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="f_slow_roller" style="width:22px;height:22px;flex:none" /> <span>Charges a slow ground ball</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="f_throw_target" style="width:22px;height:22px;flex:none" /> <span>Throws to the right base</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="f_fly_ball" style="width:22px;height:22px;flex:none" /> <span>Settles under a fly ball</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="h_contact" style="width:22px;height:22px;flex:none" /> <span>Puts the ball in play</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="h_strike_zone" style="width:22px;height:22px;flex:none" /> <span>Lays off pitches out of the zone</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="h_two_strike" style="width:22px;height:22px;flex:none" /> <span>Battles with two strikes</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="b_run_through" style="width:22px;height:22px;flex:none" /> <span>Runs out a single</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="b_read_ball" style="width:22px;height:22px;flex:none" /> <span>Picks up the ball in play</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="b_secondary" style="width:22px;height:22px;flex:none" /> <span>Takes a secondary lead</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="a_signs" style="width:22px;height:22px;flex:none" /> <span>Looks for signs from the coach</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="a_backup" style="width:22px;height:22px;flex:none" /> <span>Backs up the play</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="a_count" style="width:22px;height:22px;flex:none" /> <span>Knows the situation</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="x_attendance" style="width:22px;height:22px;flex:none" /> <span>Comes to practice</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="x_coachable" style="width:22px;height:22px;flex:none" /> <span>Takes a coaching point and tries it</span></label>
+        <div class="kicker" style="margin-top:10px">Also at this level</div><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="x_teammate" style="width:22px;height:22px;flex:none" /> <span>Supports teammates</span></label>
+        <label class="tick" style="display:flex;gap:10px;margin:14px 0 4px;font-weight:600"><input type="checkbox" id="bh" style="width:22px;height:22px;flex:none" /> Add a head start drill for kids moving up to 12U</label>
+        <button class="btn wide" style="margin-top:14px" data-build="">Build it</button>
+      </section></div>
+    </div></div></main>
+      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">2</span></span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
 
 
 
-</div></div></foreignObject><text x="410" y="13" font-size="12" font-family="sans-serif">spr-home@700</text><foreignObject x="406" y="18" width="390" height="780"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:780px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-700px">
+<div id="czPrint" class="cz"></div></div></div></foreignObject><text x="410" y="13" font-size="12" font-family="sans-serif">cs-build@700</text><foreignObject x="406" y="18" width="390" height="780"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:780px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-700px">
 <div id="app">
       <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30" /></span><b>LYBS Coaches</b></div>
       <header class="ssTop ">
         <div class="ssPicks "><div class="ssFieldSel ssFieldOne" title="Your team's field">Fitzgerald Park Softball</div></div>
-        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">5</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
+        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">2</span></span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
       </header>
-      <main class="ssMain ssMain-home">
-      <section class="ssHero" style="--team:#2E52E8">
-        <div class="ssBanner" aria-hidden="true"></div>
-        <button class="ssThemeBtn" data-theme-toggle="" aria-label="Switch to dark mode" title="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" class="ssThemeIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
-        <div class="ssCrestRing"><img src="assets/images/lybs-icon.png" alt="LYBS" /></div>
-        <h1 class="ssTeamName">Lunenburg Thunderbolts</h1>
-        <p class="ssTeamSub">10U Softball · Fitzgerald Park Softball · <span class="ssLiveDot" title="Changes show up here as they happen">Live</span></p>
-        <p class="ssHeroNote">You’re scheduling for this team.</p>
-        <button class="ssPeople" data-teampage=""><span class="ssFaces"><i>9</i></span>
-        <span class="ssPeopleText"><b>Team roster</b><span>9 players</span></span><span class="ssChev" aria-hidden="true">›</span></button>
-      </section>
-      <div class="ssChipRow"><button class="ssChipBtn ssChipBtnOn" data-tab="week" data-side="field">Book a time</button><button class="ssChipBtn" data-chatgo="coaches">Requests <span class="ssBadge">5</span></button><button class="ssChipBtn" data-gomore="alerts">Phone alerts</button></div>
-      
-      
-      
-      <button class="ssWeekCount" data-tab="week" data-side="field"><b>1 of 2</b><span>practices booked this week. You can book 1 more.</span><span class="ssChev" aria-hidden="true">›</span></button>
-      <div class="ssSecHead"><h2>Up next</h2><button class="ssLink" data-tab="week" data-side="team">See the calendar</button></div>
-      <button class="ssNext ssEvGame" data-tev="fitz-softball|2027-05-01/1200">
-        <span class="ssEvDate"><span>May</span><b>1</b><em>In 3 days</em></span>
-        <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Softball Silver Lightning Bolts</b><span class="ssEvTime">12:00 PM</span></span>
-          <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button>
-      <div class="ssEvList ssLater"><button class="ssEv ssEvPractice " data-tev="fitz-softball|2027-05-02/1300">
-      <span class="ssEvDate"><span>Sun</span><b>2</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssEvGame " data-tev="fitz-softball|2027-05-04/1800">
-      <span class="ssEvDate"><span>Tue</span><b>4</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssEvPractice " data-tev="fitz-softball|2027-05-08/1030">
-      <span class="ssEvDate"><span>Sat</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button></div>
-      
-      <div class="ssSecHead ssFocusHead"><h2>Coaching</h2><button class="ssLink" data-tab="coach">Open Coaching</button></div>
-    <section class="ssCard ssFocus"><div class="ssMuted ssSmall">This week’s focus · Development director (sample) · 3 hr ago</div>
-      <h2>This week: ground balls</h2>
-      <p>A lot of kids are missing routine grounders. Spend 10 minutes on it at every practice this week.</p>
-      <div class="ssChipRow"><button class="ssChipBtn" data-focusdrill="f1_alligator">Alligator hands</button><button class="ssChipBtn" data-focusdrill="f1_ready_field">Five steps of fielding</button><button class="ssChipBtn" data-focusdrill="f1_gate">Side-to-side pick-ups</button></div>
-    </section>
-      </main>
-      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">5</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
+      <main class="ssMain ssMain-coach"><div id="czHost"><div class="cz">
+      <div class="czTop">
+        <div class="teamLine"><span><b>10U Blue</b> · Softball 10U</span><button class="link" data-otherlv="">Other levels</button></div>
+        <div class="secs" role="group" aria-label="Coaching sections"><button data-csec="level" aria-pressed="false">Level</button><button data-csec="drills" aria-pressed="false">Drills</button><button data-csec="plans" aria-pressed="true">Practices</button><button data-csec="players" aria-pressed="false">Home practice</button><button data-csec="guide" aria-pressed="false">Coach guide</button><button data-csec="families" aria-pressed="false">Kids &amp; families</button></div>
+      </div>
+      <div id="czMain"><div class="seg"><button data-seg="season" aria-pressed="false">Season plan</button><button data-seg="build" aria-pressed="true">Build</button><button data-seg="mine" aria-pressed="false">My practices</button><button data-seg="track" aria-pressed="false">This season</button></div>
+      <section class="card">
+        <h2>Build a practice</h2>
+        <p class="muted small" style="margin:4px 0 0">Pick 2 to 4 skills. The app fills in the warm-up, catch, a drill for each skill, a water break, a game and the huddle. Change anything after.</p>
+        <label class="lbl" for="bt">Name</label><input class="input" id="bt" value="10U practice" />
+        <div class="grid2" style="gap:0 12px">
+          <div><label class="lbl" for="bd">Date</label><input class="input" id="bd" type="date" value="2027-05-04" /></div>
+          <div><label class="lbl" for="bs">Start time</label><input class="input" id="bs" type="time" value="17:30" /></div>
+          <div><label class="lbl" for="bl">Length</label><select class="input" id="bl"><option value="45">45 minutes</option><option value="60">60 minutes</option><option value="75">75 minutes</option><option value="90" selected="">90 minutes</option><option value="120">120 minutes</option></select></div>
+          <div><label class="lbl" for="bc">Coaches and helpers</label><select class="input" id="bc"><option value="1">1</option><option value="2" selected="">2</option><option value="3">3 (stations)</option><option value="4">4 (stations)</option><option value="5">5 (stations)</option></select></div>
+        </div>
+        <h3>Skills for this practice</h3>
+        <div class="kicker">Core at 10U</div><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="p_strikes" checked="" style="width:22px;height:22px;flex:none" /> <span>Throws strikes from the mound</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="c_blocks" checked="" style="width:22px;height:22px;flex:none" /> <span>Keeps the ball in front behind the plate</span></label>
+        <div class="kicker" style="margin-top:10px">Ready for 12U</div>
+        <label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="f_clean_field" checked="" style="width:22px;height:22px;flex:none" /> <span>Fields a routine ground ball cleanly</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="f_slow_roller" style="width:22px;height:22px;flex:none" /> <span>Charges a slow ground ball</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="f_throw_target" style="width:22px;height:22px;flex:none" /> <span>Throws to the right base</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="f_fly_ball" style="width:22px;height:22px;flex:none" /> <span>Settles under a fly ball</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="h_contact" style="width:22px;height:22px;flex:none" /> <span>Puts the ball in play</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="h_strike_zone" style="width:22px;height:22px;flex:none" /> <span>Lays off pitches out of the zone</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="h_two_strike" style="width:22px;height:22px;flex:none" /> <span>Battles with two strikes</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="b_run_through" style="width:22px;height:22px;flex:none" /> <span>Runs out a single</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="b_read_ball" style="width:22px;height:22px;flex:none" /> <span>Picks up the ball in play</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="b_secondary" style="width:22px;height:22px;flex:none" /> <span>Takes a secondary lead</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="a_signs" style="width:22px;height:22px;flex:none" /> <span>Looks for signs from the coach</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="a_backup" style="width:22px;height:22px;flex:none" /> <span>Backs up the play</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="a_count" style="width:22px;height:22px;flex:none" /> <span>Knows the situation</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="x_attendance" style="width:22px;height:22px;flex:none" /> <span>Comes to practice</span></label><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="x_coachable" style="width:22px;height:22px;flex:none" /> <span>Takes a coaching point and tries it</span></label>
+        <div class="kicker" style="margin-top:10px">Also at this level</div><label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="x_teammate" style="width:22px;height:22px;flex:none" /> <span>Supports teammates</span></label>
+        <label class="tick" style="display:flex;gap:10px;margin:14px 0 4px;font-weight:600"><input type="checkbox" id="bh" style="width:22px;height:22px;flex:none" /> Add a head start drill for kids moving up to 12U</label>
+        <button class="btn wide" style="margin-top:14px" data-build="">Build it</button>
+      </section></div>
+    </div></div></main>
+      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">2</span></span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
 
 
 
-</div></div></foreignObject><text x="816" y="13" font-size="12" font-family="sans-serif">spr-month</text><foreignObject x="812" y="18" width="390" height="780"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:780px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
+<div id="czPrint" class="cz"></div></div></div></foreignObject><text x="816" y="13" font-size="12" font-family="sans-serif">cs-editor</text><foreignObject x="812" y="18" width="390" height="780"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:780px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
 <div id="app">
       <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30" /></span><b>LYBS Coaches</b></div>
-      <header class="ssTop ssTopBare">
-        
-        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">5</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
+      <header class="ssTop ">
+        <div class="ssPicks "><div class="ssFieldSel ssFieldOne" title="Your team's field">Fitzgerald Park Softball</div></div>
+        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">2</span></span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
       </header>
-      <main class="ssMain ssMain-week"><div class="ssSides" role="group" aria-label="Whose schedule"><button class="ssSide ssSideOn" data-schside="team" aria-pressed="true">My team</button><button class="ssSide " data-schside="field" aria-pressed="false">Field</button></div><div class="ssWkNav ssTmHead">
-        <button class="ssArrow" data-wkmonth="-1" aria-label="Previous month">‹</button>
-        <div class="ssWkLabel">April</div>
-        <button class="ssArrow" data-wkmonth="1" aria-label="Next month">›</button>
-        <div class="ssWkSeg ssTmSeg" role="group" aria-label="Show"><button data-tmmode="month" class="ssWkSegOn" aria-pressed="true">Month</button><button data-tmmode="week" class="" aria-pressed="false">Week</button><button data-tmmode="list" class="" aria-pressed="false">List</button></div>
+      <main class="ssMain ssMain-coach"><div id="czHost"><div class="cz">
+      <div class="czTop">
+        <div class="teamLine"><span><b>10U Blue</b> · Softball 10U</span><button class="link" data-otherlv="">Other levels</button></div>
+        <div class="secs" role="group" aria-label="Coaching sections"><button data-csec="level" aria-pressed="false">Level</button><button data-csec="drills" aria-pressed="false">Drills</button><button data-csec="plans" aria-pressed="true">Practices</button><button data-csec="players" aria-pressed="false">Home practice</button><button data-csec="guide" aria-pressed="false">Coach guide</button><button data-csec="families" aria-pressed="false">Kids &amp; families</button></div>
       </div>
-      <div class="ssMo ssTmMo"><span class="ssMoDow">M</span><span class="ssMoDow">T</span><span class="ssMoDow">W</span><span class="ssMoDow">T</span><span class="ssMoDow">F</span><span class="ssMoDow">S</span><span class="ssMoDow">S</span><span class="ssMoCell ssMoOut"></span><span class="ssMoCell ssMoOut"></span><span class="ssMoCell ssMoOut"></span><button data-tmday="2027-04-01" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Thursday, Apr 1, nothing on"><b>1</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-02" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Friday, Apr 2, nothing on"><b>2</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-03" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Saturday, Apr 3, Practice at 12:00 PM"><b>3</b><span class="ssMoBars"><i class="ssMoBar ssMoP "><b>12</b>Practice</i></span></button><button data-tmday="2027-04-04" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Sunday, Apr 4, nothing on"><b>4</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-05" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Monday, Apr 5, nothing on"><b>5</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-06" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Tuesday, Apr 6, nothing on"><b>6</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-07" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Wednesday, Apr 7, nothing on"><b>7</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-08" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Thursday, Apr 8, nothing on"><b>8</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-09" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Friday, Apr 9, Practice at 5:30 PM"><b>9</b><span class="ssMoBars"><i class="ssMoBar ssMoP "><b>5:30</b>Practice</i></span></button><button data-tmday="2027-04-10" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Saturday, Apr 10, Practice at 9:00 AM"><b>10</b><span class="ssMoBars"><i class="ssMoBar ssMoP "><b>9a</b>Practice</i></span></button><button data-tmday="2027-04-11" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Sunday, Apr 11, nothing on"><b>11</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-12" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Monday, Apr 12, nothing on"><b>12</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-13" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Tuesday, Apr 13, nothing on"><b>13</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-14" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Wednesday, Apr 14, nothing on"><b>14</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-15" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Thursday, Apr 15, nothing on"><b>15</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-16" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Friday, Apr 16, Practice at 5:30 PM"><b>16</b><span class="ssMoBars"><i class="ssMoBar ssMoP "><b>5:30</b>Practice</i></span></button><button data-tmday="2027-04-17" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Saturday, Apr 17, Practice at 9:00 AM"><b>17</b><span class="ssMoBars"><i class="ssMoBar ssMoP "><b>9a</b>Practice</i></span></button><button data-tmday="2027-04-18" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Sunday, Apr 18, nothing on"><b>18</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-19" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Monday, Apr 19, nothing on"><b>19</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-20" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Tuesday, Apr 20, nothing on"><b>20</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-21" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Wednesday, Apr 21, nothing on"><b>21</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-22" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Thursday, Apr 22, Game vs 10U Softball Silver Lightning Bolts at 6:00 PM"><b>22</b><span class="ssMoBars"><i class="ssMoBar ssMoG "><b>6</b>vs 10USS</i></span></button><button data-tmday="2027-04-23" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Friday, Apr 23, nothing on"><b>23</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-24" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Saturday, Apr 24, Game vs 10U White at 12:00 PM"><b>24</b><span class="ssMoBars"><i class="ssMoBar ssMoG "><b>12</b>vs 10UW</i></span></button><button data-tmday="2027-04-25" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Sunday, Apr 25, Practice at 1:00 PM"><b>25</b><span class="ssMoBars"><i class="ssMoBar ssMoP "><b>1</b>Practice</i></span></button><button data-tmday="2027-04-26" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Monday, Apr 26, nothing on"><b>26</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-27" aria-pressed="false" class="ssMoCell ssTmCell  ssMoPast " aria-label="Tuesday, Apr 27, nothing on"><b>27</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-28" aria-pressed="true" class="ssMoCell ssTmCell ssMoToday  ssTmSel" aria-label="Wednesday, Apr 28, nothing on"><b>28</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-29" aria-pressed="false" class="ssMoCell ssTmCell   " aria-label="Thursday, Apr 29, nothing on"><b>29</b><span class="ssMoBars"></span></button><button data-tmday="2027-04-30" aria-pressed="false" class="ssMoCell ssTmCell   " aria-label="Friday, Apr 30, nothing on"><b>30</b><span class="ssMoBars"></span></button></div>
-      <section class="ssTmDay" aria-live="polite"><h2>Wednesday, Apr 28</h2>
-        <p class="ssMuted">Nothing on for 10U Softball Lunenburg Thunderbolts.</p>
-        </section></main>
-      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">5</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
+      <div id="czMain">
+      <section class="card">
+        <button class="btn small ghost" data-back="">← Back</button>
+        <input class="input" id="et" value="10U practice" style="margin-top:12px;font-weight:700;font-size:1.1rem" aria-label="Practice name" />
+        <div class="grid2" style="gap:0 12px">
+          <div><label class="lbl" for="ed">Date</label><input class="input" id="ed" type="date" value="2027-05-04" /></div>
+          <div><label class="lbl" for="es">Start time</label><input class="input" id="es" type="time" value="17:30" /></div>
+        </div>
+        <p class="muted small">10U · 2 coaches</p>
+      </section>
+      <section class="card">
+        
+          <div class="block">
+            <div class="time"><b>5:30 PM</b>5 min</div>
+            <div class="what"><button class="link" data-drill="x1_first_five">Fun opener</button>
+              <div class="muted small">Comes to practice</div></div>
+            <div class="tools">
+              <button class="icon" data-min="0" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="0" data-d="1" aria-label="More time">+</button>
+              <button class="icon" data-swap="0" aria-label="Swap for another drill" title="Another drill for this skill">↻</button>
+              <button class="icon" data-up="0" aria-label="Move up">↑</button>
+              <button class="icon" data-del="0" aria-label="Remove">✕</button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="time"><b>5:35 PM</b>8 min</div>
+            <div class="what"><button class="link" data-drill="ev_warmup">Jog and dynamic warm-up</button>
+              </div>
+            <div class="tools">
+              <button class="icon" data-min="1" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="1" data-d="1" aria-label="More time">+</button>
+              
+              <button class="icon" data-up="1" aria-label="Move up">↑</button>
+              <button class="icon" data-del="1" aria-label="Remove">✕</button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="time"><b>5:43 PM</b>10 min</div>
+            <div class="what"><button class="link" data-drill="ev_catch">Catch play progression (wrist flick, one knee, feet set)</button>
+              </div>
+            <div class="tools">
+              <button class="icon" data-min="2" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="2" data-d="1" aria-label="More time">+</button>
+              
+              <button class="icon" data-up="2" aria-label="Move up">↑</button>
+              <button class="icon" data-del="2" aria-label="Remove">✕</button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="time"><b>5:53 PM</b>15 min</div>
+            <div class="what"><button class="link" data-drill="mi_sb_five_point">Five point game from 35 feet</button>
+              <div class="muted small">Throws strikes from the mound</div></div>
+            <div class="tools">
+              <button class="icon" data-min="3" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="3" data-d="1" aria-label="More time">+</button>
+              <button class="icon" data-swap="3" aria-label="Swap for another drill" title="Another drill for this skill">↻</button>
+              <button class="icon" data-up="3" aria-label="Move up">↑</button>
+              <button class="icon" data-del="3" aria-label="Remove">✕</button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="time"><b>6:08 PM</b>15 min</div>
+            <div class="what"><button class="link" data-drill="mi_sb_catch_block_fake">Catch, block or fake</button>
+              <div class="muted small">Keeps the ball in front behind the plate</div></div>
+            <div class="tools">
+              <button class="icon" data-min="4" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="4" data-d="1" aria-label="More time">+</button>
+              <button class="icon" data-swap="4" aria-label="Swap for another drill" title="Another drill for this skill">↻</button>
+              <button class="icon" data-up="4" aria-label="Move up">↑</button>
+              <button class="icon" data-del="4" aria-label="Remove">✕</button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="time"><b>6:23 PM</b>3 min</div>
+            <div class="what"><b>Water break</b>
+              </div>
+            <div class="tools">
+              <button class="icon" data-min="5" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="5" data-d="1" aria-label="More time">+</button>
+              
+              <button class="icon" data-up="5" aria-label="Move up">↑</button>
+              <button class="icon" data-del="5" aria-label="Remove">✕</button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="time"><b>6:26 PM</b>15 min</div>
+            <div class="what"><button class="link" data-drill="f1_ready_field">Five steps of fielding</button>
+              <div class="muted small">Fields a routine ground ball cleanly</div></div>
+            <div class="tools">
+              <button class="icon" data-min="6" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="6" data-d="1" aria-label="More time">+</button>
+              <button class="icon" data-swap="6" aria-label="Swap for another drill" title="Another drill for this skill">↻</button>
+              <button class="icon" data-up="6" aria-label="Move up">↑</button>
+              <button class="icon" data-del="6" aria-label="Remove">✕</button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="time"><b>6:41 PM</b>15 min</div>
+            <div class="what"><button class="link" data-drill="ev_scrimmage">Coach Pitch 4x4x4 scrimmage</button>
+              <div class="muted small">Puts the ball in play</div></div>
+            <div class="tools">
+              <button class="icon" data-min="7" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="7" data-d="1" aria-label="More time">+</button>
+              <button class="icon" data-swap="7" aria-label="Swap for another drill" title="Another drill for this skill">↻</button>
+              <button class="icon" data-up="7" aria-label="Move up">↑</button>
+              <button class="icon" data-del="7" aria-label="Remove">✕</button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="time"><b>6:56 PM</b>4 min</div>
+            <div class="what"><button class="link" data-drill="ev_huddle">Close-out huddle (Winner's Circle)</button>
+              </div>
+            <div class="tools">
+              <button class="icon" data-min="8" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="8" data-d="1" aria-label="More time">+</button>
+              
+              <button class="icon" data-up="8" aria-label="Move up">↑</button>
+              <button class="icon" data-del="8" aria-label="Remove">✕</button>
+            </div>
+          </div>
+        <div class="total "><span>Total</span><span>90 min of 90</span></div>
+        <div class="row" style="margin-top:12px"><button class="btn quiet small" data-adddrill="">+ Add a drill</button><button class="btn quiet small" data-addbreak="">+ Water break</button></div>
+      </section>
+      <section class="card">
+        <div class="row">
+          <button class="btn" data-save="">Save to my practices</button>
+          <button class="btn ghost" data-print="">Print</button>
+          <button class="btn ghost" data-share="">Share</button>
+          <button class="btn ghost" data-run="">Mark as run</button>
+        </div>
+        
+        <p class="muted small" style="margin:10px 0 0">Share gives you a link and the plan as text, to send to your assistant coaches yourself.</p>
+      </section></div>
+    </div></div></main>
+      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">2</span></span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
 
 
 
-</div></div></foreignObject><text x="1222" y="13" font-size="12" font-family="sans-serif">spr-week</text><foreignObject x="1218" y="18" width="390" height="780"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:780px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
-<div id="app" class="ssFill">
+<div id="czPrint" class="cz"></div></div></div></foreignObject><text x="1222" y="13" font-size="12" font-family="sans-serif">cs-editor@700</text><foreignObject x="1218" y="18" width="390" height="780"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:780px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-700px">
+<div id="app">
       <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30" /></span><b>LYBS Coaches</b></div>
-      <header class="ssTop ssTopBare">
-        
-        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">5</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
+      <header class="ssTop ">
+        <div class="ssPicks "><div class="ssFieldSel ssFieldOne" title="Your team's field">Fitzgerald Park Softball</div></div>
+        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">2</span></span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
       </header>
-      <main class="ssMain ssMain-week"><div class="ssSides" role="group" aria-label="Whose schedule"><button class="ssSide ssSideOn" data-schside="team" aria-pressed="true">My team</button><button class="ssSide " data-schside="field" aria-pressed="false">Field</button></div><div class="ssWkNav ssTmHead">
-        <button class="ssArrow" data-week="-1" aria-label="Previous week">‹</button>
-        <div class="ssWkLabel">Apr 26 – May 2</div>
-        <button class="ssArrow" data-week="1" aria-label="Next week">›</button>
-        <div class="ssWkSeg ssTmSeg" role="group" aria-label="Show"><button data-tmmode="month" class="" aria-pressed="false">Month</button><button data-tmmode="week" class="ssWkSegOn" aria-pressed="true">Week</button><button data-tmmode="list" class="" aria-pressed="false">List</button></div>
+      <main class="ssMain ssMain-coach"><div id="czHost"><div class="cz">
+      <div class="czTop">
+        <div class="teamLine"><span><b>10U Blue</b> · Softball 10U</span><button class="link" data-otherlv="">Other levels</button></div>
+        <div class="secs" role="group" aria-label="Coaching sections"><button data-csec="level" aria-pressed="false">Level</button><button data-csec="drills" aria-pressed="false">Drills</button><button data-csec="plans" aria-pressed="true">Practices</button><button data-csec="players" aria-pressed="false">Home practice</button><button data-csec="guide" aria-pressed="false">Coach guide</button><button data-csec="families" aria-pressed="false">Kids &amp; families</button></div>
       </div>
-      <div class="ssWk"><div class="ssWkRow  ssWkPast ssWkDim">
-        <button class="ssWkDay" data-tmgo="2027-04-26" aria-label="Monday, Apr 26"><span>Mon</span><b>26</b></button>
-        <div class="ssWkItems"></div></div><div class="ssWkRow  ssWkPast ssWkDim">
-        <button class="ssWkDay" data-tmgo="2027-04-27" aria-label="Tuesday, Apr 27"><span>Tue</span><b>27</b></button>
-        <div class="ssWkItems"></div></div><div class="ssWkRow ssWkToday  ssWkDim">
-        <button class="ssWkDay" data-tmgo="2027-04-28" aria-label="Wednesday, Apr 28"><span>Wed</span><b>28</b></button>
-        <div class="ssWkItems"></div></div><div class="ssWkRow   ssWkDim">
-        <button class="ssWkDay" data-tmgo="2027-04-29" aria-label="Thursday, Apr 29"><span>Thu</span><b>29</b></button>
-        <div class="ssWkItems"></div></div><div class="ssWkRow   ssWkDim">
-        <button class="ssWkDay" data-tmgo="2027-04-30" aria-label="Friday, Apr 30"><span>Fri</span><b>30</b></button>
-        <div class="ssWkItems"></div></div><div class="ssWkRow   ">
-        <button class="ssWkDay" data-tmgo="2027-05-01" aria-label="Saturday, May 1"><span>Sat</span><b>1</b></button>
-        <div class="ssWkItems"><button class="ssWkChip ssTmChip ssWkGame " data-tev="fitz-softball|2027-05-01/1200"><b>12:00 PM</b> Away at 10U Softball Silver Lightning Bolts</button></div></div><div class="ssWkRow   ">
-        <button class="ssWkDay" data-tmgo="2027-05-02" aria-label="Sunday, May 2"><span>Sun</span><b>2</b></button>
-        <div class="ssWkItems"><button class="ssWkChip ssTmChip ssWkMine " data-tev="fitz-softball|2027-05-02/1300"><b>1:00 PM</b> Practice</button></div></div></div></main>
-      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">5</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
+      <div id="czMain">
+      <section class="card">
+        <button class="btn small ghost" data-back="">← Back</button>
+        <input class="input" id="et" value="10U practice" style="margin-top:12px;font-weight:700;font-size:1.1rem" aria-label="Practice name" />
+        <div class="grid2" style="gap:0 12px">
+          <div><label class="lbl" for="ed">Date</label><input class="input" id="ed" type="date" value="2027-05-04" /></div>
+          <div><label class="lbl" for="es">Start time</label><input class="input" id="es" type="time" value="17:30" /></div>
+        </div>
+        <p class="muted small">10U · 2 coaches</p>
+      </section>
+      <section class="card">
+        
+          <div class="block">
+            <div class="time"><b>5:30 PM</b>5 min</div>
+            <div class="what"><button class="link" data-drill="x1_first_five">Fun opener</button>
+              <div class="muted small">Comes to practice</div></div>
+            <div class="tools">
+              <button class="icon" data-min="0" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="0" data-d="1" aria-label="More time">+</button>
+              <button class="icon" data-swap="0" aria-label="Swap for another drill" title="Another drill for this skill">↻</button>
+              <button class="icon" data-up="0" aria-label="Move up">↑</button>
+              <button class="icon" data-del="0" aria-label="Remove">✕</button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="time"><b>5:35 PM</b>8 min</div>
+            <div class="what"><button class="link" data-drill="ev_warmup">Jog and dynamic warm-up</button>
+              </div>
+            <div class="tools">
+              <button class="icon" data-min="1" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="1" data-d="1" aria-label="More time">+</button>
+              
+              <button class="icon" data-up="1" aria-label="Move up">↑</button>
+              <button class="icon" data-del="1" aria-label="Remove">✕</button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="time"><b>5:43 PM</b>10 min</div>
+            <div class="what"><button class="link" data-drill="ev_catch">Catch play progression (wrist flick, one knee, feet set)</button>
+              </div>
+            <div class="tools">
+              <button class="icon" data-min="2" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="2" data-d="1" aria-label="More time">+</button>
+              
+              <button class="icon" data-up="2" aria-label="Move up">↑</button>
+              <button class="icon" data-del="2" aria-label="Remove">✕</button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="time"><b>5:53 PM</b>15 min</div>
+            <div class="what"><button class="link" data-drill="mi_sb_five_point">Five point game from 35 feet</button>
+              <div class="muted small">Throws strikes from the mound</div></div>
+            <div class="tools">
+              <button class="icon" data-min="3" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="3" data-d="1" aria-label="More time">+</button>
+              <button class="icon" data-swap="3" aria-label="Swap for another drill" title="Another drill for this skill">↻</button>
+              <button class="icon" data-up="3" aria-label="Move up">↑</button>
+              <button class="icon" data-del="3" aria-label="Remove">✕</button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="time"><b>6:08 PM</b>15 min</div>
+            <div class="what"><button class="link" data-drill="mi_sb_catch_block_fake">Catch, block or fake</button>
+              <div class="muted small">Keeps the ball in front behind the plate</div></div>
+            <div class="tools">
+              <button class="icon" data-min="4" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="4" data-d="1" aria-label="More time">+</button>
+              <button class="icon" data-swap="4" aria-label="Swap for another drill" title="Another drill for this skill">↻</button>
+              <button class="icon" data-up="4" aria-label="Move up">↑</button>
+              <button class="icon" data-del="4" aria-label="Remove">✕</button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="time"><b>6:23 PM</b>3 min</div>
+            <div class="what"><b>Water break</b>
+              </div>
+            <div class="tools">
+              <button class="icon" data-min="5" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="5" data-d="1" aria-label="More time">+</button>
+              
+              <button class="icon" data-up="5" aria-label="Move up">↑</button>
+              <button class="icon" data-del="5" aria-label="Remove">✕</button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="time"><b>6:26 PM</b>15 min</div>
+            <div class="what"><button class="link" data-drill="f1_ready_field">Five steps of fielding</button>
+              <div class="muted small">Fields a routine ground ball cleanly</div></div>
+            <div class="tools">
+              <button class="icon" data-min="6" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="6" data-d="1" aria-label="More time">+</button>
+              <button class="icon" data-swap="6" aria-label="Swap for another drill" title="Another drill for this skill">↻</button>
+              <button class="icon" data-up="6" aria-label="Move up">↑</button>
+              <button class="icon" data-del="6" aria-label="Remove">✕</button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="time"><b>6:41 PM</b>15 min</div>
+            <div class="what"><button class="link" data-drill="ev_scrimmage">Coach Pitch 4x4x4 scrimmage</button>
+              <div class="muted small">Puts the ball in play</div></div>
+            <div class="tools">
+              <button class="icon" data-min="7" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="7" data-d="1" aria-label="More time">+</button>
+              <button class="icon" data-swap="7" aria-label="Swap for another drill" title="Another drill for this skill">↻</button>
+              <button class="icon" data-up="7" aria-label="Move up">↑</button>
+              <button class="icon" data-del="7" aria-label="Remove">✕</button>
+            </div>
+          </div>
+          <div class="block">
+            <div class="time"><b>6:56 PM</b>4 min</div>
+            <div class="what"><button class="link" data-drill="ev_huddle">Close-out huddle (Winner's Circle)</button>
+              </div>
+            <div class="tools">
+              <button class="icon" data-min="8" data-d="-1" aria-label="Less time">−</button>
+              <button class="icon" data-min="8" data-d="1" aria-label="More time">+</button>
+              
+              <button class="icon" data-up="8" aria-label="Move up">↑</button>
+              <button class="icon" data-del="8" aria-label="Remove">✕</button>
+            </div>
+          </div>
+        <div class="total "><span>Total</span><span>90 min of 90</span></div>
+        <div class="row" style="margin-top:12px"><button class="btn quiet small" data-adddrill="">+ Add a drill</button><button class="btn quiet small" data-addbreak="">+ Water break</button></div>
+      </section>
+      <section class="card">
+        <div class="row">
+          <button class="btn" data-save="">Save to my practices</button>
+          <button class="btn ghost" data-print="">Print</button>
+          <button class="btn ghost" data-share="">Share</button>
+          <button class="btn ghost" data-run="">Mark as run</button>
+        </div>
+        
+        <p class="muted small" style="margin:10px 0 0">Share gives you a link and the plan as text, to send to your assistant coaches yourself.</p>
+      </section></div>
+    </div></div></main>
+      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">2</span></span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
 
 
 
-</div></div></foreignObject></svg>
+<div id="czPrint" class="cz"></div></div></div></foreignObject></svg>
