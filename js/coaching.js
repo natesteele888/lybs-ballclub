@@ -185,6 +185,8 @@
     const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
     return h + ':' + String(m).padStart(2, '0') + ' ' + ap;
   }
+  // "Tue, May 4", not "2027-05-04".
+  const dayWords = iso => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso || ''); return m ? new Date(+m[1], m[2] - 1, +m[3], 12).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : String(iso || ''); };
   function blockTitle(b) {
     if (b.kind === 'break') return b.label || 'Water break';
     if (b.kind === 'stations') return 'Stations: ' + b.drillIds.map(id => (drill(id) || {}).title).join(', ');
@@ -214,7 +216,7 @@
   }
   function planText(p) {
     let t = p.title + ' (' + levelLabel(p.level) + ', ' + planTotal(p) + ' min)\n';
-    if (p.date) t += p.date + (p.start ? ' at ' + clock(p.start, 0) : '') + '\n';
+    if (p.date) t += dayWords(p.date) + (p.start ? ' at ' + clock(p.start, 0) : '') + '\n';
     let m = 0;
     p.blocks.forEach(b => { t += '\n' + clock(p.start, m) + '  ' + blockTitle(b) + ' (' + b.minutes + ' min)'; m += +b.minutes; });
     return t + '\n';
@@ -354,7 +356,7 @@
   }
   function drillCard(d, lvId) {
     const head = headStartOnly(d, lvId) ? '<span class="tag clinic">head start</span>' : '';
-    return `<button class="drill" data-drill="${d.id}">
+    return `<button class="drill ${d.diagram ? 'drillPic' : ''}" data-drill="${d.id}">
       ${d.diagram ? `<span class="thumb">${diagramSvg(d.diagram, true)}</span>` : ''}
       <h4>${esc(d.title)}</h4>
       <div class="meta">${d.minutes} min · ${esc(d.group)}${d.levels.length < 4 ? ' · ' + d.levels.map(levelLabel).join(', ') : ''}</div>
@@ -413,8 +415,11 @@
     sc.addEventListener('click', e => { if (e.target === sc || e.target.closest('[data-close]')) { closeSheet(); return; } onClick(e); });
     sc.addEventListener('input', onInput);
     document.body.appendChild(sc);
+    sc.querySelector('.close').focus({ preventScroll: true });
   }
-  function closeSheet() { const s = $('#czScrim'); if (s) s.remove(); }
+  let sheetFrom = null; // what was tapped to open the sheet, for the keyboard
+  function closeSheet() { const s = $('#czScrim'); if (!s) { sheetFrom = document.activeElement; return; } s.remove(); if (sheetFrom && document.contains(sheetFrom)) sheetFrom.focus({ preventScroll: true }); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#czScrim')) { e.preventDefault(); closeSheet(); } });
 
   function showDrill(id) {
     const d = drill(id); if (!d) return;
@@ -423,10 +428,10 @@
     const other = Object.keys(d.byLevel).filter(k => k !== lv.id);
     const canAdd = !isHomeOnly(d) && d.levels.includes(lv.id);
     openSheet(`
-      ${canAdd ? `<button class="btn small addTop" data-addto="${d.id}">+ Add to practice</button>` : ''}
       <div class="kicker">${d.minutes} min · ${esc(d.group)}</div>
       <h2>${esc(d.title)}</h2>
       <div style="margin:8px 0">${d.skills.map(s => `<span class="tag">${esc(skill(s).label)}</span>`).join('')}${tagHtml(d)}</div>
+      ${canAdd ? `<button class="btn small addTop" data-addto="${d.id}">+ Add to practice</button>` : ''}
       ${d.diagram ? `<div class="diag">${diagramSvg(d.diagram)}${diagramKey(d.diagram)}</div>` : ''}
       ${here ? `<div class="atLevel"><b>At ${esc(lv.label)}:</b> ${esc(here)}</div>` : (!d.levels.includes(lv.id) ? `<div class="note">This drill isn't set for ${esc(lv.label)}. It's used at ${d.levels.map(levelLabel).join(', ')}.</div>` : '')}
       ${d.equipment.length ? `<h3>You need</h3><p style="margin:4px 0">${d.equipment.map(esc).join(', ')}</p>` : ''}
@@ -557,7 +562,7 @@
     return `
       <section class="card">
         <h2>${esc(lv.label)} season plan</h2>
-        <p class="muted small" style="margin:4px 0 10px">Eight practices that cover every skill ${lv.towardTier ? 'for ' + esc(tier(lv.towardTier).label) : 'at this level'}${lv.headStartNote ? ', with a head start at the end for kids moving up' : ''}. Open one to change it, then save it as yours.</p>
+        <p class="muted small" style="margin:4px 0 10px">Eight practices that cover every skill ${lv.towardTier ? 'on the list for ' + esc(levelSkills(lv).tier.label) : 'at this level'}${lv.headStartNote ? ', with a head start at the end for kids moving up' : ''}. Open one to change it, then save it as yours.</p>
         <label class="lbl" for="slen">Practice length</label>
         <select class="input" id="slen">${[45, 60, 75, 90, 120].map(m => `<option value="${m}" ${m === len ? 'selected' : ''}>${m} minutes</option>`).join('')}</select>
       </section>
@@ -601,7 +606,7 @@
     return mine.map(p => `<section class="card">
       <div class="row" style="justify-content:space-between">
         <div><h2 style="margin:0">${esc(p.title)}</h2>
-        <div class="muted small">${esc(levelLabel(p.level))} · ${planTotal(p)} min${p.date ? ' · ' + esc(p.date) : ''}${p.runs && p.runs.length ? ' · ✓ ran ' + p.runs.length + 'x' : ''}</div></div>
+        <div class="muted small">${esc(levelLabel(p.level))} · ${planTotal(p)} min${p.date ? ' · ' + esc(dayWords(p.date)) : ''}${p.runs && p.runs.length ? ' · ✓ ran ' + p.runs.length + 'x' : ''}</div></div>
         <div class="row"><button class="btn small" data-open="${p.id}">Open</button></div>
       </div></section>`).join('');
   }
@@ -620,7 +625,7 @@
         <p class="muted small" style="margin:4px 0 10px">Counts the practices you marked as run. It tracks your practices, not players, and stays on this phone.</p>
         ${runs.length ? ids.map(id => { const n = counts[id] || 0; return `<div class="cover ${n ? '' : 'none'}"><span class="name">${esc(skill(id).label)}</span><span class="bar"><i style="width:${Math.round(n / max * 100)}%"></i></span><span class="n">${n ? n + ' practice' + (n === 1 ? '' : 's') : 'not yet'}</span></div>`; }).join('') : '<p class="empty">Open a practice and tap "Mark as run" after you run it. This fills in as you go.</p>'}
       </section>
-      ${runs.length ? `<section class="card"><h2>Practices run</h2>${runs.map(({ p, r }) => `<div class="cover"><span class="name">${esc(r)}</span><span style="flex:1">${esc(p.title)}</span><button class="btn small ghost" data-open="${p.id}">Open</button></div>`).join('')}</section>` : ''}`;
+      ${runs.length ? `<section class="card"><h2>Practices run</h2>${runs.map(({ p, r }) => `<div class="cover"><span class="name">${esc(dayWords(r))}</span><span style="flex:1">${esc(p.title)}</span><button class="btn small ghost" data-open="${p.id}">Open</button></div>`).join('')}</section>` : ''}`;
   }
 
   function renderEditor() {
@@ -686,7 +691,7 @@
       const pts = d ? d.points.slice(0, 2).join(' ') : '';
       return `<tr><td style="white-space:nowrap">${clock(p.start, st)}<br>${b.minutes} min</td><td><b>${esc(blockTitle(b))}</b>${b.skill && skill(b.skill) ? '<br><i>' + esc(skill(b.skill).label) + '</i>' : ''}</td><td>${esc(how)}${pts ? '<br><small>' + esc(pts) + '</small>' : ''}</td></tr>`; }).join('');
     const eq = new Set(); p.blocks.forEach(b => (b.kind === 'stations' ? b.drillIds : [b.drillId]).forEach(id => { const d = drill(id); if (d) d.equipment.forEach(e => eq.add(e)); }));
-    $('#czPrint').innerHTML = `<div class="printPlan"><h2>${esc(p.title)}</h2><p>${esc(levelLabel(p.level))} · ${planTotal(p)} min${p.date ? ' · ' + esc(p.date) : ''}${p.start ? ' · starts ' + clock(p.start, 0) : ''}</p>
+    $('#czPrint').innerHTML = `<div class="printPlan"><h2>${esc(p.title)}</h2><p>${esc(levelLabel(p.level))} · ${planTotal(p)} min${p.date ? ' · ' + esc(dayWords(p.date)) : ''}${p.start ? ' · starts ' + clock(p.start, 0) : ''}</p>
       <p><b>Bring:</b> ${[...eq].map(esc).join(', ')}</p>
       <table><thead><tr><th>When</th><th>What</th><th>How at ${esc(levelLabel(p.level))}</th></tr></thead><tbody>${rows}</tbody></table>
       <p><small>LYBS Coaching · Talk less, rep more. No more than 3 or 4 kids in a line.</small></p></div>`;
@@ -716,7 +721,7 @@
     const mine = (S.plans || []).filter(p => p.level === lv.id);
     openSheet(`<h2>Add "${esc(d.title)}" to</h2>
       <button class="drill" data-addnew="${d.id}"><h4>+ A new ${esc(lv.label)} practice</h4></button>
-      ${mine.map(p => `<button class="drill" data-addinto="${p.id}" data-did="${d.id}"><h4>${esc(p.title)}</h4><div class="meta">${p.date ? esc(p.date) + ' · ' : ''}${planTotal(p)} min</div></button>`).join('')}`);
+      ${mine.map(p => `<button class="drill" data-addinto="${p.id}" data-did="${d.id}"><h4>${esc(p.title)}</h4><div class="meta">${p.date ? esc(dayWords(p.date)) + ' · ' : ''}${planTotal(p)} min</div></button>`).join('')}`);
   }
 
 
@@ -759,7 +764,7 @@
         <textarea class="input" id="hwNote" rows="3" placeholder="Keep your eye on the ball all the way to the bat. Ten minutes, three times a week."></textarea>
         <button class="btn wide" style="margin-top:12px" data-hwmake>Make the family sheet</button>
       </section>
-      ${sent.length ? `<section class="card"><h2>Sent home</h2>${sent.map(h => `<div class="hwRow"><span><b>${esc(h.player)}</b> · ${esc(skill(h.skill) ? skill(h.skill).label : '')}<br><span class="muted small">${esc(h.at)} · ${h.drills.length} drill${h.drills.length === 1 ? '' : 's'}${(() => { const st = OPTS.homeStatus ? OPTS.homeStatus(h.id) : null; return st ? (st.done ? ' · <b>Family marked it done</b>' : ' · In the family’s app') : ''; })()}</span></span><button class="btn small ghost" data-hwopen="${h.id}">Open</button></div>`).join('')}</section>` : ''}`;
+      ${sent.length ? `<section class="card"><h2>Sent home</h2>${sent.map(h => `<div class="hwRow"><span><b>${esc(h.player)}</b> · ${esc(skill(h.skill) ? skill(h.skill).label : '')}<br><span class="muted small">${esc(dayWords(h.at))} · ${h.drills.length} drill${h.drills.length === 1 ? '' : 's'}${(() => { const st = OPTS.homeStatus ? OPTS.homeStatus(h.id) : null; return st ? (st.done ? ' · <b>Family marked it done</b>' : ' · In the family’s app') : ''; })()}</span></span><button class="btn small ghost" data-hwopen="${h.id}">Open</button></div>`).join('')}</section>` : ''}`;
   }
   function makeHomework() {
     const ids = [...ROOT.querySelectorAll('input[name="hwd"]:checked')].map(x => x.value).filter(drill);
@@ -851,7 +856,7 @@
   // blocks when the data is built): split into pages at each ## heading,
   // about three sections a page.
   function docPages(blocks) {
-    const bold = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    const bold = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|\s)\*([^*]+)\*(?=\s|$)/g, '$1<em>$2</em>');
     const html = b => b.h1 ? `<div class="coverTitle"><img src="assets/images/lybs-primary.png" alt="LYBS"><h1>${esc(b.h1)}</h1></div>` : b.h2 ? `<h2>${esc(b.h2)}</h2>` : b.h3 ? `<h3>${esc(b.h3)}</h3>` : b.li ? `<ul class="plain">${b.li.map(x => `<li>${bold(x)}</li>`).join('')}</ul>` : `<p>${bold(b.p || '')}</p>`;
     const pages = []; let cur = [], secs = 0;
     blocks.forEach(b => { if (b.h2 && secs >= 3) { pages.push(cur); cur = []; secs = 0; } if (b.h2) secs++; cur.push(html(b)); });
