@@ -1,5 +1,5 @@
 /* ============================================================
-   Practice Schedule -- the simple page for coaches (schedule.html).
+   LYBS Coaches -- the page for coaches (schedule.html).
 
    The board asked (Dec 8, 2026) for scheduling only: a handful of coaches
    booking practice time on a shared field and talking to each other,
@@ -64,13 +64,13 @@
   let tourChecked = false, tourAt = -1;
   function tourSteps() {
     if (who && who.isBoard) return [
-      { tab: 'home', title: 'Welcome to the LYBS Practice Schedule', text: 'Every field’s practices and games in one place. Home shows what’s next and anything waiting on you. Here’s the board’s side in four quick steps.' },
+      { tab: 'home', title: 'Welcome to LYBS Coaches', text: 'Every field’s practices and games in one place. Home shows what’s next and anything waiting on you. Here’s the board’s side in four quick steps.' },
       { tab: 'week', title: 'Schedule: each field’s week', text: 'Pick a field at the top to see every team’s times on it. Tap a time to book it for a team or change it. Switch to Month to see the whole month.' },
       { tab: 'chat', title: 'Requests: swaps and messages', text: 'When a coach books an open time, asks to change one or swaps with another coach, it shows here. You don’t need to OK anything. Use Message coaches to reach every team, a program, a division, a field’s teams or one team.' },
       { tab: 'more', title: 'More: the board’s tools', text: 'Turn on Board phone alerts here to hear about bookings and change requests. Field use by week, the GameChanger export and your settings are here too. Tap How it works to see this walk-through again.' }
     ];
     return [
-      { tab: 'home', title: 'Welcome to the LYBS Practice Schedule', text: 'Home shows the team you’re scheduling for, what’s next and anything waiting on you. Coach more than one team? Switch teams in the box at the top. Here’s how it works in four quick steps.' },
+      { tab: 'home', title: 'Welcome to LYBS Coaches', text: 'Home shows the team you’re scheduling for, what’s next and anything waiting on you. Coach more than one team? Switch teams in the box at the top. Here’s how it works in four quick steps.' },
       { tab: 'week', title: 'Schedule: your team and the field', text: 'My team shows only your practices and games, by month, week or as a list. Tap a day to see what’s on it. Tap Field to see the shared field and book an Open + time for your team.' },
       { tab: 'chat', title: 'Requests: swaps and notes', text: 'Ask another coach to swap a time, answer their asks and read notes from the league board. When the other coach says yes, the times move right away.' },
       { tab: 'more', title: 'More: your team’s settings', text: `Turn on Phone alerts and pick what buzzes your phone: swap asks, times that open up or get booked on your field. Set the nights you can’t coach${CFG().sheetUrl ? ', add your schedule to your phone’s calendar, or use the league spreadsheet' : ' and add your schedule to your phone’s calendar'}. Tap How it works to see this again.` }
@@ -298,7 +298,7 @@
   function signInScreen(msg) {
     if (!familiesOn()) return coachSignIn(msg);
     screen(`
-        <h1>Team Schedule</h1>
+        <h1>LYBS Coaches</h1>
         <p class="ssLead">Practices, games and team updates for LYBS teams.</p>
         <label class="ssLabel" for="ssJoin">Team code</label>
         <input id="ssJoin" class="ssInput ssCodeInput" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="ABC234" value="${esc(pendingCode())}">
@@ -331,10 +331,12 @@
   function coachSignIn(msg) {
     keepCode('');
     screen(`
-        <h1>Practice Schedule</h1>
-        <p class="ssLead">Book practice times on the LYBS fields. For coaches and the league board.</p>
-        <button class="ssBtn ssBtnBig" data-go-account>Sign in with your email</button>
-        <button class="ssBtn ssBtnGhost ssWide" data-go-google>Continue with Google</button>
+        <h1>LYBS Coaches</h1>
+        <p class="ssLead">Practice times, games and coaching help. For coaches and the league board.</p>
+        <button class="ssBtn ssBtnBig" data-go-google>Continue with Google</button>
+        <div class="ssOr"><span>or</span></div>
+        <button class="ssBtn ssBtnGhost ssWide" data-go-account>Email me a sign-in link</button>
+        <p class="ssMuted ssSignHint">Use the email address the league added for you.</p>
         <p class="ssErr" role="alert">${esc(msg || '')}</p>
         <details class="ssMore"><summary>Have a coach code instead?</summary>
           <label class="ssLabel" for="ssCode">Your team’s coach code</label>
@@ -1124,7 +1126,7 @@
   function mountCoaching(extra) {
     const host = app.querySelector('#czHost'); if (!host || !window.LYBSCoaching) return;
     const mt = myTeam();
-    window.LYBSCoaching.mount(host, Object.assign({ sections: czOnList, level: coachLevel(), sport: coachSport(), teamId: mt || '', teamName: mt ? tname(mt) : 'LYBS', roster: () => (me() ? czRoster : []) }, familiesOn() && me() ? { assign: assignHome, homeStatus: id => { const r = homeP[id]; return r ? { done: !!(r.done && Object.keys(r.done).length) } : null; } } : {}, extra || {}));
+    window.LYBSCoaching.mount(host, Object.assign({ sections: czOnList, level: coachLevel(), sport: coachSport(), teamId: mt || '', teamName: mt ? tname(mt) : 'LYBS', roster: () => (me() ? czRoster : []), planNotes: canPostFocus() }, familiesOn() && me() ? { assign: assignHome, homeStatus: id => { const r = homeP[id]; return r ? { done: !!(r.done && Object.keys(r.done).length) } : null; } } : {}, extra || {}));
   }
   // Send a home practice sheet to the family of one player. Full name first;
   // a first name alone only when one player on the roster has it.
@@ -1957,15 +1959,15 @@
     const p = pick ? SA.prefs(m) : null;
     const kinds = pick ? `<fieldset class="ssKinds"><legend>Buzz this phone when</legend>${ALERT_KINDS.map(([k, label]) => `<label class="ssCheck"><input type="checkbox" data-alert-kind="${k}" ${p[k] ? 'checked' : ''}><span>${esc(label).replace('your field', fieldWord)}</span></label>`).join('')}</fieldset>` : '';
     const how = isIos()
-      ? '<p class="ssMuted ssSmall">Alerts show as a banner at the top of your screen. To keep a banner up until you swipe it away, open Settings › Notifications › Team Schedule and set Banner Style to Persistent.</p>'
+      ? '<p class="ssMuted ssSmall">Alerts show as a banner at the top of your screen. To keep a banner up until you swipe it away, open Settings › Notifications › LYBS Coaches and set Banner Style to Persistent.</p>'
       : '<p class="ssMuted ssSmall">Alerts show as a banner at the top of your screen. If one only lands in the pull-down list, press and hold it, tap Settings, and turn on Pop on screen.</p>';
     const body = {
       on: `<p class="ssMuted">This phone is set to buzz${pick ? '' : ` when ${esc(what)}`}.</p>${kinds}${pick ? '<p class="ssMuted ssSmall">Changes save as you tap.</p>' : ''}${how}<button class="ssBtn ssBtnGhost ssWide"${offBtn}>Turn off alerts</button>`,
       off: `<p class="ssMuted">${pick ? 'Pick what you want to hear about, then turn alerts on.' : `Get a buzz on this phone when ${esc(what)}.`}</p>${kinds}<button class="ssBtn ssWide"${on}>Turn on alerts</button>`,
       blocked: '<p class="ssMuted">This phone has alerts blocked for this page. Allow notifications for this site in your phone’s settings, then come back here.</p>',
       iphone: `<p class="ssMuted">On an iPhone or iPad, alerts only work once this page is on your home screen (iOS 16.4 or newer):</p>
-        <ol class="ssSteps"><li>In Safari, tap the Share button (the square with the arrow).</li><li>Tap Add to Home Screen, then Add.</li><li>Open Team Schedule from your home screen and sign in there. It doesn’t share Safari’s sign-in.</li><li>Come back to More › ${board ? 'Board phone alerts' : 'Phone alerts'} and turn them on.</li></ol>`,
-      iosold: '<p class="ssMuted">Alerts on an iPhone or iPad need iOS 16.4 or newer. Update it in Settings › General › Software Update, then open Team Schedule from your home screen and come back here.</p>',
+        <ol class="ssSteps"><li>In Safari, tap the Share button (the square with the arrow).</li><li>Tap Add to Home Screen, then Add.</li><li>Open LYBS Coaches from your home screen and sign in there. It doesn’t share Safari’s sign-in.</li><li>Come back to More › ${board ? 'Board phone alerts' : 'Phone alerts'} and turn them on.</li></ol>`,
+      iosold: '<p class="ssMuted">Alerts on an iPhone or iPad need iOS 16.4 or newer. Update it in Settings › General › Software Update, then open LYBS Coaches from your home screen and come back here.</p>',
       unsupported: '<p class="ssMuted">This browser can’t show alerts. Chrome on Android works, and so does an iPhone once the page is on its home screen.</p>',
       soon: '<p class="ssMuted">Phone alerts are coming soon.</p>',
     }[s] || '';
@@ -2422,7 +2424,7 @@
         } else if (wk && wk.checked) {
           const fresh = await A.loadField(view.fieldId);
           const plan = T.planImport(fresh, [{ team: m, day: parse(d).getDay(), start: t, kind: 'practice', mins: len, note }], d);
-          const res = await A.savePlan(view.fieldId, plan, opts(), 'from the Practice Schedule');
+          const res = await A.savePlan(view.fieldId, plan, opts(), 'from LYBS Coaches');
           close();
           const skipped = plan.filter(p => !p.ok).length;
           window.showToast(`Booked ${res.saved} ${DAY_LONG[parse(d).getDay()]}${res.saved === 1 ? '' : 's'}.${skipped || res.failed.length ? ` ${skipped + res.failed.length} couldn’t be booked (taken, your weekly limit, or kept for games).` : ''}`, 'info');
@@ -2615,7 +2617,7 @@
       return ['BEGIN:VEVENT', `UID:${x.key.replace(/\W/g, '')}-${m}@lybs-practice`, `DTSTAMP:${stamp}`, `DTSTART;TZID=America/New_York:${d}T${x.time}00`, `DTEND;TZID=America/New_York:${d}T${end}00`,
         `SUMMARY:${(x.kind === 'practice' ? `${tname(m)} practice` : T.gameLabel(fst, x, m)).replace(/[,;]/g, ' ')}`, `LOCATION:${String(f ? f.name : '').replace(/[,;]/g, ' ')}`, 'END:VEVENT'].join('\r\n');
     });
-    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LYBS//Practice Schedule//EN'].concat(ev, ['END:VCALENDAR']).join('\r\n') + '\r\n';
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LYBS//LYBS Coaches//EN'].concat(ev, ['END:VCALENDAR']).join('\r\n') + '\r\n';
   }
 
   // A page that can't start downloads itself (the test copy) hands the file over.
@@ -2858,7 +2860,7 @@
     window.showToast(`Your team code is ${fresh}.`, 'info'); await reload();
   }
   async function copyInvite() {
-    const text = `Join ${tname(me())} on the LYBS Team Schedule. Open ${location.origin}${location.pathname}, enter team code ${teamCode}, and sign in with your email.`;
+    const text = `Join ${tname(me())} on LYBS Coaches. Open ${location.origin}${location.pathname}, enter team code ${teamCode}, and sign in with your email.`;
     try { await navigator.clipboard.writeText(text); window.showToast('Invite copied. Paste it in a text or email.', 'info'); }
     catch (e) { sheet(`<h2>Your invite</h2><textarea class="ssInput" rows="4" readonly>${esc(text)}</textarea><button class="ssBtn ssWide" data-close>Done</button>`, el => { const x = el.querySelector('textarea'); x.focus(); x.select(); }); }
   }

@@ -203,10 +203,10 @@ async function doMessages_(coaches) {
     const fresh = Object.keys(box).filter(id => box[id] && !box[id].read && !box[id].emailed && box[id].kind !== 'sent').sort((a, b) => (box[a].at || 0) - (box[b].at || 0));
     if (!fresh.length) continue;
     const body = (coord
-      ? [`Hi${c.name ? ' ' + c.name.split(' ')[0] : ''},`, '', 'New notes from coaches for the coordinator:', ''].concat(fresh.map(id => `- ${box[id].text}`), ['', 'To answer, use Send a note on the Practice Schedule page.'])
+      ? [`Hi${c.name ? ' ' + c.name.split(' ')[0] : ''},`, '', 'New notes from coaches for the coordinator:', ''].concat(fresh.map(id => `- ${box[id].text}`), ['', 'To answer, use Send a note in the LYBS Coaches app.'])
       : [`Hi${c.name ? ' ' + c.name.split(' ')[0] : ''},`, '', `New on the ${S.fields[hit.field].name} schedule for ${c.team}:`, '']
         .concat(fresh.map(id => `- ${box[id].text}`), ['', 'To send every coach on the field a note, email us and start with "Note:". To send the coordinator one, start with "Coordinator:".',
-          'To answer a request to swap times, use the Practice Schedule page or ask the field coordinator.']))
+          'To answer a request to swap times, use the LYBS Coaches app or ask the field coordinator.']))
       .concat(link ? [`The schedule: ${link}`] : [], ['', SIGNATURE]).join('\n');
     GmailApp.sendEmail(c.email, coord ? `Field schedule: ${fresh.length} new for the coordinator` : `Field schedule: ${fresh.length} new for ${c.team}`, body, prop_('PRACTICE_ADDRESS') ? { replyTo: prop_('PRACTICE_ADDRESS') } : {});
     const u = {};

@@ -537,7 +537,7 @@ DRILLS = [
        'majors': 'Players run it themselves.'}),
     D('x1_preview', 'Next time preview', ['x_attendance'], L, 2, 'Whole team', [],
       'The last minute of the huddle.',
-      ['Tell them one fun thing coming next practice.', 'Remind them to tell the coach if they can\'t make it.', 'Families can mark Going or Not going on the practice in Team Schedule.'],
+      ['Tell them one fun thing coming next practice.', 'Remind them to tell the coach if they can\'t make it.', 'Families can mark Going or Not going on the practice in LYBS Coaches.'],
       ['Make next time something to look forward to.'],
       'None needed.',
       {'tball': 'Tell the families too.',
