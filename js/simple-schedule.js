@@ -2032,13 +2032,13 @@
     (el, close) => {
       const off = el.querySelector('[data-offer]');
       if (off) off.addEventListener('click', e => busy(e.target, async () => {
-        const ok = await A.offerSwap(view.fieldId, key, off.dataset.offer === '1', opts());
+        const ok = await A.offerSwap(view.fieldId, key, off.dataset.offer === '1', opts(), slot.team);
         if (ok === false) { window.showToast('That didn’t save. Try again.'); return; }
-        window.showToast(off.dataset.offer === '1' ? 'Offered. Coaches on the field can ask to swap.' : 'Not offered for a swap anymore.', 'info');
+        if (ok !== 'changed') window.showToast(off.dataset.offer === '1' ? 'Offered. Coaches on the field can ask to swap.' : 'Not offered for a swap anymore.', 'info');
         close(); await reload();
       }));
       el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
-        const ok = await A.release(view.fieldId, key, opts());
+        const ok = await A.release(view.fieldId, key, opts(), slot.team);
         if (ok === false) { window.showToast('That didn’t save. Try again.'); return; }
         close(); await reload();
       }));
@@ -2162,7 +2162,7 @@
     (el, close) => {
       el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
         const give = (el.querySelector('#ssGive') || {}).value || '';
-        const ok = await A.ask(view.fieldId, key, m, give, el.querySelector('#ssWhy').value.trim(), opts(), 'other');
+        const ok = await A.ask(view.fieldId, key, m, give, el.querySelector('#ssWhy').value.trim(), opts(), 'other', slot.team);
         if (ok === false) { window.showToast('That didn’t send. Try again.'); return; }
         close(); await reload();
       }));

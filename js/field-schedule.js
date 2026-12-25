@@ -1923,12 +1923,20 @@
     try { await window.dbUpdate(u); } catch (e) { return false; }
     return true;
   }
+  // The page can be minutes old: `team` is who held the time on the screen
+  // they tapped. If someone else has it now, nothing happens and they're told.
+  function stillTheirs(st, key, team, fn) {
+    const slot = slotAt(st.slots, key);
+    if (slot && (!team || slot.team === team)) return fn(slot);
+    window.showToast(slot ? `That time changed a moment ago. ${teamName(st, slot.team)} has it now.` : 'That time changed a moment ago. It’s open now.');
+    return 'changed';
+  }
   const api = {
     loadFields, loadField, loadInbox, savePlan, sendNote, LEAGUE_INBOX, renameTeam, NICK_RE,
     book: (f, key, team, mins, note, opts) => onField(f, () => book(key, team, 'practice', {}, note, null, opts, mins)),
-    release: (f, key, opts) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? release(key, slot, opts) : false; }),
-    offerSwap: (f, key, on, opts) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? offerSwap(key, slot, on, opts) : false; }),
-    ask: (f, key, me, give, note, opts, why) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? ask(key, slot, me, give, note, opts, why) : false; }),
+    release: (f, key, opts, team) => onField(f, st => stillTheirs(st, key, team, slot => release(key, slot, opts))),
+    offerSwap: (f, key, on, opts, team) => onField(f, st => stillTheirs(st, key, team, slot => offerSwap(key, slot, on, opts))),
+    ask: (f, key, me, give, note, opts, why, team) => onField(f, st => stillTheirs(st, key, team, slot => ask(key, slot, me, give, note, opts, why))),
     accept: (f, rid, opts) => onField(f, () => accept(rid, opts, () => {})),
     decline: (f, rid, opts) => onField(f, () => answer(rid, 'declined', opts, () => {})),
     withdraw: (f, rid, opts) => onField(f, () => answer(rid, 'cancelled', opts, () => {})),
