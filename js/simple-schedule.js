@@ -780,6 +780,7 @@
 
   /* ---------- Load and draw ---------- */
   async function start() {
+    switching = true;
     app.innerHTML = '<div class="ssLoading">Loading the schedule…</div>';
     try {
       fields = await A.loadFields();
@@ -789,8 +790,10 @@
       // dropdown lists these in coach view, every field in Board view.
       view.teamFields = [];
       if (who.teamId) {
-        const teamsOn = await Promise.all(live.map(id => window.dbGet(T.path.teams(id)).catch(() => null)));
+        const teamsOn = await Promise.all(live.map(id => window.dbGet(T.path.teams(id)).catch(() => undefined)));
         view.teamFields = live.filter((id, i) => teamsOn[i] && teamsOn[i][who.teamId]);
+        // A list that didn't arrive isn't "your team is on no field": try again instead.
+        if (!view.teamFields.length && teamsOn.includes(undefined)) throw new Error('teams didn’t load');
       }
       const coachSide = who.teamId && !(who.isBoard && view.asBoard);
       if (!view.fieldId || !live.includes(view.fieldId) || (coachSide && view.teamFields.length && !view.teamFields.includes(view.fieldId))) {
@@ -816,7 +819,9 @@
   // Two loads can overlap (pick another team while the last change is still
   // coming in). Only the newest one counts, or the old field's times land
   // under the new team's name.
-  let loadNo = 0, loading = false;
+  // `switching`: the page is moving to another team or field. Until that
+  // one's times are in, nothing draws, so no tap can land on a mix of both.
+  let loadNo = 0, loading = false, switching = false, shown = null;
   async function reload(live1) {
     const n = ++loadNo; loading = true;
     try { await loadAndDraw(live1, () => n !== loadNo); } finally { if (n === loadNo) loading = false; }
@@ -872,6 +877,7 @@
     if (window.LYBSCoaching && window.LYBSCoaching.hasShared() && coachOn()) view.tab = 'coach';
     if (!['home', 'team', 'events', 'week', 'chat', 'coach', 'more'].includes(view.tab) || (view.tab === 'chat' && !chatOn()) || (view.tab === 'coach' && !coachOn())) view.tab = 'home';
     if (old()) return;
+    switching = false; shown = { fieldId: view.fieldId, monday: view.monday, st, fields };
     if (live1 && halfDone()) { live.dirty = true; return; } // they started typing while it loaded
     draw();
     if (deskOn && view.opensOpen) loadOpens();
@@ -880,6 +886,7 @@
 
   const slimNow = () => !!me() || !!who.isBoard;
   function draw() {
+    if (switching) return;
     const m = me(), mt = myTeam();
     const reqs = Object.entries(st.requests || {});
     const toAnswer = m ? reqs.filter(([, r]) => T.reqOpen(r) && r.st === 'pending' && r.to === m) : [];
@@ -2483,9 +2490,14 @@
   // Shows another field. When it can't load (no signal) the page stays whole
   // on the field it had: its name must never sit over another field's times.
   async function goField(id, set) {
-    const was = Object.assign({}, view), wasSt = st;
-    Object.assign(view, { fieldId: id }, set);
-    try { await reload(); return true; } catch (e) { view = was; st = wasSt; draw(); return false; }
+    const main = app.querySelector('.ssMain');
+    Object.assign(view, { fieldId: id }, set); switching = true;
+    if (main) main.innerHTML = '<div class="ssLoading">Loading the schedule…</div>';
+    try { await reload(); return view.fieldId === id; } catch (e) {
+      if (loading || !shown) return false; // they've already picked another one
+      Object.assign(view, { fieldId: shown.fieldId, monday: shown.monday }); st = shown.st; fields = shown.fields; switching = false;
+      draw(); return false;
+    }
   }
   async function openTeamEvent(fieldId, key) {
     if (fieldId !== view.fieldId && !(await goField(fieldId))) return;
@@ -2853,12 +2865,12 @@
   async function markRead() {
     const m = me();
     const lids = who.isBoard ? Object.keys(leagueBox).filter(id => leagueBox[id] && !leagueBox[id].read) : [];
-    if (lids.length) { await A.markRead(A.LEAGUE_INBOX, lids); lids.forEach(id => { leagueBox[id].read = true; }); }
+    if (lids.length) { await A.markRead(A.LEAGUE_INBOX, lids); lids.forEach(id => { if (leagueBox[id]) leagueBox[id].read = true; }); }
     if (!m) return;
     const ids = Object.keys(inbox).filter(id => inbox[id] && !inbox[id].read);
     if (!ids.length) return;
     await A.markRead(m, ids);
-    ids.forEach(id => { inbox[id].read = true; });
+    ids.forEach(id => { if (inbox[id]) inbox[id].read = true; });
   }
 
   function makeCode() {

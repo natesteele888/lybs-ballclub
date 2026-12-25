@@ -50,7 +50,7 @@ async function openPage(o) {
     if (f === 'js/util.js') { const t = w.showToast; w.showToast = (m, k) => { toasts.push(m); t(m, k); }; }
     if (f === 'js/backend.js' && o.wrapDb) o.wrapDb(w);
   });
-  for (let i = 0; i < 100 && !d.querySelector('.ssMain, [data-go-account]'); i++) await wait(20);
+  for (let i = 0; i < 100 && !d.querySelector('.ssMain, [data-go-account], [data-retry]'); i++) await wait(20);
   await wait(60);
   const q = s => d.querySelector(s), tap = async s => { const el = typeof s === 'string' ? q(s) : s; if (!el) throw new Error('nothing to tap: ' + s); el.click(); await wait(60); };
   return {
