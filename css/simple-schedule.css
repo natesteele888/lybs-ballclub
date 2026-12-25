@@ -857,10 +857,15 @@ body:has(> .ssSheetBack), body:has(> .czScrim) { overflow: hidden; }
 /* Quick buttons and tile words wrap instead of being cut off. */
 .ssChipRow { flex-wrap: wrap; overflow: visible; }
 .ssTile span { white-space: normal; line-height: 1.3; }
-.ssEvDate em { text-align: center; line-height: 1.1; }
+.ssEvDate em { text-align: center; line-height: 1.1; font-size: .6rem; letter-spacing: 0; }
 .ssSecHead { gap: 12px; }
 .ssSecHead .ssLink { flex: none; }
 .ssMoPast .ssMoBars { opacity: .75; }
 @container ss (max-width: 640px) { .ssChipRow { gap: 6px; } .ssChipBtn { padding: 8px 13px; } }
+/* A link that looks like a button keeps a button's shape. */
+a.ssBtn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+/* Team page: one width for the roster and the next date. */
+.ssMain-team { max-width: 720px; }
+.ssMain-team .ssTmList { max-width: none; }
 /* An iPhone zooms the page in when a box with small type is tapped. */
 @supports (-webkit-touch-callout: none) { .ssInput, .ssFieldSel select, .cz .input, .cz .dfSel select { font-size: 16px !important; } }
