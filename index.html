@@ -1121,6 +1121,14 @@
         onOpen: id => { practicesView = { mode: 'detail', id }; renderPracticesTab(); },
         onAdd: () => { practicesView = { mode: 'edit', item: { type: 'practice' } }; renderPracticesTab(); },
       });
+      // Practices booked on a field (Master Schedule, or the Coaches app) are
+      // kept there, not in this list: show them, so an empty list here never
+      // reads as "you have no practice".
+      if (window.FieldSchedule && window.FieldSchedule.renderTeamCard) {
+        const slot = document.createElement('div');
+        el.appendChild(slot);
+        window.FieldSchedule.renderTeamCard(TEAM_ID, slot, () => switchTab('fields'));
+      }
     } else if (practicesView.mode === 'detail') {
       const item = window.Practices.getItems(TEAM_ID).find(p => p.id === practicesView.id);
       if (!item) { practicesView = { mode: 'list' }; window.showToast('That practice was taken off the schedule.', 'info'); renderPracticesTab(); return; }
