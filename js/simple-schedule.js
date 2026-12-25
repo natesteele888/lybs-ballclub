@@ -1298,6 +1298,15 @@
   }
   function homeHtml(m, toAnswer, toOk) {
     const mt = myTeam(), t = today(), f = fields[view.fieldId] || {};
+    // A coach whose team isn't on any field yet (or whose field was switched
+    // off): their own team's name and what's missing, not some other field's
+    // schedule under "League board".
+    if (!mt && who.isCoach && who.teamId && !(who.isBoard && view.asBoard)) {
+      return `<section class="ssCard"><h1 class="ssPageH">${esc((who.teamNames && who.teamNames[who.teamId]) || 'Your team')}</h1>
+        <p class="ssLead">Your team isn’t on a field in the app yet.</p>
+        <p class="ssMuted">There’s nothing to book until the league board puts it on one. Then its practices and games show here.</p></section>
+        ${elsewhereHtml()}${focusCardHtml()}`;
+    }
     const team = mt ? (st.teams[mt] || {}) : null;
     const up = (m ? teamEvents(m) : eventsFor(mt)).filter(x => x.date >= t);
     const next = up[0], later = up.slice(1, 4);
