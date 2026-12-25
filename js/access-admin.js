@@ -113,7 +113,8 @@
     draw();
   }
 
-  const person = u => { const p = data.ppl[u] || {}; return { name: p.name || '', email: p.email || '' }; };
+  const person = u => { const p = data.ppl[u] || {}; return { name: p.name && p.name !== p.email ? p.name : '', email: p.email || '' }; };
+  const waiting = (r, k) => { r = r || {}; const em = r.email || unkey(k); return `<b>${esc(r.name || em)}</b>${r.name ? `<div class="ssMuted ssSmall">${esc(em)}</div>` : ''}`; };
   const who = u => { const p = person(u); return `<b>${esc(p.name || p.email || 'Someone')}</b>${p.name && p.email ? `<div class="ssMuted ssSmall">${esc(p.email)}</div>` : ''}`; };
 
   function draw() {
@@ -147,7 +148,7 @@
           const add = coach && !onBoard && !soon && em ? `<button class="ssLink" data-coach-board="${esc(u)}">Add to the board</button>` : '';
           return `<li><div>${who(u)}<div class="ssMuted ssSmall">${tag}${devSet.has(u) ? ' · Development director' : ''}</div></div><div class="acActs">${add}${coach ? devBtn(u) : ''}<button class="ssLink" data-rm-access="${esc(id + '|' + u)}">Remove</button></div></li>`;
         }).join('')}
-        ${pend.map(k => `<li><div><b>${esc((d.inv[id][k] || {}).email || unkey(k))}</b><div class="ssMuted ssSmall">${(d.inv[id][k] || {}).role === 'coach' ? 'Coach' : 'Family'}, hasn’t signed in yet</div></div><button class="ssLink" data-rm-inv="${esc(id + '|' + k)}">Remove</button></li>`).join('')}
+        ${pend.map(k => `<li><div>${waiting(d.inv[id][k], k)}<div class="ssMuted ssSmall">${(d.inv[id][k] || {}).role === 'coach' ? 'Coach' : 'Family'}, hasn’t signed in yet</div></div><button class="ssLink" data-rm-inv="${esc(id + '|' + k)}">Remove</button></li>`).join('')}
       </ul>`;
     }).join('');
     app.innerHTML = `<main class="acMain">
@@ -161,6 +162,8 @@
         <select id="acTeam" class="ssInput"><option value="">Pick a team</option>${teamOpts}</select>
         <label class="ssLabel" for="acCoach">Coach’s email</label>
         <input id="acCoach" class="ssInput" type="email" autocomplete="off" inputmode="email" maxlength="120" placeholder="coach@example.com">
+        <label class="ssLabel" for="acCoachName">Coach’s name <span class="ssMuted">(so others see a name, not an email)</span></label>
+        <input id="acCoachName" class="ssInput" autocomplete="off" maxlength="60" placeholder="First and last name">
         <button class="ssBtn ssWide" data-add-coach>Add coach</button>
         ${teamBlocks || '<p class="ssMuted ssSmall">No one has team access yet.</p>'}
       </section>
@@ -169,12 +172,14 @@
         <p class="ssMuted">Board members run the schedule. They can’t see this page or change anyone’s access. A board member who coaches gets a team too, and picks Coach or Board view at the top of the schedule.</p>
         <label class="ssLabel" for="acBoard">Board member’s email</label>
         <input id="acBoard" class="ssInput" type="email" autocomplete="off" inputmode="email" maxlength="120" placeholder="name@example.com">
+        <label class="ssLabel" for="acBoardName">Their name</label>
+        <input id="acBoardName" class="ssInput" autocomplete="off" maxlength="60" placeholder="First and last name">
         <label class="ssLabel" for="acBoardTeam">Also coaches <span class="ssMuted">(optional)</span></label>
         <select id="acBoardTeam" class="ssInput"><option value="">No team</option>${teamOpts}</select>
         <button class="ssBtn ssWide" data-add-board>Add board member</button>
         <ul class="acList">
           ${d.board.map(boardRow).join('')}
-          ${boardPend.map(k => `<li><div><b>${esc((d.boardInv[k] || {}).email || unkey(k))}</b><div class="ssMuted ssSmall">Hasn’t signed in yet</div></div><button class="ssLink" data-rm-inv="${esc('board|' + k)}">Remove</button></li>`).join('')}
+          ${boardPend.map(k => `<li><div>${waiting(d.boardInv[k], k)}<div class="ssMuted ssSmall">Hasn’t signed in yet</div></div><button class="ssLink" data-rm-inv="${esc('board|' + k)}">Remove</button></li>`).join('')}
         </ul>
         ${!d.board.length && !boardPend.length ? '<p class="ssMuted ssSmall">No board members yet.</p>' : ''}
       </section>
@@ -207,8 +212,9 @@
     return Promise.resolve(fn()).catch(() => window.showToast('That didn’t save.')).finally(() => { btn.disabled = false; btn.textContent = label; });
   }
   const val = id => ((app.querySelector('#' + id) || {}).value || '').trim();
-  const invite = (where, email, role) => {
-    const k = key(email), rec = { teamId: where, role, email, invitedByName: me.name || me.email || '', createdAt: Date.now() };
+  // name: what the admin typed, used only if the person's own sign-in has none.
+  const invite = (where, email, role, name) => {
+    const k = key(email), rec = { teamId: where, role, email, ...(name ? { name: name.slice(0, 60) } : {}), invitedByName: me.name || me.email || '', createdAt: Date.now() };
     return window.dbUpdate({ [window.invitePath(k, where)]: rec, [window.inviteByTeamPath(where, k)]: rec }, token);
   };
 
@@ -225,7 +231,7 @@
       if (!EMAIL_OK(email)) return window.showToast('That email doesn’t look right.');
       const already = Object.keys(d.access[team] || {}).find(u => d.access[team][u] === 'coach' && key(person(u).email) === key(email));
       if (already) return window.showToast(`${email} already coaches ${d.teams[team] || team}.`, 'info');
-      await invite(team, email, 'coach');
+      await invite(team, email, 'coach', val('acCoachName'));
       window.showToast(`Added. When ${email} signs in, they’re a coach of ${d.teams[team] || team}.`, 'info');
       await load();
     }));
@@ -234,8 +240,8 @@
       if (!EMAIL_OK(email)) return window.showToast('That email doesn’t look right.');
       const also = team ? ` and a coach of ${d.teams[team] || team}` : '';
       if (!(await ask(`Make ${email} a board member${also}? They can run the schedule, but not change anyone’s access.`))) return;
-      await invite('board', email, 'board');
-      if (team) await invite(team, email, 'coach');
+      await invite('board', email, 'board', val('acBoardName'));
+      if (team) await invite(team, email, 'coach', val('acBoardName'));
       window.showToast(`Added. ${email} is on the board${also} once they sign in.`, 'info');
       await load();
     }));
