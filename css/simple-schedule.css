@@ -868,8 +868,8 @@ a.ssBtn { display: inline-flex; align-items: center; justify-content: center; te
 .ssMain-team { max-width: 720px; }
 .ssMain-team .ssTmList { max-width: none; }
 /* Second look (Dec 25), after the crews' work came together. */
-/* A link or an email is read left to right, not spaced out like a code. */
-.ssSignIn .ssInput[type="email"], .ssSignIn .ssInput[type="url"] { text-align: left; font-size: 1rem; letter-spacing: 0; }
+/* A link, an email or a name is read left to right, not spaced out like a code. */
+.ssSignIn .ssInput[type="email"], .ssSignIn .ssInput[type="url"], .ssSignIn #ssName { text-align: left; font-size: 1rem; letter-spacing: 0; }
 :root[data-ss-theme="dark"] .ssBtnDanger, :root[data-ss-theme="dark"] .toastError { background: #C0392B; }
 .ssEvBtns { flex-wrap: wrap; }
 .fdNoInfo { padding: 0 12px 10px; }
