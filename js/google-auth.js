@@ -33,6 +33,7 @@
 (function () {
   let auth = null;
   let readyCallbacks = [];
+  const signedOutCallbacks = [];
   let initialUser; // undefined = not yet known, null = known-signed-out
   const EMAIL_KEY = 'lybsEmailForSignIn';
 
@@ -58,7 +59,7 @@
         const toRun = readyCallbacks;
         readyCallbacks = [];
         toRun.forEach(fn => fn(initialUser));
-      }
+      } else if (!user) signedOutCallbacks.forEach(fn => { try { fn(); } catch (e) {} });
     });
     // A redirect-flow sign-in (see the popup-failure fallback in signIn()
     // below) finishes here, on whichever page load it lands back on.
@@ -79,6 +80,8 @@
       if (initialUser !== undefined) fn(toUser(initialUser));
       else readyCallbacks.push(user => fn(toUser(user)));
     },
+    // Hears about a sign-out after the page opened, in this tab or another one.
+    onSignedOut(fn) { signedOutCallbacks.push(fn); },
     hasSession() {
       if (sdkMissing()) return false;
       ensureInit();

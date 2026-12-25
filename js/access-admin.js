@@ -212,12 +212,19 @@
     return window.dbUpdate({ [window.invitePath(k, where)]: rec, [window.inviteByTeamPath(where, k)]: rec }, token);
   };
 
+  // Taking someone off also takes back an invite still waiting for them
+  // (added twice, or one that wasn't cleared). Left behind, it would let
+  // them straight back in the next time they open the schedule.
+  const dropInvite = (where, email) => { const k = email ? key(email) : ''; return k ? { [window.invitePath(k, where)]: null, [window.inviteByTeamPath(where, k)]: null } : {}; };
+
   function wire() {
     const d = data;
     on('[data-add-coach]', b => busy(b, async () => {
       const team = val('acTeam'), email = val('acCoach');
       if (!team) return window.showToast('Pick the coach’s team.');
       if (!EMAIL_OK(email)) return window.showToast('That email doesn’t look right.');
+      const already = Object.keys(d.access[team] || {}).find(u => d.access[team][u] === 'coach' && key(person(u).email) === key(email));
+      if (already) return window.showToast(`${email} already coaches ${d.teams[team] || team}.`, 'info');
       await invite(team, email, 'coach');
       window.showToast(`Added. When ${email} signs in, they’re a coach of ${d.teams[team] || team}.`, 'info');
       await load();
@@ -260,7 +267,7 @@
     on('[data-rm-access]', b => busy(b, async () => {
       const [team, uid] = b.dataset.rmAccess.split('|'), p = person(uid);
       if (!(await ask(`Take ${p.name || p.email || 'this person'} off ${d.teams[team] || team}?`))) return;
-      await window.dbPut(window.accessPath(team, uid), null, token);
+      await window.dbUpdate(Object.assign({ [window.accessPath(team, uid)]: null }, dropInvite(team, p.email)), token);
       await load();
     }));
     on('[data-rm-inv]', b => busy(b, async () => {
@@ -271,7 +278,7 @@
     on('[data-rm-board]', b => busy(b, async () => {
       const uid = b.dataset.rmBoard, p = person(uid);
       if (!(await ask(`Take ${p.name || p.email || 'this person'} off the board?`))) return;
-      await window.dbPut(window.boardMemberPath(uid), null, token);
+      await window.dbUpdate(Object.assign({ [window.boardMemberPath(uid)]: null }, dropInvite('board', p.email)), token);
       await load();
     }));
     on('[data-add-dev]', b => busy(b, async () => {

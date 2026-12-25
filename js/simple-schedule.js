@@ -236,7 +236,8 @@
   const range = (a, b) => { const x = T.fmtTime(a), y = T.fmtTime(b); return `${(a < '1200') === (b < '1200') ? x.replace(/ (AM|PM)$/, '') : x} – ${y}`; };
   const lenWords = m => (m % 60 ? (m > 60 ? `1 hr ${m - 60} min` : `${m} min`) : (m === 60 ? '1 hour' : `${m / 60} hours`)).replace('1.5 hours', '1½ hours');
   const tname = id => (st && st.teams[id] && st.teams[id].name) || id || 'Unknown team';
-  const opts = () => ({ name: who.name || '', isBoard: who.isBoard, teamId: who.teamId });
+  // 60 characters is the most the database takes for a name on a booking.
+  const opts = () => ({ name: String(who.name || '').slice(0, 60), isBoard: who.isBoard, teamId: who.teamId });
   // The team this person books for: their own, or the one the board picked.
   // A board member who also coaches (Nathan, Dec 22: "Nearly all board
   // members are also coaches") picks Board view at the top to run every
@@ -272,6 +273,7 @@
   const RELS = [['coach', 'Coach'], ['player', 'Player'], ['parent', 'Parent'], ['family', 'Family']];
   const relWord = r => (RELS.find(x => x[0] === r) || [0, 'Family'])[1];
   const cleanCode = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const pendingCode = () => { try { return localStorage.getItem(JOIN_KEY) || ''; } catch (e) { return ''; } };
   const keepCode = c => { try { if (c) localStorage.setItem(JOIN_KEY, c); else localStorage.removeItem(JOIN_KEY); } catch (e) {} };
   let waitTimer = null;
@@ -329,11 +331,12 @@
     code.addEventListener('keydown', e => { if (e.key === 'Enter') tryCode(code.value); });
     app.querySelector('[data-go-google]').addEventListener('click', tryGoogle);
   }
-  function coachesOnlyScreen(user) {
+  function coachesOnlyScreen(user, isAdmin) {
     screen(`
         <h1>This is for coaches</h1>
         <p class="ssLead">${user && (user.email || user.name) ? `You’re signed in as <b>${esc(user.email || user.name)}</b>, which isn’t set up as a coach yet.` : 'This account isn’t set up as a coach yet.'}</p>
-        <p class="ssMuted">Team schedules for players and families are in GameChanger. Coaches: ask the league to add you to your team.</p>
+        <p class="ssMuted">Team schedules for players and families are in GameChanger. Coaches: ask the league to add ${user && user.email ? 'this email' : 'you'} to your team, then open this page again.${user && user.email ? ' If they already added a different email, sign out and use that one.' : ''}</p>
+        ${isAdmin ? '<a class="ssBtn ssWide" href="access.html">Open the Access page</a>' : ''}
         <button class="ssBtn ssBtnGhost ssWide" data-signout>Sign out</button>`);
     app.querySelector('[data-signout]').addEventListener('click', signOut);
   }
@@ -353,7 +356,7 @@
     const email = app.querySelector('#ssEmail');
     const send = async () => {
       const e = email.value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return accountScreen(c, 'Type your email address.');
+      if (!EMAIL_OK.test(e)) return accountScreen(c, 'Type your email address.');
       if (!window.googleAuth || !window.googleAuth.sendEmailLink) return accountScreen(c, 'Email sign-in isn’t available here. Try Google.');
       const btn = app.querySelector('[data-email-link]'); btn.disabled = true; btn.textContent = 'Sending…';
       const back = location.origin + location.pathname + (c ? `?join=${c}` : '');
@@ -371,30 +374,81 @@
         <h1>Check your email</h1>
         <p class="ssLead">We sent a sign-in link to <b>${esc(email)}</b>. Open it on this phone to finish.</p>
         <p class="ssMuted ssSmall">Don’t see it in a minute? Look in spam, or send it again.</p>
+        ${isIos() && standalone() ? pasteLinkHtml() : ''}
         <button class="ssBtn ssBtnGhost ssWide" data-again>Send it again</button>
         <button class="ssLink" data-back>Use a different email</button>`);
     app.querySelector('[data-again]').addEventListener('click', async () => { try { await window.googleAuth.sendEmailLink(email, location.origin + location.pathname + (c ? `?join=${c}` : '')); window.showToast('Sent again.', 'info'); } catch (e) { window.showToast('That didn’t send.'); } });
     app.querySelector('[data-back]').addEventListener('click', () => accountScreen(c));
+    const paste = app.querySelector('[data-paste-go]');
+    if (paste) paste.addEventListener('click', () => {
+      const href = emailedLink(app.querySelector('#ssPaste').value);
+      if (!href) { app.querySelector('.ssErr').textContent = 'That doesn’t look like the sign-in link. Press and hold it in the email, then tap Copy Link.'; return; }
+      finishEmailLink(email, href);
+    });
+  }
+  // On an iPhone, a tapped link always opens in Safari, and an app saved to
+  // the home screen doesn't share Safari's sign-in. Without this a coach who
+  // signs in by email could never get into the home screen app, the only
+  // place an iPhone allows phone alerts.
+  function pasteLinkHtml() {
+    return `<div class="ssOther"><p><b>Using the app from your home screen?</b> In the email, press and hold the link, tap Copy Link, and paste it here. Don’t open it first, it works once.</p>
+        <label class="ssLabel" for="ssPaste">Sign-in link</label>
+        <input id="ssPaste" class="ssInput" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the link">
+        <button class="ssBtn ssWide" data-paste-go>Sign in with this link</button>
+        <p class="ssErr" role="alert"></p></div>`;
+  }
+  // The sign-in link from what was pasted, or ''. Some mail apps wrap links in one of their own.
+  function emailedLink(text) {
+    const m = String(text || '').match(/https?:\/\/\S+/); if (!m) return '';
+    const tries = [m[0]];
+    try { new URL(m[0]).searchParams.forEach(v => { if (/^https?:\/\//.test(v)) tries.push(v); }); } catch (e) {}
+    return tries.find(h => { try { return window.googleAuth.isEmailLink(h); } catch (e) { return false; } }) || '';
   }
   // The emailed link brings them back here.
-  async function finishEmailLink(typed) {
-    const href = location.href;
+  // href: the link itself, when it was pasted in (pasteLinkHtml) rather than opened.
+  async function finishEmailLink(typed, href, msg) {
+    const pasted = !!href; href = href || location.href;
     const fromUrl = cleanCode(new URLSearchParams(location.search).get('join'));
     if (CODE_OK.test(fromUrl)) keepCode(fromUrl);
-    const email = typed || window.googleAuth.savedEmail();
+    const email = typed || (msg ? '' : window.googleAuth.savedEmail());
     if (!email) {
       screen(`<h1>One more step</h1><p class="ssLead">Type the email you asked for the link with.</p>
-        <label class="ssLabel" for="ssEmail">Your email</label><input id="ssEmail" class="ssInput" type="email" autocomplete="email">
-        <button class="ssBtn ssBtnBig" data-finish>Sign in</button>`);
-      const go = () => finishEmailLink(app.querySelector('#ssEmail').value.trim());
+        <label class="ssLabel" for="ssEmail">Your email</label><input id="ssEmail" class="ssInput" type="email" autocomplete="email" inputmode="email">
+        <button class="ssBtn ssBtnBig" data-finish>Sign in</button>
+        <p class="ssErr" role="alert">${esc(msg || '')}</p>`);
+      const box = app.querySelector('#ssEmail');
+      const go = () => { const v = box.value.trim(); return finishEmailLink(EMAIL_OK.test(v) ? v : '', pasted ? href : '', EMAIL_OK.test(v) ? '' : 'Type your email address.'); };
       app.querySelector('[data-finish]').addEventListener('click', go);
+      box.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
       return;
     }
     let user;
+    app.innerHTML = '<div class="ssLoading">Signing you in…</div>';
     try { user = await window.googleAuth.finishEmailLink(href, email); }
-    catch (e) { return accountScreen(pendingCode(), 'That sign-in link didn’t work. It may be old or already used. Send a new one.'); }
+    catch (e) {
+      const code = (e && e.code) || '';
+      // The link is still good for these two, so don't send them back for a new one.
+      if (code === 'auth/invalid-email') return finishEmailLink('', pasted ? href : '', `That link wasn’t sent to ${email}. Type the email it came to.`);
+      if (code === 'auth/network-request-failed') return noSignalScreen(() => finishEmailLink(email, pasted ? href : ''));
+      try { history.replaceState(null, '', location.pathname); } catch (x) {}
+      return accountScreen(pendingCode(), 'That sign-in link didn’t work. It may be old or already used. Send a new one.');
+    }
+    // An older sign-in with a team's coach code would win on the next visit.
+    if (window.hasGateSession && window.hasGateSession() && window.signOutOfGate) window.signOutOfGate();
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     await fromAccount(user);
+  }
+  // No signal while signing in or opening the app: say so, keep them signed
+  // in, and try again, rather than telling a coach they aren't one.
+  function noSignalScreen(again) {
+    screen(`
+        <h1>Can’t reach the schedule</h1>
+        <p class="ssLead">Your signal may be weak here. You’re not signed out, and nothing is lost.</p>
+        <button class="ssBtn ssBtnBig" data-again>Try again</button>`);
+    let going = false;
+    const go = () => { if (going) return; going = true; window.removeEventListener('online', go); app.innerHTML = '<div class="ssLoading">Trying again…</div>'; Promise.resolve().then(again).catch(() => noSignalScreen(again)); };
+    app.querySelector('[data-again]').addEventListener('click', go);
+    window.addEventListener('online', go);
   }
   // No email way in (Nathan, Dec 15: "i dont want an email option").
   // The spreadsheet way shows only once the league Sheet is shared and its
@@ -429,18 +483,20 @@
       if (user) await fromAccount(user);
     } catch (e) { signInScreen('Google sign-in didn’t finish.'); }
   }
+  // Reads for working out who someone is. A refusal is an answer (null);
+  // no signal is not, so it's counted, and a coach on a weak signal is never
+  // told they aren't a coach because a read got lost.
+  const lookups = token => {
+    const q = { lost: 0, get: p => window.dbGet(p, token, { quiet: true }).catch(e => { if (!(e && (e.status === 401 || e.status === 403))) q.lost++; return null; }) };
+    return q;
+  };
   // Every team on any field, with its name, plus the Coaches app's teams.
-  // The teams on the fields, by id: what the board's Add a coach picks from.
-  let fieldTeams = {};
-  async function allTeams(token) {
-    const out = {}, onFields = {};
+  async function allTeams(q) {
+    const out = {};
     Object.keys((window.TEAM_REGISTRY && window.TEAM_REGISTRY.teams) || {}).forEach(id => { out[id] = window.TEAM_REGISTRY.teams[id].name || id; });
-    try {
-      const fs = await A.loadFields();
-      const lists = await Promise.all(Object.keys(fs || {}).map(f => window.dbGet(T.path.teams(f), token).catch(() => null)));
-      lists.forEach(l => Object.keys(l || {}).forEach(id => { out[id] = (l[id] && l[id].name) || out[id] || id; onFields[id] = out[id]; }));
-    } catch (e) {}
-    fieldTeams = onFields;
+    const fids = Object.keys(Object.assign({}, window.FieldSchedule.DEFAULT_FIELDS, (await q.get(T.path.fields())) || {}));
+    const lists = await Promise.all(fids.map(f => q.get(T.path.teams(f))));
+    lists.forEach(l => Object.keys(l || {}).forEach(id => { out[id] = (l[id] && l[id].name) || out[id] || id; }));
     return out;
   }
   // A coach the board added by email (Add a coach, or the full Coaches
@@ -448,10 +504,10 @@
   // that email. Same invites/{emailKey}/{teamId|board} records and rules
   // as js/access-control.js's redeemInvites, which this page doesn't load.
   const emailKey = e => String(e || '').trim().toLowerCase().replace(/\./g, ',');
-  async function redeemInvites(user, ids, token) {
+  async function redeemInvites(user, ids, token, q) {
     if (!user || !user.uid || !user.email) return;
     const key = emailKey(user.email), list = ids.concat('board');
-    const got = await Promise.all(list.map(id => window.dbGet(window.invitePath(key, id), token).catch(() => null)));
+    const got = await Promise.all(list.map(id => q.get(window.invitePath(key, id))));
     for (let i = 0; i < list.length; i++) {
       const inv = got[i], id = list[i];
       if (!inv || !inv.role) continue;
@@ -463,24 +519,38 @@
     }
   }
   // Signed in with an account (emailed link or Google): who are they here?
-  async function fromAccount(user) {
+  // full: look through every team again, not just the ones this phone knows.
+  async function fromAccount(user, full) {
     window.__activeAuthMode = 'google';
+    let known = null;
+    try { const v = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); known = v && v.known && v.known.uid === user.uid ? v.known : null; } catch (e) {}
     // Remember the sign-in, so someone waiting to be let in comes straight back.
-    try { localStorage.setItem(SESSION_KEY, JSON.stringify({ kind: 'account' })); } catch (e) {}
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(known ? { kind: 'account', known } : { kind: 'account' })); } catch (e) {}
     app.innerHTML = '<div class="ssLoading">Signing you in…</div>';
-    const token = await window.googleAuth.getIdToken();
-    const teams = await allTeams(token), ids = Object.keys(teams);
-    await redeemInvites(user, ids, token);
-    const [isBoard, ...roles] = await Promise.all([window.dbGet(window.boardMemberPath(user.uid), token).catch(() => null)].concat(ids.map(id => window.dbGet(window.accessPath(id, user.uid), token).catch(() => null))));
+    let token;
+    try { token = await window.googleAuth.getIdToken(); }
+    catch (e) { if (e && e.code === 'auth/network-request-failed') return noSignalScreen(() => fromAccount(user)); throw e; }
+    const q = lookups(token);
+    // A coach who's been here before: check only the teams they had (a few
+    // reads), open the schedule, then look for anything new behind it. The
+    // full look takes two reads for every team in the league, which is a
+    // long wait on a weak signal at the field.
+    const quick = !full && !pendingCode() && !!known && !!(known.isBoard || (known.teams || []).length);
+    const teams = quick ? known.names || {} : await allTeams(q), ids = quick ? known.teams || [] : Object.keys(teams);
+    if (!quick) await redeemInvites(user, ids, token, q);
     // Access admins (a short list of board emails) get one tile under More
     // that opens access.html. Nobody else sees anything about access.
-    const isAdmin = window.isAccessAdmin ? await window.isAccessAdmin(user.email, token) : false;
     // Development directors (set on the Access page) post the weekly coaching focus.
-    const isDev = (await window.dbGet(`coachingDirectors/${user.uid}`, token).catch(() => null)) === true;
+    const [isBoard, admin, dev, ...roles] = await Promise.all([q.get(window.boardMemberPath(user.uid)), user.email && window.accessAdminPath ? q.get(window.accessAdminPath(emailKey(user.email))) : null, q.get(`coachingDirectors/${user.uid}`)]
+      .concat(ids.map(id => q.get(window.accessPath(id, user.uid)))));
+    const isAdmin = admin === true, isDev = dev === true;
+    if (q.lost && !isBoard && !roles.some(Boolean)) return noSignalScreen(() => fromAccount(user, full));
+    // Something this phone knew is gone: look properly before saying so.
+    if (quick && !q.lost && (!!isBoard !== !!known.isBoard || !roles.every(Boolean))) return fromAccount(user, true);
     // Name and email for the access page's lists (only access admins can read them).
     if (user.email) window.dbPut(window.personPath(user.uid), { name: user.name || '', email: user.email }, token).catch(() => {});
     const coachOf = ids.filter((id, i) => roles[i] === 'coach'), famOf = familiesOn() ? ids.filter((id, i) => roles[i] === 'parent') : [];
-    if (!familiesOn()) { keepCode(''); if (!isBoard && !coachOf.length) return coachesOnlyScreen(user); }
+    if (!familiesOn()) { keepCode(''); if (!isBoard && !coachOf.length) { who = null; await dropOldAlerts(); return coachesOnlyScreen(user, isAdmin); } }
     const code = pendingCode();
     let joinTeam = '';
     if (code) {
@@ -496,12 +566,59 @@
       if (i >= 0) return reqs[i].st === 'pending' ? waitScreen(user, ids[i], teams[ids[i]], reqs[i]) : declinedScreen(user, teams[ids[i]], reqs[i]);
       return codeAgainScreen(user, '');
     }
+    rolesAt = Date.now();
     const pick = savedHat();
     const teamId = (pick && coachOf.includes(pick) && pick) || coachOf[0] || famOf[0] || '';
     who = { teamId, isCoach: !!coachOf.length, isFamily: !coachOf.length && !!famOf.length, isBoard: !!isBoard, isAdmin: !!isAdmin, isDev, name: user.name || '', email: user.email || '', uid: user.uid, kind: 'account', teams: coachOf.concat(famOf), coachTeams: coachOf, teamNames: teams };
     view.asBoard = !!isBoard && (!coachOf.length || pick === HAT_BOARD);
-    start();
+    if (!q.lost) { const names = {}; who.teams.forEach(id => { names[id] = teams[id] || id; }); try { localStorage.setItem(SESSION_KEY, JSON.stringify({ kind: 'account', known: { uid: user.uid, isBoard: !!isBoard, teams: who.teams, names } })); } catch (e) {} }
+    if (!q.lost) dropOldAlerts();
+    await start();
+    if (quick && who && who.uid === user.uid) { clearTimeout(newTimer); newTimer = setTimeout(() => findNew(user).catch(() => {}), 5000); }
   }
+  // Alerts this phone turned on for a team it no longer coaches, or for the
+  // board after leaving it, come off (who null: every one of them).
+  async function dropOldAlerts() {
+    const SA = window.ScheduleAlerts; if (!SA || !SA._saved) return;
+    const w = who, mine = w ? (w.teams || []).concat(w.isBoard ? [A.LEAGUE_INBOX] : []) : [];
+    for (const id of Object.keys(SA._saved())) if (!mine.includes(id)) await SA.turnOff(id).catch(() => {});
+  }
+  // Behind the open page: a new team or a board spot added since last time.
+  let newTimer = null;
+  async function findNew(user) {
+    const w = who; if (!w || w.uid !== user.uid) return;
+    const q = lookups(), teams = await allTeams(q), others = Object.keys(teams).filter(id => !(w.teams || []).includes(id));
+    const key = emailKey(user.email);
+    const got = await Promise.all((user.email ? others.concat(w.isBoard ? [] : 'board').map(id => q.get(window.invitePath(key, id))) : []).concat(others.map(id => q.get(window.accessPath(id, w.uid)))));
+    if (who !== w || !got.some(Boolean)) { if (who === w) w.teamNames = Object.assign({}, teams, w.teamNames); return; }
+    if (document.querySelector('.ssSheetBack')) { newTimer = setTimeout(() => findNew(user).catch(() => {}), 15000); return; }
+    window.showToast('You’ve been added to something new. Opening it now.', 'info');
+    await fromAccount(user, true);
+  }
+  // Someone's access can change while their page is open (a coach leaves
+  // midseason, a board member steps down). Looked at again when the database
+  // refuses something, and when the page has been open a while. Their page
+  // catches up without waiting for them to close the app.
+  const ROLES_EVERY_MS = 15 * 60000;
+  let rolesAt = 0, deniedAt = 0, rolesBusy = false;
+  async function checkRoles(min) {
+    if (rolesBusy || !who || who.kind !== 'account' || !who.uid || Date.now() - rolesAt < min) return;
+    rolesBusy = true; rolesAt = Date.now();
+    try {
+      const w = who, had = (w.teams || []).slice(), q = lookups();
+      const [isBoard, dev, ...roles] = await Promise.all([q.get(window.boardMemberPath(w.uid)), q.get(`coachingDirectors/${w.uid}`)].concat(had.map(id => q.get(window.accessPath(id, w.uid)))));
+      if (q.lost || who !== w) return;
+      const gone = had.filter((id, i) => !roles[i]);
+      if (!gone.length && !!isBoard === w.isBoard && (dev === true) === !!w.isDev) return;
+      const user = window.googleAuth && window.googleAuth.currentUser();
+      if (!user) return;
+      liveStop(); document.querySelectorAll('.ssSheetBack').forEach(x => x.remove());
+      if (gone.length || (w.isBoard && !isBoard)) window.showToast('Your access to the schedule changed.', 'info');
+      view = { tab: 'home', monday: null, fieldId: '', actAs: '', side: 'team' };
+      await fromAccount(user, true);
+    } finally { rolesBusy = false; }
+  }
+  window.onDbDenied = () => { if (Date.now() - deniedAt < 10000) return; deniedAt = Date.now(); checkRoles(0).catch(() => {}); };
   function codeAgainScreen(user, msg) {
     screen(`
         <h1>Enter your team code</h1>
@@ -561,7 +678,7 @@
         <p class="ssLead">You asked to join <b>${esc(teamName || teamId)}</b> as a ${esc(relWord(rec.rel).toLowerCase())}. The coach lets you in, and this page opens your team’s schedule as soon as they do.</p>
         <button class="ssBtn ssBtnBig" data-again>Check again</button>
         <button class="ssLink" data-signout>Sign out</button>`);
-    app.querySelector('[data-again]').addEventListener('click', () => fromAccount(user));
+    app.querySelector('[data-again]').addEventListener('click', () => fromAccount(user, true));
     app.querySelector('[data-signout]').addEventListener('click', signOut);
     // Look every 20 seconds while this screen is up.
     const look = async () => {
@@ -580,7 +697,7 @@
     app.querySelector('[data-signout]').addEventListener('click', signOut);
   }
   async function signOut() {
-    liveStop();
+    liveStop(); clearTimeout(newTimer);
     if (window.ScheduleAlerts) await window.ScheduleAlerts.forget();
     try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
     if (who && who.kind !== 'coach' && window.googleAuth) window.googleAuth.signOut();
@@ -626,8 +743,8 @@
     SA.refresh(team => team === A.LEAGUE_INBOX ? (who.isBoard ? 'coach' : '') : ct.includes(team) ? 'coach' : (who.teams || []).includes(team) ? 'family' : '').catch(() => {});
   }
   async function reload() {
-    st = await A.loadField(view.fieldId);
-    features = (await window.dbGet(FEATURES).catch(() => null)) || {};
+    const [field, feat, foc] = await Promise.all([A.loadField(view.fieldId), window.dbGet(FEATURES).catch(() => null), window.dbGet(FOCUS).catch(() => null)]);
+    st = field; features = feat || {}; focus = foc || {};
     const m = me(), mt = myTeam();
     const got = await Promise.all([
       m ? A.loadInbox(m) : {},
@@ -638,7 +755,6 @@
       mt && familiesOn() ? window.dbGet(window.teamPath ? window.teamPath(mt, 'roster') : `teams/${mt}/roster`).catch(() => null) : null,
     ]);
     roster = (Array.isArray(got[5]) ? got[5] : Object.values(got[5] || {})).filter(x => x && x.name);
-    focus = (await window.dbGet(FOCUS).catch(() => null)) || {};
     const fm = who.isFamily ? mt : '';
     homeP = !familiesOn() ? {} : m ? ((await window.dbGet(`${HOMEP}/${m}`).catch(() => null)) || {})
       : fm ? ((await window.dbGet(`${FAMH}/${fm}/${ukey(who.uid)}`).catch(() => null)) || {}) : {};
@@ -1483,13 +1599,17 @@
       if (!boardDirBusy) { boardDirBusy = true; loadBoardDir().then(() => { boardDirBusy = false; draw(); }, () => { boardDirBusy = false; boardDir = { fieldIds: [], teams: [] }; draw(); }); }
       return '<section class="ssCard"><h2>Coaching focus</h2><p class="ssMuted">Getting every field\u2019s teams…</p></section>';
     }
-    if (focusReads === null) { focusReads = {}; window.dbGet(FOCUS_READS).then(r => { focusReads = r || {}; draw(); }, () => {}); }
+    // One read for each focus: the rules open coachingFocusReads one focus at a time, not as a whole.
+    if (focusReads === null) {
+      const fids = focusList().slice(0, 8).map(f => f.id), into = focusReads = {};
+      Promise.all(fids.map(id => window.dbGet(`${FOCUS_READS}/${id}`, undefined, { quiet: true }).catch(() => null))).then(got => { fids.forEach((id, i) => { into[id] = got[i] || {}; }); if (view.morePage === 'focus') draw(); });
+    }
     const skills = window.LYBSCoaching ? window.LYBSCoaching.skills() : [];
     const opts = bmOptions().filter(([g]) => ['Everyone', 'Programs', 'Divisions'].includes(g));
     const pick = view.fcSkill || (skills[0] || {}).id || '';
     const drillsAt = pick && window.LYBSCoaching ? ['tball', 'rookies', 'minors', 'majors'].map(l => window.LYBSCoaching.drillsForSkill(pick, l, 'baseball').length + '/' + window.LYBSCoaching.drillsForSkill(pick, l, 'softball').length) : [];
     const list = focusList().slice(0, 8);
-    const seeReads = who.isBoard || who.isAdmin;
+    const seeReads = canPostFocus(); // the Access page tells a development director they can see this
     return `<section class="ssCard"><h2>Coaching focus</h2>
       <p class="ssMuted">Post the league\u2019s focus for the week. It shows on each coach\u2019s Home page with the drills for their level, and buzzes their phone if they have alerts on.</p>
       <label class="ssLabel" for="ssFcSkill">Focus</label>
@@ -2044,7 +2164,8 @@
         close(); await reload();
       }));
       el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
-        const ok = await A.release(view.fieldId, key, opts());
+        const ok = await A.release(view.fieldId, key, opts(), slot.team);
+        if (ok === 'changed') { window.showToast('That time changed since you opened it. Here’s how it stands now.', 'info'); close(); await reload(); return; }
         if (ok === false) { window.showToast('That didn’t save. Try again.'); return; }
         close(); await reload();
       }));
@@ -2251,7 +2372,7 @@
       await reload();
     }));
     const openMore = id => { view.morePage = id; if (id === 'export') { exportData = null; loadExport().then(draw, () => { window.showToast('The schedule didn’t load. Try again.'); }); } draw(); window.scrollTo(0, 0); };
-    on('[data-morepage]', b => openMore(b.dataset.morepage));
+    on('[data-morepage]', b => { focusReads = null; openMore(b.dataset.morepage); });
     on('[data-gomore]', b => { view.tab = 'more'; openMore(b.dataset.gomore); });
     const expName = id => id ? (exportData.teams.find(t => t.id === id) || {}).name || id : 'all-teams';
     on('[data-gcgames]', b => { const id = b.dataset.gcgames, r = exportData.rows; saveCsv(`gamechanger-games-${expName(id)}.csv`, T.gamesCsv(id ? T.forTeam(r, id).games : r.games)); });
@@ -2440,28 +2561,36 @@
   }
 
   /* ---------- Live: a change anyone makes shows up for everyone ----------
-     On the real database each open page listens to the field's bookings,
-     swaps and log, the coach's messages and join requests, and the team's
-     updates (Firebase's streaming REST API), and redraws when one changes.
-     A one-minute check and a check when the phone comes back to the page
-     cover a dropped connection. While a pop-up is open or someone is
-     typing, the redraw waits until they're done. */
+     On the real database each open page listens to the field's bookings and
+     the coach's messages (Firebase's streaming REST API), and redraws when
+     one changes. Everything else that can change comes with a booking or a
+     message, or waits for the one-minute check. A check also runs when the
+     phone comes back to the page. While a pop-up is open or someone is
+     typing, the redraw waits until they're done.
+
+     Keep this list short. Each stream holds a connection open the whole
+     time, and a browser allows six to one address over HTTP/1.1, shared by
+     every tab. A coach's page used to hold six, so the next tap (Book it)
+     could wait forever. The streams also close while the page is hidden. */
   const live = { srcs: [], key: '', poll: null, timer: null, dirty: false, quietUntil: 0 };
   function livePaths() {
-    const f = view.fieldId, m = me(), mt = myTeam();
-    return [T.path.slots(f), T.path.requests(f), T.path.log(f)].concat(m ? [T.path.inbox(m), `joinRequests/${m}`] : [], mt ? [`teamFeed/${mt}/posts`] : [], who.isBoard ? [T.path.inbox(A.LEAGUE_INBOX)] : []);
+    const m = me();
+    return [T.path.slots(view.fieldId)].concat(m ? [T.path.inbox(m)] : [], who.isBoard ? [T.path.inbox(A.LEAGUE_INBOX)] : []);
   }
   function liveStart() {
     live.quietUntil = Date.now() + 1500;
+    if (document.visibilityState === 'hidden') return;
     const key = livePaths().join('|');
-    if (live.key === key) return;
+    if (live.key === key && !live.srcs.some(es => es.readyState === 2)) return;
     liveStop(); live.key = key;
     live.poll = setInterval(liveKick, 60000);
     const mock = window.__isMockBackend ? window.__isMockBackend() : true;
     if (mock || !window.EventSource || !window.firebaseAuthed) return;
     livePaths().forEach(async p => {
       try {
-        const es = new EventSource(await window.firebaseAuthed(`${window.FIREBASE_DB_URL}/${p}.json`));
+        const url = await window.firebaseAuthed(`${window.FIREBASE_DB_URL}/${p}.json`);
+        if (live.key !== key) return; // moved on to another field or signed out while waiting
+        const es = new EventSource(url);
         let first = true;
         es.addEventListener('put', () => { if (first) { first = false; return; } liveKick(); });
         es.addEventListener('patch', liveKick);
@@ -2477,6 +2606,7 @@
     live.srcs = []; live.key = ''; clearInterval(live.poll); live.poll = null; clearTimeout(live.timer);
   }
   function liveKick() {
+    checkRoles(ROLES_EVERY_MS).catch(() => {});
     if (Date.now() < live.quietUntil) return;
     clearTimeout(live.timer);
     live.timer = setTimeout(liveRefresh, 400);
@@ -2487,30 +2617,45 @@
     if (document.querySelector('.ssSheetBack') || typing) { live.dirty = true; return; }
     live.dirty = false;
     const y = window.scrollY || 0;
-    try { await reload(); } catch (e) { return; }
+    try { await reload(); } catch (e) { liveStart(); return; } // no signal: keep checking every minute
     window.scrollTo(0, y);
   }
   // The test copy (no database) hears another tab's change this way.
   window.addEventListener('storage', e => { if (e.key === 'lybsBallclubMockDb') liveKick(); });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') liveKick(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { if (who && st) { live.quietUntil = 0; liveKick(); } }
+    else liveStop();
+  });
   document.addEventListener('focusout', () => { if (live.dirty) setTimeout(liveKick, 50); });
 
   /* ---------- Start ---------- */
   window.SimpleSchedule = { start: () => { liveStop(); tourChecked = false; view = { tab: 'home', monday: null, fieldId: '', actAs: '', side: 'team' }; return boot(); }, reload: () => reload(), liveRefresh: () => liveRefresh(), _view: () => view, _who: () => who };
+  // Signed out in another tab: this one would go on looking signed in while
+  // every tap failed.
+  if (window.googleAuth && window.googleAuth.onSignedOut) window.googleAuth.onSignedOut(() => {
+    if (!who || who.kind !== 'account') return;
+    liveStop(); clearTimeout(newTimer);
+    document.querySelectorAll('.ssSheetBack').forEach(x => x.remove());
+    who = null; st = null;
+    signInScreen('You signed out in another tab. Sign in again to go on.');
+  });
   async function boot() {
     app = document.getElementById('app');
     // The test copy sets who itself (window.__ssTestWho).
     if (window.__ssTestWho) { const w = window.__ssTestWho(); if (w) { who = w; if (!familiesOn() && !w.isCoach && !w.isBoard) return coachesOnlyScreen({ name: w.name }); return start(); } }
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
+    // An emailed sign-in link comes first, even on a phone that once used a coach code.
+    if (window.googleAuth && window.googleAuth.isEmailLink && window.googleAuth.isEmailLink(location.href)) return finishEmailLink();
     if (saved && saved.kind === 'coach' && saved.teamId && window.hasGateSession && window.hasGateSession()) {
       who = { teamId: saved.teamId, isCoach: true, isBoard: false, name: 'Coach', kind: 'coach' };
       return start();
     }
-    if (window.googleAuth && window.googleAuth.isEmailLink && window.googleAuth.isEmailLink(location.href)) return finishEmailLink();
     const fromUrl = cleanCode(new URLSearchParams(location.search).get('join'));
     if (CODE_OK.test(fromUrl)) keepCode(fromUrl);
     if (saved && (saved.kind === 'google' || saved.kind === 'account') && window.googleAuth) {
+      // Google's sign-in script didn't load (no signal): without this the page sat on Loading for good.
+      if (typeof firebase === 'undefined' && !(window.__isMockBackend && window.__isMockBackend())) return noSignalScreen(() => location.reload());
       window.googleAuth.onReady(user => { if (user) fromAccount(user).catch(() => signInScreen()); else signInScreen(); });
       return;
     }
