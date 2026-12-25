@@ -586,6 +586,10 @@ window.window = window;
     });
     return { updates: u };
   }
+  // Still waiting on someone, and none of its times has already gone by.
+  function reqOpen(r) {
+    return !!r && (r.st === 'pending' || r.st === 'agreed') && [r.want, r.give].every(k => !k || k.split('/')[0] >= today());
+  }
   function clean(o) { const out = {}; Object.keys(o).forEach(k => { if (o[k] !== '' && o[k] != null) out[k] = o[k]; }); return out; }
   function mergeSettings(saved) {
     const s = Object.assign({}, DEFAULT_SETTINGS, saved || {});
@@ -626,7 +630,9 @@ window.window = window;
     { header: 'location', confirmed: true, note: 'One column: the field', value: g => g.location },
     { header: 'duration', confirmed: true, note: 'Minutes, a whole number', value: g => String(g.duration) },
   ];
-  function csvCell(v) { const t = String(v == null ? '' : v); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }
+  // A coach's note like "=1+1" or "@coach" stays words: Excel and Sheets run
+  // a cell that starts with = + - or @ unless an apostrophe comes first.
+  function csvCell(v) { let t = String(v == null ? '' : v); if (/^[=+\-@\t]/.test(t)) t = `'${t}`; return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }
   function toCsv(header, rows) { return [header].concat(rows).map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n'; }
   const gcName = (state, id) => ((state.teams[id] || {}).gcName || '').trim() || teamName(state, id);
   const cbCode = (state, id) => ((state.teams[id] || {}).cbCode || '').trim();
@@ -634,11 +640,17 @@ window.window = window;
   // Every booking on the given fields, split into games and practices.
   // seasons = [{fieldId, field, state}]. Games with no field-team visitor
   // can't go through GameChanger's importer (no TBD opponents there), so
-  // they're listed apart for the board to add by hand.
+  // they're listed apart for the board to add by hand. A booking still
+  // sitting on a night the league closed (rain) isn't being played, so it
+  // goes in no file and is listed as off.
   function seasonRows(seasons) {
-    const games = [], practices = [], skipped = [];
+    const games = [], practices = [], skipped = [], off = [];
     seasons.forEach(({ fieldId, field, state }) => {
       flatSlots(state.slots).forEach(x => {
+        if (closedWhy(state.settings, x.date)) {
+          off.push({ date: x.date, start: x.time, kind: x.kind, homeId: x.team, awayId: x.oppTeam || '', name: teamName(state, x.team), field: field.name });
+          return;
+        }
         const b = blocksFor(state.settings, x.date, true).find(k => k.start === x.time);
         if (x.kind === 'game') {
           const g = { fieldId, date: x.date, start: x.time, duration: b ? toMins(b.end) - toMins(b.start) : 120, location: field.name, homeId: x.team, awayId: x.oppTeam || '', home: gcName(state, x.team), away: x.oppTeam ? gcName(state, x.oppTeam) : (x.opp || ''), key: x.key,
@@ -651,7 +663,11 @@ window.window = window;
       });
     });
     const order = (a, b) => (a.date + a.start).localeCompare(b.date + b.start);
-    return { games: games.sort(order), practices: practices.sort((a, b) => a.team.localeCompare(b.team) || order(a, b)), skipped: skipped.sort(order) };
+    return { games: games.sort(order), practices: practices.sort((a, b) => a.team.localeCompare(b.team) || order(a, b)), skipped: skipped.sort(order), off: off.sort(order) };
+  }
+  // "Not in the files: the field is closed Tue May 4 (10U Red game, ...)".
+  function offText(off) {
+    return off.length ? `Not in the files, because the field is closed that night: ${off.map(x => `${fmtDay(x.date)} ${fmtTime(x.start)} ${x.name} ${x.kind}`).join('; ')}. Move them to another night to get them in.` : '';
   }
   function gamesCsv(games) { return toCsv(GC_COLUMNS.map(c => c.header), games.map(g => GC_COLUMNS.map(c => c.value(g)))); }
   // One row per practice: what's needed to enter it in a team's own
@@ -680,7 +696,7 @@ window.window = window;
   }
   // A team's share of the season: its home and away games, its practices.
   function forTeam(r, id) {
-    return { games: r.games.filter(g => g.homeId === id || g.awayId === id), practices: r.practices.filter(p => p.teamId === id), skipped: r.skipped.filter(g => g.homeId === id) };
+    return { games: r.games.filter(g => g.homeId === id || g.awayId === id), practices: r.practices.filter(p => p.teamId === id), skipped: r.skipped.filter(g => g.homeId === id), off: r.off.filter(g => g.homeId === id || g.awayId === id) };
   }
 
   /* ---------- Bringing in a coach's schedule (board) ----------
@@ -942,11 +958,11 @@ window.window = window;
     }
     const unread = Object.values(inbox).filter(n => n && !n.read).length;
     if (opts.onBadge) opts.onBadge(unread);
-    const pending = Object.entries(state.requests).filter(([, r]) => r && r.st === 'pending');
+    const pending = Object.entries(state.requests).filter(([, r]) => reqOpen(r) && r.st === 'pending');
     const incoming = me ? pending.filter(([, r]) => r.to === me) : [];
     const outgoing = me ? pending.filter(([, r]) => r.from === me) : [];
     // Both coaches said yes; waiting on the coordinator (the board).
-    const agreed = Object.entries(state.requests).filter(([, r]) => r && r.st === 'agreed');
+    const agreed = Object.entries(state.requests).filter(([, r]) => reqOpen(r) && r.st === 'agreed');
     const myAgreed = me ? agreed.filter(([, r]) => r.from === me || r.to === me) : [];
     const toApprove = opts.isBoard ? agreed : [];
     const reqWhat = r => r.give ? `${esc(teamName(state, r.from))}’s <b>${esc(fmtKey(r.give, s, slotAt(state.slots, r.give)))}</b> for ${esc(teamName(state, r.to))}’s <b>${esc(fmtKey(r.want, s, slotAt(state.slots, r.want)))}</b>`
@@ -1263,6 +1279,7 @@ window.window = window;
       <table class="fsCols"><tr><th>Column</th><th>What goes in</th><th></th></tr>${GC_COLUMNS.map(c => `<tr><td>${esc(c.header)}</td><td>${esc(c.note)}</td><td>${c.confirmed ? '' : '<span class="fsSoon">check</span>'}</td></tr>`).join('')}</table>
       <p class="helpText">“check” = not confirmed on GameChanger’s help pages. Compare with GameChanger’s own Download Formatted CSV before the first import. A game is in both teams’ files, so bring each game in once: the All teams file, or one team’s file at a time.</p>
       ${r.skipped.length ? `<p class="helpText">Left out (no visiting team from these fields, and GameChanger doesn’t take TBD): ${r.skipped.map(g => esc(`${fmtDay(g.date)} ${fmtTime(g.start)} ${g.home}${g.away ? ' vs ' + g.away : ''}`)).join('; ')}.</p>` : ''}
+      ${r.off.length ? `<p class="helpText">${esc(offText(r.off))}</p>` : ''}
       <div class="sectionLabel">GameChanger: practices</div>
       <p class="helpText">GameChanger’s importer takes games only, so practices go into each team’s schedule from these lists: date, start, end, minutes and field.</p>
       ${buttons('data-dl-prac', pracFor)}
@@ -1656,9 +1673,15 @@ window.window = window;
     u[path.logItem(fieldId, newId('l'))] = { text: `${teamName(state, slot.team)} gave up ${fmtKey(key, state.settings)}. It’s open.`, team: slot.team, k: 'open', at: now };
     if (opts.isBoard && slot.team !== opts.teamId) u[path.inboxItem(slot.team, newId('n'))] = { text: `The league cleared your ${fmtKey(key, state.settings)}.`, from: slot.team, field: fieldId, kind: 'board', at: now };
     if (slot.kind === 'game' && slot.oppTeam) u[path.inboxItem(slot.oppTeam, newId('n'))] = { text: `${teamName(state, slot.team)} called off the home game against you on ${fmtKey(key, state.settings)}.`, from: slot.team, field: fieldId, kind: 'game', at: now };
-    // Any pending request for this block can't happen now.
+    // Any request for this block, or offering it, can't happen now. The
+    // other coach hears why, instead of it just going from their list.
     Object.entries(state.requests).forEach(([rid, r]) => {
-      if (r && r.st === 'pending' && (r.want === key || r.give === key) && (r.to === slot.team || opts.isBoard)) u[path.request(fieldId, rid) + '/st'] = 'declined';
+      if (!reqOpen(r) || (r.want !== key && r.give !== key) || (r.to !== slot.team && r.from !== slot.team)) return;
+      const other = r.to === slot.team ? r.from : r.to;
+      if (r.st === 'agreed' && r.to === slot.team && !opts.isBoard) return; // only the board or the asker can close one that's agreed
+      u[path.request(fieldId, rid) + '/st'] = opts.isBoard || r.to === slot.team ? 'declined' : 'cancelled';
+      u[path.request(fieldId, rid) + '/answeredAt'] = now;
+      u[path.inboxItem(other, newId('n'))] = { text: `Your change request with ${teamName(state, slot.team)} is off: their ${fmtKey(key, state.settings, slot)} was given up.${r.want === key ? ' That time is open now.' : ''}`.slice(0, 240), from: slot.team, field: fieldId, kind: 'answer', at: now };
     });
     try { await window.dbUpdate(u); } catch (e) { return false; }
     window.showToast('Block released. Everyone on the field can see it’s open.', 'info');
@@ -1682,7 +1705,7 @@ window.window = window;
   async function ask(key, slot, me, give, note, opts, why) {
     const fieldId = view.fieldId, state = cache[fieldId], now = nowStamp();
     const dup = Object.values(state.requests).some(r => r && r.st === 'pending' && r.from === me && r.want === key);
-    if (dup) { window.showToast('You already asked for that block.'); return false; }
+    if (dup) { window.showToast('You already asked for that time. It’s waiting on their answer.'); return 'changed'; }
     const rid = newId('r');
     why = SWAP_WHY[why] ? why : '';
     const req = clean({ from: me, to: slot.team, want: key, give, why, note, st: 'pending', at: now, by: opts.name || '' });
@@ -1709,10 +1732,12 @@ window.window = window;
   async function approve(rid, opts, done, fromPending) {
     const fieldId = view.fieldId, state = await loadField(fieldId), req = state.requests[rid];
     if (!req || req.st !== (fromPending ? 'pending' : 'agreed')) { window.showToast('That request was already answered.'); done(); return; }
-    const res = acceptUpdates(state, fieldId, rid, req, opts.name || '', nowStamp(), [newId('n'), newId('l'), newId('n'), newId('n'), newId('n')], !fromPending);
+    const res = !reqOpen(req) ? { error: 'One of those times has already gone by.' } : acceptUpdates(state, fieldId, rid, req, opts.name || '', nowStamp(), [newId('n'), newId('l'), newId('n'), newId('n'), newId('n')], !fromPending);
     if (res.error) {
       window.showToast(res.error);
-      await window.dbUpdate({ [path.request(fieldId, rid) + '/st']: 'declined', [path.request(fieldId, rid) + '/answeredAt']: nowStamp() }).catch(() => {});
+      // The coach who asked hears it can't happen, and why.
+      const why = { text: `${teamName(state, req.to)} said yes, but the change can’t happen: ${res.error}`.slice(0, 240), from: req.to, field: fieldId, kind: 'answer', at: nowStamp() };
+      await window.dbUpdate({ [path.request(fieldId, rid) + '/st']: 'declined', [path.request(fieldId, rid) + '/answeredAt']: nowStamp(), [path.inboxItem(req.from, newId('n'))]: why }).catch(() => {});
       done(); return;
     }
     if (!opts.isBoard) {
@@ -1738,6 +1763,8 @@ window.window = window;
     if (!req) return;
     const u = { [path.request(fieldId, rid) + '/st']: st, [path.request(fieldId, rid) + '/answeredAt']: now };
     if (st === 'declined') u[path.inboxItem(req.from, newId('n'))] = { text: `${teamName(state, req.to)} is keeping ${fmtKey(req.want, state.settings)}.`, from: req.to, field: fieldId, kind: 'answer', at: now };
+    // Its alert may still be on their phone, so they hear there's nothing to answer.
+    if (st === 'cancelled' && reqOpen(req)) u[path.inboxItem(req.to, newId('n'))] = { text: `${teamName(state, req.from)} took back their request for ${fmtKey(req.want, state.settings)}. Nothing to answer.`, from: req.from, field: fieldId, kind: 'answer', at: now };
     try { await window.dbUpdate(u); } catch (e) { return; }
     done();
   }
@@ -1932,12 +1959,20 @@ window.window = window;
     try { await window.dbUpdate(u); } catch (e) { return false; }
     return true;
   }
+  // The page can be minutes old: `team` is who held the time on the screen
+  // they tapped. If someone else has it now, nothing happens and they're told.
+  function stillTheirs(st, key, team, fn) {
+    const slot = slotAt(st.slots, key);
+    if (slot && (!team || slot.team === team)) return fn(slot);
+    window.showToast(slot ? `That time changed a moment ago. ${teamName(st, slot.team)} has it now.` : 'That time changed a moment ago. It’s open now.');
+    return 'changed';
+  }
   const api = {
     loadFields, loadField, loadInbox, savePlan, sendNote, LEAGUE_INBOX, renameTeam, NICK_RE,
     book: (f, key, team, mins, note, opts) => onField(f, () => book(key, team, 'practice', {}, note, null, opts, mins)),
-    release: (f, key, opts) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? release(key, slot, opts) : false; }),
-    offerSwap: (f, key, on, opts) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? offerSwap(key, slot, on, opts) : false; }),
-    ask: (f, key, me, give, note, opts, why) => onField(f, st => { const slot = slotAt(st.slots, key); return slot ? ask(key, slot, me, give, note, opts, why) : false; }),
+    release: (f, key, opts, team) => onField(f, st => stillTheirs(st, key, team, slot => release(key, slot, opts))),
+    offerSwap: (f, key, on, opts, team) => onField(f, st => stillTheirs(st, key, team, slot => offerSwap(key, slot, on, opts))),
+    ask: (f, key, me, give, note, opts, why, team) => onField(f, st => stillTheirs(st, key, team, slot => ask(key, slot, me, give, note, opts, why))),
     accept: (f, rid, opts) => onField(f, () => accept(rid, opts, () => {})),
     decline: (f, rid, opts) => onField(f, () => answer(rid, 'declined', opts, () => {})),
     withdraw: (f, rid, opts) => onField(f, () => answer(rid, 'cancelled', opts, () => {})),
@@ -1950,7 +1985,7 @@ window.window = window;
   window.FieldSchedule = {
     api,
     render, unreadCount, teamBookings, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, GC_COLUMNS,
-    _test: { withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
+    _test: { withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, reqOpen, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();
 
