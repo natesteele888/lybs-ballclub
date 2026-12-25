@@ -49,7 +49,17 @@
    ============================================================ */
 (function () {
   const cache = {}; // teamId -> games[]
-  const pending = {}; // teamId -> in-flight ensureLoaded() promise
+  const loadGames = window.ListSync.loader(cache, t => window.teamPath(t, 'schedule'), window.ListSync.cleanList);
+  // The team's list and the public copy made from it, saved together.
+  async function putGames(teamId, list) {
+    await window.dbPutList(window.teamPath(teamId, 'schedule'), list, l => ({ [window.publicSchedulePath(teamId, 'games')]: l.map(toPublicGame) }));
+    cache[teamId] = list;
+  }
+  function changedFields(now, was) {
+    const out = {};
+    new Set(Object.keys(now).concat(Object.keys(was))).forEach(k => { if (!window.ListSync.eq(now[k], was[k])) out[k] = now[k]; });
+    return out;
+  }
 
   // Public-mirror projection for js/public-view.js's no-sign-in schedule
   // panel -- see js/backend.js's publicSchedulePath() header comment.
@@ -93,15 +103,16 @@
   function wireGameBall(containerEl, teamId, game, opts) {
     containerEl.querySelectorAll('[data-gameball]').forEach(btn => {
       btn.addEventListener('click', async () => {
+        btn.disabled = true;
         const updated = Object.assign({}, game, { gameBall: { playerId: btn.dataset.gameball, name: btn.dataset.name } });
-        await window.Schedule.saveGame(teamId, updated);
+        try { await window.Schedule.saveGame(teamId, updated, game); } finally { btn.disabled = false; }
         if (opts.onItemChange) opts.onItemChange();
       });
     });
     const clearBtn = containerEl.querySelector('#gbClear');
     if (clearBtn) clearBtn.addEventListener('click', async () => {
       const updated = Object.assign({}, game, { gameBall: null });
-      await window.Schedule.saveGame(teamId, updated);
+      await window.Schedule.saveGame(teamId, updated, game);
       if (opts.onItemChange) opts.onItemChange();
     });
   }
@@ -117,7 +128,7 @@
     const match = window.LeagueTeams.find(opponentName, window.TeamConfig.current().macLeagueDivisionId);
     const details = match ? window.TeamDetails.getTeam(match.teamId) : null;
     if (!slotEl.isConnected) return; // the coach already navigated away
-    if (!details || !details.staff.length) { slotEl.innerHTML = ''; return; }
+    if (!details || !(details.staff || []).length) { slotEl.innerHTML = ''; return; }
     slotEl.innerHTML = `
       <div class="detailRow" style="display:flex;flex-direction:column;gap:4px;">
         ${details.staff.map(s => `<div>${escapeHtml(s.name || 'Unknown')}${s.role ? ' &middot; ' + escapeHtml(s.role) : ''}${s.phone ? ' &middot; ' + escapeHtml(s.phone) : ''}${s.emailUrl ? ` &middot; <a href="${escapeHtml(s.emailUrl)}" target="_blank" rel="noopener">Email</a>` : ''}</div>`).join('')}
@@ -133,17 +144,39 @@
     await window.PitchSmart.ensureLoaded();
     const played = game.ourScore != null && game.oppScore != null;
 
+    // A game stopped by rain has no final score, but MAC League still counts
+    // the pitches thrown (general-rain-2), so from game day on a coach can log
+    // them here too, under who's available.
+    const canLog = opts.canEdit && game.date && game.date <= todayIso();
+    let logEl = slotEl;
     if (!played) {
       const games = window.Schedule.getGames(teamId);
       slotEl.innerHTML = `
         <div class="sectionLabel">${escapeHtml(window.TeamConfig.current().shortName || 'Our team')}</div>
         <div id="pitchOurSlot"></div>
         <div class="sectionLabel" style="margin-top:12px;">${escapeHtml(game.opponent || 'Opponent')}</div>
-        <div id="pitchTheirSlot"></div>`;
+        <div id="pitchTheirSlot"></div>
+        ${canLog || (game.pitchCounts || []).length ? '<div class="sectionLabel" style="margin-top:12px;">Pitches thrown in this game</div><div class="helpText">Rained out partway? Log what was thrown. MAC League counts those pitches too.</div><div id="pitchLogSlot"></div>' : ''}`;
       window.PitchSmart.renderOurEligibility(slotEl.querySelector('#pitchOurSlot'), games, division, game.date, teamId);
       window.PitchSmart.renderOpponentEligibility(slotEl.querySelector('#pitchTheirSlot'), game.opponent, division, game.date);
-      return;
+      logEl = slotEl.querySelector('#pitchLogSlot');
+      if (!logEl) return;
     }
+    const slotTop = slotEl;
+    slotEl = logEl;
+    // Saves the log for this game and shows it. Only the saved copy is kept, so
+    // tapping again after "couldn't save" can't count the same pitches twice.
+    let saving = false;
+    async function savePitches(change) { // change: this game's log -> the new log
+      if (saving) return;
+      saving = true;
+      const now = window.Schedule.getGames(teamId).find(g => g.id === game.id) || game; // the other coach may have logged one since
+      try { game = await window.Schedule.saveGame(teamId, Object.assign({}, now, { pitchCounts: change(now.pitchCounts || []) })); }
+      finally { saving = false; }
+      renderLogged();
+      if (!played) window.PitchSmart.renderOurEligibility(slotTop.querySelector('#pitchOurSlot'), window.Schedule.getGames(teamId), division, game.date, teamId);
+    }
+    const entry = (name, pitches) => Object.assign({ id: uid('pc'), name, pitches }, played ? {} : { on: game.date });
 
     function renderLogged() {
       const logged = game.pitchCounts || [];
@@ -159,36 +192,43 @@
       logged.forEach(pc => { if (!pc.id) pc.id = uid('pc'); });
       const rows = logged.map(pc => `
         <div class="listRow" style="cursor:default;">
-          <div class="listRowMain"><div class="listRowTitle">${escapeHtml(pc.name)}</div></div>
+          <div class="listRowMain"><div class="listRowTitle">${escapeHtml(pc.name)}</div>${pc.on && pc.on !== game.date ? `<div class="listRowSub">Thrown ${escapeHtml(fmtDay(pc.on))}</div>` : ''}${division && window.PitchSmart.dailyMax(division) && pc.pitches > window.PitchSmart.dailyMax(division) ? `<div class="listRowSub" style="color:var(--status-red);">Over the ${window.PitchSmart.dailyMax(division)} a day max</div>` : ''}</div>
           <span class="badge badgeTbd">${escapeHtml(String(pc.pitches))} pitches</span>
-          ${opts.canEdit ? `<button class="btn btnTiny" data-pcid="${escapeHtml(pc.id)}" title="Remove">&times;</button>` : ''}
+          ${opts.canEdit ? `<button class="btn btnTiny" data-pcid="${escapeHtml(pc.id)}" title="Remove" aria-label="Remove ${escapeHtml(pc.name)}">&times;</button>` : ''}
         </div>`).join('') || '<div class="emptyState">No pitch counts logged for this game yet.</div>';
       const form = opts.canEdit ? `
         ${pitchCountImportHtml()}
         <div class="gcAddForm" style="margin-top:10px;">
           <div class="sectionLabel">Log a pitcher</div>
-          <label>Pitcher name<input id="pcName" placeholder="First L"></label>
-          <label>Pitches thrown<input id="pcPitches" type="number" min="0"></label>
+          <label>Pitcher name<input id="pcName" list="pcRoster" autocomplete="off" placeholder="First L"></label>
+          <datalist id="pcRoster">${(opts.roster || []).map(p => `<option value="${escapeHtml(p.name)}"></option>`).join('')}</datalist>
+          <label>Pitches thrown<input id="pcPitches" type="number" min="1" max="200" inputmode="numeric"></label>
           <button class="btn btnSmall" id="pcAddBtn">Add</button>
+          <div id="pcErr" role="alert" style="color:var(--status-red);font-size:13px;margin-top:8px;"></div>
         </div>` : '';
       slotEl.innerHTML = `<div class="listBody">${rows}</div>${macReportHtml()}${form}`;
       slotEl.querySelectorAll('button[data-pcid]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const removedId = btn.dataset.pcid;
           btn.disabled = true;
-          game.pitchCounts = (game.pitchCounts || []).filter(pc => pc.id !== removedId);
-          await window.Schedule.saveGame(teamId, game);
-          renderLogged();
+          try { await savePitches(log => log.filter(pc => pc.id !== removedId)); } finally { btn.disabled = false; }
         });
       });
       const addBtn = slotEl.querySelector('#pcAddBtn');
       if (addBtn) addBtn.addEventListener('click', async () => {
         const typed = slotEl.querySelector('#pcName').value.trim();
-        const pitches = Number(slotEl.querySelector('#pcPitches').value);
-        if (!typed || !Number.isFinite(pitches)) return;
-        game.pitchCounts = (game.pitchCounts || []).concat([{ id: uid('pc'), name: rosterName(typed), pitches }]);
-        await window.Schedule.saveGame(teamId, game);
-        renderLogged();
+        const count = slotEl.querySelector('#pcPitches').value.trim(), pitches = Number(count);
+        const err = slotEl.querySelector('#pcErr');
+        if (!typed) { err.textContent = 'Type the pitcher’s name.'; return; }
+        // A blank box used to save as 0 pitches, which reads as "no rest needed".
+        if (!count || !Number.isInteger(pitches) || pitches < 1 || pitches > 200) { err.textContent = 'Type how many pitches, as a whole number from 1 to 200.'; return; }
+        err.textContent = '';
+        const name = rosterName(typed), max = division ? window.PitchSmart.dailyMax(division) : null;
+        const already = (game.pitchCounts || []).filter(pc => canonName(pc.name) === canonName(name));
+        if (already.length && !(await window.confirmModal(`${name} already has ${already.map(pc => pc.pitches).join(' + ')} pitches on this game. Add ${pitches} more?`))) return;
+        if (max && pitches > max && !(await window.confirmModal(`${pitches} is over the ${max} a day max for ${division}. Is that number right?`))) return;
+        addBtn.disabled = true;
+        try { await savePitches(log => log.concat([entry(name, pitches)])); } finally { addBtn.disabled = false; }
       });
       wirePitchCountImport();
       wireMacReport();
@@ -285,7 +325,7 @@
       return `
         <div class="gcAddForm" id="pcImport" style="margin-top:10px;">
           <div class="sectionLabel">From Pitch Count</div>
-          <div class="detailRow">Pitch Count on this phone has ${n} pitcher${n === 1 ? '' : 's'} for ${escapeHtml(game.date)}.</div>
+          <div class="detailRow">Pitch Count on this phone has ${n} pitcher${n === 1 ? '' : 's'} for ${escapeHtml(fmtDay(game.date))}.</div>
           <button class="btn btnSmall" id="pcImportOpen">Bring in from Pitch Count</button>
         </div>`;
     }
@@ -316,9 +356,7 @@
           const picked = rows.filter(r => { const cb = box.querySelector(`input[data-pcimport="${r.i}"]`); return cb && cb.checked; });
           if (!picked.length) { renderLogged(); return; }
           addChecked.disabled = true;
-          game.pitchCounts = (game.pitchCounts || []).concat(picked.map(r => ({ id: uid('pc'), name: r.name, pitches: r.pitches })));
-          await window.Schedule.saveGame(teamId, game);
-          renderLogged();
+          try { await savePitches(log => log.concat(picked.map(r => entry(r.name, r.pitches)))); } finally { addChecked.disabled = false; }
         });
       });
     }
@@ -326,52 +364,34 @@
   }
 
   window.Schedule = {
-    // Caches the in-flight fetch, not just the resolved value -- same
-    // reason as js/roster.js's ensureLoaded(): without this, tapping away
-    // from this tab and back before the first dbGet resolves starts a
-    // second one, and whichever resolves last clobbers cache[teamId] with
-    // its own snapshot, silently reverting any edit saved in between.
+    // Reads again when the copy on this phone is a little old, see
+    // js/list-sync.js: two coaches, or one phone open since yesterday.
     async ensureLoaded(teamId) {
-      if (cache[teamId]) return cache[teamId];
-      if (pending[teamId]) return pending[teamId];
-      pending[teamId] = (async () => {
-        try {
-          const games = await window.dbGet(window.teamPath(teamId, 'schedule'));
-          cache[teamId] = Array.isArray(games) ? games : [];
-          await window.LeagueTeams.ensureLoaded();
-          return cache[teamId];
-        } finally {
-          delete pending[teamId];
-        }
-      })();
-      return pending[teamId];
+      const list = await loadGames(teamId);
+      await window.LeagueTeams.ensureLoaded();
+      return list;
     },
     getGames(teamId) {
       return (cache[teamId] || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
     },
-    async saveGame(teamId, game) {
-      const list = cache[teamId] || (cache[teamId] = []);
-      game.updatedAt = new Date().toISOString();
-      const idx = list.findIndex(g => g.id === game.id);
-      if (idx === -1) {
-        game.id = game.id || uid('g');
-        list.push(game);
-      } else {
-        list[idx] = game;
-      }
-      await Promise.all([
-        window.dbPut(window.teamPath(teamId, 'schedule'), list),
-        window.dbPut(window.publicSchedulePath(teamId, 'games'), list.map(toPublicGame)),
-      ]);
-      return game;
+    // was (optional): the game as it looked when the form opened. Only what
+    // the coach changed on the form is saved, so scores or pitch counts
+    // another coach added in the meantime stay.
+    // Nothing on this phone changes until the save worked, so tapping Save
+    // again after "couldn't save" can't add the game twice.
+    async saveGame(teamId, game, was) {
+      const list = (cache[teamId] || []).slice();
+      const idx = game.id ? list.findIndex(g => g.id === game.id) : -1;
+      let saved = game;
+      if (was && idx !== -1) saved = Object.assign({}, list[idx], changedFields(game, was));
+      saved.updatedAt = new Date().toISOString();
+      if (idx === -1) { saved.id = saved.id || uid('g'); list.push(saved); }
+      else list[idx] = saved;
+      await putGames(teamId, list);
+      return saved;
     },
     async deleteGame(teamId, id) {
-      const list = cache[teamId] || [];
-      cache[teamId] = list.filter(g => g.id !== id);
-      await Promise.all([
-        window.dbPut(window.teamPath(teamId, 'schedule'), cache[teamId]),
-        window.dbPut(window.publicSchedulePath(teamId, 'games'), cache[teamId].map(toPublicGame)),
-      ]);
+      await putGames(teamId, (cache[teamId] || []).filter(g => g.id !== id));
     },
     record(teamId) {
       let wins = 0, losses = 0, ties = 0;
@@ -397,7 +417,7 @@
           const result = g.ourScore > g.oppScore ? 'W' : (g.ourScore < g.oppScore ? 'L' : 'T');
           const club = window.ClubLogos.find(g.opponent);
           const card = window.GameCard.resultHtml({
-            date: g.date, homeAway: g.homeAway,
+            date: fmtDay(g.date), homeAway: g.homeAway,
             ourName, ourScore: g.ourScore,
             theirName: g.opponent || 'TBD', theirScore: g.oppScore,
             theirLogoUrl: club ? club.logoUrl : null,
@@ -413,7 +433,7 @@
         return `<div class="listRow" data-id="${escapeHtml(g.id)}" style="${g.status === 'cancelled' ? 'opacity:0.55;' : ''}">
           <div class="listRowMain">
             <div class="listRowTitle"><span class="standingsTeamLink" data-team-nav="${escapeHtml(g.opponent || '')}" tabindex="0" role="button" title="See ${escapeHtml(g.opponent || 'this team')}'s team page">${window.ClubLogos.badgeHtml(g.opponent, 18)}${g.homeAway === 'Away' ? '@' : 'vs'} ${escapeHtml(g.opponent || 'TBD')}</span> ${typeBadge}</div>
-            <div class="listRowSub">${escapeHtml(g.date || '')}${g.gameTime ? ' · ' + escapeHtml(g.gameTime) : ''}${g.location ? ' · ' + escapeHtml(g.location) : ''}</div>
+            <div class="listRowSub">${escapeHtml(g.date ? fmtDay(g.date) : 'No date yet')}${g.gameTime ? ' · ' + escapeHtml(fmtTime(g.gameTime)) : ''}${g.location ? ' · ' + escapeHtml(g.location) : ''}</div>
           </div>
           ${statusBadge}${tbdBadge}
         </div>`;
@@ -449,7 +469,7 @@
               ${game.gameType === 'playoff' ? '<span class="badge gameTypeBadge gameTypePlayoff">Playoff</span>' : ''}
               ${game.gameType === 'championship' ? '<span class="badge gameTypeBadge gameTypeChampionship">Championship</span>' : ''}
             </h3>
-            <div class="detailRow">${escapeHtml(game.date || '')}${game.gameTime ? ' · ' + escapeHtml(game.gameTime) : ''}</div>
+            <div class="detailRow">${escapeHtml(game.date ? fmtDay(game.date) : 'No date yet')}${game.gameTime ? ' · ' + escapeHtml(fmtTime(game.gameTime)) : ''}</div>
             ${game.status === 'postponed' ? '<div class="detailRow" style="color:var(--gold);"><b>Postponed</b> &mdash; edit the date once a makeup is set.</div>' : ''}
             ${game.status === 'cancelled' ? '<div class="detailRow" style="color:var(--status-red);"><b>Cancelled</b></div>' : ''}
             ${game.location ? `
@@ -489,6 +509,7 @@
         });
         containerEl.querySelector('#backBtn').addEventListener('click', () => opts.onBack && opts.onBack());
       } else {
+        const was = JSON.parse(JSON.stringify(game)); // as it is now, before anyone else's change comes in
         containerEl.innerHTML = `
           <div class="detailCard">
             <label>Opponent<input id="fOpponent" value="${escapeHtml(game.opponent || '')}"></label>
@@ -513,10 +534,10 @@
               </select>
             </label>
             <label>Date<input type="date" id="fDate" value="${escapeHtml(game.date || '')}"></label>
-            <label>Game time<input type="time" id="fGameTime" value="${escapeHtml(game.gameTime || '')}"></label>
+            <label>Game time<input type="time" id="fGameTime" value="${escapeHtml(timeForInput(game.gameTime))}"></label>
             <label>Location / address<input id="fLocation" value="${escapeHtml(game.location || '')}"></label>
-            <label>Our score<input type="number" id="fOurScore" value="${game.ourScore != null ? game.ourScore : ''}"></label>
-            <label>Opponent score<input type="number" id="fOppScore" value="${game.oppScore != null ? game.oppScore : ''}"></label>
+            <label>Our score<input type="number" min="0" inputmode="numeric" id="fOurScore" value="${game.ourScore != null ? game.ourScore : ''}"></label>
+            <label>Opponent score<input type="number" min="0" inputmode="numeric" id="fOppScore" value="${game.oppScore != null ? game.oppScore : ''}"></label>
             <label>GameChanger recap link (optional)<input type="url" id="fRecapUrl" inputmode="url" placeholder="https://web.gc.com/..." value="${escapeHtml(game.recapUrl || '')}"></label>
             <label>Notes<textarea id="fNotes">${escapeHtml(game.notes || '')}</textarea></label>
             <div class="detailActions">
@@ -524,6 +545,7 @@
               <button class="btn btnGhost" id="cancelBtn">Cancel</button>
               ${game.id && opts.onDelete ? '<button class="btn btnDanger" id="deleteBtn">Delete</button>' : ''}
             </div>
+            <div id="formErr" role="alert" style="color:var(--status-red);font-size:13px;margin-top:8px;"></div>
           </div>`;
         containerEl.querySelector('#saveBtn').addEventListener('click', btnEvt => {
           const updated = Object.assign({}, game, {
@@ -532,17 +554,26 @@
             gameType: containerEl.querySelector('#fGameType').value,
             status: containerEl.querySelector('#fStatus').value || undefined,
             date: containerEl.querySelector('#fDate').value,
-            gameTime: containerEl.querySelector('#fGameTime').value,
+            // A time the box can't show ("TBD") stays unless a time was picked.
+            gameTime: containerEl.querySelector('#fGameTime').value || (timeForInput(game.gameTime) ? '' : game.gameTime || ''),
             location: containerEl.querySelector('#fLocation').value.trim(),
             notes: containerEl.querySelector('#fNotes').value.trim(),
           });
           const our = containerEl.querySelector('#fOurScore').value;
           const opp = containerEl.querySelector('#fOppScore').value;
+          const err = containerEl.querySelector('#formErr');
+          const stop = (msg, sel) => { err.textContent = msg; const f = containerEl.querySelector(sel); if (f) f.focus(); };
+          // A game with no date never showed on the calendar or Up Next, and its
+          // pitch counts were skipped, with nothing to say so.
+          if (!updated.date) { stop('Pick a date first. Without one the game won’t show on the calendar.', '#fDate'); return; }
+          if ((our === '') !== (opp === '')) { stop('Enter both scores, or leave both blank until the game is played.', our === '' ? '#fOurScore' : '#fOppScore'); return; }
+          if (Number(our) < 0 || Number(opp) < 0) { stop('Scores can’t be below zero.', '#fOurScore'); return; }
+          err.textContent = '';
           updated.ourScore = our === '' ? null : Number(our);
           updated.oppScore = opp === '' ? null : Number(opp);
           const recap = containerEl.querySelector('#fRecapUrl').value.trim();
           updated.recapUrl = validRecapUrl(recap) ? recap : null;
-          if (opts.onSave) withBusyButton(btnEvt.target, 'Saving...', () => opts.onSave(updated));
+          if (opts.onSave) withBusyButton(btnEvt.target, 'Saving...', () => opts.onSave(updated, was));
         });
         containerEl.querySelector('#cancelBtn').addEventListener('click', () => opts.onCancel && opts.onCancel());
         const deleteBtn = containerEl.querySelector('#deleteBtn');

@@ -47,7 +47,7 @@
     // counted it, but js/calendar-export.js's buildEvent() silently skips
     // anything with no valid date -- a count that didn't match what the
     // downloaded file actually contained.
-    const gameEvents = games.filter(g => g.date).map(g => ({
+    const gameEvents = games.filter(g => g.date && g.status !== 'cancelled' && g.status !== 'postponed').map(g => ({
       uid: g.id,
       title: `${config.shortName} ${g.homeAway === 'Away' ? '@' : 'vs'} ${g.opponent || 'TBD'}`,
       date: g.date, time: g.gameTime, location: g.location, description: g.notes,
@@ -145,8 +145,11 @@
     async render(containerEl, activeTeamId, myTeamIds) {
       let ids = (myTeamIds && myTeamIds.length) ? myTeamIds.slice() : window.Identity.listTeamIds();
       if (!ids.includes(activeTeamId)) ids.push(activeTeamId);
-      containerEl.innerHTML = '<div class="emptyState">Loading your teams…</div>';
-      const groups = await Promise.all(ids.map(loadTeamEvents));
+      containerEl.innerHTML = '<div class="emptyState">Loading…</div>';
+// One team this phone can't read any more (last year's code) must not
+      // hold up the rest.
+      const groups = (await Promise.all(ids.map(id => loadTeamEvents(id).catch(() => null)))).filter(Boolean);
+      if (!groups.length) { containerEl.innerHTML = '<div class="emptyState">Couldn’t load the calendar. Check your signal and open it again.</div>'; return; }
       const included = includedFor(ids);
       let watchMsg = '';
       const resend = async () => {

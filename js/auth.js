@@ -107,9 +107,11 @@
       errorEl.textContent = "This browser can't verify the code securely — try a modern browser over https.";
       return;
     }
-    const typed = inputEl.value;
-    const hash = await sha256Hex(typed);
-    const match = window.TEAM_REGISTRY.codeHashes[hash];
+    // A code pasted from a text often brings a space along with it.
+    let typed = inputEl.value;
+    if (!typed.trim()) { errorEl.textContent = 'Type your team code first.'; inputEl.focus(); return; }
+    let match = window.TEAM_REGISTRY.codeHashes[await sha256Hex(typed)];
+    if (!match && typed !== typed.trim()) { typed = typed.trim(); match = window.TEAM_REGISTRY.codeHashes[await sha256Hex(typed)]; }
     if (match) {
       try {
         await window.signInWithGate(match.teamId, match.role, typed);

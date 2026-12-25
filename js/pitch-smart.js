@@ -31,7 +31,7 @@
    ============================================================ */
 (function () {
   let rulesCache = null; // {divisions: {...}}
-
+  let notesCache = {};   // {division: plain words} for a division with no table
   function addDays(dateStr, days) {
     const d = new Date(dateStr + 'T00:00:00');
     d.setDate(d.getDate() + days);
@@ -58,73 +58,120 @@
 
   async function ensureLoaded() {
     if (rulesCache) return rulesCache;
-    const data = await fetch('data/pitch-smart-rules.json?v=' + window.BUILD_V).then(r => r.json()).catch(() => ({ divisions: {} }));
-    rulesCache = data.divisions || {};
+    // A failed load isn't kept: it is tried again next time, and until then
+    // computeStatus says it can't tell rather than calling everyone eligible.
+    const data = await fetch('data/pitch-smart-rules.json?v=' + window.BUILD_V).then(r => r.json()).catch(() => null);
+    if (!data || !data.divisions) return {};
+    rulesCache = data.divisions;
+    notesCache = data.notes || {};
     return rulesCache;
   }
 
-  // appearances: [{date:'YYYY-MM-DD', pitches:N}] (any order, any staleness --
-  // this filters to what's relevant itself). asOfDate: 'YYYY-MM-DD', defaults
-  // to today. Returns {eligible, eligibleOn (null if eligible now), dailyMax,
-  // recentPitches (sum over the last calendar day pitched), reason}.
+  // Pitches per calendar day. Rest days go by the day's total, so 15 in each
+  // game of a doubleheader is 30 pitches and a day off, not two free 15s.
+  function totalsByDay(appearances, upTo) {
+    const days = {};
+    (appearances || []).forEach(a => {
+      if (!a || !a.date || a.date > upTo) return;
+      days[a.date] = (days[a.date] || 0) + (Number(a.pitches) || 0);
+    });
+    return days;
+  }
+  // Can someone who threw `days` pitch on `day`? Nobody pitches twice in one
+  // day or three days running, whatever the count.
+  function clearOn(days, day, rules) {
+    if (days[day] !== undefined) return false;
+    if (days[addDays(day, -1)] !== undefined && days[addDays(day, -2)] !== undefined) return false;
+    return Object.keys(days).every(d => addDays(d, tierFor(days[d], rules).restDays + 1) <= day);
+  }
+
+  // appearances: [{date:'YYYY-MM-DD', pitches:N}] in any order. asOfDate:
+  // 'YYYY-MM-DD', defaults to today; anything later is ignored. Returns
+  // {eligible, eligibleOn (null if eligible now), dailyMax, lastDate,
+  // lastPitches (that whole day's total), overMax}. With no table for the
+  // division, {eligible: null, unknown: true, reason}: never call a kid
+  // eligible because there was nothing to check against.
   function computeStatus(appearances, division, asOfDate) {
     asOfDate = asOfDate || todayIso();
+    const days = totalsByDay(appearances, asOfDate);
+    const lastDate = Object.keys(days).sort().pop() || null;
+    const last = { lastDate, lastPitches: lastDate ? days[lastDate] : null };
     const rules = rulesCache && rulesCache[division];
-    if (!rules) return { eligible: true, eligibleOn: null, dailyMax: null, reason: 'No pitch-count table for this division.' };
-    const sorted = (appearances || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+    if (!rules) return Object.assign({ eligible: null, unknown: true, eligibleOn: null, dailyMax: null, reason: noTableText(division) }, last);
+    // The first clear day, found by walking forward. Working it out from the
+    // rest tier alone told a pitcher who threw two days running to come back
+    // on the third day in a row.
+    let on = asOfDate;
+    for (let i = 0; i < 14 && !clearOn(days, on, rules); i++) on = addDays(on, 1);
+    const eligible = on === asOfDate;
+    return Object.assign({ eligible, eligibleOn: eligible ? null : on, dailyMax: rules.dailyMax, overMax: last.lastPitches > rules.dailyMax }, last);
+  }
+  function noTableText(division) {
+    if (!rulesCache) return 'Couldn\u2019t load the pitch count rules, so this can\u2019t tell who may pitch. Check your signal and open it again.';
+    if (division && notesCache[division]) return notesCache[division];
+    return `MAC League has no pitch count table here for ${division || 'this division'}, so this can\u2019t tell who may pitch.`;
+  }
 
-    // Rule 1: rest days owed from any appearance in the last 10 days (covers
-    // the longest rest tier, 4 days, with margin).
-    const cutoff = addDays(asOfDate, -10);
-    let eligibleFromRest = null;
-    for (const a of sorted) {
-      if (a.date < cutoff || a.date > asOfDate) continue;
-      const tier = tierFor(a.pitches, rules);
-      const elig = addDays(a.date, tier.restDays + 1);
-      if (!eligibleFromRest || elig > eligibleFromRest) eligibleFromRest = elig;
-    }
-
-    // Rule 2: no pitcher may appear 3 consecutive calendar days, regardless
-    // of pitch count.
-    const yesterday = addDays(asOfDate, -1), dayBefore = addDays(asOfDate, -2);
-    const pitchedYesterday = sorted.some(a => a.date === yesterday);
-    const pitchedDayBefore = sorted.some(a => a.date === dayBefore);
-    const eligibleFromConsecutive = (pitchedYesterday && pitchedDayBefore) ? addDays(asOfDate, 1) : null;
-
-    const candidates = [eligibleFromRest, eligibleFromConsecutive].filter(Boolean);
-    const eligibleOn = candidates.length ? candidates.sort().pop() : null;
-    const eligible = !eligibleOn || eligibleOn <= asOfDate;
-    const lastAppearance = sorted.length ? sorted[sorted.length - 1] : null;
-    return {
-      eligible,
-      eligibleOn: eligible ? null : eligibleOn,
-      dailyMax: rules.dailyMax,
-      lastPitches: lastAppearance ? lastAppearance.pitches : null,
-      lastDate: lastAppearance ? lastAppearance.date : null,
+  // One name for one kid. Counts are typed by hand, so "Jake T", "jake t."
+  // and "Jake Thompson" have to land on the same pitcher or his rest days
+  // split in two. The roster settles it when exactly one player fits;
+  // otherwise the same words, or the only full name a "Jake T" can be.
+  const plainName = n => String(n || '').toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim();
+  function shortKey(n) { const p = plainName(n).split(' '); return p.length < 2 ? p[0] : p[0] + ' ' + p[p.length - 1][0]; }
+  function nameResolver(names, roster) {
+    const players = (roster || []).filter(p => p && p.name);
+    const full = {}; // short key -> the different names logged with a whole last name
+    names.forEach(n => { const w = plainName(n).split(' '); if (w.length > 1 && w[w.length - 1].length > 1) (full[shortKey(n)] = full[shortKey(n)] || new Set()).add(plainName(n)); });
+    const shown = {};
+    return name => {
+      const exact = players.filter(p => plainName(p.name) === plainName(name));
+      if (exact.length) return exact[0].name;
+      const near = players.filter(p => shortKey(p.name) === shortKey(name));
+      if (near.length === 1) return near[0].name;
+      const f = full[shortKey(name)], k = !near.length && f && f.size > 1 ? plainName(name) : near.length ? plainName(name) : shortKey(name);
+      return shown[k] || (shown[k] = String(name).trim());
     };
   }
 
   // Flattens a team's games (each optionally carrying pitchCounts:
-  // [{name, pitches}]) into {pitcherName: [{date, pitches}]}.
-  function appearancesByPitcher(games) {
-    const byPitcher = {};
+  // [{name, pitches, on?}]) into {pitcherName: [{date, pitches}]}. `on` is
+  // the day they were thrown, kept when a game was stopped by rain so moving
+  // the game to its makeup date doesn't move the pitches too.
+  function appearancesByPitcher(games, roster) {
+    const flat = [];
     (games || []).forEach(g => {
-      if (!g.date || !Array.isArray(g.pitchCounts)) return;
+      if (!g || !Array.isArray(g.pitchCounts)) return;
       g.pitchCounts.forEach(pc => {
-        if (!pc.name || pc.pitches == null) return;
-        (byPitcher[pc.name] = byPitcher[pc.name] || []).push({ date: g.date, pitches: Number(pc.pitches) });
+        if (!pc || !pc.name || pc.pitches == null || !(pc.on || g.date)) return;
+        flat.push({ name: pc.name, date: pc.on || g.date, pitches: Number(pc.pitches) || 0 });
       });
     });
+    const who = nameResolver(flat.map(f => f.name), roster), byPitcher = {};
+    flat.forEach(f => { const n = who(f.name); (byPitcher[n] = byPitcher[n] || []).push({ date: f.date, pitches: f.pitches }); });
     return byPitcher;
+  }
+
+  // Games close enough to matter for rest (4 days back) with nothing logged:
+  // the list below can't know about those pitches, so it has to say so.
+  function gamesMissingCounts(games, asOfDate) {
+    const from = addDays(asOfDate, -4);
+    return (games || []).filter(g => g && g.date && g.date >= from && g.date <= asOfDate && !(g.pitchCounts && g.pitchCounts.length)
+      && ((g.ourScore != null && g.oppScore != null) || (g.date < asOfDate && !g.status)));
+  }
+  function missingHtml(games, asOfDate) {
+    const miss = gamesMissingCounts(games, asOfDate);
+    if (!miss.length) return '';
+    const list = miss.map(g => `${fmtDay(g.date)} ${g.homeAway === 'Away' ? '@' : 'vs'} ${g.opponent || 'TBD'}`).join('; ');
+    return `<div class="helpText pcMissing" style="color:var(--gold);margin-bottom:10px;">&#9888; No pitch counts logged for ${escapeHtml(list)}. Log them before you go by this list.</div>`;
   }
 
   // rank/team are both optional -- omitted entirely in the simpler
   // single-team previews (a game's detail page, Home's "Who Can Pitch
   // Today", an opponent's Team Page) that existed before depth order did.
   function statusHtml(name, status, rank, team) {
-    const cls = status.eligible ? 'badgeW' : 'badgeL';
-    const label = status.eligible ? 'Eligible' : `Out until ${status.eligibleOn}`;
-    const sub = [team, status.lastDate ? `Last pitched ${status.lastDate} (${status.lastPitches} pitches)` : 'No appearances logged']
+    const cls = status.unknown ? 'badgeTbd' : status.eligible ? 'badgeW' : 'badgeL';
+    const label = status.unknown ? 'Can\u2019t tell' : status.eligible ? 'Eligible' : `Out until ${fmtDay(status.eligibleOn)}`;
+    const sub = [team, status.lastDate ? `Last pitched ${fmtDay(status.lastDate)} (${status.lastPitches} pitch${status.lastPitches === 1 ? '' : 'es'}${status.overMax ? `, over the ${status.dailyMax} max` : ''})` : 'No appearances logged']
       .filter(Boolean).map(escapeHtml).join(' &middot; ');
     return `
       <div class="listRow" style="cursor:default;">
@@ -143,9 +190,14 @@
   // Within each group, a known depth rank sorts first (losing the #1 is a
   // bigger deal than losing the #4, so that's the row that should catch
   // your eye first) -- rankMap/teamLabel are both optional.
-  function eligibilityListHtml(byPitcher, division, asOfDate, rankMap, teamLabel) {
-    const names = Object.keys(byPitcher);
-    if (!names.length) return '<div class="emptyState">No pitch counts logged yet. Log them on each completed game\'s detail page.</div>';
+  // games (ours only): adds the "no counts logged for" warning on top.
+  function eligibilityListHtml(byPitcher, division, asOfDate, rankMap, teamLabel, games) {
+    const names = Object.keys(byPitcher), warn = missingHtml(games, asOfDate);
+    if (!(rulesCache && rulesCache[division])) {
+      return `<div class="helpText pcNoTable">${escapeHtml(noTableText(division))}</div>${names.length
+        ? `<div class="listBody" style="margin-top:10px;">${names.sort((a, b) => a.localeCompare(b)).map(n => statusHtml(n, computeStatus(byPitcher[n], division, asOfDate), rankMap && rankMap[n], teamLabel)).join('')}</div>` : ''}`;
+    }
+    if (!names.length) return warn || '<div class="emptyState">No pitch counts logged yet. Log them on each game\'s page after it\'s played.</div>';
     const statuses = names.map(name => ({ name, status: computeStatus(byPitcher[name], division, asOfDate), rank: rankMap && rankMap[name] }));
     const byRankThen = (fallback) => (a, b) => (a.rank || 999) - (b.rank || 999) || fallback(a, b);
     const unavailable = statuses.filter(s => !s.status.eligible)
@@ -153,10 +205,11 @@
     const eligible = statuses.filter(s => s.status.eligible)
       .sort(byRankThen((a, b) => a.name.localeCompare(b.name)));
     return `
+      ${warn}
       ${unavailable.length
         ? `<div class="sectionLabel" style="color:var(--status-red);">Unavailable (${unavailable.length})</div>
            <div class="listBody">${unavailable.map(s => statusHtml(s.name, s.status, s.rank, teamLabel)).join('')}</div>`
-        : '<div class="emptyState" style="color:var(--status-green);">Everyone\'s eligible right now.</div>'}
+        : warn ? '' : '<div class="emptyState" style="color:var(--status-green);">Everyone who has pitched is eligible.</div>'}
       ${eligible.length
         ? `<div class="sectionLabel" style="margin-top:14px;">Eligible (${eligible.length})</div>
            <div class="listBody">${eligible.map(s => statusHtml(s.name, s.status, s.rank, teamLabel)).join('')}</div>`
@@ -185,14 +238,14 @@
         </div>`;
     };
     const picker = divisions.length > 1
-      ? `<select id="pcRulesDivision" class="pcRulesSelect">${divisions.map(d => `<option value="${escapeHtml(d)}" ${d === division ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('')}</select>`
+      ? `<select id="pcRulesDivision" class="pcRulesSelect" aria-label="Division">${rules ? '' : `<option value="${escapeHtml(division || '')}" selected>${escapeHtml(division || 'This division')}</option>`}${divisions.map(d => `<option value="${escapeHtml(d)}" ${d === division ? 'selected' : ''}>${escapeHtml(d)}</option>`).join('')}</select>`
       : `<div class="pcRulesSelect" style="cursor:default;">${escapeHtml(division)}</div>`;
     if (!rules) {
       return `
         <div class="detailCard pcRulesCard">
           <div class="sectionLabel" style="margin:0 0 4px;">Pitch Count Rules</div>
           ${picker}
-          <div class="emptyState">No pitch-count table for this division.</div>
+          <div class="helpText" style="margin-top:10px;">${escapeHtml(noTableText(division))}</div>
         </div>`;
     }
     return `
@@ -264,12 +317,14 @@
   // covers that when a coach wants one team's full breakdown.
   async function allTeamsUnavailableHtml(opts, ourRankMap) {
     const sharedData = (await window.dbGet(window.sharedPath('pitchSmart'))) || {};
-    const groups = [{ label: opts.ourLabel || 'Our Team', byPitcher: appearancesByPitcher(opts.games), rankMap: ourRankMap }];
+    const groups = [{ label: opts.ourLabel || 'Our Team', byPitcher: appearancesByPitcher(opts.games, opts.roster), rankMap: ourRankMap }];
+    if (!(rulesCache && rulesCache[opts.division])) return eligibilityListHtml(groups[0].byPitcher, opts.division, opts.asOfDate, ourRankMap, groups[0].label);
+    const warn = missingHtml(opts.games, opts.asOfDate);
     (opts.teamOptions || []).forEach(t => {
       const team = sharedData[t];
       if (team && team.pitchers && team.pitchers.length) {
         const byPitcher = {};
-        team.pitchers.forEach(p => { byPitcher[p.name] = p.appearances; });
+        team.pitchers.forEach(p => { byPitcher[p.name] = p.appearances || []; });
         groups.push({ label: t, byPitcher, rankMap: rankMapFromOrder(team.depthOrder) });
       }
     });
@@ -281,10 +336,11 @@
       });
     });
     if (!all.length) {
-      return '<div class="emptyState" style="color:var(--status-green);">No one\'s unavailable across the teams we have data for.</div>';
+      return warn || '<div class="emptyState" style="color:var(--status-green);">No one\'s unavailable across the teams we have data for.</div>';
     }
     all.sort((a, b) => (a.rank || 999) - (b.rank || 999) || (a.status.eligibleOn || '').localeCompare(b.status.eligibleOn || ''));
     return `
+      ${warn}
       <div class="sectionLabel" style="color:var(--status-red);">Unavailable Across the League (${all.length})</div>
       <div class="listBody">${all.map(s => statusHtml(s.name, s.status, s.rank, s.team)).join('')}</div>
       <button class="btn btnGhost btnTiny" id="pcUnavailInfoBtn" style="margin-top:10px;">&#9432; About this list</button>`;
@@ -294,6 +350,8 @@
     ensureLoaded,
     computeStatus,
     appearancesByPitcher,
+    gamesMissingCounts,
+    dailyMax(division) { const r = rulesCache && rulesCache[division]; return r ? r.dailyMax : null; },
 
     // Renders the full daily-max/rest-day table for a division -- call once
     // ensureLoaded() has resolved. Owns its own division picker (defaults to
@@ -312,7 +370,9 @@
       // (currently "Majors") instead of either of its own tables.
       let selected = divisions.includes(defaultDivision) ? defaultDivision
         : /juniors/i.test(defaultDivision || '') && divisions.includes('Juniors') ? 'Juniors'
-        : divisions[0];
+        // Rookies, T-ball and softball have no table: say so, instead of
+        // opening on Majors' numbers as if they were this team's.
+        : defaultDivision || '';
       function draw() {
         containerEl.innerHTML = rulesCardHtml(selected, divisions);
         const sel = containerEl.querySelector('#pcRulesDivision');
@@ -327,8 +387,11 @@
     // this callable the old way, though every caller now has a teamId
     // handy and passes one).
     async renderOurEligibility(containerEl, games, division, asOfDate, teamId) {
-      const order = teamId ? await window.dbGet(window.teamPath(teamId, 'pitcherDepth')) : null;
-      containerEl.innerHTML = eligibilityListHtml(appearancesByPitcher(games), division, asOfDate, rankMapFromOrder(order));
+      const [order, roster] = teamId ? await Promise.all([
+        window.dbGet(window.teamPath(teamId, 'pitcherDepth')).catch(() => null),
+        window.Roster ? window.Roster.ensureLoaded(teamId).catch(() => []) : [],
+      ]) : [null, []];
+      containerEl.innerHTML = eligibilityListHtml(appearancesByPitcher(games, roster), division, asOfDate, rankMapFromOrder(order), null, games);
     },
 
     // Renders an opponent's eligibility from shared/pitchSmart, with an
@@ -344,7 +407,7 @@
         return;
       }
       const byPitcher = {};
-      team.pitchers.forEach(p => { byPitcher[p.name] = p.appearances; });
+      team.pitchers.forEach(p => { byPitcher[p.name] = p.appearances || []; });
       containerEl.innerHTML = `
         <div class="helpText">Mirrored from macleague.org's Pitch Smart page.</div>
         ${eligibilityListHtml(byPitcher, division, asOfDate, rankMapFromOrder(team.depthOrder))}`;
@@ -465,7 +528,7 @@
         }
         if (selected === 'OUR_TEAM') {
           await loadOurDepth();
-          body.innerHTML = eligibilityListHtml(appearancesByPitcher(opts.games), opts.division, opts.asOfDate, rankMapFromOrder(ourDepth));
+          body.innerHTML = eligibilityListHtml(appearancesByPitcher(opts.games, opts.roster), opts.division, opts.asOfDate, rankMapFromOrder(ourDepth), null, opts.games);
           const importedStats = opts.teamId ? await window.dbGet(window.teamPath(opts.teamId, 'importedStats')) : null;
           const pitchingRows = importedStats && Array.isArray(importedStats.pitchingRows) ? importedStats.pitchingRows : [];
           wireDepthEditor(depthSlot, {
@@ -486,7 +549,7 @@
           body.innerHTML = `<div class="emptyState">No pitch count data mirrored for ${escapeHtml(selected)} yet.</div>`;
         } else {
           const byPitcher = {};
-          team.pitchers.forEach(p => { byPitcher[p.name] = p.appearances; });
+          team.pitchers.forEach(p => { byPitcher[p.name] = p.appearances || []; });
           body.innerHTML = eligibilityListHtml(byPitcher, opts.division, opts.asOfDate, rankMapFromOrder(order));
         }
         wireDepthEditor(depthSlot, {
@@ -522,33 +585,34 @@
     // appearances, one column per day of the given week, our own scheduled
     // games marked on their column so eligibility reads directly against
     // the actual upcoming slate instead of a single yes/no badge.
-    renderWeeklyCalendar(containerEl, games, division, weekStart) {
+    renderWeeklyCalendar(containerEl, games, division, weekStart, roster) {
       const start = weekStart || window.PitchSmart.startOfWeek(todayIso());
       const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
       const dayLabels = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
       const gamesByDate = {};
-      (games || []).forEach(g => { if (g.date) gamesByDate[g.date] = g; });
-      const byPitcher = appearancesByPitcher(games);
+      (games || []).forEach(g => { if (g.date && g.status !== 'cancelled') (gamesByDate[g.date] = gamesByDate[g.date] || []).push(g); });
+      const byPitcher = appearancesByPitcher(games, roster);
       const names = Object.keys(byPitcher);
 
       const headerCells = days.map((d, i) => {
-        const game = gamesByDate[d];
+        const dayGames = gamesByDate[d] || [];
         const mmdd = d.slice(5).replace('-', '/');
-        return `<th class="${game ? 'pcGameCol' : ''}">${dayLabels[i]}<br>${mmdd}${game ? `<div class="pcGameTag">${game.homeAway === 'Away' ? '@' : 'vs'} ${escapeHtml(game.opponent || '')}</div>` : ''}</th>`;
+        return `<th class="${dayGames.length ? 'pcGameCol' : ''}">${dayLabels[i]}<br>${mmdd}${dayGames.map(game => `<div class="pcGameTag">${game.homeAway === 'Away' ? '@' : 'vs'} ${escapeHtml(game.opponent || '')}</div>`).join('')}</th>`;
       }).join('');
 
       const bodyRows = names.length ? names.map(name => {
         const apps = byPitcher[name];
         const cells = days.map(d => {
-          const appearance = apps.find(a => a.date === d);
-          if (appearance) return `<td class="pcCellPitched" title="${escapeHtml(name)} pitched ${appearance.pitches} on ${d}">${escapeHtml(String(appearance.pitches))}</td>`;
-          const status = computeStatus(apps.filter(a => a.date <= d), division, d);
+          const thrown = totalsByDay(apps, d)[d];
+          if (thrown !== undefined) return `<td class="pcCellPitched" title="${escapeHtml(name)} pitched ${thrown} on ${fmtDay(d)}">${thrown}</td>`;
+          const status = computeStatus(apps, division, d);
+          if (status.unknown) return '<td>&ndash;</td>';
           return status.eligible
             ? '<td class="pcCellEligible">&#10003;</td>'
-            : `<td class="pcCellRest" title="Out until ${status.eligibleOn}">R</td>`;
+            : `<td class="pcCellRest" title="Out until ${fmtDay(status.eligibleOn)}">R</td>`;
         }).join('');
         return `<tr><td class="pcPitcherName">${escapeHtml(name)}</td>${cells}</tr>`;
-      }).join('') : `<tr><td colspan="8"><div class="emptyState">No pitch counts logged yet -- log them on each completed game's detail page.</div></td></tr>`;
+      }).join('') : `<tr><td colspan="8"><div class="emptyState">No pitch counts logged yet. Log them on each game's page after it's played.</div></td></tr>`;
 
       containerEl.innerHTML = `
         <div class="pitchCalendarWrap">

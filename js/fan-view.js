@@ -101,7 +101,7 @@
           <span class="listRowMain">
             <span class="unKind">Game${g.homeAway ? ' · ' + esc(g.homeAway) : ''}</span>
             <span class="listRowTitle">${g.homeAway === 'Away' ? '@' : 'vs'} ${esc(g.opponent || 'TBD')}</span>
-            <span class="listRowSub">${esc(fmtDay(g.date))}${g.gameTime ? ' · ' + esc(g.gameTime) : ''}${g.location ? ' · ' + esc(g.location) : ''}</span>
+            <span class="listRowSub">${esc(fmtDay(g.date))}${g.gameTime ? ' · ' + esc(window.fmtTime(g.gameTime)) : ''}${g.location ? ' · ' + esc(g.location) : ''}</span>
           </span>
           ${off ? `<span class="badge badgeL">${g.status === 'cancelled' ? 'Cancelled' : 'Postponed'}</span>` : ''}
         </div>
@@ -233,13 +233,15 @@
     const t = opts.teamId, uid = opts.uid;
     const mine = await window.dbGet(`fanInvitesBy/${uid}`).catch(() => null);
     let codes = Object.keys(mine || {}).filter(c => mine[c] && mine[c].team === t).sort((a, b) => (mine[b].at || 0) - (mine[a].at || 0));
-    let invs = await Promise.all(codes.map(c => window.dbGet(`fanInvites/${c}`).catch(() => null)));
+    const FAILED = {}; // a read that didn't go through isn't an invite the coach removed
+    let invs = await Promise.all(codes.map(c => window.dbGet(`fanInvites/${c}`).catch(() => FAILED)));
     // An invite the coach removed is gone from fanInvites: drop it from the list too.
     const gone = codes.filter((c, i) => !invs[i]);
     if (gone.length) {
       window.dbUpdate(Object.fromEntries(gone.map(c => [`fanInvitesBy/${uid}/${c}`, null]))).catch(() => null);
       invs = invs.filter(Boolean); codes = codes.filter(c => !gone.includes(c));
     }
+    codes = codes.filter((c, i) => invs[i] !== FAILED); invs = invs.filter(i => i !== FAILED);
     const fans = await Promise.all(invs.map(i => i && i.used ? window.dbGet(`fans/${t}/${i.used.uid}`).catch(() => null) : null));
     el.innerHTML = `
       <p class="helpText" style="margin-top:0;">Grandparents, aunts, siblings, friends: a fan sees the games, scores and standings. Never who's going, rides or the roster.</p>

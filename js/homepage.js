@@ -227,7 +227,7 @@
             ${badge}
             <div class="listRowMain">
               <div class="listRowTitle">${item.homeAway === 'Away' ? '@' : 'vs'} ${escapeHtml(item.opponent || 'TBD')}</div>
-              <div class="listRowSub">${escapeHtml(item.gameTime || '')}${item.location ? ' &middot; ' + escapeHtml(item.location) : ''}</div>
+              <div class="listRowSub">${escapeHtml(fmtTime(item.gameTime))}${item.location ? ' &middot; ' + escapeHtml(item.location) : ''}</div>
             </div>
           </div>
           ${played ? `<span class="badge ${item.ourScore > item.oppScore ? 'badgeW' : item.ourScore < item.oppScore ? 'badgeL' : 'badgeT'}">${item.ourScore}-${item.oppScore}</span>`
@@ -240,7 +240,7 @@
       <div class="listRow" style="cursor:default;">
         <div class="listRowMain">
           <div class="listRowTitle">${escapeHtml(TYPE_LABEL[item.type] || 'Practice')}</div>
-          <div class="listRowSub">${escapeHtml(item.time || '')}${item.location ? ' &middot; ' + escapeHtml(item.location) : ''}</div>
+          <div class="listRowSub">${escapeHtml(fmtTime(item.time))}${item.location ? ' &middot; ' + escapeHtml(item.location) : ''}</div>
         </div>
         <span class="badge badgeTbd">Practice</span>
       </div>`;
@@ -305,7 +305,7 @@
       // is always our own; Crossbar link only when the league mirror
       // resolves this team. ----
       const cfg = window.TeamConfig.current();
-      const leagueMatch = window.LeagueTeams.find(cfg.shortName || cfg.name, cfg.macLeagueDivisionId);
+      const leagueMatch = window.LeagueTeams.findOurs(cfg);
       let leagueRow = null, leagueRank = null, leagueTotal = null, leagueDivisionName = null, divisionRows = [];
       if (leagueMatch) {
         // TonightGames.ensureLoaded() already fetched and cached this exact
@@ -379,7 +379,7 @@
           </div>
           <div class="pcStatRow" style="margin:12px 0 0;">${statTiles.join('')}</div>
           <div class="teamSponsor" id="homeSponsorSlot" hidden></div>
-          ${leagueMatch ? `<a class="btn btnSmall btnWrap" style="width:100%;margin-top:4px;" href="${window.LeagueTeams.teamUrl(cfg.shortName || cfg.name, cfg.macLeagueDivisionId)}" target="_blank" rel="noopener">Team page &amp; coach contact on macleague.org</a>` : ''}
+          ${leagueMatch ? `<a class="btn btnSmall btnWrap" style="width:100%;margin-top:4px;" href="${window.LeagueTeams.teamUrl(leagueMatch)}" target="_blank" rel="noopener">Team page &amp; coach contact on macleague.org</a>` : ''}
         </div>
 
         ${divisionRows.length ? `
@@ -431,8 +431,9 @@
               <div class="listRow" style="cursor:default;">
                 <div class="listRowMain">
                   <div class="listRowTitle">${x.kind === 'game' ? (x.item.homeAway === 'Away' ? '@' : 'vs') + ' ' + escapeHtml(x.item.opponent || 'TBD') : escapeHtml(TYPE_LABEL[x.item.type] || 'Practice')}</div>
-                  <div class="listRowSub">${escapeHtml(fmtDate(x.date))}</div>
+                  <div class="listRowSub">${escapeHtml(fmtDate(x.date))}${(x.item.gameTime || x.item.time) ? ' &middot; ' + escapeHtml(fmtTime(x.item.gameTime || x.item.time)) : ''}</div>
                 </div>
+                ${x.item.status === 'postponed' ? '<span class="badge badgeTbd">Postponed</span>' : x.item.status === 'cancelled' ? '<span class="badge badgeTbd">Cancelled</span>' : ''}
               </div>`).join('')}</div>`
           : homeEmptyStateHtml('upcoming', 'Nothing else scheduled yet.')}
         ${leagueNextDate && leagueNextGames.length ? `

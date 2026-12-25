@@ -239,12 +239,13 @@
     window.openInfoModal(league ? 'League alert' : 'Tell the team', html);
     const box = document.getElementById('infoModalBody');
     let kind = 'cancel';
+    let filled = { title: '', text: '' }; // what we put there: words the coach typed stay
     const fill = () => {
       const sel = box.querySelector('#acEvent');
       const ev = sel && sel.value !== '' ? evs[Number(sel.value)] : null;
       const p = preset(kind, ev);
-      box.querySelector('#acTitle').value = p.title;
-      box.querySelector('#acText').value = p.text;
+      [['#acTitle', 'title'], ['#acText', 'text']].forEach(([id, k]) => { const f = box.querySelector(id); if (!f.value || f.value === filled[k]) f.value = p[k]; });
+      filled = p;
     };
     box.querySelectorAll('[data-ak]').forEach(b => b.onclick = () => {
       kind = b.dataset.ak;
@@ -272,7 +273,7 @@
         await window.dbPut(league ? `leagueAlerts/${Date.now().toString(36)}` : `teams/${teamId}/alerts/${Date.now().toString(36)}`, rec);
         const close = document.getElementById('infoModalClose');
         if (close) close.click();
-        window.showToast('Sent. Phones with alerts on get it now.');
+        window.showToast('Posted. It shows at the top of Up Next for the team, and on phones that have alerts on.', 'info');
         if (opts.onSent) opts.onSent();
       } catch (e) { btn.disabled = false; }
     };

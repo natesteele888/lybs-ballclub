@@ -145,7 +145,7 @@
         </div>
         <label class="drillFieldLabel">Game
           <select class="lineupSlotSelect" id="ssGame" style="width:100%;">
-            ${games.length ? games.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.date)} ${g.homeAway === 'Away' ? '@' : 'vs'} ${escapeHtml(g.opponent || 'TBD')} (${g.ourScore}-${g.oppScore})</option>`).join('') : '<option value="">No completed games yet</option>'}
+            ${games.length ? games.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(fmtDay(g.date))} ${g.homeAway === 'Away' ? '@' : 'vs'} ${escapeHtml(g.opponent || 'TBD')} (${g.ourScore}-${g.oppScore})</option>`).join('') : '<option value="">No completed games yet</option>'}
           </select>
         </label>
         <label class="drillFieldLabel" style="margin-top:12px;">What happened
@@ -248,7 +248,7 @@
           team, division, location: g ? g.location : '', description: captionText(),
           submitter: '', // identity isn't collected here; the coach's name is already known from their session, not worth re-asking
         });
-        say(result.ok ? (result.message || 'Filed in the league drive queue.') : result.message, result.ok);
+        say(result.ok ? (result.message || 'Sent, but we couldn’t confirm it arrived. Check with the league before sending it again.') : result.message, result.ok && !!result.message);
         btnEvt.target.disabled = false;
         btnEvt.target.textContent = 'File in the league\'s review queue';
       });

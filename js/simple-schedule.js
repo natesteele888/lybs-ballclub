@@ -262,6 +262,23 @@
     return `<label class="ssFieldSel ssHatSel"><span class="ssSr">You’re using the schedule as</span><select data-hat aria-label="You’re using the schedule as">${optsH}</select></label>`;
   }
 
+  // Change requests waiting on this coach that the page isn't showing: for
+  // another of their teams, for their team's other field, or for any of
+  // their teams while they're in Board view.
+  let elsewhere = [];
+  async function loadElsewhere() {
+    const ct = coachTeams(), here = me();
+    if (!ct.length || (ct.length < 2 && here && (view.teamFields || []).length < 2)) return [];
+    const ids = Object.keys(fields).filter(id => fields[id].live), out = {};
+    const got = await Promise.all(ids.map(id => window.dbGet(T.path.requests(id)).catch(() => null)));
+    ids.forEach((id, i) => Object.values(got[i] || {}).forEach(r => {
+      if (!T.reqOpen(r) || r.st !== 'pending' || !ct.includes(r.to) || (r.to === here && id === view.fieldId)) return;
+      const k = `${r.to}|${id}`; out[k] = out[k] || { team: r.to, fieldId: id, n: 0 }; out[k].n++;
+    }));
+    return Object.values(out);
+  }
+  const elsewhereHtml = () => elsewhere.map(x => `<button class="ssAlert" data-goreq="${esc(x.team)}|${esc(x.fieldId)}">${esc((who.teamNames && who.teamNames[x.team]) || tname(x.team))} has ${x.n === 1 ? 'a change request' : `${x.n} change requests`} waiting${x.team === me() ? ` on ${esc((fields[x.fieldId] || {}).name || 'another field')}` : ''}. Tap to answer.</button>`).join('');
+
   /* ---------- Sign in ----------
      Players and families join the way SportsYou does it: the coach hands
      out a six-letter team code, you enter it here, sign in with your email
@@ -341,12 +358,20 @@
     app.querySelector('[data-signout]').addEventListener('click', signOut);
   }
   // Step 2: sign in, by an emailed link or Google.
-  function accountScreen(c, msg) {
+  // Google's free plan sends only a few sign-in emails a day for the whole
+  // league (5, Dec 2026). Past that nobody's address is wrong, so say so.
+  const linkErr = err => {
+    const code = (err && err.code) || '';
+    if (code === 'auth/operation-not-allowed') return 'Email sign-in isn’t turned on yet. Use Continue with Google for now.';
+    if (/quota|too-many-requests/i.test(`${code} ${(err && err.message) || ''}`)) return 'The league’s sign-in emails are used up for today. Use Continue with Google, or try again tomorrow.';
+    return 'That didn’t send. Check the address and try again.';
+  };
+  function accountScreen(c, msg, typed) {
     screen(`
         <h1>${c ? 'Sign in to join' : 'Sign in'}</h1>
         ${c ? `<p class="ssLead">Team code <b class="ssCodeShow">${esc(c)}</b></p>` : `<p class="ssLead">${familiesOn() ? 'Use the email you joined your team with.' : 'Use the email the league has for you as a coach.'}</p>`}
         <label class="ssLabel" for="ssEmail">Your email</label>
-        <input id="ssEmail" class="ssInput" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+        <input id="ssEmail" class="ssInput" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" value="${esc(typed || '')}">
         <button class="ssBtn ssBtnBig" data-email-link>Email me a sign-in link</button>
         <p class="ssMuted ssSmall">No password. Open the link we send on this phone and you’re in.</p>
         <p class="ssErr" role="alert">${esc(msg || '')}</p>
@@ -356,11 +381,11 @@
     const email = app.querySelector('#ssEmail');
     const send = async () => {
       const e = email.value.trim();
-      if (!EMAIL_OK.test(e)) return accountScreen(c, 'Type your email address.');
+      if (!EMAIL_OK.test(e)) return accountScreen(c, e ? 'That doesn’t look like a whole email address.' : 'Type your email address.', e);
       if (!window.googleAuth || !window.googleAuth.sendEmailLink) return accountScreen(c, 'Email sign-in isn’t available here. Try Google.');
       const btn = app.querySelector('[data-email-link]'); btn.disabled = true; btn.textContent = 'Sending…';
       const back = location.origin + location.pathname + (c ? `?join=${c}` : '');
-      try { await window.googleAuth.sendEmailLink(e, back); } catch (err) { return accountScreen(c, err && err.code === 'auth/operation-not-allowed' ? 'Email sign-in isn’t turned on yet. Use Continue with Google for now.' : 'That didn’t send. Check the address and try again.'); }
+      try { await window.googleAuth.sendEmailLink(e, back); } catch (err) { return accountScreen(c, linkErr(err), e); }
       sentScreen(c, e);
     };
     app.querySelector('[data-email-link]').addEventListener('click', send);
@@ -377,7 +402,7 @@
         ${isIos() && standalone() ? pasteLinkHtml() : ''}
         <button class="ssBtn ssBtnGhost ssWide" data-again>Send it again</button>
         <button class="ssLink" data-back>Use a different email</button>`);
-    app.querySelector('[data-again]').addEventListener('click', async () => { try { await window.googleAuth.sendEmailLink(email, location.origin + location.pathname + (c ? `?join=${c}` : '')); window.showToast('Sent again.', 'info'); } catch (e) { window.showToast('That didn’t send.'); } });
+    app.querySelector('[data-again]').addEventListener('click', async () => { try { await window.googleAuth.sendEmailLink(email, location.origin + location.pathname + (c ? `?join=${c}` : '')); window.showToast('Sent again.', 'info'); } catch (e) { window.showToast(linkErr(e)); } });
     app.querySelector('[data-back]').addEventListener('click', () => accountScreen(c));
     const paste = app.querySelector('[data-paste-go]');
     if (paste) paste.addEventListener('click', () => {
@@ -755,6 +780,7 @@
 
   /* ---------- Load and draw ---------- */
   async function start() {
+    switching = true;
     app.innerHTML = '<div class="ssLoading">Loading the schedule…</div>';
     try {
       fields = await A.loadFields();
@@ -764,8 +790,10 @@
       // dropdown lists these in coach view, every field in Board view.
       view.teamFields = [];
       if (who.teamId) {
-        const teamsOn = await Promise.all(live.map(id => window.dbGet(T.path.teams(id)).catch(() => null)));
+        const teamsOn = await Promise.all(live.map(id => window.dbGet(T.path.teams(id)).catch(() => undefined)));
         view.teamFields = live.filter((id, i) => teamsOn[i] && teamsOn[i][who.teamId]);
+        // A list that didn't arrive isn't "your team is on no field": try again instead.
+        if (!view.teamFields.length && teamsOn.includes(undefined)) throw new Error('teams didn’t load');
       }
       const coachSide = who.teamId && !(who.isBoard && view.asBoard);
       if (!view.fieldId || !live.includes(view.fieldId) || (coachSide && view.teamFields.length && !view.teamFields.includes(view.fieldId))) {
@@ -788,9 +816,28 @@
     const ct = coachTeams();
     SA.refresh(team => team === A.LEAGUE_INBOX ? (who.isBoard ? 'coach' : '') : ct.includes(team) ? 'coach' : (who.teams || []).includes(team) ? 'family' : '').catch(() => {});
   }
-  async function reload() {
-    const [field, feat, foc] = await Promise.all([A.loadField(view.fieldId), window.dbGet(FEATURES).catch(() => null), window.dbGet(FOCUS).catch(() => null)]);
+  // Two loads can overlap (pick another team while the last change is still
+  // coming in). Only the newest one counts, or the old field's times land
+  // under the new team's name.
+  // `switching`: the page is moving to another team or field. Until that
+  // one's times are in, nothing draws, so no tap can land on a mix of both.
+  let loadNo = 0, loading = false, switching = false, shown = null;
+  async function reload(live1) {
+    const n = ++loadNo; loading = true;
+    try { await loadAndDraw(live1, () => n !== loadNo); } finally { if (n === loadNo) loading = false; }
+    liveCatchUp();
+  }
+  async function loadAndDraw(live1, old) {
+    live.dirty = false;
+    const [field, now, feat, foc] = await Promise.all([A.loadField(view.fieldId), A.loadFields().catch(() => null), window.dbGet(FEATURES).catch(() => null), window.dbGet(FOCUS).catch(() => null)]);
+    if (old()) return;
     st = field; features = feat || {}; focus = foc || {};
+    // The board can switch a field off while a page sits open for days. Then
+    // this page moves to a field that's on, so nobody books a closed one.
+    if (now) {
+      fields = now;
+      if (!(now[view.fieldId] || {}).live && Object.values(now).some(f => f.live)) { view.fieldId = ''; view.monday = null; return start(); }
+    }
     const m = me(), mt = myTeam();
     const got = await Promise.all([
       m ? A.loadInbox(m) : {},
@@ -799,7 +846,10 @@
       mt && feedOn() ? window.dbGet(`teamFeed/${mt}/posts`).catch(() => null) : null,
       who.isBoard ? A.loadInbox(A.LEAGUE_INBOX) : {},
       mt && familiesOn() ? window.dbGet(window.teamPath ? window.teamPath(mt, 'roster') : `teams/${mt}/roster`).catch(() => null) : null,
+      loadElsewhere(),
     ]);
+    if (old()) return;
+    elsewhere = got[6];
     roster = (Array.isArray(got[5]) ? got[5] : Object.values(got[5] || {})).filter(x => x && x.name);
     const fm = who.isFamily ? mt : '';
     homeP = !familiesOn() ? {} : m ? ((await window.dbGet(`${HOMEP}/${m}`).catch(() => null)) || {})
@@ -826,6 +876,9 @@
     opensCache = null; // other fields may have changed too
     if (window.LYBSCoaching && window.LYBSCoaching.hasShared() && coachOn()) view.tab = 'coach';
     if (!['home', 'team', 'events', 'week', 'chat', 'coach', 'more'].includes(view.tab) || (view.tab === 'chat' && !chatOn()) || (view.tab === 'coach' && !coachOn())) view.tab = 'home';
+    if (old()) return;
+    switching = false; shown = { fieldId: view.fieldId, monday: view.monday, st, fields };
+    if (live1 && halfDone()) { live.dirty = true; return; } // they started typing while it loaded
     draw();
     if (deskOn && view.opensOpen) loadOpens();
     liveStart();
@@ -833,12 +886,13 @@
 
   const slimNow = () => !!me() || !!who.isBoard;
   function draw() {
+    if (switching) return;
     const m = me(), mt = myTeam();
     const reqs = Object.entries(st.requests || {});
-    const toAnswer = m ? reqs.filter(([, r]) => r && r.st === 'pending' && r.to === m) : [];
-    const toOk = who.isBoard ? reqs.filter(([, r]) => r && r.st === 'agreed') : [];
+    const toAnswer = m ? reqs.filter(([, r]) => T.reqOpen(r) && r.st === 'pending' && r.to === m) : [];
+    const toOk = who.isBoard ? reqs.filter(([, r]) => T.reqOpen(r) && r.st === 'agreed') : [];
     const unread = Object.values(inbox).filter(n => n && !n.read && n.kind !== 'sent').length + (who.isBoard ? Object.values(leagueBox).filter(n => n && !n.read && n.kind !== 'sent').length : 0);
-    const badge = toAnswer.length + toOk.length + unread;
+    const badge = toAnswer.length + toOk.length + unread + elsewhere.reduce((n, x) => n + x.n, 0);
     homeBadge = badge;
     const live = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
     const teamIds = Object.keys(st.teams);
@@ -927,12 +981,15 @@
     installNudge(true);
     tourMaybe();
     if (view.tab === 'coach') mountCoaching();
+    liveCatchUp();
   }
   /* ---------- Computer layout (Nathan, Dec 16) ---------- */
   const wideMq = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
   // Wide window, and the page itself wide too (a page squeezed into a
   // phone-sized box stays the phone layout).
-  const wideNow = () => !!(wideMq && wideMq.matches) && !(app.clientWidth && app.clientWidth < 1000);
+  // COMPUTER_LAYOUT = false goes back to the phone layout on every screen.
+  const COMPUTER_LAYOUT = true;
+  const wideNow = () => COMPUTER_LAYOUT && !!(wideMq && wideMq.matches) && !(app.clientWidth && app.clientWidth < 1000);
   let deskOn = false, widthRo = null;
   const wideRedraw = () => { if (who && st && app.querySelector('.ssMain') && (slimNow() && wideNow()) !== deskOn) draw(); };
   if (wideMq) { if (wideMq.addEventListener) wideMq.addEventListener('change', wideRedraw); else if (wideMq.addListener) wideMq.addListener(wideRedraw); }
@@ -1029,7 +1086,7 @@
   }
   async function goToOpen(fid, d) {
     view.tab = 'week'; view.side = 'field';
-    if (fid !== view.fieldId) { view.fieldId = fid; view.actAs = ''; await reload(); }
+    if (fid !== view.fieldId && !(await goField(fid, { actAs: '' }))) return;
     view.day = d; view.monday = T.mondayOf(d); view.month = ymOf(d); view.pick = d;
     draw();
     const r = app.querySelector(`[data-dday="${d}"]`); if (r) r.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -1194,13 +1251,16 @@
     return `<div class="ssSides" role="group" aria-label="Whose schedule">${side('team', 'My team', team)}${side('field', 'Field', !team)}</div>${
       team ? { month: teamMonthHtml, week: teamWeekHtml, list: teamListHtml }[tmModeNow()](m) : slimWeekHtml(m)}`;
   }
+  // Rained out or closed: a booking still on that night is off.
+  const offNote = why => `${why}, so this is off`;
+  const offWhy = (s, date) => (date >= s.settings.seasonStart && date <= s.settings.seasonEnd ? T.closedWhy(s.settings, date) : '');
   // This team's times on every field it's on, oldest first.
   function teamEvents(m) {
     const on = (id, s) => T.flatSlots(s.slots).filter(x => T.involves(x, m)).map(x => Object.assign({}, x, {
       fieldId: id, end: x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : '',
       title: x.kind === 'game' ? T.gameLabel(s, x, m) : 'Practice',
       tag: x.kind === 'game' ? `${x.oppTeam === m ? '@' : 'vs'} ${x.oppTeam === m ? T.shortName(s, x.team) : x.oppTeam ? T.shortName(s, x.oppTeam) : (x.opp || 'TBD')}` : 'Practice',
-      off: x.date >= s.settings.seasonStart && x.date <= s.settings.seasonEnd ? T.closedWhy(s.settings, x.date) : '' }));
+      off: offWhy(s, x.date) }));
     return otherFields.reduce((a, f) => a.concat(on(f.id, f.st)), on(view.fieldId, st)).sort((a, b) => a.key.localeCompare(b.key));
   }
   const tevAct = x => `data-tev="${esc(x.fieldId)}|${esc(x.key)}"`;
@@ -1211,7 +1271,7 @@
     return `<button class="ssEv ssTmRow ${x.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'} ${x.date < t ? 'ssEvPast' : ''}" ${tevAct(x)}>
       ${dated ? `<span class="ssEvDate"><span>${DAY_SHORT[dt.getDay()]}</span><b>${dt.getDate()}</b>${x.date === t ? '<em>Today</em>' : ''}</span>` : ''}
       <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(x.title)}</b><span class="ssEvTime">${esc(x.end ? range(x.time, x.end) : T.fmtTime(x.time))}</span></span>
-        <span class="ssEvPlace">${esc((fields[x.fieldId] || {}).name || '')}${x.note ? ` · ${esc(x.note)}` : ''}</span>${x.off ? `<span class="ssTmOff">Field closed: ${esc(x.off)}</span>` : ''}</span></button>`;
+        <span class="ssEvPlace">${esc((fields[x.fieldId] || {}).name || '')}${x.note ? ` · ${esc(x.note)}` : ''}</span>${x.off ? `<span class="ssTmOff">${esc(offNote(x.off))}</span>` : ''}</span></button>`;
   }
   function teamMonthHtml(m) {
     const t = today(), evs = teamEvents(m);
@@ -1525,7 +1585,7 @@
      the time each ends. Practices have a blue bar, games a navy one. */
   function eventsFor(team) {
     return T.flatSlots(st.slots).filter(x => !team || T.involves(x, team))
-      .map(x => Object.assign({}, x, { end: x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : '' }));
+      .map(x => Object.assign({}, x, { end: x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : '', off: offWhy(st, x.date) }));
   }
   function evTitle(x, team) {
     if (x.title) return x.title; // from teamEvents, already named on its own field
@@ -1544,7 +1604,7 @@
     return `<button class="ssEv ${x.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'} ${x.date < t ? 'ssEvPast' : ''}" ${evAct(x)}>
       <span class="ssEvDate"><span>${DAY_SHORT[dt.getDay()]}</span><b>${dt.getDate()}</b>${soon ? '<em>Today</em>' : ''}</span>
       <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(evTitle(x, team))}</b><span class="ssEvTime">${esc(x.end ? range(x.time, x.end) : T.fmtTime(x.time))}</span></span>
-        <span class="ssEvPlace">${esc(place)}${x.note && team ? ` · ${esc(x.note)}` : ''}</span></span></button>`;
+        <span class="ssEvPlace">${esc(place)}${x.note && team ? ` · ${esc(x.note)}` : ''}</span>${x.off ? `<span class="ssTmOff">${esc(offNote(x.off))}</span>` : ''}</span></button>`;
   }
   function eventsHtml() {
     const mt = myTeam(), t = today(), all = !mt;
@@ -1581,6 +1641,15 @@
   }
   function homeHtml(m, toAnswer, toOk) {
     const mt = myTeam(), t = today(), f = fields[view.fieldId] || {};
+    // A coach whose team isn't on any field yet (or whose field was switched
+    // off): their own team's name and what's missing, not some other field's
+    // schedule under "League board".
+    if (!mt && who.isCoach && who.teamId && !(who.isBoard && view.asBoard)) {
+      return `<section class="ssCard"><h1 class="ssPageH">${esc((who.teamNames && who.teamNames[who.teamId]) || 'Your team')}</h1>
+        <p class="ssLead">Your team isn’t on a field in the app yet.</p>
+        <p class="ssMuted">There’s nothing to book until the league board puts it on one. Then its practices and games show here.</p></section>
+        ${elsewhereHtml()}${focusCardHtml()}`;
+    }
     const team = mt ? (st.teams[mt] || {}) : null;
     const up = (m ? teamEvents(m) : eventsFor(mt)).filter(x => x.date >= t);
     const next = up[0], later = up.slice(1, 4);
@@ -1607,7 +1676,7 @@
       return `<button class="ssNext ${next.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'}" ${evAct(next)}>
         <span class="ssEvDate"><span>${MONTHS[dt.getMonth()]}</span><b>${dt.getDate()}</b><em>${esc(when || DAY_SHORT[dt.getDay()])}</em></span>
         <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(evTitle(next, mt))}</b><span class="ssEvTime">${esc(next.end ? range(next.time, next.end) : T.fmtTime(next.time))}</span></span>
-          <span class="ssEvPlace">${esc((fields[next.fieldId] || f).name || '')}</span>${next.note && mt ? `<span class="ssEvNote">${esc(next.note)}</span>` : ''}</span></button>`;
+          <span class="ssEvPlace">${esc((fields[next.fieldId] || f).name || '')}</span>${next.off ? `<span class="ssTmOff">${esc(offNote(next.off))}</span>` : ''}${next.note && mt ? `<span class="ssEvNote">${esc(next.note)}</span>` : ''}</span></button>`;
     })() : `<div class="ssEmpty">${m ? 'Nothing booked yet.<br><button class="ssBtn" data-tab="week" data-side="field">Book a practice time</button>' : 'Nothing on the calendar yet.'}</div>`;
     return `
       <section class="ssHero" style="--team:${esc(mt ? teamColor(mt) : '#2E52E8')}">
@@ -1621,6 +1690,7 @@
       </section>
       <div class="ssChipRow">${chips}</div>
       ${m ? joinsHtml() : ''}
+      ${elsewhereHtml()}
       ${toAnswer.length ? `<button class="ssAlert" data-chatgo="coaches">${esc(tname(toAnswer[0][1].from))} asked for one of your times. Tap to answer.</button>` : ''}
       ${toOk.length ? `<button class="ssAlert" data-chatgo="coaches">${toOk.length} change request${toOk.length === 1 ? '' : 's'} waiting for your OK. Tap to see.</button>` : ''}
       ${slimHome && m ? weekCountHtml(m) : ''}
@@ -1675,6 +1745,7 @@
     const part = (id, k) => (id ? T.forTeam(r, id) : r)[k];
     return `<section class="ssCard ssExport"><h2>GameChanger export</h2>
       <p class="ssMuted">When the coaches’ schedule is final, download it here and bring it into GameChanger. It has every swap and change as it stands now: ${pl(r.games.length, 'game')} and ${pl(r.practices.length, 'practice')} on ${esc(exportData.fieldNames.join(', ') || 'no fields')}.</p>
+      ${r.off.length ? `<p class="ssMuted ssSmall">${esc(T.offText(r.off))}</p>` : ''}
       <h3 class="ssExpH">1. Games</h3>
       <p class="ssMuted ssSmall">On web.gc.com, open the Organization’s schedule, then Add Games and Import Teams’ Schedule from Spreadsheet. Org admins only, and every team has to be in the Organization first. Use the All teams file once, so no game goes in twice.</p>
       ${row('data-gcgames', id => part(id, 'games').length > 0)}
@@ -2206,13 +2277,14 @@
           ${note ? `<p class="ssTradeNote">“${esc(note)}”</p>` : ''}${foot ? `<p class="ssMuted ssSmall ssTradeFoot">${foot}</p>` : ''}${btns ? `<div class="ssReqBtns">${btns}</div>` : ''}</div>`;
     const two = key => { const w = when(key), i = w.indexOf(', '); return i > 0 ? `<b>${esc(w.slice(0, i))}</b><br>${esc(w.slice(i + 2))}` : `<b>${esc(w)}</b>`; };
     const reqs = Object.entries(st.requests || {});
-    const asked = m ? reqs.filter(([, r]) => r && (r.st === 'pending' || r.st === 'agreed') && r.from === m) : [];
-    const waitingOk = m ? reqs.filter(([, r]) => r && r.st === 'agreed' && r.to === m) : [];
+    const asked = m ? reqs.filter(([, r]) => T.reqOpen(r) && r.from === m) : [];
+    const waitingOk = m ? reqs.filter(([, r]) => T.reqOpen(r) && r.st === 'agreed' && r.to === m) : [];
     const items = Object.entries(inbox).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 30);
     const others = Object.keys(st.teams).filter(id => id !== m);
     const coord = coordName();
     const toBoard = who.isBoard ? Object.entries(leagueBox).filter(([, n]) => n && n.kind !== 'sent').sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 30) : [];
     return `
+      ${elsewhereHtml()}
       ${toOk.length ? `<section class="ssCard ssCardHot"><h2>Waiting for your OK</h2><p class="ssMuted">Both coaches said yes. Nothing moves until you OK it.</p>
         ${toOk.map(([rid, r]) => trade(`<b>${esc(tname(r.from))}</b> and <b>${esc(tname(r.to))}</b> agreed to a change`,
           [r.give && [`${tname(r.from)} gives`, r.give, false], [`${tname(r.to)} gives`, r.want, !r.give]], r.note, '',
@@ -2264,11 +2336,24 @@
   if (!window.openInfoModal) {
     window.openInfoModal = (title, html) => sheet(`<div class="ssSheetTop"><h2>${esc(title)}</h2><button class="ssX" data-close aria-label="Close">×</button></div><div id="infoModalBody">${html}</div>`, () => {});
   }
+  // The phone's Back closes a pop-up. With the app saved to the home screen
+  // there's no page behind it, so Back used to close the whole app instead.
+  let backArmed = false;
+  window.ssBackCloses = () => { if (backArmed) return; try { history.pushState({ ssPop: 1 }, ''); backArmed = true; } catch (e) {} };
+  window.addEventListener('popstate', () => {
+    if (!backArmed) return;
+    backArmed = false;
+    const open = [...document.querySelectorAll('.ssSheetBack, .czScrim')].pop();
+    if (!open) { history.back(); return; } // the pop-up was already closed with a button: Back means leave
+    open.click(); // the same as a tap beside it
+    if (document.querySelector('.ssSheetBack, .czScrim')) window.ssBackCloses();
+  });
   function sheet(html, onWire) {
     const back = document.createElement('div');
     back.className = 'ssSheetBack';
     back.innerHTML = `<div class="ssSheet" role="dialog" aria-modal="true">${html}</div>`;
     document.body.appendChild(back);
+    window.ssBackCloses();
     // Escape closes the top pop-up, and the keyboard goes back to where it was.
     const from = document.activeElement;
     const onKey = e => { const all = document.querySelectorAll('.ssSheetBack'); if (e.key === 'Escape' && all[all.length - 1] === back) { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
@@ -2368,14 +2453,13 @@
     (el, close) => {
       const off = el.querySelector('[data-offer]');
       if (off) off.addEventListener('click', e => busy(e.target, async () => {
-        const ok = await A.offerSwap(view.fieldId, key, off.dataset.offer === '1', opts());
+        const ok = await A.offerSwap(view.fieldId, key, off.dataset.offer === '1', opts(), slot.team);
         if (ok === false) { window.showToast('That didn’t save. Try again.'); return; }
-        window.showToast(off.dataset.offer === '1' ? 'Offered. Coaches on the field can ask to swap.' : 'Not offered for a swap anymore.', 'info');
+        if (ok !== 'changed') window.showToast(off.dataset.offer === '1' ? 'Offered. Coaches on the field can ask to swap.' : 'Not offered for a swap anymore.', 'info');
         close(); await reload();
       }));
       el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
         const ok = await A.release(view.fieldId, key, opts(), slot.team);
-        if (ok === 'changed') { window.showToast('That time changed since you opened it. Here’s how it stands now.', 'info'); close(); await reload(); return; }
         if (ok === false) { window.showToast('That didn’t save. Try again.'); return; }
         close(); await reload();
       }));
@@ -2406,8 +2490,20 @@
     return facilitiesP;
   }
   // My team can show a time on the team's other field: go to that field first.
+  // Shows another field. When it can't load (no signal) the page stays whole
+  // on the field it had: its name must never sit over another field's times.
+  async function goField(id, set) {
+    const main = app.querySelector('.ssMain');
+    Object.assign(view, { fieldId: id }, set); switching = true;
+    if (main) main.innerHTML = '<div class="ssLoading">Loading the schedule…</div>';
+    try { await reload(); return view.fieldId === id; } catch (e) {
+      if (loading || !shown) return false; // they've already picked another one
+      Object.assign(view, { fieldId: shown.fieldId, monday: shown.monday }); st = shown.st; fields = shown.fields; switching = false;
+      draw(); return false;
+    }
+  }
   async function openTeamEvent(fieldId, key) {
-    if (fieldId !== view.fieldId) { view.fieldId = fieldId; await reload(); }
+    if (fieldId !== view.fieldId && !(await goField(fieldId))) return;
     openEvent(key);
   }
   function openEvent(key) {
@@ -2429,6 +2525,7 @@
       <div class="ssEvSheet ${game ? 'ssEvGame' : 'ssEvPractice'}">
       <div class="ssSheetTop"><span class="ssKind">${esc(kind)}</span><button class="ssX" data-close aria-label="Close">×</button></div>
       <h2 class="ssEvH">${esc(title)}</h2>
+      ${offWhy(st, d) ? `<p class="ssTmOff">${esc(offNote(offWhy(st, d)))}.</p>` : ''}
       <div class="ssFacts">
         ${fact('when', dayLong(d) + (soonWord(d, t) ? ` · ${soonWord(d, t)}` : ''), when)}
         ${fact('where', f.name || 'The field', '')}
@@ -2498,7 +2595,7 @@
     (el, close) => {
       el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
         const give = (el.querySelector('#ssGive') || {}).value || '';
-        const ok = await A.ask(view.fieldId, key, m, give, el.querySelector('#ssWhy').value.trim(), opts(), 'other');
+        const ok = await A.ask(view.fieldId, key, m, give, el.querySelector('#ssWhy').value.trim(), opts(), 'other', slot.team);
         if (ok === false) { window.showToast('That didn’t send. Try again.'); return; }
         close(); await reload();
       }));
@@ -2593,8 +2690,8 @@
     on('[data-goday]', b => { const d = b.dataset.goday; view.tab = 'week'; view.side = 'field'; view.day = d; view.monday = T.mondayOf(d); draw(); window.scrollTo(0, 0); });
     on('[data-evpast]', b => { view.evPast = b.dataset.evpast === '1'; draw(); });
     on('[data-roster]', () => openRoster());
-    on('[data-field]', async b => { view.fieldId = b.dataset.field; view.monday = null; view.actAs = ''; await reload(); });
-    app.querySelectorAll('[data-fieldsel]').forEach(sel => sel.addEventListener('change', async () => { view.fieldId = sel.value; view.monday = null; view.actAs = ''; await reload(); }));
+    on('[data-field]', b => goField(b.dataset.field, { monday: null, actAs: '' }));
+    app.querySelectorAll('[data-fieldsel]').forEach(sel => sel.addEventListener('change', () => goField(sel.value, { monday: null, actAs: '' })));
     // On a computer the field's month opens the day beside it, not over it.
     on('[data-wkday]', b => {
       if (!deskOn || !b.classList.contains('ssMoCell')) { openWeekDay(b.dataset.wkday); return; }
@@ -2651,7 +2748,7 @@
     on('[data-withdraw]', b => busy(b, async () => { await A.withdraw(view.fieldId, b.dataset.withdraw, opts()); await reload(); }));
     on('[data-approve]', b => busy(b, async () => { await A.approve(view.fieldId, b.dataset.approve, opts()); await reload(); }));
     on('[data-turndown]', b => busy(b, async () => { await A.turnDown(view.fieldId, b.dataset.turndown, opts()); await reload(); }));
-    on('[data-offday]', b => { b.classList.toggle('ssDayOff'); b.setAttribute('aria-pressed', b.classList.contains('ssDayOff')); });
+    on('[data-offday]', b => { b.classList.toggle('ssDayOff'); b.toggleAttribute('data-new'); b.setAttribute('aria-pressed', b.classList.contains('ssDayOff')); });
     const nickIn = app.querySelector('#ssNick');
     if (nickIn) nickIn.addEventListener('input', () => { const sh = app.querySelector('[data-nickshow]'); if (sh) sh.textContent = nickIn.value.trim() || 'Pixies'; });
     on('[data-savenick]', b => busy(b, async () => {
@@ -2734,6 +2831,12 @@
     }));
     const actAs = app.querySelector('[data-act-as]');
     if (actAs) actAs.addEventListener('change', async () => { view.actAs = actAs.value; await reload(); });
+    on('[data-goreq]', async b => {
+      const [team, fieldId] = b.dataset.goreq.split('|');
+      keepHat(team); who.teamId = team;
+      Object.assign(view, { asBoard: false, actAs: '', morePage: '', monday: null, fieldId, tab: 'chat', chat: 'coaches' });
+      await start(); window.scrollTo(0, 0);
+    });
     const hat = app.querySelector('[data-hat]');
     if (hat) hat.addEventListener('change', async () => {
       const v = hat.value; keepHat(v);
@@ -2765,12 +2868,12 @@
   async function markRead() {
     const m = me();
     const lids = who.isBoard ? Object.keys(leagueBox).filter(id => leagueBox[id] && !leagueBox[id].read) : [];
-    if (lids.length) { await A.markRead(A.LEAGUE_INBOX, lids); lids.forEach(id => { leagueBox[id].read = true; }); }
+    if (lids.length) { await A.markRead(A.LEAGUE_INBOX, lids); lids.forEach(id => { if (leagueBox[id]) leagueBox[id].read = true; }); }
     if (!m) return;
     const ids = Object.keys(inbox).filter(id => inbox[id] && !inbox[id].read);
     if (!ids.length) return;
     await A.markRead(m, ids);
-    ids.forEach(id => { inbox[id].read = true; });
+    ids.forEach(id => { if (inbox[id]) inbox[id].read = true; });
   }
 
   function makeCode() {
@@ -2785,7 +2888,8 @@
      one changes. Everything else that can change comes with a booking or a
      message, or waits for the one-minute check. A check also runs when the
      phone comes back to the page. While a pop-up is open or someone is
-     typing, the redraw waits until they're done.
+     typing, or has typed or ticked something they haven't sent or saved,
+     the redraw waits until they're done.
 
      Keep this list short. Each stream holds a connection open the whole
      time, and a browser allows six to one address over HTTP/1.1, shared by
@@ -2826,17 +2930,28 @@
   }
   function liveKick() {
     checkRoles(ROLES_EVERY_MS).catch(() => {});
-    if (Date.now() < live.quietUntil) return;
+    const quiet = live.quietUntil - Date.now();
+    if (quiet > 0 && !live.dirty) return;
     clearTimeout(live.timer);
-    live.timer = setTimeout(liveRefresh, 400);
+    live.timer = setTimeout(liveRefresh, Math.max(400, quiet));
   }
+  // Something on the page is typed, ticked or picked but not saved yet. A
+  // redraw would throw it away, so other people's changes wait for it.
+  function halfDone() {
+    if (app.querySelector('[data-offday][data-new]')) return true;
+    return [...app.querySelectorAll('.ssMain input, .ssMain textarea, .ssMain select')].some(x => {
+      if (x.tagName === 'SELECT') { const was = [...x.options].findIndex(o => o.defaultSelected); return x.selectedIndex !== Math.max(0, was); }
+      return x.type === 'checkbox' || x.type === 'radio' ? x.checked !== x.defaultChecked : x.value !== x.defaultValue;
+    });
+  }
+  // A change that waited for them to finish shows once they've moved on.
+  function liveCatchUp() { if (live.dirty) liveKick(); }
   async function liveRefresh() {
     if (!who || !st || !app.querySelector('.ssMain')) return;
     const typing = document.activeElement && /^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.tagName) && (document.activeElement.value || '').trim();
-    if (document.querySelector('.ssSheetBack') || typing) { live.dirty = true; return; }
-    live.dirty = false;
+    if (document.querySelector('.ssSheetBack, .czScrim') || typing || halfDone() || loading) { live.dirty = true; return; }
     const y = window.scrollY || 0;
-    try { await reload(); } catch (e) { liveStart(); return; } // no signal: keep checking every minute
+    try { await reload(true); } catch (e) { liveStart(); return; } // no signal: keep checking every minute
     window.scrollTo(0, y);
   }
   // The test copy (no database) hears another tab's change this way.

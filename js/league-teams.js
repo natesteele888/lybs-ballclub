@@ -94,6 +94,11 @@
   function find(name, divisionId) {
     if (!cache || !cache.length || !name) return null;
     const pool = divisionId ? cache.filter(r => r.divisionId === divisionId) : cache;
+    // The very same name wins outright: "Westford 1" and "Westford 2" only
+    // differ by a number the word match below ignores.
+    const plain = n => stripAgePrefix(String(n || '').trim()).toLowerCase().replace(/\s+/g, ' ');
+    const same = pool.filter(r => plain(r.team) === plain(name));
+    if (same.length === 1) return same[0];
     const needle = new Set(tokenize(name));
     if (!needle.size) return null;
     let best = null, bestScore = 0, tie = false;
@@ -121,8 +126,20 @@
     return best;
   }
 
+  // Our own team's row. Only a Lunenburg row can be ours: "Majors Blue" alone
+  // boiled down to "blue" and matched Bolton Blue, so Home showed another
+  // town's record and coach link as this team's.
+  const isOursName = (name, cfg) => {
+    const have = new Set(tokenize(name)), want = tokenize((cfg && (cfg.shortName || cfg.name)) || '').filter(t => t !== 'lunenburg');
+    return have.has('lunenburg') && want.every(t => have.has(t));
+  };
+  function findOurs(cfg) {
+    const rows = (cache || []).filter(r => r.divisionId === (cfg && cfg.macLeagueDivisionId) && isOursName(r.team, cfg));
+    return rows.length === 1 ? rows[0] : null;
+  }
+
   function teamUrl(name, divisionId) {
-    const row = find(name, divisionId);
+    const row = typeof name === 'object' ? name : find(name, divisionId);
     return row ? `https://www.macleague.org/team/${row.teamId}` : null;
   }
 
@@ -136,5 +153,5 @@
     return cache.filter(r => r.divisionId === divisionId).map(r => r.team).sort();
   }
 
-  window.LeagueTeams = { ensureLoaded, find, teamUrl, teamsInDivision };
+  window.LeagueTeams = { ensureLoaded, find, findOurs, isOursName, teamUrl, teamsInDivision };
 })();

@@ -30,31 +30,12 @@
   const PRESETS = ['Equipment Bag', "Catcher's Gear", 'Team Balls', 'Scorebook', 'First Aid Kit', 'Pop-Up Net'];
 
   const cache = {}; // teamId -> equipment[]
-  const pending = {}; // teamId -> in-flight ensureLoaded() promise
+  const ensureLoaded = window.ListSync.loader(cache, t => window.teamPath(t, 'equipment'), window.ListSync.cleanList); // see js/list-sync.js
 
   window.Equipment = {
-    // Caches the in-flight fetch, not just the resolved value -- two
-    // near-simultaneous callers for the same team (e.g. the Home tab and
-    // the Equipment tab both loading around the same time) would otherwise
-    // each start their own dbGet, and whichever resolved second would
-    // clobber cache[teamId] with its own array instead of either one
-    // just awaiting the same fetch.
-    async ensureLoaded(teamId) {
-      if (cache[teamId]) return cache[teamId];
-      if (pending[teamId]) return pending[teamId];
-      pending[teamId] = (async () => {
-        try {
-          const data = await window.dbGet(window.teamPath(teamId, 'equipment'));
-          cache[teamId] = Array.isArray(data) ? data : [];
-          return cache[teamId];
-        } finally {
-          delete pending[teamId];
-        }
-      })();
-      return pending[teamId];
-    },
+    ensureLoaded,
     async save(teamId) {
-      await window.dbPut(window.teamPath(teamId, 'equipment'), cache[teamId]);
+      await window.dbPutOrUndo(window.teamPath(teamId, 'equipment'), cache[teamId]);
     },
 
     render(containerEl, teamId, opts) {

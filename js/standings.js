@@ -32,6 +32,7 @@
     if (mins < 1) return 'just now';
     if (mins < 60) return `${mins} min ago`;
     const hrs = Math.round(mins / 60);
+    if (hrs >= 48) return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     return `${hrs} hr${hrs === 1 ? '' : 's'} ago`;
   }
 
@@ -69,10 +70,7 @@
       });
       if (!division) {
         containerEl.innerHTML = picker + `
-          <div class="emptyState">
-            No standings mirrored yet for this division.<br>
-            <span class="helpText">Run <code>node scripts/scrape-standings.mjs</code> (or let the scheduled GitHub Action do it once the season starts) to populate this.</span>
-          </div>`;
+          <div class="emptyState">${divisionId ? 'No MAC League standings for this division yet. They show here once games start.' : 'This team isn\'t in the MAC League standings.'}</div>`;
         wirePicker();
         return;
       }
@@ -107,7 +105,7 @@
       const extraHeadersEnd = hasExtendedCols
         ? '<th class="numCell">RF</th><th class="numCell">RA</th><th class="numCell">DIFF</th>'
         : '';
-      const games = (division.todayGames || []).map(g => window.TonightGames.gameRowHtml(g, divisionId)).join('') || '<div class="emptyState">No games today.</div>';
+      const games = window.TonightGames.allTodayGames([divisionId]).map(g => window.TonightGames.gameRowHtml(g, divisionId)).join('') || '<div class="emptyState">No games today.</div>';
       containerEl.innerHTML = picker + `
         <div class="sectionLabel" style="margin-bottom:6px;">${escapeHtml(ageLabel ? ageLabel + ' ' : '')}${escapeHtml(division.name || '')} Standings${seasonLabel ? ` &middot; ${escapeHtml(seasonLabel)}` : ''}</div>
         <div class="helpText">Mirrored from <a href="https://www.macleague.org/division/${escapeHtml(divisionId)}" target="_blank" rel="noopener">macleague.org</a> — standings as of ${timeAgo(division.fetchedAt)}.</div>
@@ -135,10 +133,7 @@
       const division = data && data.divisions && data.divisions[divisionId];
       if (!division) {
         containerEl.innerHTML = `
-          <div class="emptyState">
-            No standings mirrored yet for this division.<br>
-            <span class="helpText">Run <code>node scripts/scrape-standings.mjs</code> (or let the scheduled GitHub Action do it once the season starts) to populate this.</span>
-          </div>`;
+          <div class="emptyState">${divisionId ? 'No MAC League standings for this division yet. They show here once games start.' : 'This team isn\'t in the MAC League standings.'}</div>`;
         return;
       }
       await Promise.all([window.ClubLogos.ensureLoaded(), window.LeagueInfo.ensureLoaded()]);

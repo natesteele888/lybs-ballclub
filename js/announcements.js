@@ -12,7 +12,7 @@
    ============================================================ */
 (function () {
   const cache = {}; // teamId -> items[]
-  const pending = {}; // teamId -> in-flight ensureLoaded() promise
+  const ensureLoaded = window.ListSync.loader(cache, t => window.teamPath(t, 'announcements'), window.ListSync.cleanList); // see js/list-sync.js
 
   function fmtWhen(iso) {
     if (!iso) return '';
@@ -26,27 +26,7 @@
   }
 
   window.Announcements = {
-    // Caches the in-flight fetch, not just the resolved value -- same
-    // reason as js/roster.js's ensureLoaded(): js/homepage.js calls this
-    // on every Home render with no re-entrancy guard of its own, so
-    // tapping Home away and back before a slow dbGet resolves starts a
-    // second one, and whichever resolves last clobbers cache[teamId]
-    // with its own stale snapshot -- silently un-posting a note saved
-    // in between until a full reload.
-    async ensureLoaded(teamId) {
-      if (cache[teamId]) return cache[teamId];
-      if (pending[teamId]) return pending[teamId];
-      pending[teamId] = (async () => {
-        try {
-          const items = await window.dbGet(window.teamPath(teamId, 'announcements'));
-          cache[teamId] = Array.isArray(items) ? items : [];
-          return cache[teamId];
-        } finally {
-          delete pending[teamId];
-        }
-      })();
-      return pending[teamId];
-    },
+    ensureLoaded,
     getItems(teamId) {
       return (cache[teamId] || []).slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
     },
@@ -54,23 +34,25 @@
     // "mirror this" button, so the row can show a small tag saying so.
     // Omitted (undefined) for an ordinary coach-written note.
     async addItem(teamId, text, authorName, source) {
-      const list = cache[teamId] || (cache[teamId] = []);
+      const list = (cache[teamId] || []).slice(); // kept only once it saved, so posting again can't double it
       const item = { id: uid('a'), text: text.trim(), authorName: authorName || '', createdAt: new Date().toISOString(), source: source || undefined };
       list.unshift(item);
       await window.dbPut(window.teamPath(teamId, 'announcements'), list);
+      cache[teamId] = list;
       return item;
     },
     async deleteItem(teamId, id) {
       const list = cache[teamId] || [];
-      cache[teamId] = list.filter(a => a.id !== id);
-      await window.dbPut(window.teamPath(teamId, 'announcements'), cache[teamId]);
+      const left = list.filter(a => a.id !== id);
+      await window.dbPut(window.teamPath(teamId, 'announcements'), left);
+      cache[teamId] = left;
     },
     async editItem(teamId, id, text) {
       const list = cache[teamId] || [];
       const item = list.find(a => a.id === id);
       if (!item) return;
       item.text = text.trim();
-      await window.dbPut(window.teamPath(teamId, 'announcements'), list);
+      await window.dbPutOrUndo(window.teamPath(teamId, 'announcements'), list);
     },
 
     // Mounted directly into a slot on Home -- not a nav tab, same
@@ -122,7 +104,8 @@
           addBtn.addEventListener('click', async () => {
             const text = input.value.trim();
             if (!text) return;
-            await window.Announcements.addItem(teamId, text, opts.authorName);
+            // A second tap while it's on its way posted the note twice.
+            await withBusyButton(addBtn, 'Posting...', () => window.Announcements.addItem(teamId, text, opts.authorName));
             input.value = '';
             refresh();
           });

@@ -34,7 +34,7 @@
     pending[teamId] = (async () => {
       try {
         const data = await window.dbGet(window.teamPath(teamId, 'playDiagrams'));
-        cache[teamId] = Array.isArray(data) ? data : [];
+        cache[teamId] = window.ListSync.fillInner(window.ListSync.cleanList(data), 'markers');
         return cache[teamId];
       } finally {
         delete pending[teamId]; // on success this is now redundant with cache[teamId] short-circuiting future calls, but on failure it's what lets the next call retry instead of replaying this same rejection forever
@@ -46,8 +46,8 @@
   // cache, because the list gets reassigned (not just mutated) on delete --
   // see the #pdDelete handler below. Updates the cache to match.
   async function saveDiagrams(teamId, diagrams) {
-    cache[teamId] = diagrams;
     await window.dbPut(window.teamPath(teamId, 'playDiagrams'), diagrams);
+    cache[teamId] = window.ListSync.fillInner(diagrams, 'markers');
   }
 
   window.PlayDiagram = {

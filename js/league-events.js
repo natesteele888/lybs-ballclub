@@ -95,7 +95,7 @@
     if (!ev.date) return ev.when || '';
     const d = new Date(ev.date + 'T00:00:00');
     const dateStr = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-    return ev.time ? `${dateStr} · ${ev.time}` : dateStr;
+    return ev.time ? `${dateStr} · ${fmtTime(ev.time)}` : dateStr;
   }
 
   window.LeagueEvents = {
@@ -144,24 +144,26 @@
       return window.LeagueEvents.getItems().filter(ev => !ev.date || ev.date >= today);
     },
     async addItem(event) {
-      const list = cache || (cache = []);
+      const list = (cache || []).slice();
       const item = Object.assign({ id: uid('le'), createdAt: new Date().toISOString() }, event);
       list.push(item);
       await window.dbPut(window.leagueEventsPath(), list);
+      cache = list;
       return item;
     },
     async saveItem(event) {
-      const list = cache || (cache = []);
+      const list = (cache || []).slice();
       const idx = list.findIndex(e => e.id === event.id);
       if (idx === -1) list.push(event);
       else list[idx] = event;
       await window.dbPut(window.leagueEventsPath(), list);
+      cache = list;
       return event;
     },
     async deleteItem(id) {
-      const list = cache || [];
-      cache = list.filter(e => e.id !== id);
-      await window.dbPut(window.leagueEventsPath(), cache);
+      const list = (cache || []).filter(e => e.id !== id);
+      await window.dbPut(window.leagueEventsPath(), list);
+      cache = list;
     },
 
     render(containerEl, opts) {
@@ -234,6 +236,7 @@
               description: containerEl.querySelector('#leDescription').value.trim(),
               createdByName: (editingEvent && editingEvent.createdByName) || opts.authorName,
             });
+            if (!event.title) { window.showToast('Give the event a name first.', 'info'); containerEl.querySelector('#leTitle').focus(); return; }
             withBusyButton(btnEvt.target, 'Saving...', async () => {
               if (editingEvent) await window.LeagueEvents.saveItem(event);
               else await window.LeagueEvents.addItem(event);

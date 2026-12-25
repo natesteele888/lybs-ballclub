@@ -451,14 +451,21 @@
           </div>`;
       }
 
-      // Birth date -> which 2026 division(s) it falls in, straight against
+      // Birth date -> which division(s) it falls in, straight against
       // the same ranges the chart/table above draw from (no separate age-
       // math -- a birth date either lands inside a division's own [start,
       // end] or it doesn't). Usually one match; can be two when divisions
       // genuinely overlap (T-Ball/Rookies -- see ageChartSvg's packRows
       // comment), so this shows every match rather than assuming one.
+      // From November on people are signing up for next spring, so use next
+      // year's cutoffs as soon as they're in the file.
+      const ageYear = (() => {
+        const have = Object.keys(cache.leagueAges || {}).filter(k => /^\d{4}$/.test(k)).sort(), now = new Date();
+        const want = String(now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0));
+        return have.includes(want) ? want : have.filter(y => y <= want).pop() || have[0];
+      })();
       function eligibleDivisions(dob) {
-        return cache.leagueAges['2026']
+        return cache.leagueAges[ageYear]
           .map(a => {
             const [startStr, endStr] = (a.range || '').split(' to ');
             const start = parseAgeDate(startStr), end = parseAgeDate(endStr);
@@ -484,12 +491,12 @@
                   </div>`).join('')}
               </div>
               <a class="btn btnSmall" style="width:100%;margin-top:10px;" href="https://lunenburgybs.com" target="_blank" rel="noopener">Register on lunenburgybs.com</a>`
-            : '<div class="emptyState">No 2026 division matches that birth date.</div>';
+            : `<div class="emptyState">No ${ageYear} division matches that birth date.</div>`;
         });
       }
 
       function renderAges() {
-        const yr = cache.leagueAges['2026'];
+        const yr = cache.leagueAges[ageYear];
         return `
           <div class="helpText">${escapeHtml(cache.leagueAges.note)}</div>
           <div class="detailCard" style="margin-top:12px;">
@@ -513,7 +520,7 @@
         { id: 'fields', title: 'Fields & Facilities', run: renderFields },
         { id: 'dates', title: 'Important Dates', run: renderDates },
         { id: 'officials', title: 'League Officials', run: renderOfficials },
-        { id: 'ages', title: 'League Ages (2026)', run: renderAges },
+        { id: 'ages', title: `League Ages (${ageYear})`, run: renderAges },
         { id: 'resources', title: 'Resources', run: renderResources },
       ];
 

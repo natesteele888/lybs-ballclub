@@ -263,6 +263,24 @@
     } catch (e) {}
   };
 
+  // ---- Two phones, one list (js/list-sync.js) ----
+  // What this phone last saw at each shared list, so a save can tell its own
+  // changes from another coach's.
+  const seen = {};
+  function noteSeen(path, value) {
+    if (window.ListSync && window.ListSync.SHARED_LIST.test(path)) seen[path] = JSON.stringify(value === undefined ? null : value);
+  }
+  // Bring in whatever others saved since, right before writing. `value` is
+  // the caller's own array or object, updated in place so the screen has it too.
+  async function mergeLatest(path, value, explicitToken) {
+    if (!window.ListSync || !window.ListSync.SHARED_LIST.test(path) || !value || typeof value !== 'object') return;
+    const res = await fetch(await window.firebaseAuthed(restUrl(path), explicitToken));
+    if (!res.ok) return; // can't read it: save as asked, the rules decide
+    const theirs = await res.json(), base = seen[path] === undefined ? null : JSON.parse(seen[path]);
+    if (window.ListSync.eq(theirs, base)) return;
+    window.ListSync.applyInto(value, window.ListSync.merge(base, value, theirs));
+  }
+
   // A refused read or write (401/403: no access, or the rules said no) is
   // not a lost connection, and saying so sends people hunting for signal.
   // err.status is the HTTP status, for callers that need to tell them apart.
@@ -288,6 +306,7 @@
       if (!res.ok) throw httpError(`dbGet ${path}`, res.status);
       const data = await res.json();
       saveCopy(path, data);
+      noteSeen(path, data);
       return data === undefined ? null : data;
     } catch (e) {
       // fetch() rejects with a TypeError only when the network failed, and
@@ -301,6 +320,7 @@
           copyToastAt = Date.now();
           window.showToast('No signal -- showing the last saved copy.');
         }
+        noteSeen(path, copy);
         return copy;
       }
       if (!(o && o.quiet)) {
@@ -322,6 +342,7 @@
       return value;
     }
     try {
+      await mergeLatest(path, value, explicitToken);
       const url = await window.firebaseAuthed(restUrl(path), explicitToken);
       const res = await fetch(url, {
         method: 'PUT',
@@ -330,6 +351,7 @@
       });
       if (!res.ok) throw httpError(`dbPut ${path}`, res.status);
       saveCopy(path, value);
+      noteSeen(path, value);
       return value;
     } catch (e) {
       if (o && o.quiet) throw e;
@@ -363,7 +385,7 @@
         body: JSON.stringify(updates),
       });
       if (!res.ok) throw httpError('dbUpdate', res.status);
-      Object.keys(updates).forEach(path => saveCopy(path, updates[path]));
+      Object.keys(updates).forEach(path => { saveCopy(path, updates[path]); noteSeen(path, updates[path]); });
       return updates;
     } catch (e) {
       e.told = true;
@@ -371,6 +393,29 @@
       if (refused(e)) tellDenied(e.path || '');
       throw e;
     }
+  };
+
+  // For a screen that changes its own copy first and then saves: if the save
+  // fails, put that copy back to what is really in the database, so the
+  // screen never shows something that didn't save.
+  window.dbPutOrUndo = async function (path, value) {
+    try { return await window.dbPut(path, value); }
+    catch (e) {
+      if (window.ListSync && value && typeof value === 'object') window.ListSync.applyInto(value, seen[path] === undefined ? null : JSON.parse(seen[path]));
+      throw e;
+    }
+  };
+
+  // One shared list plus the public copies made from it, all or nothing:
+  // others' changes come in first (see mergeLatest), then mirrorOf(list)
+  // builds the copies from the list as it will be saved.
+  window.dbPutList = async function (path, list, mirrorOf) {
+    if (!isMock()) {
+      try { await mergeLatest(path, list); }
+      catch (e) { window.showToast("Couldn't save -- check your connection and try again."); throw e; }
+    }
+    await window.dbUpdate(Object.assign({ [path]: list }, mirrorOf ? mirrorOf(list) : {}));
+    return list;
   };
 
   // Writes a record only if nothing is there yet, checked by the database

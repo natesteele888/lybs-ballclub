@@ -35,7 +35,7 @@
      this is what actually uses them early. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="css/styles.css?v=241">
+<link rel="stylesheet" href="css/styles.css?v=242">
 <!-- Situations Trainer's own scoped "Sandlot" design system -- deliberately
      separate from styles.css, see css/situations.css's own header comment. -->
 <link rel="stylesheet" href="css/situations.css?v=195">
@@ -305,7 +305,7 @@
      cached one of those JSON files keeps serving it forever, even after the
      file changes on disk. Bump this alongside the ?v= bump whenever any
      data/*.json file changes. -->
-<script defer>window.BUILD_V = '20261225d';</script>
+<script defer>window.BUILD_V = '20261225h';</script>
 
 <!-- Theme toggle -- standalone and self-contained since both .topBarThemeBtn
      instances (public view + app shell) need it, independent of sign-in
@@ -365,9 +365,10 @@
      silently change behavior underneath this app -- bump deliberately. -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/11.2.0/firebase-app-compat.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/11.2.0/firebase-auth-compat.min.js"></script>
-<script defer src="js/util.js?v=199"></script>
+<script defer src="js/util.js?v=200"></script>
 <script defer src="js/nav-history.js?v=194"></script>
-<script defer src="js/backend.js?v=213"></script>
+<script defer src="js/backend.js?v=214"></script>
+<script defer src="js/list-sync.js?v=1"></script>
 <script defer src="js/team-registry.js?v=195"></script>
 <script defer src="js/cloud-auth.js?v=209"></script>
 <script defer src="js/google-auth.js?v=213"></script>
@@ -375,66 +376,66 @@
 <script defer src="js/identity.js?v=194"></script>
 <script defer src="js/weather.js?v=195"></script>
 <script defer src="js/club-logos.js?v=208"></script>
-<script defer src="js/league-teams.js?v=194"></script>
+<script defer src="js/league-teams.js?v=195"></script>
 <script defer src="js/game-card.js?v=194"></script>
-<script defer src="js/pitch-smart.js?v=207"></script>
-<script defer src="js/tonight.js?v=208"></script>
-<script defer src="js/announcements.js?v=194"></script>
-<script defer src="js/league-events.js?v=217"></script>
+<script defer src="js/pitch-smart.js?v=208"></script>
+<script defer src="js/tonight.js?v=209"></script>
+<script defer src="js/announcements.js?v=195"></script>
+<script defer src="js/league-events.js?v=218"></script>
 <script defer src="js/data-admin.js?v=194"></script>
 <script defer src="js/field-tablets.js?v=212"></script>
 <script defer src="js/team-sponsor.js?v=198"></script>
-<script defer src="js/homepage.js?v=200"></script>
-<script defer src="js/league-info.js?v=220"></script>
+<script defer src="js/homepage.js?v=201"></script>
+<script defer src="js/league-info.js?v=221"></script>
 <script defer src="js/calendar-export.js?v=194"></script>
 <script defer src="js/pitch-count-import.js?v=209"></script>
 <script defer src="js/mac-report.js?v=210"></script>
-<script defer src="js/schedule.js?v=213"></script>
-<script defer src="js/practices.js?v=196"></script>
-<script defer src="js/field-schedule.js?v=18"></script>
+<script defer src="js/schedule.js?v=214"></script>
+<script defer src="js/practices.js?v=198"></script>
+<script defer src="js/field-schedule.js?v=20"></script>
 <script defer src="js/field-photos.js?v=3"></script>
 <!-- The family side: RSVP records, Up Next, Team Feed, alerts, team-code join. -->
 <script defer src="js/rsvp.js?v=10"></script>
-<script defer src="js/team-alerts.js?v=4"></script>
-<script defer src="js/team-feed.js?v=2"></script>
+<script defer src="js/team-alerts.js?v=5"></script>
+<script defer src="js/team-feed.js?v=3"></script>
 <script defer src="js/up-next.js?v=16"></script>
 <script defer src="js/field-directions.js?v=4"></script>
 <script defer src="js/family-gear.js?v=1"></script>
-<script defer src="js/family-join.js?v=3"></script>
-<script defer src="js/fan-view.js?v=3"></script>
-<script defer src="js/calendar-view.js?v=198"></script>
-<script defer src="js/roster.js?v=212"></script>
-<script defer src="js/song-requests.js?v=211"></script>
-<script defer src="js/drill-baserunning.js?v=194"></script>
-<script defer src="js/drill-ath.js?v=194"></script>
-<script defer src="js/drill-pitching.js?v=194"></script>
-<script defer src="js/depth-chart.js?v=194"></script>
-<script defer src="js/lineup-builder.js?v=194"></script>
-<script defer src="js/duty.js?v=194"></script>
-<script defer src="js/signup.js?v=194"></script>
-<script defer src="js/equipment.js?v=194"></script>
-<script defer src="js/signals.js?v=194"></script>
-<script defer src="js/team-access.js?v=197"></script>
-<script defer src="js/coach-notes.js?v=194"></script>
-<script defer src="js/player-benchmarks.js?v=194"></script>
-<script defer src="js/practice-plan.js?v=195"></script>
-<script defer src="js/play-diagram.js?v=194"></script>
+<script defer src="js/family-join.js?v=4"></script>
+<script defer src="js/fan-view.js?v=4"></script>
+<script defer src="js/calendar-view.js?v=199"></script>
+<script defer src="js/roster.js?v=213"></script>
+<script defer src="js/song-requests.js?v=212"></script>
+<script defer src="js/drill-baserunning.js?v=195"></script>
+<script defer src="js/drill-ath.js?v=195"></script>
+<script defer src="js/drill-pitching.js?v=195"></script>
+<script defer src="js/depth-chart.js?v=195"></script>
+<script defer src="js/lineup-builder.js?v=195"></script>
+<script defer src="js/duty.js?v=195"></script>
+<script defer src="js/signup.js?v=195"></script>
+<script defer src="js/equipment.js?v=195"></script>
+<script defer src="js/signals.js?v=195"></script>
+<script defer src="js/team-access.js?v=198"></script>
+<script defer src="js/coach-notes.js?v=195"></script>
+<script defer src="js/player-benchmarks.js?v=195"></script>
+<script defer src="js/practice-plan.js?v=196"></script>
+<script defer src="js/play-diagram.js?v=195"></script>
 <script defer src="js/stats-import.js?v=194"></script>
-<script defer src="js/social-submit.js?v=198"></script>
+<script defer src="js/social-submit.js?v=199"></script>
 <script defer src="js/card-photos.js?v=2"></script>
-<script defer src="js/gamechanger.js?v=195"></script>
+<script defer src="js/gamechanger.js?v=196"></script>
 <script defer src="js/rules.js?v=207"></script>
 <script defer src="js/practice-catalog.js?v=194"></script>
 <script defer src="js/situations.js?v=208"></script>
-<script defer src="js/standings.js?v=217"></script>
+<script defer src="js/standings.js?v=218"></script>
 <!-- The watch link (natesteele888/apps watchlink.js, same github.io site): sends the family calendar to the Steele Family watch app. -->
 <script defer src="https://natesteele888.github.io/apps/watchlink.js"></script>
-<script defer src="js/calendar-family.js?v=196"></script>
+<script defer src="js/calendar-family.js?v=197"></script>
 <script defer src="js/archive.js?v=207"></script>
 <script defer src="js/league-schedule.js?v=194"></script>
 <script defer src="js/team-details.js?v=194"></script>
-<script defer src="js/team-page.js?v=195"></script>
-<script defer src="js/game-preview.js?v=208"></script>
+<script defer src="js/team-page.js?v=196"></script>
+<script defer src="js/game-preview.js?v=209"></script>
 <script defer>
 (function () {
   let TEAM_ID = null, ROLE = null, SESSION = null, IS_BOARD = false, IS_ADMIN = false, MY_TEAMS = [];
@@ -1085,6 +1086,7 @@
       const item = scheduleView.kind === 'practice'
         ? window.Practices.getItems(TEAM_ID).find(p => p.id === scheduleView.id)
         : window.Schedule.getGames(TEAM_ID).find(g => g.id === scheduleView.id);
+      if (!item) { scheduleView = { mode: 'list' }; window.showToast('That one was taken off the schedule.', 'info'); renderScheduleTab(); return; }
       Mod.renderDetail(TEAM_ID, item, el, {
         canEdit: canEdit(),
         viewerName: SESSION.name,
@@ -1100,7 +1102,7 @@
       const deleteFn = kind === 'practice' ? Mod.deleteItem : Mod.deleteGame;
       Mod.renderDetail(TEAM_ID, scheduleView.item, el, {
         editing: true,
-        onSave: async updated => { await saveFn(TEAM_ID, updated); scheduleView = { mode: 'detail', kind, id: updated.id }; renderScheduleTab(); },
+        onSave: async (updated, was) => { const saved = await saveFn(TEAM_ID, updated, was); scheduleView = { mode: 'detail', kind, id: saved.id }; renderScheduleTab(); },
         onCancel: () => { scheduleView = scheduleView.item.id ? { mode: 'detail', kind, id: scheduleView.item.id } : { mode: 'list' }; renderScheduleTab(); },
         onDelete: async id => { if (await confirmModal('Delete this?')) { await deleteFn(TEAM_ID, id); scheduleView = { mode: 'list' }; renderScheduleTab(); } },
       });
@@ -1119,8 +1121,17 @@
         onOpen: id => { practicesView = { mode: 'detail', id }; renderPracticesTab(); },
         onAdd: () => { practicesView = { mode: 'edit', item: { type: 'practice' } }; renderPracticesTab(); },
       });
+      // Practices booked on a field (Master Schedule, or the Coaches app) are
+      // kept there, not in this list: show them, so an empty list here never
+      // reads as "you have no practice".
+      if (window.FieldSchedule && window.FieldSchedule.renderTeamCard) {
+        const slot = document.createElement('div');
+        el.appendChild(slot);
+        window.FieldSchedule.renderTeamCard(TEAM_ID, slot, () => switchTab('fields'));
+      }
     } else if (practicesView.mode === 'detail') {
       const item = window.Practices.getItems(TEAM_ID).find(p => p.id === practicesView.id);
+      if (!item) { practicesView = { mode: 'list' }; window.showToast('That practice was taken off the schedule.', 'info'); renderPracticesTab(); return; }
       window.Practices.renderDetail(TEAM_ID, item, el, {
         canEdit: canEdit(),
         viewerName: SESSION.name,
@@ -1131,7 +1142,7 @@
     } else if (practicesView.mode === 'edit') {
       window.Practices.renderDetail(TEAM_ID, practicesView.item, el, {
         editing: true,
-        onSave: async updated => { await window.Practices.saveItem(TEAM_ID, updated); practicesView = { mode: 'detail', id: updated.id }; renderPracticesTab(); },
+        onSave: async (updated, was) => { const saved = await window.Practices.saveItem(TEAM_ID, updated, was); practicesView = { mode: 'detail', id: saved.id }; renderPracticesTab(); },
         onCancel: () => { practicesView = practicesView.item.id ? { mode: 'detail', id: practicesView.item.id } : { mode: 'list' }; renderPracticesTab(); },
         onDelete: async id => { if (await confirmModal('Delete this practice?')) { await window.Practices.deleteItem(TEAM_ID, id); practicesView = { mode: 'list' }; renderPracticesTab(); } },
       });
@@ -1194,7 +1205,7 @@
       <div id="pcEligSlot"></div>
       <div id="pcRulesSlot"></div>
       <div class="sectionHeader">
-        <div class="recordLine">Week of <b>${start}</b></div>
+        <div class="recordLine">Week of <b>${fmtDay(start)}</b></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btnGhost btnSmall" id="pcPrevWeek">&larr; Prev</button>
           <button class="btn btnGhost btnSmall" id="pcThisWeek">This week</button>
@@ -1207,7 +1218,7 @@
       teamId: TEAM_ID, roster: window.Roster.getPlayers(TEAM_ID), canEdit: canEdit(),
     });
     window.PitchSmart.renderRulesCard(el.querySelector('#pcRulesSlot'), division);
-    window.PitchSmart.renderWeeklyCalendar(el.querySelector('#pcCalendarSlot'), games, division, start);
+    window.PitchSmart.renderWeeklyCalendar(el.querySelector('#pcCalendarSlot'), games, division, start, window.Roster.getPlayers(TEAM_ID));
     el.querySelector('#pcPrevWeek').addEventListener('click', () => { pitchingWeekStart = window.PitchSmart.addDays(start, -7); renderPitchingTab(); });
     el.querySelector('#pcNextWeek').addEventListener('click', () => { pitchingWeekStart = window.PitchSmart.addDays(start, 7); renderPitchingTab(); });
     el.querySelector('#pcThisWeek').addEventListener('click', () => { pitchingWeekStart = null; renderPitchingTab(); });
@@ -1277,6 +1288,14 @@
     return el;
   }
 
+  // The name in the top bar does this, and on a phone, where that name has
+  // no room, the Log out button at the bottom of More does.
+  async function askLogOut() {
+    if (await confirmModal(`Log out ${SESSION.name} from this device? You'll need the team code to sign back in.`)) {
+      window.logOutOfApp(TEAM_ID, ROLE);
+    }
+  }
+
   // More: everything this role can open that isn't up front, grouped the
   // way the old category bar had it.
   function renderMore() {
@@ -1286,7 +1305,13 @@
     const groups = NAV_CATEGORIES.map(c => ({ label: c.label, tabs: c.tabs.filter(t => open.has(t) && t !== 'more') })).filter(g => g.tabs.length);
     el.innerHTML = `<div class="moreHead"><h2>More</h2><p class="helpText">Everything else in the app. The things you use every day are up top.</p></div>` +
       (groups.length ? groups.map(g => `<div class="moreGroup"><div class="sectionLabel">${escapeHtml(g.label)}</div><div class="moreGrid">${g.tabs.map(t => `<button type="button" class="moreItem" data-more-tab="${t}">${escapeHtml(tabLabel(t))}<span aria-hidden="true">&rsaquo;</span></button>`).join('')}</div></div>`).join('')
-        : '<div class="emptyState">Nothing else here yet.</div>');
+        : '<div class="emptyState">Nothing else here yet.</div>') +
+      `<div class="moreFoot">
+        ${IS_BOARD ? '<a class="btn btnGhost btnSmall" href="https://lybs-dashboard.web.app/" target="_blank" rel="noopener">League Dashboard</a>' : ''}
+        <span class="helpText">Signed in as ${escapeHtml(SESSION.name)}</span>
+        <button type="button" class="btn btnGhost btnSmall" id="moreLogOut">Log out</button>
+      </div>`;
+    el.querySelector('#moreLogOut').addEventListener('click', askLogOut);
     el.querySelectorAll('[data-more-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.moreTab)));
   }
 
@@ -1350,6 +1375,22 @@
     else if (name === 'dataAdmin') { const el = loadingEl('tab-dataAdmin'); window.DataAdmin.render(el); }
   }
 
+  // Back to a phone that sat in a pocket: draw the tab again so it isn't
+  // yesterday's schedule. Left alone while someone is typing or has a form or
+  // pop-up open.
+  const REFRESH_ON_RETURN = new Set(['schedule', 'practices', 'roster', 'upnext', 'home', 'pitching', 'standings', 'feed']);
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') { hiddenAt = Date.now(); return; }
+    if (!TEAM_ID || !hiddenAt || Date.now() - hiddenAt < 5 * 60000) return;
+    hiddenAt = 0;
+    const tab = currentPanelName(), panel = document.getElementById('tab-' + tab);
+    if (!REFRESH_ON_RETURN.has(tab) || document.querySelector('.appModalOverlay:not(.hide)')) return;
+    if ((tab === 'schedule' && scheduleView.mode === 'edit') || (tab === 'practices' && practicesView.mode === 'edit') || (tab === 'roster' && rosterView.mode !== 'list')) return;
+    if ([...panel.querySelectorAll('input:not([type=checkbox]):not([type=radio]), textarea')].some(f => f.value && f.value !== f.defaultValue)) return;
+    renderTab(tab);
+  });
+
   // Called by auth.js once a code is accepted and identity is known.
   // ClubLogos has to be awaited before the first render, not just kicked
   // off -- otherwise the Schedule tab's first paint after every fresh load
@@ -1386,17 +1427,15 @@
     const whoamiEl = document.getElementById('whoamiLabel');
     whoamiEl.textContent = `${identity.name} · ${role === 'coach' ? 'Coach' : 'Parent'}${IS_BOARD ? ' · Board' : ''}`;
     whoamiEl.title = 'Tap to log out of this device';
-    whoamiEl.onclick = async () => {
-      if (await confirmModal(`Log out ${identity.name} from this device? You'll need the team code to sign back in.`)) {
-        window.logOutOfApp(teamId, role);
-      }
-    };
+    whoamiEl.onclick = askLogOut;
     const bell = document.getElementById('topBarBellBtn');
     bell.classList.toggle('hide', !window.TeamAlerts);
     if (window.TeamAlerts) window.TeamAlerts.wireBell(bell, teamId, role === 'coach' ? 'coach' : 'family');
     document.getElementById('topBarShareBtn').classList.toggle('hide', !canEdit());
     document.getElementById('topBarSwitchBtn').classList.toggle('hide', !IS_BOARD);
     document.getElementById('topBarTeamSwitchBtn').classList.toggle('hide', MY_TEAMS.length < 2);
+    // On a phone the switch button already names the team, so the title gives up its room (css .topBarManyTeams).
+    document.querySelector('#appShell .topBar').classList.toggle('topBarManyTeams', MY_TEAMS.length > 1);
     // A coach (or parent) on two teams sees WHICH team is open right on
     // the switch button, so a softball-and-baseball coach can't mistake
     // one team's roster for the other's.
@@ -1438,7 +1477,7 @@
      as soon as script execution starts, including synchronously-fast mock-
      backend resume on a remembered session -- it must never run before that
      callback exists. -->
-<script defer src="js/auth.js?v=210"></script>
+<script defer src="js/auth.js?v=211"></script>
 <!-- access-control.js also calls window.onIdentityReady, but only from
      inside an async googleAuth.onReady() callback, never at top-level
      script-execution time -- so unlike auth.js it doesn't strictly need to
@@ -1453,7 +1492,7 @@
      TEAM_REGISTRY, LeagueInfo, Standings, and LeagueEvents to already
      exist, no ordering constraint relative to auth.js/access-control.js
      since it never touches onIdentityReady or the gated app shell at all. -->
-<script defer src="js/public-view.js?v=196"></script>
+<script defer src="js/public-view.js?v=197"></script>
 <!-- sw.js has been carefully version-bumped alongside every change this
      whole build -- but a service worker file on disk does nothing on its
      own until something calls navigator.serviceWorker.register() for it.

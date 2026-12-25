@@ -46,6 +46,9 @@
   // ---------- small helpers ----------
   const $ = (sel, el) => (el || document).querySelector(sel);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Today on this phone. toISOString is London's date, which is already
+  // tomorrow here from 8 PM (7 PM in winter), when practices get planned.
+  const todayHere = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const uid = () => Math.random().toString(36).slice(2, 10);
   function load() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
   function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
@@ -415,6 +418,7 @@
     sc.addEventListener('click', e => { if (e.target === sc || e.target.closest('[data-close]')) { closeSheet(); return; } onClick(e); });
     sc.addEventListener('input', onInput);
     document.body.appendChild(sc);
+    if (window.ssBackCloses) window.ssBackCloses(); // js/simple-schedule.js: the phone's Back closes it
     sc.querySelector('.close').focus({ preventScroll: true });
   }
   let sheetFrom = null; // what was tapped to open the sheet, for the keyboard
@@ -579,7 +583,7 @@
     const lv = level(); const ls = levelSkills(lv);
     const pick = new Set((view.buildFocus && view.buildFocus.level === lv.id) ? view.buildFocus.ids : ls.core.concat(ls.req).slice(0, 3));
     const opt = (id) => { const s = skill(id); return `<label class="tick" style="display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" name="bf" value="${id}" ${pick.has(id) ? 'checked' : ''} style="width:22px;height:22px;flex:none"> <span>${esc(s.label)}</span></label>`; };
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayHere();
     return `
       <section class="card">
         <h2>Build a practice</h2>
@@ -769,7 +773,7 @@
   function makeHomework() {
     const ids = [...ROOT.querySelectorAll('input[name="hwd"]:checked')].map(x => x.value).filter(drill);
     if (!ids.length) { toast('Pick at least one drill'); return; }
-    const h = { id: uid(), player: firstName($('#hwPlayer').value), rosterName: $('#hwPlayer').value, team: OPTS.teamName || '', sport: sport(), skill: $('#hwSkill').value, level: level().id, drills: ids, note: ($('#hwNote').value || '').trim().slice(0, 400), at: new Date().toISOString().slice(0, 10) };
+    const h = { id: uid(), player: firstName($('#hwPlayer').value), rosterName: $('#hwPlayer').value, team: OPTS.teamName || '', sport: sport(), skill: $('#hwSkill').value, level: level().id, drills: ids, note: ($('#hwNote').value || '').trim().slice(0, 400), at: todayHere() };
     S.homework = S.homework || {}; const t = OPTS.teamId || '_';
     (S.homework[t] = S.homework[t] || []).push(h); save();
     view.hw = h; render(); showHomework(h);
@@ -976,7 +980,7 @@
       if ('save' in ds) { editorRead(); persist(p); delete p.shared; toast('Saved to my practices'); render(); return; }
       if ('print' in ds) { editorRead(); printPlan(p); return; }
       if ('share' in ds) { editorRead(); sharePlan(p); return; }
-      if ('run' in ds) { editorRead(); p.runs = p.runs || []; p.runs.push(p.date || new Date().toISOString().slice(0, 10)); persist(p); toast('Marked as run. It counts in This season.'); render(); return; }
+      if ('run' in ds) { editorRead(); p.runs = p.runs || []; p.runs.push(p.date || todayHere()); persist(p); toast('Marked as run. It counts in This season.'); render(); return; }
       if ('dup' in ds) { editorRead(); const c = JSON.parse(JSON.stringify(p)); c.id = uid(); c.title += ' (copy)'; c.runs = []; persist(c); view.editing = c; toast('Copy made'); render(); return; }
       if ('delplan' in ds) { ask('Delete "' + p.title + '"?', 'Delete it', () => { S.plans = (S.plans || []).filter(x => x.id !== p.id); save(); view.editing = null; view.plans = 'mine'; render(); }); return; }
     }
