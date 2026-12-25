@@ -612,7 +612,7 @@
       await reload();
       refreshAlerts();
     } catch (e) {
-      app.innerHTML = `<div class="ssLoading">Couldn’t load the schedule. <button class="ssBtn" data-retry>Try again</button></div>`;
+      app.innerHTML = `<div class="ssLoading"><p>Couldn’t load the schedule.<br>Check your internet connection, then try again.</p><button class="ssBtn" data-retry>Try again</button></div>`;
       app.querySelector('[data-retry]').addEventListener('click', start);
     }
   }
@@ -934,7 +934,7 @@
     }).join('');
     return `<div class="ssWkNav ssTmHead">
         <button class="ssArrow" data-week="-1" aria-label="Previous week">‹</button>
-        <div class="ssWkLabel">${esc(MONTHS[a.getMonth()])} ${a.getDate()} – ${b.getMonth() !== a.getMonth() ? `${esc(MONTHS[b.getMonth()])} ` : ''}${b.getDate()}</div>
+        <div class="ssWkLabel">${esc(MONTHS[a.getMonth()])} ${a.getDate()} – ${b.getMonth() !== a.getMonth() ? `${esc(MONTHS[b.getMonth()])} ` : ''}${b.getDate()}${view.monday !== T.mondayOf(t) ? ' <button class="ssLink" data-thisweek>Today</button>' : ''}</div>
         <button class="ssArrow" data-week="1" aria-label="Next week">›</button>
         ${tmToggle()}
       </div>
@@ -1374,6 +1374,7 @@
   // Nathan, Dec 9: not every setting open and stacked; a tile for each
   // ("bento cards"), and a tap opens that one on its own page.
   const MORE_ICONS = {
+    use: '<path d="M4 4v16h16M8.5 16v-4M13 16V8M17.5 16v-6"/>',
     team: ICONS.mine,
     name: '<path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4"/>',
     code: '<path d="M15 7a4 4 0 1 1-3.9 4.9L4 19v-3h2v-2h2l1.1-1.1A4 4 0 0 1 15 7z"/><circle cx="16" cy="10" r="1"/>',
@@ -1941,7 +1942,11 @@
     back.className = 'ssSheetBack';
     back.innerHTML = `<div class="ssSheet" role="dialog" aria-modal="true">${html}</div>`;
     document.body.appendChild(back);
-    const close = () => { back.remove(); if (live.dirty) liveKick(); };
+    // Escape closes the top pop-up, and the keyboard goes back to where it was.
+    const from = document.activeElement;
+    const onKey = e => { const all = document.querySelectorAll('.ssSheetBack'); if (e.key === 'Escape' && all[all.length - 1] === back) { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
+    const close = () => { document.removeEventListener('keydown', onKey); back.remove(); if (from && document.contains(from)) from.focus({ preventScroll: true }); if (live.dirty) liveKick(); };
+    document.addEventListener('keydown', onKey);
     back.addEventListener('click', e => { if (e.target === back || e.target.closest('[data-close]')) close(); });
     onWire(back.querySelector('.ssSheet'), close);
     const first = back.querySelector('button:not([data-close]), input, select, textarea');
@@ -1972,7 +1977,7 @@
       <select id="ssBookTeam" class="ssInput"><option value="">Pick a team</option>${teamIds.map(id => `<option value="${esc(id)}">${esc(tname(id))}</option>`).join('')}</select>` : ''}
       <p class="ssLabel">How long?</p>
       <div class="ssLens">${lens.map((l, i) => `<button class="ssLen ${i === lens.length - 1 ? 'ssLenOn' : ''}" data-len="${l}">${esc(lenWords(l))}<span class="ssMuted"> to ${esc(T.fmtTime(addMins(t, l)))}</span></button>`).join('')}</div>
-      ${weekly > 1 ? `<label class="ssCheck"><input type="checkbox" data-weekly> Every ${esc(DAY_LONG[parse(d).getDay()])} at ${esc(T.fmtTime(t))} while it’s open${forTeam ? '' : ` <span class="ssMuted">(about ${weekly} weeks)</span>`}</label>` : ''}
+      ${weekly > 1 ? `<label class="ssCheck"><input type="checkbox" data-weekly><span>Every ${esc(DAY_LONG[parse(d).getDay()])} at ${esc(T.fmtTime(t))} while it’s open${forTeam ? '' : ` <span class="ssMuted">(about ${weekly} weeks)</span>`}</span></label>` : ''}
       <label class="ssLabel" for="ssBookNote">Note <span class="ssMuted">(optional)</span></label>
       <input id="ssBookNote" class="ssInput" maxlength="120" placeholder="Pitchers only, bring helmets">
       <div class="ssSheetBtns"><button class="ssBtn ssBtnBig" data-do>Book it</button><button class="ssBtn ssBtnGhost" data-close>Cancel</button></div>`,
@@ -2140,7 +2145,7 @@
     sheet(`
       <h2>Change request to ${esc(tname(slot.team))}</h2>
       <p class="ssBig">${esc(dayLong(d))}<br>${esc(T.fmtTime(t))}</p>
-      <p class="ssMuted">They get your request in Messages. If they say yes, the time moves to you right away, and the league board gets told.</p>
+      <p class="ssMuted">They see it under Requests. If they say yes, the time moves to you right away, and the league board gets told.</p>
       ${mineUp.length ? `<label class="ssLabel" for="ssGive">Offer one of your times in return? <span class="ssMuted">(optional)</span></label>
       <select id="ssGive" class="ssInput"><option value="">Nothing in return, just ask</option>${mineUp.map(x => `<option value="${esc(x.key)}">${esc(T.fmtKey(x.key, st.settings, x))}</option>`).join('')}</select>` : ''}
       <label class="ssLabel" for="ssWhy">Note <span class="ssMuted">(optional)</span></label>
@@ -2186,7 +2191,7 @@
     const on = (sel, fn) => app.querySelectorAll(sel).forEach(b => b.addEventListener('click', e => fn(b, e)));
     on('[data-signout]', signOut);
     on('[data-theme-toggle]', () => { try { localStorage.setItem(THEME_KEY, themeNow() === 'dark' ? 'light' : 'dark'); } catch (e) {} applyTheme(); draw(); });
-    on('[data-theme-set]', b => { try { if (b.dataset.themeSet === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, b.dataset.themeSet); } catch (e) {} applyTheme(); draw(); });
+    on('[data-theme-set]', b => { try { localStorage.setItem(THEME_KEY, b.dataset.themeSet); } catch (e) {} applyTheme(); draw(); });
     on('[data-feedswitch]', b => busy(b, async () => {
       if (!who.isBoard) return;
       const on = !feedOn();
