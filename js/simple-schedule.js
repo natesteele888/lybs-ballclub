@@ -987,7 +987,9 @@
   const wideMq = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
   // Wide window, and the page itself wide too (a page squeezed into a
   // phone-sized box stays the phone layout).
-  const wideNow = () => !!(wideMq && wideMq.matches) && !(app.clientWidth && app.clientWidth < 1000);
+  // COMPUTER_LAYOUT = false goes back to the phone layout on every screen.
+  const COMPUTER_LAYOUT = true;
+  const wideNow = () => COMPUTER_LAYOUT && !!(wideMq && wideMq.matches) && !(app.clientWidth && app.clientWidth < 1000);
   let deskOn = false, widthRo = null;
   const wideRedraw = () => { if (who && st && app.querySelector('.ssMain') && (slimNow() && wideNow()) !== deskOn) draw(); };
   if (wideMq) { if (wideMq.addEventListener) wideMq.addEventListener('change', wideRedraw); else if (wideMq.addListener) wideMq.addListener(wideRedraw); }
@@ -1084,7 +1086,7 @@
   }
   async function goToOpen(fid, d) {
     view.tab = 'week'; view.side = 'field';
-    if (fid !== view.fieldId) { view.fieldId = fid; view.actAs = ''; await reload(); }
+    if (fid !== view.fieldId && !(await goField(fid, { actAs: '' }))) return;
     view.day = d; view.monday = T.mondayOf(d); view.month = ymOf(d); view.pick = d;
     draw();
     const r = app.querySelector(`[data-dday="${d}"]`); if (r) r.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
