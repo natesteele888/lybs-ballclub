@@ -238,7 +238,7 @@
     const today = root.todayIso(), who = { name: opts.label || 'by email', teamId, isBoard: false };
     const cancels = cancelsFromEmail(S.st[f], teamId, text, today), cancelled = [];
     for (const c of cancels) {
-      if (await A.release(f, c.key, who) !== false) cancelled.push(T().fmtKey(c.key, S.st[f].settings, c.slot));
+      if (![false, 'changed'].includes(await A.release(f, c.key, who, teamId))) cancelled.push(T().fmtKey(c.key, S.st[f].settings, c.slot));
     }
     const state = cancels.length ? await A.loadField(f) : S.st[f];
     const planned = plan(state, rowsFromEmail(state, teamId, text), today);
