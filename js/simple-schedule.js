@@ -1969,11 +1969,24 @@
   if (!window.openInfoModal) {
     window.openInfoModal = (title, html) => sheet(`<div class="ssSheetTop"><h2>${esc(title)}</h2><button class="ssX" data-close aria-label="Close">×</button></div><div id="infoModalBody">${html}</div>`, () => {});
   }
+  // The phone's Back closes a pop-up. With the app saved to the home screen
+  // there's no page behind it, so Back used to close the whole app instead.
+  let backArmed = false;
+  window.ssBackCloses = () => { if (backArmed) return; try { history.pushState({ ssPop: 1 }, ''); backArmed = true; } catch (e) {} };
+  window.addEventListener('popstate', () => {
+    if (!backArmed) return;
+    backArmed = false;
+    const open = [...document.querySelectorAll('.ssSheetBack, .czScrim')].pop();
+    if (!open) { history.back(); return; } // the pop-up was already closed with a button: Back means leave
+    open.click(); // the same as a tap beside it
+    if (document.querySelector('.ssSheetBack, .czScrim')) window.ssBackCloses();
+  });
   function sheet(html, onWire) {
     const back = document.createElement('div');
     back.className = 'ssSheetBack';
     back.innerHTML = `<div class="ssSheet" role="dialog" aria-modal="true">${html}</div>`;
     document.body.appendChild(back);
+    window.ssBackCloses();
     const close = () => { back.remove(); if (live.dirty) liveKick(); };
     back.addEventListener('click', e => { if (e.target === back || e.target.closest('[data-close]')) close(); });
     onWire(back.querySelector('.ssSheet'), close);

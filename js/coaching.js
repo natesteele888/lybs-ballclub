@@ -416,6 +416,7 @@
     sc.addEventListener('click', e => { if (e.target === sc || e.target.closest('[data-close]')) { closeSheet(); return; } onClick(e); });
     sc.addEventListener('input', onInput);
     document.body.appendChild(sc);
+    if (window.ssBackCloses) window.ssBackCloses(); // js/simple-schedule.js: the phone's Back closes it
   }
   function closeSheet() { const s = $('#czScrim'); if (s) s.remove(); }
 
