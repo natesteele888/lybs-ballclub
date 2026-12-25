@@ -673,8 +673,8 @@
   function draw() {
     const m = me(), mt = myTeam();
     const reqs = Object.entries(st.requests || {});
-    const toAnswer = m ? reqs.filter(([, r]) => r && r.st === 'pending' && r.to === m) : [];
-    const toOk = who.isBoard ? reqs.filter(([, r]) => r && r.st === 'agreed') : [];
+    const toAnswer = m ? reqs.filter(([, r]) => T.reqOpen(r) && r.st === 'pending' && r.to === m) : [];
+    const toOk = who.isBoard ? reqs.filter(([, r]) => T.reqOpen(r) && r.st === 'agreed') : [];
     const unread = Object.values(inbox).filter(n => n && !n.read && n.kind !== 'sent').length + (who.isBoard ? Object.values(leagueBox).filter(n => n && !n.read && n.kind !== 'sent').length : 0);
     const badge = toAnswer.length + toOk.length + unread;
     homeBadge = badge;
@@ -1890,8 +1890,8 @@
           ${note ? `<p class="ssTradeNote">“${esc(note)}”</p>` : ''}${foot ? `<p class="ssMuted ssSmall ssTradeFoot">${foot}</p>` : ''}${btns ? `<div class="ssReqBtns">${btns}</div>` : ''}</div>`;
     const two = key => { const w = when(key), i = w.indexOf(', '); return i > 0 ? `<b>${esc(w.slice(0, i))}</b><br>${esc(w.slice(i + 2))}` : `<b>${esc(w)}</b>`; };
     const reqs = Object.entries(st.requests || {});
-    const asked = m ? reqs.filter(([, r]) => r && (r.st === 'pending' || r.st === 'agreed') && r.from === m) : [];
-    const waitingOk = m ? reqs.filter(([, r]) => r && r.st === 'agreed' && r.to === m) : [];
+    const asked = m ? reqs.filter(([, r]) => T.reqOpen(r) && r.from === m) : [];
+    const waitingOk = m ? reqs.filter(([, r]) => T.reqOpen(r) && r.st === 'agreed' && r.to === m) : [];
     const items = Object.entries(inbox).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 30);
     const others = Object.keys(st.teams).filter(id => id !== m);
     const coord = coordName();
