@@ -508,6 +508,7 @@
     if (!user || !user.uid || !user.email) return;
     const key = emailKey(user.email), list = ids.concat('board');
     const got = await Promise.all(list.map(id => q.get(window.invitePath(key, id))));
+    let typedName = '';
     for (let i = 0; i < list.length; i++) {
       const inv = got[i], id = list[i];
       if (!inv || !inv.role) continue;
@@ -515,8 +516,43 @@
         if (id === 'board') await window.dbPut(window.boardMemberPath(user.uid), true, token);
         else await window.dbPut(window.accessPath(id, user.uid), inv.role, token);
       } catch (e) { continue; } // left in place, tried again next sign-in
+      if (inv.name && !typedName) typedName = String(inv.name);
       window.dbUpdate({ [window.invitePath(key, id)]: null, [window.inviteByTeamPath(id, key)]: null }, token).catch(() => {});
     }
+    return typedName;
+  }
+  // What other coaches see. An emailed-link sign-in comes with no name, and
+  // their email address is not one: the name the league typed when adding
+  // them is used, or they're asked once.
+  const realName = u => { const n = String((u && (u.realName !== undefined ? u.realName : u.name)) || '').trim(); return /@/.test(n) ? '' : n.slice(0, 60); };
+  const NAME_SKIP = 'lybsScheduleNameSkip';
+  async function saveName(name) {
+    const u = await window.googleAuth.setName(name);
+    if (u && u.email) window.dbPut(window.personPath(u.uid), { name: realName(u), email: u.email }, undefined, { quiet: true }).catch(() => {});
+    return u;
+  }
+  // done(name) goes on; '' when they skipped.
+  function nameScreen(now, done, first) {
+    screen(`
+        <h1>What’s your name?</h1>
+        <p class="ssLead">Other coaches see it on your bookings and requests, instead of your email address.</p>
+        <label class="ssLabel" for="ssName">Your name</label>
+        <input id="ssName" class="ssInput" autocomplete="name" maxlength="60" placeholder="First and last name" value="${esc(now)}">
+        <button class="ssBtn ssBtnBig" data-name-go>Save</button>
+        <p class="ssErr" role="alert"></p>
+        <button class="ssLink" data-name-skip>${first ? 'Skip for now' : 'Never mind'}</button>`);
+    const box = app.querySelector('#ssName'), err = app.querySelector('.ssErr'), btn = app.querySelector('[data-name-go]');
+    const go = async () => {
+      const v = box.value.trim().replace(/\s+/g, ' ');
+      if (!v || /@/.test(v)) { err.textContent = 'Type your name, not an email.'; return; }
+      btn.disabled = true;
+      try { await saveName(v); } catch (e) { btn.disabled = false; err.textContent = 'That didn’t save. Check your connection and try again.'; return; }
+      done(v);
+    };
+    btn.addEventListener('click', go);
+    box.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    app.querySelector('[data-name-skip]').addEventListener('click', () => { if (first) { try { localStorage.setItem(NAME_SKIP, '1'); } catch (e) {} } done(''); });
+    box.focus();
   }
   // Signed in with an account (emailed link or Google): who are they here?
   // full: look through every team again, not just the ones this phone knows.
@@ -537,7 +573,7 @@
     // long wait on a weak signal at the field.
     const quick = !full && !pendingCode() && !!known && !!(known.isBoard || (known.teams || []).length);
     const teams = quick ? known.names || {} : await allTeams(q), ids = quick ? known.teams || [] : Object.keys(teams);
-    if (!quick) await redeemInvites(user, ids, token, q);
+    const typedName = quick ? '' : await redeemInvites(user, ids, token, q);
     // Access admins (a short list of board emails) get one tile under More
     // that opens access.html. Nobody else sees anything about access.
     // Development directors (set on the Access page) post the weekly coaching focus.
@@ -548,7 +584,8 @@
     // Something this phone knew is gone: look properly before saying so.
     if (quick && !q.lost && (!!isBoard !== !!known.isBoard || !roles.every(Boolean))) return fromAccount(user, true);
     // Name and email for the access page's lists (only access admins can read them).
-    if (user.email) window.dbPut(window.personPath(user.uid), { name: user.name || '', email: user.email }, token).catch(() => {});
+    if (!realName(user) && typedName && window.googleAuth.setName) { try { user = await window.googleAuth.setName(typedName); } catch (e) { user = Object.assign({}, user, { realName: typedName }); } }
+    if (user.email) window.dbPut(window.personPath(user.uid), { name: realName(user), email: user.email }, token, { quiet: true }).catch(() => {});
     const coachOf = ids.filter((id, i) => roles[i] === 'coach'), famOf = familiesOn() ? ids.filter((id, i) => roles[i] === 'parent') : [];
     if (!familiesOn()) { keepCode(''); if (!isBoard && !coachOf.length) { who = null; await dropOldAlerts(); return coachesOnlyScreen(user, isAdmin); } }
     const code = pendingCode();
@@ -569,10 +606,19 @@
     rolesAt = Date.now();
     const pick = savedHat();
     const teamId = (pick && coachOf.includes(pick) && pick) || coachOf[0] || famOf[0] || '';
-    who = { teamId, isCoach: !!coachOf.length, isFamily: !coachOf.length && !!famOf.length, isBoard: !!isBoard, isAdmin: !!isAdmin, isDev, name: user.name || '', email: user.email || '', uid: user.uid, kind: 'account', teams: coachOf.concat(famOf), coachTeams: coachOf, teamNames: teams };
+    who = { teamId, isCoach: !!coachOf.length, isFamily: !coachOf.length && !!famOf.length, isBoard: !!isBoard, isAdmin: !!isAdmin, isDev, name: realName(user) || 'Coach', named: !!realName(user), email: user.email || '', uid: user.uid, kind: 'account', teams: coachOf.concat(famOf), coachTeams: coachOf, teamNames: teams };
     view.asBoard = !!isBoard && (!coachOf.length || pick === HAT_BOARD);
-    if (!q.lost) { const names = {}; who.teams.forEach(id => { names[id] = teams[id] || id; }); try { localStorage.setItem(SESSION_KEY, JSON.stringify({ kind: 'account', known: { uid: user.uid, isBoard: !!isBoard, teams: who.teams, names } })); } catch (e) {} }
+    // Lets the database rules see this person is on a team, before anything
+    // of the schedule is read (js/backend.js, noteHomeTeam).
+    let home = quick && who.teams.includes(known.home) ? known.home : '';
+    if (!home && who.teams.length && window.noteHomeTeam) {
+      try { if (await window.noteHomeTeam(user.uid, teamId, token)) home = teamId; }
+      catch (e) { who = null; return noSignalScreen(() => fromAccount(user, full)); }
+    }
+    if (!q.lost) { const names = {}; who.teams.forEach(id => { names[id] = teams[id] || id; }); try { localStorage.setItem(SESSION_KEY, JSON.stringify({ kind: 'account', known: { uid: user.uid, isBoard: !!isBoard, teams: who.teams, names, home } })); } catch (e) {} }
     if (!q.lost) dropOldAlerts();
+    let skipped = ''; try { skipped = localStorage.getItem(NAME_SKIP) || ''; } catch (e) {}
+    if (!who.named && !skipped && window.googleAuth.setName) return nameScreen('', v => { if (v && who) { who.name = v; who.named = true; } start(); }, true);
     await start();
     if (quick && who && who.uid === user.uid) { clearTimeout(newTimer); newTimer = setTimeout(() => findNew(user).catch(() => {}), 5000); }
   }
@@ -1549,7 +1595,7 @@
         <p class="ssMuted">Posts with photos, likes and comments for each team. Coaches OK what families post. While it’s off, this is just the scheduling app.</p>
         <div class="ssSwitchRow"><span>Team feed for every team</span><button class="ssSwitch ${feedOn() ? 'ssSwitchOn' : ''}" role="switch" aria-checked="${feedOn()}" aria-label="Team feed" data-feedswitch></button></div>
         <p class="ssMuted ssSmall">${feedOn() ? 'On. Every team sees its feed in Chat.' : 'Off. Nobody sees a feed, and nothing already posted is deleted.'}</p></section>` },
-      { id: 'you', title: 'Signed in', sub: who.name || (coach ? 'Coach' : 'Team member'), html: () => `<section class="ssCard"><h2>Signed in</h2><p class="ssMuted">${esc(who.name || (coach ? 'Coach' : 'Team member'))}${mt ? ` · ${esc(tname(mt))}` : (who.isBoard ? ' · League board' : '')}</p><button class="ssBtn ssBtnGhost ssWide" data-signout>Sign out</button></section>` },
+      { id: 'you', title: 'Signed in', sub: who.name || (coach ? 'Coach' : 'Team member'), html: () => `<section class="ssCard"><h2>Signed in</h2><p class="ssMuted">${esc(who.name || (coach ? 'Coach' : 'Team member'))}${mt ? ` · ${esc(tname(mt))}` : (who.isBoard ? ' · League board' : '')}</p>${who.email ? `<p class="ssMuted ssSmall">${esc(who.email)}</p>` : ''}${who.kind === 'account' && window.googleAuth && window.googleAuth.setName ? `<button class="ssBtn ssBtnGhost ssWide" data-myname>${who.named ? 'Change my name' : 'Add my name'}</button>` : ''}<button class="ssBtn ssBtnGhost ssWide" data-signout>Sign out</button></section>` },
     ].filter(Boolean);
     const page = pages.find(x => x.id === view.morePage);
     if (page) return `<button class="ssBack" data-morepage="">‹ More</button>${page.html()}`;
@@ -2073,7 +2119,8 @@
   function busy(btn, fn) {
     if (btn.disabled) return;
     const label = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…';
-    return Promise.resolve(fn()).finally(() => { btn.disabled = false; btn.textContent = label; });
+    // e.told: js/backend.js already said what went wrong.
+    return Promise.resolve(fn()).catch(e => { if (!e || !e.told) throw e; }).finally(() => { btn.disabled = false; btn.textContent = label; });
   }
 
   function openBook(key) {
@@ -2326,6 +2373,7 @@
   function wire() {
     const on = (sel, fn) => app.querySelectorAll(sel).forEach(b => b.addEventListener('click', e => fn(b, e)));
     on('[data-signout]', signOut);
+    on('[data-myname]', () => { liveStop(); nameScreen(who.named ? who.name : '', v => { if (v) { who.name = v; who.named = true; window.showToast('Saved.', 'info'); } reload().catch(() => start()); }); });
     on('[data-theme-toggle]', () => { try { localStorage.setItem(THEME_KEY, themeNow() === 'dark' ? 'light' : 'dark'); } catch (e) {} applyTheme(); draw(); });
     on('[data-theme-set]', b => { try { if (b.dataset.themeSet === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, b.dataset.themeSet); } catch (e) {} applyTheme(); draw(); });
     on('[data-feedswitch]', b => busy(b, async () => {

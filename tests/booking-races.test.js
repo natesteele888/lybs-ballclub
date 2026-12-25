@@ -44,6 +44,10 @@ let n = 0; const ok = async (name, fn) => { await fn(); n++; console.log('ok - '
     assert.strictEqual(await board.A.book(F, K, 'reds', 90, '', { isBoard: true, name: 'B' }), false);
     assert.strictEqual(board.get(SLOT).team, 'blues'); assert(board.toasts.includes('Blues booked it first.'), board.toasts.join('|'));
   });
+  await ok('if the database turns the empty check away though nothing is there, the board still books', async () => {
+    const b = phone(league()), f = b.ctx.fetch; b.ctx.fetch = async (u, r) => (r && r.headers && r.headers['if-match'] ? { ok: false, status: 412, json: async () => null } : f(u, r));
+    assert.strictEqual(await b.A.book(F, K, 'reds', 90, '', { isBoard: true, name: 'B' }), true); assert.strictEqual(b.get(SLOT).team, 'reds');
+  });
   await ok('the board books an open time', async () => { const b = phone(league()); assert.strictEqual(await b.A.book(F, K, 'reds', 90, '', { isBoard: true, name: 'B' }), true); assert.strictEqual(b.get(SLOT).team, 'reds'); });
   await ok('a booking that landed when the answer got lost reads as booked, once', async () => {
     let lost = 0; const c = phone(league(), { lose: u => SLOT in u && !lost++ });

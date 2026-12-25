@@ -21,7 +21,9 @@
      page it lands back on, not as this call's return value).
    window.googleAuth.signOut()
    window.googleAuth.hasSession()    -- sync
-   window.googleAuth.currentUser()   -- sync, {uid, email, emailVerified, name} or null
+   window.googleAuth.currentUser()   -- sync, {uid, email, emailVerified, name,
+     realName} or null. name falls back to the email; realName is '' instead.
+   window.googleAuth.setName(name)   -- puts a name on the account
    window.googleAuth.getIdToken()    -- async, auto-refreshed by the SDK
    window.googleAuth.sendEmailLink(email, url), isEmailLink(href),
      savedEmail(), finishEmailLink(href, email) -- sign in by emailed link.
@@ -70,7 +72,7 @@
 
   function toUser(fbUser) {
     if (!fbUser) return null;
-    return { uid: fbUser.uid, email: fbUser.email, emailVerified: fbUser.emailVerified, name: fbUser.displayName || fbUser.email };
+    return { uid: fbUser.uid, email: fbUser.email, emailVerified: fbUser.emailVerified, name: fbUser.displayName || fbUser.email, realName: String(fbUser.displayName || '').trim() };
   }
 
   window.googleAuth = {
@@ -128,6 +130,14 @@
         }
         throw err;
       }
+    },
+    // The name on the account. Someone who signs in by emailed link has none
+    // until it's set here; after that every phone and app of theirs has it.
+    async setName(name) {
+      ensureInit();
+      if (!auth.currentUser) throw new Error('Not signed in');
+      await auth.currentUser.updateProfile({ displayName: String(name || '').trim().slice(0, 60) });
+      return toUser(auth.currentUser);
     },
     async signOut() {
       if (sdkMissing()) return;
