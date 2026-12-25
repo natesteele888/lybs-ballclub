@@ -355,12 +355,20 @@
     app.querySelector('[data-signout]').addEventListener('click', signOut);
   }
   // Step 2: sign in, by an emailed link or Google.
-  function accountScreen(c, msg) {
+  // Google's free plan sends only a few sign-in emails a day for the whole
+  // league (5, Dec 2026). Past that nobody's address is wrong, so say so.
+  const linkErr = err => {
+    const code = (err && err.code) || '';
+    if (code === 'auth/operation-not-allowed') return 'Email sign-in isn’t turned on yet. Use Continue with Google for now.';
+    if (/quota|too-many-requests/i.test(`${code} ${(err && err.message) || ''}`)) return 'The league’s sign-in emails are used up for today. Use Continue with Google, or try again tomorrow.';
+    return 'That didn’t send. Check the address and try again.';
+  };
+  function accountScreen(c, msg, typed) {
     screen(`
         <h1>${c ? 'Sign in to join' : 'Sign in'}</h1>
         ${c ? `<p class="ssLead">Team code <b class="ssCodeShow">${esc(c)}</b></p>` : `<p class="ssLead">${familiesOn() ? 'Use the email you joined your team with.' : 'Use the email the league has for you as a coach.'}</p>`}
         <label class="ssLabel" for="ssEmail">Your email</label>
-        <input id="ssEmail" class="ssInput" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+        <input id="ssEmail" class="ssInput" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" value="${esc(typed || '')}">
         <button class="ssBtn ssBtnBig" data-email-link>Email me a sign-in link</button>
         <p class="ssMuted ssSmall">No password. Open the link we send on this phone and you’re in.</p>
         <p class="ssErr" role="alert">${esc(msg || '')}</p>
@@ -370,11 +378,11 @@
     const email = app.querySelector('#ssEmail');
     const send = async () => {
       const e = email.value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return accountScreen(c, 'Type your email address.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return accountScreen(c, e ? 'That doesn’t look like a whole email address.' : 'Type your email address.', e);
       if (!window.googleAuth || !window.googleAuth.sendEmailLink) return accountScreen(c, 'Email sign-in isn’t available here. Try Google.');
       const btn = app.querySelector('[data-email-link]'); btn.disabled = true; btn.textContent = 'Sending…';
       const back = location.origin + location.pathname + (c ? `?join=${c}` : '');
-      try { await window.googleAuth.sendEmailLink(e, back); } catch (err) { return accountScreen(c, err && err.code === 'auth/operation-not-allowed' ? 'Email sign-in isn’t turned on yet. Use Continue with Google for now.' : 'That didn’t send. Check the address and try again.'); }
+      try { await window.googleAuth.sendEmailLink(e, back); } catch (err) { return accountScreen(c, linkErr(err), e); }
       sentScreen(c, e);
     };
     app.querySelector('[data-email-link]').addEventListener('click', send);
@@ -390,7 +398,7 @@
         <p class="ssMuted ssSmall">Don’t see it in a minute? Look in spam, or send it again.</p>
         <button class="ssBtn ssBtnGhost ssWide" data-again>Send it again</button>
         <button class="ssLink" data-back>Use a different email</button>`);
-    app.querySelector('[data-again]').addEventListener('click', async () => { try { await window.googleAuth.sendEmailLink(email, location.origin + location.pathname + (c ? `?join=${c}` : '')); window.showToast('Sent again.', 'info'); } catch (e) { window.showToast('That didn’t send.'); } });
+    app.querySelector('[data-again]').addEventListener('click', async () => { try { await window.googleAuth.sendEmailLink(email, location.origin + location.pathname + (c ? `?join=${c}` : '')); window.showToast('Sent again.', 'info'); } catch (e) { window.showToast(linkErr(e)); } });
     app.querySelector('[data-back]').addEventListener('click', () => accountScreen(c));
   }
   // The emailed link brings them back here.

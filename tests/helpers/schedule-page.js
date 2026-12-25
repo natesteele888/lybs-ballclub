@@ -44,13 +44,13 @@ async function openPage(o) {
   w.fetch = async () => { throw new w.TypeError('no network in tests'); };
   w.SCHEDULE_CONFIG = Object.assign({}, o.config);
   w.DRILL_LAYER = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/drill-layer.json'), 'utf8'));
-  w.__ssTestWho = () => Object.assign({}, WHO[o.who || 'coach']);
+  if (o.who !== 'nobody') w.__ssTestWho = () => Object.assign({}, WHO[o.who || 'coach']);
   files.forEach(f => {
     w.eval(fs.readFileSync(path.join(ROOT, f), 'utf8'));
     if (f === 'js/util.js') { const t = w.showToast; w.showToast = (m, k) => { toasts.push(m); t(m, k); }; }
     if (f === 'js/backend.js' && o.wrapDb) o.wrapDb(w);
   });
-  for (let i = 0; i < 100 && !d.querySelector('.ssMain'); i++) await wait(20);
+  for (let i = 0; i < 100 && !d.querySelector('.ssMain, [data-go-account]'); i++) await wait(20);
   await wait(60);
   const q = s => d.querySelector(s), tap = async s => { const el = typeof s === 'string' ? q(s) : s; if (!el) throw new Error('nothing to tap: ' + s); el.click(); await wait(60); };
   return {
