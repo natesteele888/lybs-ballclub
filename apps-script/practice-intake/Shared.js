@@ -1939,8 +1939,8 @@ window.window = window;
       teams.forEach(t => {
         const mine = plan.filter(p => p.saved && p.rec.team === t), first = mine.map(p => p.key).sort()[0];
         const games = mine.filter(p => p.rec.kind === 'game').length, what = [mine.length - games && plural(mine.length - games, 'practice'), games && plural(games, 'home game')].filter(Boolean).join(' and ');
-        u[path.logItem(fieldId, newId('l'))] = { text: `${teamName(state, t)} booked ${what}${source ? ' ' + source : ''}, starting ${fmtKey(first, state.settings)}.`.slice(0, 240), team: t, k: 'book', at: now };
-        if (!board) u[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${teamName(state, t)} booked ${what} on ${fieldName(fieldId)}, starting ${fmtKey(first, state.settings)}.`.slice(0, 240), from: t, field: fieldId, kind: 'book', at: now };
+        u[path.logItem(fieldId, newId('l'))] = { text: `${teamName(state, t)} booked ${what}, starting ${fmtKey(first, state.settings)}.`.slice(0, 240), team: t, k: 'book', at: now };
+        if (!board) u[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${teamName(state, t)} booked ${what}, starting ${fmtKey(first, state.settings)} on ${fieldName(fieldId)}${source ? ' ' + source : ''}.`.slice(0, 240), from: t, field: fieldId, kind: 'book', at: now };
         else if (t !== opts.teamId) u[path.inboxItem(t, newId('n'))] = { text: `The league booked ${what} for you on ${fieldName(fieldId)}, starting ${fmtKey(first, state.settings)}.`.slice(0, 240), from: t, field: fieldId, kind: 'board', at: now };
       });
       await window.dbUpdate(u).catch(() => {});
