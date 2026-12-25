@@ -598,11 +598,17 @@
   // Every booking on the given fields, split into games and practices.
   // seasons = [{fieldId, field, state}]. Games with no field-team visitor
   // can't go through GameChanger's importer (no TBD opponents there), so
-  // they're listed apart for the board to add by hand.
+  // they're listed apart for the board to add by hand. A booking still
+  // sitting on a night the league closed (rain) isn't being played, so it
+  // goes in no file and is listed as off.
   function seasonRows(seasons) {
-    const games = [], practices = [], skipped = [];
+    const games = [], practices = [], skipped = [], off = [];
     seasons.forEach(({ fieldId, field, state }) => {
       flatSlots(state.slots).forEach(x => {
+        if (closedWhy(state.settings, x.date)) {
+          off.push({ date: x.date, start: x.time, kind: x.kind, homeId: x.team, awayId: x.oppTeam || '', name: teamName(state, x.team), field: field.name });
+          return;
+        }
         const b = blocksFor(state.settings, x.date, true).find(k => k.start === x.time);
         if (x.kind === 'game') {
           const g = { fieldId, date: x.date, start: x.time, duration: b ? toMins(b.end) - toMins(b.start) : 120, location: field.name, homeId: x.team, awayId: x.oppTeam || '', home: gcName(state, x.team), away: x.oppTeam ? gcName(state, x.oppTeam) : (x.opp || ''), key: x.key,
@@ -615,7 +621,11 @@
       });
     });
     const order = (a, b) => (a.date + a.start).localeCompare(b.date + b.start);
-    return { games: games.sort(order), practices: practices.sort((a, b) => a.team.localeCompare(b.team) || order(a, b)), skipped: skipped.sort(order) };
+    return { games: games.sort(order), practices: practices.sort((a, b) => a.team.localeCompare(b.team) || order(a, b)), skipped: skipped.sort(order), off: off.sort(order) };
+  }
+  // "Not in the files: the field is closed Tue May 4 (10U Red game, ...)".
+  function offText(off) {
+    return off.length ? `Not in the files, because the field is closed that night: ${off.map(x => `${fmtDay(x.date)} ${fmtTime(x.start)} ${x.name} ${x.kind}`).join('; ')}. Move them to another night to get them in.` : '';
   }
   function gamesCsv(games) { return toCsv(GC_COLUMNS.map(c => c.header), games.map(g => GC_COLUMNS.map(c => c.value(g)))); }
   // One row per practice: what's needed to enter it in a team's own
@@ -644,7 +654,7 @@
   }
   // A team's share of the season: its home and away games, its practices.
   function forTeam(r, id) {
-    return { games: r.games.filter(g => g.homeId === id || g.awayId === id), practices: r.practices.filter(p => p.teamId === id), skipped: r.skipped.filter(g => g.homeId === id) };
+    return { games: r.games.filter(g => g.homeId === id || g.awayId === id), practices: r.practices.filter(p => p.teamId === id), skipped: r.skipped.filter(g => g.homeId === id), off: r.off.filter(g => g.homeId === id || g.awayId === id) };
   }
 
   /* ---------- Bringing in a coach's schedule (board) ----------
@@ -1227,6 +1237,7 @@
       <table class="fsCols"><tr><th>Column</th><th>What goes in</th><th></th></tr>${GC_COLUMNS.map(c => `<tr><td>${esc(c.header)}</td><td>${esc(c.note)}</td><td>${c.confirmed ? '' : '<span class="fsSoon">check</span>'}</td></tr>`).join('')}</table>
       <p class="helpText">“check” = not confirmed on GameChanger’s help pages. Compare with GameChanger’s own Download Formatted CSV before the first import. A game is in both teams’ files, so bring each game in once: the All teams file, or one team’s file at a time.</p>
       ${r.skipped.length ? `<p class="helpText">Left out (no visiting team from these fields, and GameChanger doesn’t take TBD): ${r.skipped.map(g => esc(`${fmtDay(g.date)} ${fmtTime(g.start)} ${g.home}${g.away ? ' vs ' + g.away : ''}`)).join('; ')}.</p>` : ''}
+      ${r.off.length ? `<p class="helpText">${esc(offText(r.off))}</p>` : ''}
       <div class="sectionLabel">GameChanger: practices</div>
       <p class="helpText">GameChanger’s importer takes games only, so practices go into each team’s schedule from these lists: date, start, end, minutes and field.</p>
       ${buttons('data-dl-prac', pracFor)}
@@ -1914,6 +1925,6 @@
   window.FieldSchedule = {
     api,
     render, unreadCount, teamBookings, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, GC_COLUMNS,
-    _test: { withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
+    _test: { withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();

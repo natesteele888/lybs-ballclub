@@ -1358,6 +1358,7 @@
     const part = (id, k) => (id ? T.forTeam(r, id) : r)[k];
     return `<section class="ssCard ssExport"><h2>GameChanger export</h2>
       <p class="ssMuted">When the coaches’ schedule is final, download it here and bring it into GameChanger. It has every swap and change as it stands now: ${pl(r.games.length, 'game')} and ${pl(r.practices.length, 'practice')} on ${esc(exportData.fieldNames.join(', ') || 'no fields')}.</p>
+      ${r.off.length ? `<p class="ssMuted ssSmall">${esc(T.offText(r.off))}</p>` : ''}
       <h3 class="ssExpH">1. Games</h3>
       <p class="ssMuted ssSmall">On web.gc.com, open the Organization’s schedule, then Add Games and Import Teams’ Schedule from Spreadsheet. Org admins only, and every team has to be in the Organization first. Use the All teams file once, so no game goes in twice.</p>
       ${row('data-gcgames', id => part(id, 'games').length > 0)}
