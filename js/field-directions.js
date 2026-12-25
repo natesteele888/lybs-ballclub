@@ -89,7 +89,7 @@
     const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
     return { z, x0: cx - W / 2, y0: cy - H / 2 };
   }
-  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\bfields\b/g, 'field').trim();
   // The Facilities entry a place names ("Marshall Upper, Marshall Park",
   // "Fitzgerald Field"): home fields first, by full name, else by a first
   // word of four letters or more. The same match js/up-next.js uses for

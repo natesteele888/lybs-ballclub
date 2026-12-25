@@ -124,7 +124,7 @@
   // Where Directions goes: a league field (data/league-info.json) the place
   // names, by its exact spot, else the place as written.
   function directionsTo(place, facilities) {
-    const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\bfields\b/g, 'field').trim();
     const p = ' ' + norm(place) + ' ';
     if (!p.trim()) return '';
     const list = (facilities || []).slice().sort((x, y) => (y.home ? 1 : 0) - (x.home ? 1 : 0));

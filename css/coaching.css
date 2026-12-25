@@ -1,13 +1,13 @@
 /* LYBS Coaching sections inside the Coaches app (schedule.html). Every rule
    is scoped under .cz so nothing here changes the schedule's own look. */
 .cz { --blue: #2E52E8; --blue-deep: #1A2CBD; --navy: #090D32; --bg: #F3F5FA; --card: #FFFFFF; --line: #DDE2EE; --text: #0B1030; --muted: #5B6482;
-  --soft: #E8EDFF; --good: #3FA463; --good-wash: #E9F7EE; --warn: #B9770E; --warn-wash: #FFF5E0; --danger: #C0392B; color: var(--text); }
-:root[data-ss-theme="dark"] .cz, :root[data-theme="dark"] .cz { --bg: #05071C; --card: #0F1538; --line: rgba(180,187,191,.18); --text: #F3F5FA; --muted: #9AA3C2;
+  --soft: #E8EDFF; --blue-ink: #2E52E8; --good: #3FA463; --good-ink: #2A7D49; --good-wash: #E9F7EE; --warn: #B9770E; --warn-wash: #FFF5E0; --danger: #C0392B; color: var(--text); }
+:root[data-ss-theme="dark"] .cz, :root[data-theme="dark"] .cz { --blue-ink: #9DB0FF; --good-ink: #5fd989; --warn: #F0B35A; --danger: #ff8a8a; --bg: #05071C; --card: #0F1538; --line: rgba(180,187,191,.18); --text: #F3F5FA; --muted: #9AA3C2;
   --soft: rgba(46,82,232,.22); --good-wash: rgba(95,217,137,.12); --warn-wash: rgba(255,190,80,.12); }
 .cz, .cz * { box-sizing: border-box; }
 .cz button, .cz input, .cz select, .cz textarea { font: inherit; color: inherit; }
 .cz h1, .cz h2, .cz h3, .cz h4 { margin: 0; line-height: 1.2; }
-.cz a { color: var(--blue); }
+.cz a { color: var(--blue-ink); }
 .cz .muted { color: var(--muted); }
 .cz .small { font-size: .88rem; }
 
@@ -28,13 +28,13 @@
 .cz .skill:first-of-type { border-top: 0; }
 .cz .skill .ico { font-size: 1.3rem; width: 30px; flex: none; text-align: center; }
 .cz .skill b { display: block; }
-.cz .skill .count { margin-left: auto; flex: none; background: var(--soft); color: var(--blue); font-weight: 700; font-size: .82rem; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.cz .skill .count { margin-left: auto; flex: none; background: var(--soft); color: var(--blue-ink); font-weight: 700; font-size: .82rem; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
 .cz .skill .why { color: var(--muted); font-size: .92rem; }
 
 /* Buttons */
 .cz .btn { background: var(--blue); color: #fff; border: 0; border-radius: 12px; padding: 10px 16px; font-weight: 600; min-height: 44px; cursor: pointer; }
-.cz .btn.ghost { background: transparent; color: var(--blue); border: 1.5px solid var(--blue); }
-.cz .btn.quiet { background: var(--soft); color: var(--blue); }
+.cz .btn.ghost { background: transparent; color: var(--blue-ink); border: 1.5px solid var(--blue-ink); }
+.cz .btn.quiet { background: var(--soft); color: var(--blue-ink); }
 .cz .btn.small { min-height: 36px; padding: 6px 12px; font-size: .9rem; }
 .cz .btn.danger { background: transparent; color: var(--danger); border: 1.5px solid var(--danger); }
 .cz .btn:disabled { opacity: .5; }
@@ -46,15 +46,15 @@
 .cz .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
 .cz .chip { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; font-size: .9rem; cursor: pointer; min-height: 36px; }
 .cz .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
-.cz .tag { display: inline-block; font-size: .76rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--soft); color: var(--blue); margin: 2px 4px 2px 0; }
-.cz .tag.hub { background: var(--good-wash); color: var(--good); }
+.cz .tag { display: inline-block; font-size: .76rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--soft); color: var(--blue-ink); margin: 2px 4px 2px 0; }
+.cz .tag.hub { background: var(--good-wash); color: var(--good-ink); }
 .cz .tag.clinic { background: var(--warn-wash); color: var(--warn); }
 .cz .input { width: 100%; padding: 11px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); min-height: 46px; }
 .cz .input:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
 .cz label.lbl { display: block; font-weight: 600; margin: 12px 0 6px; font-size: .95rem; }
 .cz .seg { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; margin-bottom: 14px; overflow-x: auto; }
 .cz .seg button { flex: 1 0 auto; border: 0; background: none; border-radius: 9px; padding: 8px 12px; font-weight: 600; cursor: pointer; color: var(--muted); min-height: 40px; }
-.cz .seg button[aria-pressed="true"] { background: var(--soft); color: var(--blue); }
+.cz .seg button[aria-pressed="true"] { background: var(--soft); color: var(--blue-ink); }
 
 /* Drill list */
 .cz .drill { display: block; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; }
@@ -69,11 +69,11 @@
 .czScrim .sheet { background: var(--card); width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 18px 18px max(22px, env(safe-area-inset-bottom)); }
 @media (min-width: 760px) { .czScrim .sheet { border-radius: 20px; } }
 .czScrim .sheet h2 { font-size: 1.3rem; margin-right: 40px; }
-.czScrim .sheet .close { float: right; border: 0; background: var(--soft); color: var(--blue); width: 38px; height: 38px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; }
+.czScrim .sheet .close { float: right; border: 0; background: var(--soft); color: var(--blue-ink); width: 38px; height: 38px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; }
 .czScrim .sheet ol, .czScrim .sheet ul { padding-left: 22px; margin: 6px 0; }
 .czScrim .sheet li { margin: 5px 0; }
 .cz .atLevel { background: var(--soft); border-radius: 12px; padding: 10px 12px; margin: 12px 0; }
-.cz .atLevel b { color: var(--blue); }
+.cz .atLevel b { color: var(--blue-ink); }
 .cz .gameBox { background: var(--good-wash); border-radius: 12px; padding: 10px 12px; margin: 12px 0; }
 
 /* Plan editor */
@@ -82,7 +82,7 @@
 .cz .block .time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .88rem; }
 .cz .block .time b { display: block; color: var(--text); font-size: 1rem; }
 .cz .block .what b { display: block; }
-.cz .block .what button.link { background: none; border: 0; padding: 0; color: var(--blue); font-weight: 600; text-align: left; cursor: pointer; font-size: 1rem; }
+.cz .block .what button.link { background: none; border: 0; padding: 0; color: var(--blue-ink); font-weight: 600; text-align: left; cursor: pointer; font-size: 1rem; }
 .cz .block .tools { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
 .cz .icon { border: 1.5px solid var(--line); background: var(--card); border-radius: 10px; min-width: 38px; height: 38px; cursor: pointer; font-size: .95rem; }
 .cz .total { display: flex; justify-content: space-between; font-weight: 700; padding-top: 10px; border-top: 2px solid var(--line); margin-top: 4px; }
@@ -158,11 +158,11 @@
 .cz .secs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .cz .secs::-webkit-scrollbar { display: none; }
 .cz .secs button { flex: none; border: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font-weight: 600; color: var(--muted); min-height: 40px; cursor: pointer; display: flex; gap: 6px; align-items: center; }
-.cz .secs button[aria-pressed="true"] { background: var(--soft); color: var(--blue); border-color: var(--soft); }
+.cz .secs button[aria-pressed="true"] { background: var(--soft); color: var(--blue-ink); border-color: var(--soft); }
 .cz .czIco { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.cz .skill .ico { color: var(--blue); }
+.cz .skill .ico { color: var(--blue-ink); }
 .cz .core { border: 2px solid var(--blue); }
-.cz .core .kicker { color: var(--blue); }
+.cz .core .kicker { color: var(--blue-ink); }
 /* Drill diagrams */
 .cz .diag { margin: 12px 0 4px; }
 .cz .diag svg { display: block; width: 100%; max-width: 360px; margin: 0 auto; border-radius: 12px; }
@@ -189,7 +189,7 @@
 .cz .diagKey b.dc { display: inline-block; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 11px solid #F28C28; margin-right: 4px; vertical-align: -1px; }
 .czScrim .sheet .addTop { float: right; margin-right: 8px; }
 .cz .teamLine { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
-.cz .link { background: none; border: 0; color: var(--blue); font-weight: 600; cursor: pointer; padding: 6px 2px; text-decoration: underline; white-space: nowrap; }
+.cz .link { background: none; border: 0; color: var(--blue-ink); font-weight: 600; cursor: pointer; padding: 6px 2px; text-decoration: underline; white-space: nowrap; }
 
 /* Drill filters: search plus two dropdowns, so a phone shows two rows, not a wall of chips */
 .cz .dfRow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
@@ -204,7 +204,7 @@
 /* 2027 winter clinics */
 .cz .clList { display: grid; gap: 8px; margin-bottom: 14px; }
 .cz .clRow { display: flex; gap: 12px; align-items: center; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; cursor: pointer; color: inherit; width: 100%; }
-.cz .clDay { display: flex; flex-direction: column; align-items: center; min-width: 44px; color: var(--blue); font-weight: 700; font-size: .8rem; text-transform: uppercase; }
+.cz .clDay { display: flex; flex-direction: column; align-items: center; min-width: 44px; color: var(--blue-ink); font-weight: 700; font-size: .8rem; text-transform: uppercase; }
 .cz .clDay b { font-size: 1.5rem; line-height: 1; color: var(--text); }
 .cz .clBody { display: flex; flex-direction: column; gap: 3px; min-width: 0; align-items: flex-start; }
 .cz .clBadge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: .75rem; font-weight: 700; }
@@ -232,3 +232,36 @@
 .cz .clPrintDrill { break-inside: avoid; margin-bottom: 10px; }
 .cz .clPrintDrill .diag svg { max-width: 220px; }
 .cz .clDrill .thumb { float: none; order: 2; margin: 0 0 0 auto; }
+
+/* ---------- Layout check (Dec 25) ---------- */
+/* Pop-ups reach the bottom of the phone. */
+.cz.czScrim { padding-bottom: 0; }
+.czScrim .sheet { overscroll-behavior: contain; overflow-wrap: anywhere; }
+/* Printed-page colors stay as they are inside a white page, dark mode or not. */
+.cz .page { --blue-ink: #2E52E8; --muted: #5B6482; --text: #0B1030; --line: #DDE2EE; }
+.cz .hero .btn.quiet { background: #E8EDFF; color: #1A2CBD; }
+.cz ::placeholder { color: var(--muted); opacity: 1; }
+/* Add to practice has its own row under the drill's name. */
+.czScrim .sheet .addTop { float: none; margin: 2px 0 6px; }
+/* Drill cards: words at the top, picture on the right, whatever the height. */
+.cz .drill { position: relative; display: flex; flex-direction: column; align-items: flex-start; }
+.cz .drillPic { padding-right: 102px; min-height: 104px; }
+.cz .drillPic .thumb { position: absolute; top: 12px; right: 12px; float: none; margin: 0; }
+/* A long drill name in a practice wraps; its time stays on one line. */
+.cz .block .what button.link { white-space: normal; overflow-wrap: anywhere; }
+.cz .block .time b { white-space: nowrap; }
+.cz .grid2 { margin-bottom: 14px; }
+.cz .grid2 > .card { margin-bottom: 0; }
+.cz .card .grid2 { margin-bottom: 0; }
+.czToast { left: 12px; right: 12px; transform: none; margin: 0 auto; width: fit-content; max-width: 520px; padding: 10px 16px; bottom: max(84px, calc(70px + env(safe-area-inset-bottom))); }
+@media (max-width: 600px) {
+  .cz .block { grid-template-columns: 70px minmax(0, 1fr); }
+  .cz .block .time b { font-size: .94rem; }
+  .cz .block .tools { padding-left: 78px; }
+  /* Every section and every kind of practice in view, none hidden off the edge. */
+  .cz .secs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+  .cz .secs button { justify-content: center; padding: 8px 4px; font-size: .92rem; line-height: 1.15; text-align: center; }
+  .cz .seg { flex-wrap: wrap; overflow: visible; }
+  .cz .seg button { flex: 1 1 30%; padding: 8px 6px; font-size: .92rem; }
+}
+@media (max-width: 350px) { .cz .block .tools { padding-left: 0; } }

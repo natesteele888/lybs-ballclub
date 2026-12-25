@@ -265,4 +265,27 @@ assert.ok(T.wetDay({ precip: 70, code: 3 }) && T.wetDay({ precip: 10, code: 95 }
   assert.ok(FS.api.NICK_RE.test('Black Angels') && !FS.api.NICK_RE.test('') && !FS.api.NICK_RE.test('a'.repeat(25)) && !FS.api.NICK_RE.test('<b>'));
 }
 
+// T-ball: its own nights and times (the league's Coed T-Ball page), and games count toward the week
+{
+  const TB = 'passios-tball-1', s = T.mergeSettings(null, TB), soft = T.mergeSettings(null, 'fitz-softball');
+  assert.ok(FS.DEFAULT_FIELDS[TB].sport === 'T-Ball' && s.placeholder, 'T-ball field, starter numbers until the board saves');
+  deq(T.blocksFor(s, '2027-05-04').map(b => b.start), ['1700', '1750', '1840'], 'three times on a weeknight');
+  deq([T.blocksFor(s, '2027-05-08').length, T.blocksFor(s, '2027-04-20').length, T.blocksFor(s, '2027-05-31').length], [0, 0, 0], 'no weekends, April vacation week or Memorial Day');
+  assert.strictEqual(T.practiceLimit(s, '2027-05-04', T.blocksFor(s, '2027-05-04')[2]), '1930');
+  assert.strictEqual(soft.gamesCount, false, 'softball keeps counting practices only');
+  deq(T.blocksFor(soft, '2027-05-04').map(b => b.start), ['1730'], 'softball numbers unchanged');
+  const teams = { a: { name: 'T-Ball Green', division: 'Coed T-Ball' }, b: { name: 'T-Ball Gold', division: 'Coed T-Ball' }, c: { name: 'T-Ball Red', division: 'Coed T-Ball' } };
+  const st = { settings: s, teams, slots: { '2027-05-04': { 1700: { team: 'a', kind: 'game', oppTeam: 'b' } } }, unavail: {} };
+  assert.strictEqual(T.canBook(st, 'b', '2027-05-05/1700', 'practice', '2027-05-01').mins, 45);
+  st.slots['2027-05-05'] = { 1700: { team: 'b', kind: 'practice', mins: 45 } };
+  assert.ok(/2 times that week/.test(T.canBook(st, 'b', '2027-05-06/1700', 'practice', '2027-05-01').why), 'the away game counted');
+  assert.ok(/T-Ball Gold already has 2 times/.test(T.canBook(st, 'c', '2027-05-06/1700', 'game', '2027-05-01', 0, 'b').why), 'nobody books a full team a third time');
+  assert.ok(T.canBook(st, 'c', '2027-05-06/1700', 'game', '2027-05-01', 0, 'a').ok);
+  const saved = T.mergeSettings({ seasonStart: '2027-04-12', gamesCount: true, blocks: s.blocks }, TB);
+  deq(saved.blackouts, [], 'the board cleared the closed dates and they stay cleared');
+  // two teams with the same initials show their last word
+  deq(['a', 'b', 'c'].map(id => T.shortName(st, id)), ['GREEN', 'GOLD', 'TR']);
+  assert.strictEqual(T.shortName({ teams: { x: { name: '8U Green' }, y: { name: '8U Gray' } } }, 'x'), '8UGRE');
+}
+
 console.log('field-schedule: all checks passed');

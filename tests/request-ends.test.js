@@ -16,14 +16,14 @@ checks('request-ends', [
     const p = await openPage({ db: db('team-b', A, B) });
     await p.w.FieldSchedule.api.release(F, A, { teamId: 'team-a', name: 'Pat' });
     assert.strictEqual(st(p), 'declined');
-    assert.match(inbox(p, 'team-b'), /10U Red is off: their Thu May 6.* was given up\. That time is open now/);
+    assert.match(inbox(p, 'team-b'), /10U Red gave up Thu May 6.*, so your request is closed\. The time is open now/);
     p.close();
   }],
   ['giving up the time you offered takes the request back and says so', async () => {
     const p = await openPage({ db: db('team-a', B, A) });
     await p.w.FieldSchedule.api.release(F, A, { teamId: 'team-a', name: 'Pat' });
     assert.strictEqual(st(p), 'cancelled');
-    assert.match(inbox(p, 'team-b'), /Your change request with 10U Red is off/);
+    assert.match(inbox(p, 'team-b'), /10U Red gave up .*, so their request to you is closed/);
     p.close();
   }],
   ['taking a request back tells the other coach there’s nothing to answer', async () => {
