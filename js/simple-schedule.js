@@ -2420,28 +2420,36 @@
   }
 
   /* ---------- Live: a change anyone makes shows up for everyone ----------
-     On the real database each open page listens to the field's bookings,
-     swaps and log, the coach's messages and join requests, and the team's
-     updates (Firebase's streaming REST API), and redraws when one changes.
-     A one-minute check and a check when the phone comes back to the page
-     cover a dropped connection. While a pop-up is open or someone is
-     typing, the redraw waits until they're done. */
+     On the real database each open page listens to the field's bookings and
+     the coach's messages (Firebase's streaming REST API), and redraws when
+     one changes. Everything else that can change comes with a booking or a
+     message, or waits for the one-minute check. A check also runs when the
+     phone comes back to the page. While a pop-up is open or someone is
+     typing, the redraw waits until they're done.
+
+     Keep this list short. Each stream holds a connection open the whole
+     time, and a browser allows six to one address over HTTP/1.1, shared by
+     every tab. A coach's page used to hold six, so the next tap (Book it)
+     could wait forever. The streams also close while the page is hidden. */
   const live = { srcs: [], key: '', poll: null, timer: null, dirty: false, quietUntil: 0 };
   function livePaths() {
-    const f = view.fieldId, m = me(), mt = myTeam();
-    return [T.path.slots(f), T.path.requests(f), T.path.log(f)].concat(m ? [T.path.inbox(m), `joinRequests/${m}`] : [], mt ? [`teamFeed/${mt}/posts`] : [], who.isBoard ? [T.path.inbox(A.LEAGUE_INBOX)] : []);
+    const m = me();
+    return [T.path.slots(view.fieldId)].concat(m ? [T.path.inbox(m)] : [], who.isBoard ? [T.path.inbox(A.LEAGUE_INBOX)] : []);
   }
   function liveStart() {
     live.quietUntil = Date.now() + 1500;
+    if (document.visibilityState === 'hidden') return;
     const key = livePaths().join('|');
-    if (live.key === key) return;
+    if (live.key === key && !live.srcs.some(es => es.readyState === 2)) return;
     liveStop(); live.key = key;
     live.poll = setInterval(liveKick, 60000);
     const mock = window.__isMockBackend ? window.__isMockBackend() : true;
     if (mock || !window.EventSource || !window.firebaseAuthed) return;
     livePaths().forEach(async p => {
       try {
-        const es = new EventSource(await window.firebaseAuthed(`${window.FIREBASE_DB_URL}/${p}.json`));
+        const url = await window.firebaseAuthed(`${window.FIREBASE_DB_URL}/${p}.json`);
+        if (live.key !== key) return; // moved on to another field or signed out while waiting
+        const es = new EventSource(url);
         let first = true;
         es.addEventListener('put', () => { if (first) { first = false; return; } liveKick(); });
         es.addEventListener('patch', liveKick);
@@ -2472,7 +2480,10 @@
   }
   // The test copy (no database) hears another tab's change this way.
   window.addEventListener('storage', e => { if (e.key === 'lybsBallclubMockDb') liveKick(); });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') liveKick(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { if (who && st) { live.quietUntil = 0; liveKick(); } }
+    else liveStop();
+  });
   document.addEventListener('focusout', () => { if (live.dirty) setTimeout(liveKick, 50); });
 
   /* ---------- Start ---------- */
