@@ -2191,7 +2191,7 @@
     const on = (sel, fn) => app.querySelectorAll(sel).forEach(b => b.addEventListener('click', e => fn(b, e)));
     on('[data-signout]', signOut);
     on('[data-theme-toggle]', () => { try { localStorage.setItem(THEME_KEY, themeNow() === 'dark' ? 'light' : 'dark'); } catch (e) {} applyTheme(); draw(); });
-    on('[data-theme-set]', b => { try { if (b.dataset.themeSet === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, b.dataset.themeSet); } catch (e) {} applyTheme(); draw(); });
+    on('[data-theme-set]', b => { try { localStorage.setItem(THEME_KEY, b.dataset.themeSet); } catch (e) {} applyTheme(); draw(); });
     on('[data-feedswitch]', b => busy(b, async () => {
       if (!who.isBoard) return;
       const on = !feedOn();
