@@ -247,6 +247,24 @@
     } catch (e) {}
   };
 
+  // ---- Two phones, one list (js/list-sync.js) ----
+  // What this phone last saw at each shared list, so a save can tell its own
+  // changes from another coach's.
+  const seen = {};
+  function noteSeen(path, value) {
+    if (window.ListSync && window.ListSync.SHARED_LIST.test(path)) seen[path] = JSON.stringify(value === undefined ? null : value);
+  }
+  // Bring in whatever others saved since, right before writing. `value` is
+  // the caller's own array or object, updated in place so the screen has it too.
+  async function mergeLatest(path, value, explicitToken) {
+    if (!window.ListSync || !window.ListSync.SHARED_LIST.test(path) || !value || typeof value !== 'object') return;
+    const res = await fetch(await window.firebaseAuthed(restUrl(path), explicitToken));
+    if (!res.ok) return; // can't read it: save as asked, the rules decide
+    const theirs = await res.json(), base = seen[path] === undefined ? null : JSON.parse(seen[path]);
+    if (window.ListSync.eq(theirs, base)) return;
+    window.ListSync.applyInto(value, window.ListSync.merge(base, value, theirs));
+  }
+
   window.dbGet = async function (path, explicitToken) {
     if (isMock()) {
       const db = loadMockDb();
@@ -258,6 +276,7 @@
       if (!res.ok) throw new Error(`dbGet ${path} failed: HTTP ${res.status}`);
       const data = await res.json();
       saveCopy(path, data);
+      noteSeen(path, data);
       return data === undefined ? null : data;
     } catch (e) {
       // fetch() rejects with a TypeError only when the network failed, and
@@ -271,6 +290,7 @@
           copyToastAt = Date.now();
           window.showToast('No signal -- showing the last saved copy.');
         }
+        noteSeen(path, copy);
         return copy;
       }
       window.showToast("Couldn't load the latest data -- check your connection.");
@@ -286,6 +306,7 @@
       return value;
     }
     try {
+      await mergeLatest(path, value, explicitToken);
       const url = await window.firebaseAuthed(restUrl(path), explicitToken);
       const res = await fetch(url, {
         method: 'PUT',
@@ -294,6 +315,7 @@
       });
       if (!res.ok) throw new Error(`dbPut ${path} failed: HTTP ${res.status}`);
       saveCopy(path, value);
+      noteSeen(path, value);
       return value;
     } catch (e) {
       window.showToast("Couldn't save -- check your connection and try again.");
@@ -324,12 +346,35 @@
         body: JSON.stringify(updates),
       });
       if (!res.ok) throw new Error(`dbUpdate failed: HTTP ${res.status}`);
-      Object.keys(updates).forEach(path => saveCopy(path, updates[path]));
+      Object.keys(updates).forEach(path => { saveCopy(path, updates[path]); noteSeen(path, updates[path]); });
       return updates;
     } catch (e) {
       window.showToast("Couldn't save -- check your connection and try again.");
       throw e;
     }
+  };
+
+  // For a screen that changes its own copy first and then saves: if the save
+  // fails, put that copy back to what is really in the database, so the
+  // screen never shows something that didn't save.
+  window.dbPutOrUndo = async function (path, value) {
+    try { return await window.dbPut(path, value); }
+    catch (e) {
+      if (window.ListSync && value && typeof value === 'object') window.ListSync.applyInto(value, seen[path] === undefined ? null : JSON.parse(seen[path]));
+      throw e;
+    }
+  };
+
+  // One shared list plus the public copies made from it, all or nothing:
+  // others' changes come in first (see mergeLatest), then mirrorOf(list)
+  // builds the copies from the list as it will be saved.
+  window.dbPutList = async function (path, list, mirrorOf) {
+    if (!isMock()) {
+      try { await mergeLatest(path, list); }
+      catch (e) { window.showToast("Couldn't save -- check your connection and try again."); throw e; }
+    }
+    await window.dbUpdate(Object.assign({ [path]: list }, mirrorOf ? mirrorOf(list) : {}));
+    return list;
   };
 
   window.__isMockBackend = isMock;

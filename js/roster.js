@@ -44,52 +44,31 @@
    ============================================================ */
 (function () {
   const cache = {}; // teamId -> players[]
-  const pending = {}; // teamId -> in-flight ensureLoaded() promise
+  // No committed seed for a new team, on purpose: a roster is real kids'
+  // names, so it only ever lives in the database, written by a coach here or
+  // by scripts/sync-roster-from-dashboard.mjs.
+  const ensureLoaded = window.ListSync.loader(cache, t => window.teamPath(t, 'roster'), window.ListSync.cleanList); // see js/list-sync.js
+  async function putPlayers(teamId, list) {
+    await window.dbPut(window.teamPath(teamId, 'roster'), list);
+    cache[teamId] = list;
+  }
   window.Roster = {
-    // Caches the in-flight fetch, not just the resolved value -- at least
-    // 8 separate tabs (overview, roster, pitching, depth, lineups, duty,
-    // awards, plus stats-import.js) each call this independently on render,
-    // so two near-simultaneous callers are routine. Without this, whichever
-    // dbGet resolved last would clobber cache[teamId] with a stale snapshot,
-    // silently losing anything saved in between (same pattern already used
-    // by awards.js/equipment.js/signup.js/practice-plan.js/play-diagram.js).
-    async ensureLoaded(teamId) {
-      if (cache[teamId]) return cache[teamId];
-      if (pending[teamId]) return pending[teamId];
-      pending[teamId] = (async () => {
-        try {
-          const players = await window.dbGet(window.teamPath(teamId, 'roster'));
-          // Deliberately no committed seed file here (unlike standings/rules/
-          // schedule, which seed from league-public data). A roster is real
-          // kids' names -- even reduced to first name + last initial, that
-          // shouldn't sit in this repo's (public) git history. The real roster
-          // only ever exists in Firebase, written by a coach through this tab
-          // or pushed by scripts/sync-roster-from-dashboard.mjs (which stages
-          // to a gitignored file for review, never a committed one). A fresh
-          // team with nothing in Firebase yet just starts with an empty roster.
-          cache[teamId] = Array.isArray(players) ? players : [];
-          return cache[teamId];
-        } finally {
-          delete pending[teamId];
-        }
-      })();
-      return pending[teamId];
-    },
+    ensureLoaded,
     getPlayers(teamId) {
       return (cache[teamId] || []).slice().sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0));
     },
+    // Nothing changes on this phone until the save worked, so a second tap on
+    // Save after "couldn't save" can't add the same kid twice.
     async savePlayer(teamId, player) {
-      const list = cache[teamId] || (cache[teamId] = []);
-      const idx = list.findIndex(p => p.id === player.id);
+      const list = (cache[teamId] || []).slice();
+      const idx = player.id ? list.findIndex(p => p.id === player.id) : -1;
       if (idx === -1) { player.id = player.id || uid('r'); list.push(player); }
       else list[idx] = player;
-      await window.dbPut(window.teamPath(teamId, 'roster'), list);
+      await putPlayers(teamId, list);
       return player;
     },
     async deletePlayer(teamId, id) {
-      const list = cache[teamId] || [];
-      cache[teamId] = list.filter(p => p.id !== id);
-      await window.dbPut(window.teamPath(teamId, 'roster'), cache[teamId]);
+      await putPlayers(teamId, (cache[teamId] || []).filter(p => p.id !== id));
     },
 
     // Shared by the live (editable) roster and History's read-only archived
@@ -155,6 +134,7 @@
             <button class="btn btnGhost" id="cancelBtn">Cancel</button>
             ${player.id && opts.onDelete ? '<button class="btn btnDanger" id="deleteBtn">Delete</button>' : ''}
           </div>
+          <div id="formErr" role="alert" style="color:var(--status-red);font-size:13px;margin-top:8px;"></div>
         </div>
         ${player.id && opts.teamId ? '<div id="rfBenchmarksSlot"></div>' : ''}
         ${player.id && opts.teamId ? '<div id="rfNotesSlot"></div>' : ''}`;
@@ -166,6 +146,13 @@
           batsThrows: containerEl.querySelector('#fBT').value.trim(),
           email: containerEl.querySelector('#fEmail').value.trim(),
         });
+        const err = containerEl.querySelector('#formErr');
+        if (!updated.name) { err.textContent = 'Type the player’s name first.'; containerEl.querySelector('#fName').focus(); return; }
+        // Two kids who both read "Jake T" would share one set of pitch counts and stats.
+        const short = n => (window.StatsImport ? window.StatsImport.toFirstLastInitial(n) : String(n || '')).toLowerCase();
+        const twin = opts.teamId && window.Roster.getPlayers(opts.teamId).find(p => p.id !== player.id && short(p.name) === short(updated.name) && String(p.name).trim().toLowerCase() === updated.name.toLowerCase());
+        if (twin) { err.textContent = `${twin.name} is already on the roster. If this is a different player, add another letter of the last name so their pitch counts and stats don’t mix.`; return; }
+        err.textContent = '';
         if (opts.onSave) withBusyButton(btnEvt.target, 'Saving...', () => opts.onSave(updated));
       });
       containerEl.querySelector('#cancelBtn').addEventListener('click', () => opts.onCancel && opts.onCancel());

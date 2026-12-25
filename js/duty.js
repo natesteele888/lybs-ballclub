@@ -50,7 +50,7 @@
       return pending[teamId];
     },
     async save(teamId) {
-      await window.dbPut(window.teamPath(teamId, 'dutyRotation'), cache[teamId]);
+      await window.dbPutOrUndo(window.teamPath(teamId, 'dutyRotation'), cache[teamId]);
     },
 
     // Whoever's up for the game at this 0-based index among this team's

@@ -94,10 +94,10 @@
     return pending[teamId];
   }
   async function saveLeaderboard(teamId) {
-    await window.dbPut(window.teamPath(teamId, 'drills/athLeaderboard'), cache[teamId]);
+    await window.dbPutOrUndo(window.teamPath(teamId, 'drills/athLeaderboard'), cache[teamId]);
   }
   function addResult(leaderboard, groupName, timeMs, playerNames) {
-    leaderboard.unshift({ id: Date.now() + Math.random(), groupName, timeMs, players: playerNames, date: new Date().toISOString().slice(0, 10) });
+    leaderboard.unshift({ id: Date.now() + Math.random(), groupName, timeMs, players: playerNames, date: todayIso() });
     leaderboard.sort((a, b) => a.timeMs - b.timeMs);
     if (leaderboard.length > 100) leaderboard.length = 100;
   }
@@ -145,7 +145,7 @@
             <div class="athBoardMedal">#${i + 1}</div>
             <div class="listRowMain">
               <div class="listRowTitle">${escapeHtml(e.groupName)}</div>
-              <div class="listRowSub">${(e.players || []).map(escapeHtml).join(', ')}${e.date ? ' · ' + escapeHtml(e.date) : ''}</div>
+              <div class="listRowSub">${(e.players || []).map(escapeHtml).join(', ')}${e.date ? ' · ' + escapeHtml(fmtDay(e.date)) : ''}</div>
             </div>
             <div class="athBoardTime">${fmtShort(e.timeMs)}</div>
           </div>`).join('')}</div>`;
@@ -330,14 +330,16 @@
           // disabled/text once done, so the permanent "Posted!" disable
           // below has to be set as a separate step afterward, same as
           // js/practice-plan.js's #ppSave does for its own "Saved!" label.
+          if (ST.posted) return;
           await withBusyButton(btnEvt.target, 'Posting...', async () => {
             ST.groups.filter(g => g.bestMs).forEach(g => addResult(leaderboard, g.name, g.bestMs, g.players.map(p => p.name)));
             await saveLeaderboard(teamId);
           });
+          ST.posted = true;
           btnEvt.target.textContent = 'Posted!';
           btnEvt.target.disabled = true;
         });
-        containerEl.querySelector('#athReset')?.addEventListener('click', () => { ST.state = 'setup'; ST.elapsedMs = 0; refresh(); });
+        containerEl.querySelector('#athReset')?.addEventListener('click', () => { ST.state = 'setup'; ST.elapsedMs = 0; ST.posted = false; refresh(); });
       }
 
       refresh();
