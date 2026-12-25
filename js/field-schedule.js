@@ -1635,7 +1635,6 @@
         let made = null;
         // Only a browser that can't send the check at all falls through.
         try { made = await window.dbCreate(path.slot(fieldId, key), rec); } catch (e) { if (!(e instanceof TypeError)) throw e; }
-        if (made === false) throw taken();
         if (made) return;
       }
       if (await window.dbGet(path.slot(fieldId, key))) throw taken();

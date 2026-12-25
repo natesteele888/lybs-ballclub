@@ -129,6 +129,20 @@
   window.personPath = function (uid) {
     return `people/${uid}`;
   };
+  // One team this person is on, noted by their own app when they sign in.
+  // The database rules can look up one team's access but can't search every
+  // team, so this tells them where to look. It grants nothing by itself: the
+  // rules still check access/{thatTeam}/{uid} each time, so a made-up or
+  // out-of-date note opens nothing.
+  window.homeTeamPath = function (uid) {
+    return `homeTeam/${uid}`;
+  };
+  // true once it's saved, false when the rules don't know homeTeam yet (or
+  // said no). Throws only when there's no signal.
+  window.noteHomeTeam = async function (uid, teamId, token) {
+    try { await window.dbPut(window.homeTeamPath(uid), teamId, token, { quiet: true }); return true; }
+    catch (e) { if (refused(e)) return false; throw e; }
+  };
   // Access admins (Nathan, Dec 17): the short list of board emails that can
   // see people's emails and change who has access. Keyed like invites (dots
   // to commas). Only an admin can add or remove one, never their own; the
@@ -226,7 +240,7 @@
   // sign-out (clearOfflineCopies, called from cloud-auth.js's signOutOfGate).
   const COPY_PREFIX = 'lybsOfflineCopy:';
   const COPY_MAX_CHARS = 200000;
-  let copyToastAt = 0;
+  let copyToastAt = 0, readToastAt = 0, readToast = '';
   function copyAllowed(path) { return /^(teams|shared|publicSchedule)\//.test(path); }
   function saveCopy(path, value) {
     if (!copyAllowed(path)) return;
@@ -290,14 +304,17 @@
         return copy;
       }
       if (!(o && o.quiet)) {
-        window.showToast(refused(e) ? "You don't have access to part of this page." : "Couldn't load the latest data -- check your connection.");
+        e.told = true;
+        // One page load reads several things at once: say it once, not per read.
+        const why = refused(e) ? "You don't have access to part of this page." : "Couldn't load the latest data -- check your connection.";
+        if (why !== readToast || Date.now() - readToastAt > 5000) { readToast = why; readToastAt = Date.now(); window.showToast(why); }
         if (refused(e)) tellDenied(path);
       }
       throw e;
     }
   };
 
-  window.dbPut = async function (path, value, explicitToken) {
+  window.dbPut = async function (path, value, explicitToken, o) {
     if (isMock()) {
       const db = loadMockDb();
       setAtPath(db, path, value);
@@ -315,6 +332,8 @@
       saveCopy(path, value);
       return value;
     } catch (e) {
+      if (o && o.quiet) throw e;
+      e.told = true;
       window.showToast(refused(e) ? "That didn't save. Someone may have changed it first, or your access changed." : "Couldn't save -- check your connection and try again.");
       if (refused(e)) tellDenied(e.path || '');
       throw e;
@@ -347,6 +366,7 @@
       Object.keys(updates).forEach(path => saveCopy(path, updates[path]));
       return updates;
     } catch (e) {
+      e.told = true;
       window.showToast(refused(e) ? "That didn't save. Someone may have changed it first, or your access changed." : "Couldn't save -- check your connection and try again.");
       if (refused(e)) tellDenied(e.path || '');
       throw e;

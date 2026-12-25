@@ -15,11 +15,13 @@ const who = p => p.evaluate(() => { const w = window.SimpleSchedule._who(); retu
     await c.evaluate(async () => { navigator.serviceWorker.register = async () => ({}); const r = await window.ScheduleAlerts.turnOn('minors-a', 'coach', { me: true }); window.__r = r; }); step('alerts on', await c.evaluate(() => window.__r)); step('schedPush', (await L.db('GET', 'schedPush')).v);
     // admin adds the same coach again (already in), then removes them
     await a.reload(); await a.waitForSelector('#acCoach'); await addCoach('cory@example.com', 'minors-a'); step('toast when adding someone already in', a.toasts.slice(-1)); step('coach list', (await L.text(a)).match(/Coaches[\s\S]*?Board members/)[0].slice(-330));
+    // their page has the booking sheet open while the admin takes them off
+    await c.evaluate(() => { const v = window.SimpleSchedule._view(); v.tab = 'week'; v.side = 'field'; v.monday = '2027-04-05'; v.wkMode = 'week'; return window.SimpleSchedule.reload(); }); await c.click('[data-wkday="2027-04-06"]'); await c.click('[data-book]'); await c.waitForSelector('[data-do]'); c.toasts.splice(0);
     await a.click('[data-rm-access]'); await a.waitForTimeout(400); const y = await a.$('text=/^(OK|Yes|Confirm|Remove)$/'); await a.waitForTimeout(800);
     step('access after remove', (await L.db('GET', 'access')).v); step('invites after remove', (await L.db('GET', 'invites')).v);
     // removed coach, page still open: tries to book
-    await c.evaluate(() => { window.__b = window.FieldSchedule.api.book('mcnally', '2027-04-06/1730', 'minors-a', 90, '', { name: 'Cory' }); return window.__b; }).then(v => step('removed coach books on open page', v)); step('toasts', c.toasts);
-    await c.evaluate(() => window.SimpleSchedule.reload()); await c.waitForTimeout(1800); step('after refresh, open page says', await L.text(c)); step('toasts', c.toasts.splice(0));
+    await c.click('[data-do]').catch(e => step('book button', 'gone: ' + e.message.slice(0, 80))); await c.waitForTimeout(2500); step('removed coach presses Book on the open page', c.toasts.splice(0)); step('booked?', JSON.stringify((await L.db('GET', 'fieldSched/slots/mcnally')).v || {}).includes('minors-a') ? 'YES' : 'no'); step('their page now', await L.text(c)); step('button left stuck', await c.evaluate(() => [...document.querySelectorAll('button')].some(b => b.textContent === 'Saving…')));
+    await c.evaluate(() => window.SimpleSchedule.reload().catch(() => {})); await c.waitForTimeout(1800); step('after refresh, open page says', await L.text(c)); step('toasts', c.toasts.splice(0));
     await c.reload(); await main(c); step('after a reload the removed coach is', await who(c)); step('screen', await L.text(c));
     step('schedPush after removal', (await L.db('GET', 'schedPush')).v);
     // board + coach + director
