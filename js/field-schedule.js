@@ -1848,6 +1848,23 @@
     done();
   }
 
+  /* ---------- Closing a night that has bookings on it ----------
+     What a change to the closed nights takes off, and the message each team
+     on it gets. Nothing is moved or deleted: a booking on a closed night
+     stays put, crossed out, until someone moves it. */
+  function closingTakes(state, next, from) {
+    return flatSlots(state.slots).filter(x => x.date >= from && closedWhy(next, x.date) && !closedWhy(state.settings, x.date)).sort((a, b) => a.key.localeCompare(b.key));
+  }
+  function closingNotes(state, off, field, note) {
+    const by = {};
+    off.forEach(x => (x.kind === 'game' ? gameTeams(x) : [x.team]).forEach(t => { (by[t] = by[t] || []).push(x); }));
+    return Object.keys(by).filter(t => state.teams[t]).map(t => {
+      const list = by[t], say = list.slice(0, list.length > 3 ? 2 : 3).map(x => `${fmtDay(x.date)} ${fmtTime(x.time)} ${x.kind}`);
+      if (list.length > 3) say.push(`${list.length - 2} more`);
+      return { team: t, text: `${field} is closed${note ? ` (${note})` : ''}. Your ${say.length > 1 ? say.slice(0, -1).join(', ') + ' and ' : ''}${say[say.length - 1]} ${list.length > 1 ? 'are' : 'is'} off and need${list.length > 1 ? '' : 's'} a new time.`.slice(0, 240) };
+    });
+  }
+
   function wireSettings(el, opts, fields, state, done) {
     el.querySelectorAll('[data-add-block]').forEach(b => b.addEventListener('click', () => {
       b.insertAdjacentHTML('beforebegin', blockInputs({ start: '1730', end: '1930', kind: 'any' }));
@@ -1912,6 +1929,15 @@
       if (removed.length && flatSlots(state.slots).some(x => removed.includes(x.team) && x.date >= today())) {
         if (!(await window.confirmModal(`${removed.map(id => teamName(state, id)).join(', ')} still ha${removed.length > 1 ? 've' : 's'} upcoming bookings. Remove anyway? Their bookings stay until you clear them.`))) return;
       }
+      // Closing nights that teams are already on: show who, and tell them.
+      const closing = [{ id: fieldId, state }], allToo = el.querySelector('[data-closed-all]').checked;
+      if (allToo) (await Promise.all(Object.keys(fields).filter(id => id !== fieldId && fields[id].live).map(id => loadField(id).then(st => ({ id, state: st }), () => null)))).forEach(x => { if (x) closing.push(x); });
+      const taken = closing.map(x => ({ id: x.id, state: x.state, off: closingTakes(x.state, settings, today()) })).filter(x => x.off.length);
+      if (taken.length) {
+        const n = taken.reduce((a, x) => a + x.off.length, 0);
+        const lines = taken.flatMap(x => x.off.map(o => `${fmtDay(o.date)} ${fmtTime(o.time)}: ${o.kind === 'game' ? gameTeams(o).map(t => teamName(x.state, t)).join(' and ') + ' game' : teamName(x.state, o.team) + ' practice'}${taken.length > 1 ? `, ${fieldName(x.id)}` : ''}`));
+        if (!(await window.confirmModal(`Closing ${n === 1 ? 'that night takes this' : `those nights takes these ${n}`} off:\n${lines.slice(0, 12).join('\n')}${lines.length > 12 ? `\nand ${lines.length - 12} more` : ''}\n\nEach team gets a message that it needs a new time. Close?`))) return;
+      }
       const field = Object.assign({}, fields[fieldId], { live: get('live').checked });
       try {
         await window.dbUpdate({ [path.settings(fieldId)]: settings, [path.teams(fieldId)]: Object.keys(teams).length ? teams : null, [`${path.fields()}/${fieldId}`]: field, [path.logItem(fieldId, newId('l'))]: { text: 'The league updated this field’s settings.', team: '', at: nowStamp() } });
@@ -1931,6 +1957,12 @@
         });
         try { await window.dbUpdate(u); also = ` Closed nights copied to ${others.length} other field${others.length === 1 ? '' : 's'}.`; } catch (err) { also = ' The other fields didn’t take the closed nights.'; }
       }
+      const told = {}, at = nowStamp();
+      let teamsTold = 0;
+      taken.filter(x => x.id === fieldId || !/didn’t take/.test(also)).forEach(x => closingNotes(x.state, x.off, fieldName(x.id), settings.closedNote).forEach(m => {
+        told[path.inboxItem(m.team, newId('n'))] = { text: m.text, from: m.team, field: x.id, kind: 'board', at }; teamsTold++;
+      }));
+      if (teamsTold) try { await window.dbUpdate(told); also += ` ${plural(teamsTold, 'team')} told.`; } catch (err) { also += ' The teams weren’t told, so send them a message.'; }
       window.showToast('Settings saved.' + also, 'info');
       view.panel = 'week';
       done();
@@ -2077,6 +2109,6 @@
   window.FieldSchedule = {
     api,
     render, unreadCount, teamBookings, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, FIELD_SETTINGS, GC_COLUMNS,
-    _test: { weekUse, withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, reqOpen, swapOver, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
+    _test: { weekUse, withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, reqOpen, swapOver, closingTakes, closingNotes, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();
