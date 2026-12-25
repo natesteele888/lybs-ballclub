@@ -653,6 +653,13 @@
   async function reload(live1) {
     live.dirty = false;
     st = await A.loadField(view.fieldId);
+    // The board can switch a field off while a page sits open for days. Then
+    // this page moves to a field that's on, so nobody books a closed one.
+    const now = await A.loadFields().catch(() => null);
+    if (now) {
+      fields = now;
+      if (!(now[view.fieldId] || {}).live && Object.values(now).some(f => f.live)) { view.fieldId = ''; view.monday = null; return start(); }
+    }
     features = (await window.dbGet(FEATURES).catch(() => null)) || {};
     const m = me(), mt = myTeam();
     const got = await Promise.all([
