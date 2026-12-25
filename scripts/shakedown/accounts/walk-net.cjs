@@ -25,8 +25,7 @@ const L = require('./lib.cjs'), S = require('./seed.cjs');
     await p.unrouteAll();
     // G. tap Book it twice fast
     await p.reload({ waitUntil: 'domcontentloaded' }); await main(p); await p.evaluate(() => { const v = window.SimpleSchedule._view(); v.tab = 'week'; v.side = 'field'; v.monday = '2027-04-05'; v.wkMode = 'week'; return window.SimpleSchedule.reload(); }); await p.click('[data-wkday="2027-04-08"]'); await p.click('[data-book]'); await p.evaluate(() => { const b = document.querySelector('[data-do]'); b.click(); b.click(); }); await p.waitForTimeout(1500); step('G. double tap: toasts', p.toasts.splice(0)); step('log entries', Object.values((await L.db('GET', 'fieldSched/log/fitz-baseball')).v || {}).length);
-    // H. signed out in another tab mid-booking
-    const p2 = await p.context().newPage(); p2.toasts = []; await p2.goto(L.URLP + 'schedule.html'); await main(p2); await p.evaluate(() => { const v = window.SimpleSchedule._view(); v.monday = '2027-04-12'; return window.SimpleSchedule.reload(); }); await p.click('[data-wkday="2027-04-13"]'); await p.click('[data-book]'); await p2.evaluate(() => { document.querySelector('[data-tab="more"]').click(); }); await p2.click('[data-morepage="you"]'); await p2.click('[data-signout]'); await p2.waitForTimeout(800); await p.click('[data-do]'); await p.waitForTimeout(2000); step('H. signed out in another tab, then Book it: toasts', p.toasts.splice(0)); step('screen', await L.text(p));
+    // Signed out in another tab: walk-tabs.cjs
     step('errs', p.errs);
   } finally { await br.close(); srv.close(); }
 })().catch(e => { console.error('FAILED', String(e).slice(0, 700)); process.exit(1); });

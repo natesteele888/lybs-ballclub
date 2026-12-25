@@ -2597,7 +2597,7 @@
     if (document.querySelector('.ssSheetBack') || typing) { live.dirty = true; return; }
     live.dirty = false;
     const y = window.scrollY || 0;
-    try { await reload(); } catch (e) { return; }
+    try { await reload(); } catch (e) { liveStart(); return; } // no signal: keep checking every minute
     window.scrollTo(0, y);
   }
   // The test copy (no database) hears another tab's change this way.
