@@ -49,6 +49,7 @@ a { color: var(--blue-ink); }
 .ssWays li { margin: 8px 0; }
 
 /* Forms */
+.ssLabel[hidden], .ssLens[hidden], .ssCheck[hidden] { display: none; }
 .ssLabel { display: block; text-align: left; font-weight: 600; margin: 14px 0 6px; font-size: .95rem; }
 .ssInput { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); min-height: 48px; }
 .ssInput:focus { outline: 2px solid var(--blue); border-color: var(--blue); }

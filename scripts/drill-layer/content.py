@@ -54,7 +54,7 @@ TIERS = [
 
 LEVELS = [
     {'id': 'tball', 'label': 'T-Ball', 'ages': 'about 4 to 6', 'towardTier': 'tier_rookies', 'nextLevel': 'rookies',
-     'length': 60, 'block': 'Keep each drill to 8 to 10 minutes. Short and moving beats long and perfect.',
+     'length': 45, 'block': 'Keep each drill to 8 to 10 minutes. Short and moving beats long and perfect.',
      'core': [],
      'alsoHere': ['x_teammate'],
      'unlocks': [

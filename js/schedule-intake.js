@@ -26,6 +26,8 @@
      status(sum)                            -> one line for the sheet's Status cell
      handleEmail(teamId, text, opts)        -> {field, sum, text}: cancels, books, writes the answer
      handleSheetRow(row, opts)              -> {field, team, status}
+     grid(state, dates, today)              -> {cols, rows}: the Sheet's open-times grid for one field
+     claimCell(field, date, start, team)    -> {ok, team, why}: book a cell a coach claimed in the Sheet
    ============================================================ */
 (function (root) {
   const FS = () => root.FieldSchedule;
@@ -44,7 +46,7 @@
   // A team named the way a coach might type it: "10U Blue", "10u blue",
   // "LYBS 10U Blue", "Blue 10U". '' when it matches no team or several.
   function findTeam(state, word) {
-    const norm = s => String(s || '').toLowerCase().replace(/\blybs\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const norm = s => String(s || '').toLowerCase().replace(/\blybs\b/g, '').replace(/\bt(?:ee)?[\s-]*ball\b/g, 'tball').replace(/[^a-z0-9]+/g, ' ').trim();
     const w = norm(word);
     if (!w) return '';
     const ids = Object.keys(state.teams || {});
@@ -257,5 +259,56 @@
     return { field: f, team: teamId, status: status(summary(state, planned, teamId, today)) };
   }
 
-  root.ScheduleIntake = { handleEmail, handleSheetRow, loadAll, fieldForTeam, findTeam, rowsFromSheet, rowsFromEmail, cancelsFromEmail, plan, summary, reply, status, cleanWhen };
+  /* ---------- The open-times grid ----------
+     Nathan, Dec 16: coaches "have no clue what's available", so the
+     league Sheet shows each field like the calendar: a row per day, a
+     column per start time, and every cell says what's there. A coach
+     claims a green "Open" cell by picking their team in it. The Apps
+     Script writes this grid into the Sheet and books a claimed cell with
+     claimCell; the test copy draws the same grid. */
+  function grid(state, dates, today) {
+    const t = T(), s = state.settings, slots = state.slots || {};
+    const times = new Set();
+    dates.forEach(d => {
+      t.blocksFor(s, d, true).forEach(b => times.add(b.start));
+      Object.keys(slots[d] || {}).forEach(x => { if (slots[d][x]) times.add(x); });
+    });
+    const cols = Array.from(times).sort();
+    const rows = dates.map(d => {
+      const closed = t.closedWhy(s, d), blocks = t.blocksFor(s, d);
+      const inSeason = !(s.seasonStart && d < s.seasonStart) && !(s.seasonEnd && d > s.seasonEnd);
+      const cells = cols.map(c => {
+        const slot = t.slotAt(slots, `${d}/${c}`), b = blocks.find(x => x.start === c);
+        if (slot && slot.kind === 'game') return { kind: 'game', text: `Game: ${teamName(state, slot.team)} vs ${(slot.oppTeam && teamName(state, slot.oppTeam)) || slot.opp || 'TBD'}` };
+        if (slot) return { kind: 'practice', text: teamName(state, slot.team), team: slot.team };
+        if (!b) return { kind: 'none', text: '' };
+        if (d < today) return { kind: 'past', text: '' };
+        if (!(b.kinds || []).includes('practice')) return { kind: 'kept', text: 'Kept for games' };
+        return { kind: 'open', text: 'Open', start: b.start, end: b.end };
+      });
+      return { date: d, closed: inSeason ? closed : '', cells };
+    });
+    return { cols, rows };
+  }
+  // A coach picked their team in an open cell. Same checks as the page.
+  async function claimCell(fieldId, date, start, teamWord, opts) {
+    opts = opts || {};
+    const A = FS().api, state = await A.loadField(fieldId), today = root.todayIso();
+    const team = findTeam(state, teamWord);
+    if (!team) return { ok: false, why: `No team called “${teamWord}” plays on this field.` };
+    const key = `${date}/${start}`, check = T().canBook(state, team, key, 'practice', today);
+    if (!check.ok) return { ok: false, team, why: check.why };
+    const b = T().blocksFor(state.settings, date).find(x => x.start === start);
+    const lens = b ? T().practiceLengths(state.settings, date, b) : [];
+    const mins = check.mins || (lens.length ? lens[lens.length - 1] : 60);
+    let why = '';
+    const keep = root.showToast;
+    root.showToast = m => { why = why || m; };
+    let ok = false;
+    try { ok = await A.book(fieldId, key, team, mins, '', { name: opts.label || 'league spreadsheet', isBoard: false, teamId: team }); }
+    finally { root.showToast = keep; }
+    return ok ? { ok: true, team, mins, text: T().fmtKey(key, state.settings, { mins }) } : { ok: false, team, why: why || 'That time didn’t book. Try again.' };
+  }
+
+  root.ScheduleIntake = { grid, claimCell, handleEmail, handleSheetRow, loadAll, fieldForTeam, findTeam, rowsFromSheet, rowsFromEmail, cancelsFromEmail, plan, summary, reply, status, cleanWhen };
 })(typeof window !== 'undefined' ? window : this);

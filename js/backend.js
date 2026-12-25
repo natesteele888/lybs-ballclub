@@ -80,6 +80,8 @@
        teams/{teamId}, so it has to live outside that tree too.
      window.dbGet(path, explicitToken?)        -- async, resolves to the
        JSON value at that path (or null).
+     window.dbCreate(path, value)              -- async, writes it only if
+       nothing is there: true when written, false when it was taken.
      window.dbPut(path, value, explicitToken?) -- async, writes the whole
        value at that path (RTDB semantics: PUT replaces).
        explicitToken (both, optional) -- authenticate as this specific
@@ -247,7 +249,21 @@
     } catch (e) {}
   };
 
-  window.dbGet = async function (path, explicitToken) {
+  // A refused read or write (401/403: no access, or the rules said no) is
+  // not a lost connection, and saying so sends people hunting for signal.
+  // err.status is the HTTP status, for callers that need to tell them apart.
+  // window.onDbDenied, when a page sets it, hears about each refusal (the
+  // Coaches app uses it to notice that someone's access changed).
+  function httpError(what, status) {
+    const e = new Error(`${what} failed: HTTP ${status}`);
+    e.status = status;
+    return e;
+  }
+  const refused = e => !!e && (e.status === 401 || e.status === 403);
+  function tellDenied(path) { try { if (typeof window.onDbDenied === 'function') window.onDbDenied(path); } catch (x) {} }
+
+  // o.quiet: no pop-up message; the caller handles the error itself.
+  window.dbGet = async function (path, explicitToken, o) {
     if (isMock()) {
       const db = loadMockDb();
       return getAtPath(db, path);
@@ -255,7 +271,7 @@
     try {
       const url = await window.firebaseAuthed(restUrl(path), explicitToken);
       const res = await fetch(url);
-      if (!res.ok) throw new Error(`dbGet ${path} failed: HTTP ${res.status}`);
+      if (!res.ok) throw httpError(`dbGet ${path}`, res.status);
       const data = await res.json();
       saveCopy(path, data);
       return data === undefined ? null : data;
@@ -273,7 +289,10 @@
         }
         return copy;
       }
-      window.showToast("Couldn't load the latest data -- check your connection.");
+      if (!(o && o.quiet)) {
+        window.showToast(refused(e) ? "You don't have access to part of this page." : "Couldn't load the latest data -- check your connection.");
+        if (refused(e)) tellDenied(path);
+      }
       throw e;
     }
   };
@@ -292,11 +311,12 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(value),
       });
-      if (!res.ok) throw new Error(`dbPut ${path} failed: HTTP ${res.status}`);
+      if (!res.ok) throw httpError(`dbPut ${path}`, res.status);
       saveCopy(path, value);
       return value;
     } catch (e) {
-      window.showToast("Couldn't save -- check your connection and try again.");
+      window.showToast(refused(e) ? "That didn't save. Someone may have changed it first, or your access changed." : "Couldn't save -- check your connection and try again.");
+      if (refused(e)) tellDenied(e.path || '');
       throw e;
     }
   };
@@ -323,13 +343,32 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updates),
       });
-      if (!res.ok) throw new Error(`dbUpdate failed: HTTP ${res.status}`);
+      if (!res.ok) throw httpError('dbUpdate', res.status);
       Object.keys(updates).forEach(path => saveCopy(path, updates[path]));
       return updates;
     } catch (e) {
-      window.showToast("Couldn't save -- check your connection and try again.");
+      window.showToast(refused(e) ? "That didn't save. Someone may have changed it first, or your access changed." : "Couldn't save -- check your connection and try again.");
+      if (refused(e)) tellDenied(e.path || '');
       throw e;
     }
+  };
+
+  // Writes a record only if nothing is there yet, checked by the database
+  // itself (a conditional write: If-Match with the "nothing here" tag). The
+  // rules already hold coaches to that; the board can write over anything,
+  // so two people booking one time at the same moment needs this.
+  // Resolves true when written, false when something was already there.
+  window.dbCreate = async function (path, value) {
+    if (isMock()) {
+      if (getAtPath(loadMockDb(), path) != null) return false;
+      await window.dbUpdate({ [path]: value });
+      return true;
+    }
+    const url = await window.firebaseAuthed(restUrl(path));
+    const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'if-match': 'null_etag' }, body: JSON.stringify(value) });
+    if (res.status === 412) return false;
+    if (!res.ok) throw httpError(`dbCreate ${path}`, res.status);
+    return true;
   };
 
   window.__isMockBackend = isMock;

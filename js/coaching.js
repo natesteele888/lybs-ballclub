@@ -250,7 +250,7 @@
     const lv = level();
     ROOT.innerHTML = `<div class="cz">
       <div class="czTop">
-        ${OPTS.teamId && OPTS.level && !view.otherLevels ? `<div class="teamLine"><span><b>${esc(OPTS.teamName || 'Your team')}</b> · ${sport() === 'softball' ? 'Softball' : 'Baseball'} ${esc(lv.label)}</span><button class="link" data-otherlv>Other levels</button></div>` : `
+        ${OPTS.teamId && OPTS.level && !view.otherLevels ? `<div class="teamLine"><span><b>${esc(OPTS.teamName || 'Your team')}</b> · ${lv.id === 'tball' ? '' : sport() === 'softball' ? 'Softball ' : 'Baseball '}${esc(lv.label)}</span><button class="link" data-otherlv>Other levels</button></div>` : `
         <div class="levels" role="group" aria-label="Sport">${['baseball', 'softball'].map(x => `<button class="lvl" data-sport="${x}" aria-pressed="${sport() === x}">${x === 'baseball' ? 'Baseball' : 'Softball'}</button>`).join('')}</div>
         <div class="levels" role="group" aria-label="Level">
           ${lvls().map(l => `<button class="lvl" data-level="${l.id}" aria-pressed="${l.id === lv.id}">${esc(l.label)}</button>`).join('')}
