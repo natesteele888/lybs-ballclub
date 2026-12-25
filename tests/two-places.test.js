@@ -57,4 +57,26 @@ checks('two-places', [
     await book(p, '2027-05-06'); await p.tap('.ssSheet [data-do]'); await p.wait(150);
     assert.strictEqual(at(p, '2027-05-06'), 'team-a'); p.close();
   }],
+  ['away games count, both ways round, for a coach of one team too', async () => {
+    const away = (d, more) => { d.fieldSched.away = { 'team-a': { ga: Object.assign({ date: '2027-05-06', t: '1800', opp: 'Ashford', place: 'Ashford Common', ha: 'away', at: 1 }, more) } }; };
+    let p = await openPage({ db: d => away(d) });
+    await book(p, '2027-05-06'); await p.tap('.ssSheet [data-do]'); await p.wait(100);
+    assert.match(p.text('.ssClash'), /game, Thu May 6, 6:00 .*7:30 .*at Ashford Common/); assert.strictEqual(at(p, '2027-05-06'), undefined); p.close();
+    p = await openPage({ db: d => away(d, { st: 'postponed' }) });
+    await book(p, '2027-05-06'); await p.tap('.ssSheet [data-do]'); await p.wait(150);
+    assert.strictEqual(at(p, '2027-05-06'), 'team-a', 'a postponed game is no clash'); p.close();
+    // The other way: a practice is booked, then an away game goes on top of it.
+    p = await openPage({ db: d => { d.fieldSched.slots[F] = { '2027-05-06': { 1730: prac('team-a') } }; } });
+    const mine = () => (p.db().fieldSched.away || {})['team-a'] || {};
+    await p.tap('.ssTabsBottom [data-tab="week"]'); await p.tap('[data-tmmode="list"]'); await p.tap('[data-addgame]');
+    await p.type('#ssAwOpp', 'Ashford'); await p.type('#ssAwDate', '2027-05-06'); await p.type('#ssAwTime', '18:00'); await p.tap('.ssSheet [data-do]'); await p.wait(100);
+    assert.match(p.text('.ssClash'), /10U Red practice, Thu May 6/); assert.deepStrictEqual(mine(), {});
+    await p.tap('[data-clash-go]'); await p.wait(150); const id = Object.keys(mine())[0]; assert.ok(id);
+    // Its note can change without being asked again; its time can't.
+    await p.tap('[data-tev^="_away"]'); await p.tap('[data-aw="edit"]'); await p.type('#ssAwNote', 'White jerseys'); await p.tap('.ssSheet [data-do]'); await p.wait(150);
+    assert.strictEqual(mine()[id].note, 'White jerseys'); assert.ok(!p.q('.ssClash'));
+    await p.tap('[data-tev^="_away"]'); await p.tap('[data-aw="change"]'); await p.wait(60); await p.tap('[data-gc="move"]'); await p.type('#ssAwTime', '17:45'); await p.tap('[data-gc="save"]'); await p.wait(100);
+    assert.match(p.text('.ssClash'), /practice/); assert.ok(!/game/.test(p.text('.ssClash')), 'not a clash with itself'); await p.tap('[data-clash-go]'); await p.wait(150);
+    assert.strictEqual(mine()[id].t, '1745'); assert.deepStrictEqual(p.errors, []); p.close();
+  }],
 ]);

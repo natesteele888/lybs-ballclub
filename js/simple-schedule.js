@@ -2409,19 +2409,24 @@
   /* ---------- One coach, two places ----------
      A coach of two teams (or with a team on two fields) hears it before a
      time lands on top of another of theirs. It's a warning, not a stop:
-     another coach may have that team that night. spans = [{date, start,
-     end}] on this field; resolves true to go ahead. */
-  async function clashOk(spans, skipKeys) {
+     another coach may have that team that night. Away games count too, for
+     every coach. spans = [{date, start, end}]; skipKeys: the time on this
+     field, or the away game, that's being changed. Resolves true to go ahead. */
+  const awaySpan = g => ({ date: g.date, start: g.t, end: addMins(g.t, 90) });
+  async function clashOk(spans, skipKeys, isAway) {
     const mine = coachTeams(), ids = Object.keys(fields).filter(id => fields[id].live);
-    if (!me() || (mine.length < 2 && (view.teamFields || []).length < 2)) return true;
+    if (!me() || (!isAway && !Object.keys(awayGames).length && mine.length < 2 && (view.teamFields || []).length < 2)) return true;
     const got = await Promise.all(ids.map(async id => {
       const [set, slots] = await Promise.all([window.dbGet(T.path.settings(id)), window.dbGet(T.path.slots(id))]).catch(() => []);
       const s = T.mergeSettings(set, id);
-      return T.flatSlots(slots || {}).filter(x => mine.some(t => T.involves(x, t)) && !T.closedWhy(s, x.date) && !(id === view.fieldId && (skipKeys || []).includes(x.key))).map(x => {
+      return T.flatSlots(slots || {}).filter(x => mine.some(t => T.involves(x, t)) && !x.st && !T.closedWhy(s, x.date) && !(id === view.fieldId && (skipKeys || []).includes(x.key))).map(x => {
         const b = x.kind === 'practice' && x.mins ? null : T.blocksFor(s, x.date, true).find(k => k.start === x.time);
         return { team: mine.find(t => T.involves(x, t)), kind: x.kind, date: x.date, start: x.time, end: b ? b.end : addMins(x.time, Number(x.mins) || 90), field: id };
       });
-    }));
+    }).concat(mine.map(async t => {
+      const own = t === gamesTeam() ? awayGames : await A.loadAway(t).catch(() => ({}));
+      return Object.keys(own).filter(id => !own[id].st && !(skipKeys || []).includes(id)).map(id => Object.assign(awaySpan(own[id]), { team: t, kind: 'game', place: own[id].place || (own[id].ha === 'home' ? 'Home' : 'Away') }));
+    })));
     const hits = got.flat().filter(x => spans.some(s => s.date === x.date && s.start < x.end && x.start < s.end)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
     if (!hits.length) return true;
     const nm = id => (who.teamNames && who.teamNames[id]) || tname(id);
@@ -2429,7 +2434,7 @@
       let ok = false;
       sheet(`<h2>You’d be in two places at once</h2>
         <p class="ssMuted">You already have:</p>
-        <ul class="ssClash">${hits.slice(0, 5).map(x => `<li><b>${esc(nm(x.team))}</b> ${esc(x.kind)}, ${esc(dayShort(x.date))}, ${esc(range(x.start, x.end))} at ${esc((fields[x.field] || {}).name || '')}</li>`).join('')}${hits.length > 5 ? `<li>and ${hits.length - 5} more</li>` : ''}</ul>
+        <ul class="ssClash">${hits.slice(0, 5).map(x => `<li><b>${esc(nm(x.team))}</b> ${esc(x.kind)}, ${esc(dayShort(x.date))}, ${esc(range(x.start, x.end))} at ${esc(x.place || (fields[x.field] || {}).name || '')}</li>`).join('')}${hits.length > 5 ? `<li>and ${hits.length - 5} more</li>` : ''}</ul>
         <p class="ssMuted">That’s fine if another coach has one of them.</p>
         <div class="ssSheetBtns"><button class="ssBtn" data-clash-go>Go ahead anyway</button><button class="ssBtn ssBtnGhost" data-close>Go back</button></div>`,
       (el, close) => { el.querySelector('[data-clash-go]').addEventListener('click', () => { ok = true; close(); }); }, () => done(ok));
@@ -2466,7 +2471,7 @@
       <select id="ssBookVs" class="ssInput">${vsHtml(m)}</select>
       <div data-vsother hidden><label class="ssLabel" for="ssBookOpp">Their team’s name</label><input id="ssBookOpp" class="ssInput" maxlength="60" autocomplete="off" placeholder="Ashford"></div>` : ''}
       <p class="ssLabel" data-len-label ${canPrac ? '' : 'hidden'}>How long?</p>
-      <div class="ssLens" data-lens>${lens.map((l, i) => `<button class="ssLen ${i === lens.length - 1 ? 'ssLenOn' : ''}" data-len="${l}">${esc(lenWords(l))}<span class="ssMuted"> to ${esc(T.fmtTime(addMins(t, l)))}</span></button>`).join('')}</div>
+      <div class="ssLens" data-lens ${canPrac ? '' : 'hidden'}>${lens.map((l, i) => `<button class="ssLen ${i === lens.length - 1 ? 'ssLenOn' : ''}" data-len="${l}">${esc(lenWords(l))}<span class="ssMuted"> to ${esc(T.fmtTime(addMins(t, l)))}</span></button>`).join('')}</div>
       ${weekly > 1 ? `<label class="ssCheck"><input type="checkbox" data-weekly><span>Every ${esc(DAY_LONG[parse(d).getDay()])} at ${esc(T.fmtTime(t))} while it’s open${forTeam ? '' : ` <span class="ssMuted">(about ${weekly} weeks)</span>`}</span></label>` : ''}
       <label class="ssLabel" for="ssBookNote">Note <span class="ssMuted">(optional)</span></label>
       <input id="ssBookNote" class="ssInput" maxlength="120" placeholder="${s.gamesCount ? 'Bring helmets' : 'Pitchers only, bring helmets'}">
@@ -2593,9 +2598,9 @@
         move: async () => { q('[data-gcmove]').hidden = false; q('[data-gc="move"]').hidden = true; const f = q('#ssMvWhere, #ssMvTime'); if (f) f.focus(); },
         save: async () => {
           let to;
-          if (fid() === AWAY) { to = readAway(el); if (!to.date || !to.t) { window.showToast('Pick the new date and time.', 'info'); return; } }
+          if (fid() === AWAY) { to = readAway(el); if (!to.date || !to.t) { window.showToast('Pick the new date and time.', 'info'); return; } if (!(await clashOk([awaySpan(to)], [at.key || at.id], true))) return; }
           else { const k = q('#ssMvTime').value; if (!k) { window.showToast('Pick the new time.', 'info'); return; } to = { field: fid(), key: k }; }
-          if (to.field === view.fieldId && !(await clashOk([spanOf(to.key, { kind: 'game' })], [at.key]))) return;
+          if (to.field === view.fieldId && !(await clashOk([spanOf(to.key, { kind: 'game' })], [at.key || at.id]))) return;
           await finish(await A.moveGame(at, to, opts(), whoFor));
         },
         on: async () => finish(await A.setGameOff(at, '', opts(), whoFor)),
@@ -2624,6 +2629,8 @@
       <div class="ssSheetBtns"><button class="ssBtn ssBtnBig" data-do>Save</button><button class="ssBtn ssBtnGhost" data-close>Cancel</button></div>`,
     (el, close) => el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
       const rec = Object.assign({ st: g.st }, readAway(el), { opp: el.querySelector('#ssAwOpp').value, note: el.querySelector('#ssAwNote').value });
+      const moved = rec.date !== g.date || rec.t !== g.t; // a new note on a time they said was fine isn't asked about again
+      if (moved && rec.date && rec.t && !rec.st && !(await clashOk([awaySpan(rec)], [id], true))) return;
       if (await A.saveAwayGame(m, id, rec, opts()) === false) return;
       close(); await reload();
     })));

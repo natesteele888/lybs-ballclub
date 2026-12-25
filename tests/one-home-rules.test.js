@@ -27,6 +27,7 @@ const start = () => Object.assign(league(), { boardMembers: { 'board-1': true } 
     const db = start(), g = { date: '2027-05-06', t: '1800', opp: 'Ashford', ha: 'away', at: 1 }, w = (u, auth) => next.write(db, u, auth), A = `fieldSched/away/${T1}/g1`;
     assert.strictEqual(w({ [A]: g }, gateCoach(T1)), '');
     [gateCoach(T2), gatePlayer(T1), { uid: 'x', provider: 'anonymous', token: {} }, null].forEach(a => assert.match(w({ [A]: g }, a), /not allowed/));
+    assert.match(w({ 'fieldSched/away/zz-made-up/g1': g }, gateCoach('zz-made-up')), /not allowed/); assert.strictEqual(w({ 'fieldSched/away/zz-made-up/g1': g }, boardUser), '');
     [{ date: 'May 6' }, { t: '6pm' }, { ha: 'road' }, { st: 'late' }, { extra: 1 }, { opp: 'x'.repeat(61) }, { at: 'now' }].forEach(x => assert.match(w({ [A]: Object.assign({}, g, x) }, gateCoach(T1)), /not valid/, JSON.stringify(x)));
     assert.ok(next.read(db, `fieldSched/away/${T1}`, gatePlayer(T1))); assert.ok(!next.read(db, `fieldSched/away/${T1}`, { uid: 'x', provider: 'anonymous', token: {} })); assert.ok(!next.read(db, `fieldSched/away/${T1}`, null));
     assert.match(w({ [`${SLOTS}/2027-05-06/1730`]: { team: T1, kind: 'practice', st: 'cancelled', at: 1 } }, gateCoach(T1)), /not valid/, 'a practice has no such word');

@@ -20,7 +20,7 @@ checks('games in LYBS Coaches', [
   ['the board adds a game in a game-only time for a team it picks', async () => {
     const p = await openPage({ who: 'board', db: d => { d.fieldSched.settings[F].blocks[4] = [{ start: '1730', end: '1930', kind: 'game' }]; } });
     await field(p); await p.tap('[data-wkday="2027-05-06"]'); assert.match(p.text('.ssSheet'), /Kept for games.*Add a game/); await p.tap('.ssSheet [data-book]');
-    await p.type('#ssBookTeam', 'team-b'); await p.type('#ssBookVs', 'team-a'); await p.tap('.ssSheet [data-do]'); await p.wait(80);
+    assert.ok(p.q('[data-lens]').hidden, 'no practice lengths on a night kept for games'); await p.type('#ssBookTeam', 'team-b'); await p.type('#ssBookVs', 'team-a'); await p.tap('.ssSheet [data-do]'); await p.wait(80);
     assert.deepStrictEqual([slots(p)['2027-05-06']['1730'].team, slots(p)['2027-05-06']['1730'].oppTeam], ['team-b', 'team-a']); p.close();
   }],
   ['a coach adds an away game: no field booked, on My team, changed and taken off again', async () => {

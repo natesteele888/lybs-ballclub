@@ -41,7 +41,8 @@ Inside `fieldSched/slots/$fieldId/$date/$time`, beside `swap`:
 }
 ```
 
-Inside `fieldSched`, beside `nights` (`.read` is whatever `slots` has that day):
+Inside `fieldSched`, beside `nights` (`.read` is whatever `slots` has that day;
+the list of teams is the ones in `js/team-registry.js`, which have team codes):
 
 ```json fieldSched
 {
@@ -49,7 +50,7 @@ Inside `fieldSched`, beside `nights` (`.read` is whatever `slots` has that day):
     "$teamId": {
       ".read": "auth != null && auth.provider != 'anonymous'",
       "$gameId": {
-        ".write": "auth != null && (data.exists() || newData.exists()) && (root.child('boardMembers').child(auth.uid).val() == true || auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') || root.child('access').child($teamId).child(auth.uid).val() == 'coach')",
+        ".write": "auth != null && (data.exists() || newData.exists()) && (root.child('boardMembers').child(auth.uid).val() == true || (auth.token.email == ('coach-' + $teamId + '-gate@lybsballclub.internal') && $teamId.matches(/^(select|majors-black|majors-blue|minors-black|minors-blue|rookies-black|rookies-blue|rookies-white)$/)) || root.child('access').child($teamId).child(auth.uid).val() == 'coach')",
         ".validate": "$gameId.matches(/^[A-Za-z0-9_-]{1,80}$/) && newData.hasChildren(['date', 't', 'opp', 'ha', 'at'])",
         "date": { ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/)" },
         "t": { ".validate": "newData.isString() && newData.val().matches(/^([01][0-9]|2[0-3])[0-5][0-9]$/)" },
