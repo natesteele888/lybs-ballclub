@@ -13,6 +13,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const WHO = {
   coach: { teamId: 'team-a', isCoach: true, isBoard: false, name: 'Pat Pretend', uid: 'u-a', kind: 'test', coachTeams: ['team-a'] },
   other: { teamId: 'team-b', isCoach: true, isBoard: false, name: 'Sam Sample', uid: 'u-b', kind: 'test', coachTeams: ['team-b'] },
+  two: { teamId: 'team-a', isCoach: true, isBoard: true, name: 'Pat Pretend', uid: 'u-a', kind: 'test', coachTeams: ['team-a', 'team-b'], teamNames: { 'team-a': '10U Red', 'team-b': '10U Green' } },
   board: { teamId: '', isCoach: false, isBoard: true, isAdmin: true, name: 'Board Pretend', uid: 'u-board', kind: 'test', coachTeams: [] },
 };
 function league() {

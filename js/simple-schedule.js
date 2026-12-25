@@ -261,6 +261,23 @@
     return `<label class="ssFieldSel ssHatSel"><span class="ssSr">You’re using the schedule as</span><select data-hat aria-label="You’re using the schedule as">${optsH}</select></label>`;
   }
 
+  // Change requests waiting on this coach that the page isn't showing: for
+  // another of their teams, for their team's other field, or for any of
+  // their teams while they're in Board view.
+  let elsewhere = [];
+  async function loadElsewhere() {
+    const ct = coachTeams(), here = me();
+    if (!ct.length || (ct.length < 2 && here && (view.teamFields || []).length < 2)) return [];
+    const ids = Object.keys(fields).filter(id => fields[id].live), out = {};
+    const got = await Promise.all(ids.map(id => window.dbGet(T.path.requests(id)).catch(() => null)));
+    ids.forEach((id, i) => Object.values(got[i] || {}).forEach(r => {
+      if (!T.reqOpen(r) || r.st !== 'pending' || !ct.includes(r.to) || (r.to === here && id === view.fieldId)) return;
+      const k = `${r.to}|${id}`; out[k] = out[k] || { team: r.to, fieldId: id, n: 0 }; out[k].n++;
+    }));
+    return Object.values(out);
+  }
+  const elsewhereHtml = () => elsewhere.map(x => `<button class="ssAlert" data-goreq="${esc(x.team)}|${esc(x.fieldId)}">${esc((who.teamNames && who.teamNames[x.team]) || tname(x.team))} has ${x.n === 1 ? 'a change request' : `${x.n} change requests`} waiting${x.team === me() ? ` on ${esc((fields[x.fieldId] || {}).name || 'another field')}` : ''}. Tap to answer.</button>`).join('');
+
   /* ---------- Sign in ----------
      Players and families join the way SportsYou does it: the coach hands
      out a six-letter team code, you enter it here, sign in with your email
@@ -637,7 +654,9 @@
       mt && feedOn() ? window.dbGet(`teamFeed/${mt}/posts`).catch(() => null) : null,
       who.isBoard ? A.loadInbox(A.LEAGUE_INBOX) : {},
       mt && familiesOn() ? window.dbGet(window.teamPath ? window.teamPath(mt, 'roster') : `teams/${mt}/roster`).catch(() => null) : null,
+      loadElsewhere(),
     ]);
+    elsewhere = got[6];
     roster = (Array.isArray(got[5]) ? got[5] : Object.values(got[5] || {})).filter(x => x && x.name);
     focus = (await window.dbGet(FOCUS).catch(() => null)) || {};
     const fm = who.isFamily ? mt : '';
@@ -676,7 +695,7 @@
     const toAnswer = m ? reqs.filter(([, r]) => T.reqOpen(r) && r.st === 'pending' && r.to === m) : [];
     const toOk = who.isBoard ? reqs.filter(([, r]) => T.reqOpen(r) && r.st === 'agreed') : [];
     const unread = Object.values(inbox).filter(n => n && !n.read && n.kind !== 'sent').length + (who.isBoard ? Object.values(leagueBox).filter(n => n && !n.read && n.kind !== 'sent').length : 0);
-    const badge = toAnswer.length + toOk.length + unread;
+    const badge = toAnswer.length + toOk.length + unread + elsewhere.reduce((n, x) => n + x.n, 0);
     homeBadge = badge;
     const live = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
     const teamIds = Object.keys(st.teams);
@@ -1304,6 +1323,7 @@
       </section>
       <div class="ssChipRow">${chips}</div>
       ${m ? joinsHtml() : ''}
+      ${elsewhereHtml()}
       ${toAnswer.length ? `<button class="ssAlert" data-chatgo="coaches">${esc(tname(toAnswer[0][1].from))} asked for one of your times. Tap to answer.</button>` : ''}
       ${toOk.length ? `<button class="ssAlert" data-chatgo="coaches">${toOk.length} change request${toOk.length === 1 ? '' : 's'} waiting for your OK. Tap to see.</button>` : ''}
       ${slimHome && m ? weekCountHtml(m) : ''}
@@ -1897,6 +1917,7 @@
     const coord = coordName();
     const toBoard = who.isBoard ? Object.entries(leagueBox).filter(([, n]) => n && n.kind !== 'sent').sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, 30) : [];
     return `
+      ${elsewhereHtml()}
       ${toOk.length ? `<section class="ssCard ssCardHot"><h2>Waiting for your OK</h2><p class="ssMuted">Both coaches said yes. Nothing moves until you OK it.</p>
         ${toOk.map(([rid, r]) => trade(`<b>${esc(tname(r.from))}</b> and <b>${esc(tname(r.to))}</b> agreed to a change`,
           [r.give && [`${tname(r.from)} gives`, r.give, false], [`${tname(r.to)} gives`, r.want, !r.give]], r.note, '',
@@ -2387,6 +2408,12 @@
     }));
     const actAs = app.querySelector('[data-act-as]');
     if (actAs) actAs.addEventListener('change', async () => { view.actAs = actAs.value; await reload(); });
+    on('[data-goreq]', async b => {
+      const [team, fieldId] = b.dataset.goreq.split('|');
+      keepHat(team); who.teamId = team;
+      Object.assign(view, { asBoard: false, actAs: '', morePage: '', monday: null, fieldId, tab: 'chat', chat: 'coaches' });
+      await start(); window.scrollTo(0, 0);
+    });
     const hat = app.querySelector('[data-hat]');
     if (hat) hat.addEventListener('change', async () => {
       const v = hat.value; keepHat(v);
