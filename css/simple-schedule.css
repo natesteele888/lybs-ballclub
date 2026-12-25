@@ -868,3 +868,148 @@ a.ssBtn { display: inline-flex; align-items: center; justify-content: center; te
 .ssMain-team .ssTmList { max-width: none; }
 /* An iPhone zooms the page in when a box with small type is tapped. */
 @supports (-webkit-touch-callout: none) { .ssInput, .ssFieldSel select, .cz .input, .cz .dfSel select { font-size: 16px !important; } }
+
+/* ---------- On a computer (Nathan, Dec 16) ----------
+   Only when #app has .ssDesk (the page adds it at 1024px and wider), so
+   phones never see any of this. Left: team and field, tabs, what the
+   colors mean. Middle: the week as one row per day, top to bottom, every
+   time a card with its button; or the month as big boxes. Right: the
+   picked day in a month, how the week stands, open times, what's next. */
+#app.ssDesk .ssBrand { padding: 12px 28px; }
+#app.ssDesk .ssBrand b { font-size: 1.1rem; }
+.ssDeskGrid { flex: 1; display: grid; grid-template-columns: 240px minmax(0, 1fr) 300px; gap: 24px; width: 100%; max-width: 1560px; margin: 0 auto; padding: 22px 28px 36px; align-items: start; }
+.ssDeskGrid.ssDeskNoPanel { grid-template-columns: 240px minmax(0, 1fr); }
+.ssSide, .ssPanel { position: sticky; top: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; max-height: calc(100vh - 44px); overflow-y: auto; scrollbar-width: thin; }
+.ssSide > *, .ssPanel > * { flex: none; }
+.ssSide .ssPicks { flex-direction: column; margin: 0; width: 100%; }
+.ssSide .ssPicks .ssFieldSel, .ssSide .ssPicks2 .ssFieldSel { flex: none; max-width: none; min-width: 0; width: 100%; }
+.ssSide .ssFieldSel select, .ssSide .ssFieldOne { font-size: 15px; background: var(--card); }
+.ssSide .ssFieldOne { white-space: normal; }
+.ssTabsSide { flex-direction: column; gap: 2px; margin: 0; max-width: none; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 6px; }
+.ssTabsSide .ssTab { flex: none; display: flex; align-items: center; justify-content: flex-start; gap: 12px; text-align: left; border: 0; border-radius: 10px; padding: 10px 12px; min-height: 44px; font-size: 15px; }
+.ssTabsSide .ssTab:hover { background: var(--bg); color: var(--text); }
+.ssTabsSide .ssTabOn, .ssTabsSide .ssTabOn:hover { background: #E8EDFF; color: #1A2CBD; }
+:root[data-ss-theme="dark"] .ssTabsSide .ssTabOn { background: rgba(46,82,232,.18); color: #9DB0FF; }
+.ssTabsSide .ssTabIcon { display: block; flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ssDKey { display: flex; flex-direction: column; gap: 8px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
+.ssDKey span { display: flex; align-items: center; gap: 10px; }
+.ssDKey i { width: 16px; height: 16px; border-radius: 5px; flex: none; }
+.ssDKeyP { background: var(--accent); }
+.ssDKeyX { background: #C9CFDF; }
+:root[data-ss-theme="dark"] .ssDKeyX { background: rgba(255,255,255,.22); }
+.ssDKeyG { background: var(--game); }
+.ssDKeyO { background: var(--open); border: 1.5px dashed var(--open-line); }
+
+#app.ssDesk .ssMain { max-width: none; margin: 0; padding: 0; font-size: 15px; min-width: 0; }
+#app.ssDesk .ssMain-home, #app.ssDesk .ssMain-team, #app.ssDesk .ssMain-chat, #app.ssDesk .ssMain-more { max-width: 860px; }
+#app.ssDesk .ssMain-coach { max-width: 1100px; }
+#app.ssDesk .ssMain-week .ssWkNav, #app.ssDesk .ssMain-week .ssMo, #app.ssDesk .ssMain-week .ssTmList { max-width: none; }
+#app.ssDesk .ssSides { max-width: 360px; margin: 0 0 14px; }
+#app.ssDesk .ssWkNav { margin: 0 0 14px; gap: 10px; }
+#app.ssDesk .ssWkNav .ssWkLabel { font-size: 22px; font-weight: 800; text-align: left; order: -1; flex: 1; }
+#app.ssDesk .ssWkNav .ssArrow { width: 40px; height: 40px; font-size: 1.4rem; }
+#app.ssDesk .ssArrow:hover, #app.ssDesk .ssWkSeg button:hover { filter: brightness(.96); }
+
+/* The week, top to bottom. */
+.ssDWeek { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.ssDRow { display: grid; grid-template-columns: 92px minmax(0, 1fr); border-top: 1px solid var(--line); min-height: 76px; }
+.ssDRow:first-child { border-top: 0; }
+.ssDDate { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 12px 6px; border-right: 1px solid var(--line); }
+.ssDDate span { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ssDDate b { font-size: 26px; line-height: 1; font-weight: 800; }
+.ssDDate em { font-style: normal; font-size: 11px; font-weight: 700; color: #fff; background: var(--blue); border-radius: 999px; padding: 2px 8px; margin-top: 4px; }
+.ssDToday .ssDDate span, .ssDToday .ssDDate b { color: var(--blue-ink); }
+.ssDToday { box-shadow: inset 4px 0 0 var(--accent); }
+.ssDPick { box-shadow: inset 0 0 0 2px var(--accent); }
+.ssDPast .ssDCards, .ssDPast .ssDDate { opacity: .6; }
+.ssDEmpty { background: var(--bg); min-height: 56px; }
+.ssDCards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; padding: 12px; align-content: center; min-width: 0; }
+.ssDNote { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 14px; }
+.ssDClosed { color: var(--danger); font-weight: 600; }
+/* Each time as a card: time, what, button. */
+.ssDCards .ssRow { margin: 0; min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 10px 12px 12px; border-radius: 10px; }
+.ssDCards .ssWhen { min-width: 0; font-size: 15px; font-weight: 700; }
+.ssDCards .ssWhat { flex: none; font-size: 14px; line-height: 1.3; min-width: 0; overflow-wrap: anywhere; }
+.ssDCards .ssRow .ssBtn { margin-top: auto; min-height: 36px; padding: 6px 12px; font-size: 13.5px; border-radius: 8px; }
+.ssDCards .ssRow:has(.ssBtn) .ssWhat { margin-bottom: 8px; }
+.ssDCards .ssRowTaken { background: #F1F3F8; }
+:root[data-ss-theme="dark"] .ssDCards .ssRowTaken { background: rgba(255,255,255,.05); }
+.ssDCards .ssRowOpen { border: 1.5px dashed var(--open-line); }
+.ssDCards .ssEv.ssTmRow { margin: 0; }
+.ssDCards .ssTmRow .ssEvTop { flex-direction: column; align-items: flex-start; gap: 2px; }
+
+/* The month: big boxes with up to four times each. */
+#app.ssDesk .ssMo { gap: 6px; padding: 10px; align-content: stretch; }
+#app.ssDesk .ssMoDow { font-size: 12px; padding: 2px 0 4px; }
+#app.ssDesk .ssMoCell { align-items: stretch; padding: 6px; gap: 4px; border: 1px solid var(--line); min-height: clamp(84px, calc((100vh - 270px) / var(--weeks, 5)), 150px); }
+#app.ssDesk button.ssMoCell:hover { background: var(--bg); }
+#app.ssDesk .ssMoCell > b { align-self: flex-start; font-size: 14px; }
+#app.ssDesk .ssMoToday > b { margin: 0; width: 24px; height: 24px; }
+#app.ssDesk .ssMoBars { padding: 0; }
+#app.ssDesk .ssMoBar { font-size: 12px; padding: 3px 5px; line-height: 1.2; }
+#app.ssDesk .ssMoBar b { display: inline; font-size: 12px; margin-right: 4px; }
+#app.ssDesk .ssMoMore, #app.ssDesk .ssMoCell em { font-size: 12px; text-align: left; }
+#app.ssDesk .ssMoSel, #app.ssDesk .ssTmSel { border-color: var(--accent); background: var(--mine); box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* The right side. */
+.ssPanel > section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+.ssPanel h3 { margin: 0 0 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); overflow-wrap: anywhere; }
+.ssSumBig { margin: 0 0 8px; font-size: 15px; }
+.ssSumBig b { font-size: 26px; font-weight: 800; margin-right: 2px; }
+.ssMeter { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.ssMeter i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.ssSumAsk { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; background: var(--mine); color: var(--gold-text, var(--blue-ink)); border: 1.5px solid var(--blue-ink); border-radius: 14px; padding: 12px 14px; }
+.ssSumAsk b { font-size: 18px; }
+.ssSumAsk span { margin-left: auto; font-size: 20px; }
+.ssSumOpen { display: flex; flex-direction: column; gap: 2px; width: 100%; margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--open-line); background: var(--open); border-radius: 10px; text-align: left; font: inherit; font-size: 13px; color: var(--text); cursor: pointer; }
+.ssSumOpen b { font-size: 15px; }
+.ssSumOpenOn { border-style: solid; }
+.ssSumOpen:hover { filter: brightness(.97); }
+.ssSumGo { color: var(--open-ink); font-weight: 700; }
+.ssSumGo i { font-style: normal; }
+.ssUp { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.ssUp button { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; color: var(--text); background: none; border: 0; border-radius: 10px; padding: 6px; cursor: pointer; }
+.ssUp button:hover { background: var(--bg); }
+.ssUpDate { flex: none; width: 42px; height: 42px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; background: var(--accent); color: #fff; }
+.ssUpG .ssUpDate { background: var(--game); color: var(--on-game); }
+.ssUpDate small { font-size: 10px; font-weight: 700; text-transform: uppercase; }
+.ssUpDate b { font-size: 17px; font-weight: 800; }
+.ssUpText, .ssOpenWhen { display: flex; flex-direction: column; min-width: 0; font-size: 14px; }
+.ssUpText b { line-height: 1.25; overflow-wrap: anywhere; }
+.ssUpText small { font-size: 12px; color: var(--muted); }
+.ssOpens { margin-top: 10px; }
+.ssOpens h4 { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: var(--muted); margin: 12px 4px 6px; }
+.ssOpens h4 span { flex: none; color: var(--open-ink); }
+.ssOpens .ssUpDate { background: var(--open); color: var(--open-ink); border: 1px dashed var(--open-line); }
+/* The picked day. Its times stack so nothing overlaps. */
+.ssPanelTop { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.ssPanelTop h2 { flex: 1; margin: 0; font-size: 16px; text-align: center; }
+.ssPanelDay > h2 { font-size: 17px; }
+.ssArrowSm { width: 34px; height: 34px; font-size: 1.2rem; flex: none; }
+.ssPanelTop + .ssMuted { text-align: center; margin: 0 0 4px; font-size: 13px; }
+.ssPanel .ssRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; min-height: 0; margin: 0; padding: 9px 10px; }
+.ssPanel .ssWhen { grid-column: 1; min-width: 0; font-size: 13px; }
+.ssPanel .ssWhat { grid-column: 1; font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
+.ssPanel .ssRow .ssBtn { grid-column: 2; grid-row: 1 / span 2; align-self: center; min-height: 36px; padding: 6px 10px; font-size: 13px; }
+.ssPanel .ssRow .ssBtn[data-ask] { white-space: normal; max-width: 88px; line-height: 1.2; }
+.ssPanel .ssTmRow .ssEvTop { flex-direction: column; align-items: flex-start; gap: 2px; }
+
+body:has(#app.ssDesk) .ssInstall { display: none; }
+body:has(#app.ssDesk) .ssSheet { max-width: 560px; }
+
+@media (max-width: 1500px) {
+  #app.ssDesk .ssMoCell { padding: 5px 3px; }
+  #app.ssDesk .ssMoCell > b { margin-left: 3px; }
+  #app.ssDesk .ssMoBar, #app.ssDesk .ssMoBar b { font-size: 11px; }
+  #app.ssDesk .ssMoBar { padding: 3px 4px; }
+  #app.ssDesk .ssMoBar b { margin-right: 3px; }
+}
+@media (max-width: 1240px) {
+  .ssDeskGrid { grid-template-columns: 196px minmax(0, 1fr) 260px; gap: 18px; padding: 18px 18px 30px; }
+  .ssDeskGrid.ssDeskNoPanel { grid-template-columns: 196px minmax(0, 1fr); }
+  .ssSide, .ssPanel { top: 18px; max-height: calc(100vh - 36px); }
+  .ssDCards { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+  .ssDRow { grid-template-columns: 76px minmax(0, 1fr); }
+  .ssTabsSide .ssTab { gap: 9px; padding: 10px; }
+  #app.ssDesk .ssMoBar b { display: block; margin: 0; }
+}
