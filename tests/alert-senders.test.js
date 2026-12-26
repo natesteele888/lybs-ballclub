@@ -24,7 +24,7 @@ function world(o) {
   const ctx = vm.createContext({ console: { warn() {}, error() {}, log(x) { said.push(x); } }, Date, Promise, JSON, Math, Object, Array, String, Number, Set, Map, RegExp, Error,
     ScriptApp: { getOAuthToken: () => 'tok' }, LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = String(v); } }) },
-    UrlFetchApp: { fetch(url, r) { const m = JSON.parse(r.payload).message; if (o.crash && o.crash(m.token, sent)) throw new Error('Address unavailable'); sent.push({ to: m.token, title: m.data.title, body: m.data.body, urgency: m.webpush.headers.Urgency }); return { getResponseCode: () => 200, getContentText: () => '{}' }; } } });
+    UrlFetchApp: { fetch(url, r) { const m = JSON.parse(r.payload).message; if (o.crash && o.crash(m.token, sent)) throw new Error('Address unavailable'); sent.push({ to: m.token, title: m.data.title, body: m.data.body, urgency: m.webpush.headers.Urgency, test: m.data.test }); return { getResponseCode: () => 200, getContentText: () => '{}' }; } } });
   ctx.globalThis = ctx; ctx.window = ctx;
   ctx.prop_ = k => props[k] || '';
   ctx.dbGet = async p => { const v = get(p); return v === undefined ? null : JSON.parse(JSON.stringify(v)); };
@@ -80,5 +80,13 @@ let n = 0; const ok = async (name, fn) => { await fn(); n++; console.log('ok - '
     assert.strictEqual(w.to('ann')[0].urgency, 'high'); assert.deepStrictEqual(w.said, ['Alerts: 1 to send, Google took 1.']);
     const q = world(); await q.run(); assert.deepStrictEqual(q.said, [], 'a quiet run says nothing');
   });
+  await ok('a test goes to the one phone that asked, once, and an old one is dropped', async () => {
+    const w = world(); w.db.schedPush.aces.uA_1.test = Date.now() - 1000; w.db.schedPush.bees.uB_1.test = Date.now() - 45 * 60000;
+    await w.run(); await w.run();
+    assert.deepStrictEqual(w.sent.map(x => [x.to, x.title, x.test]), [['ann', 'Test alert', '1']]);
+    assert(!('test' in w.db.schedPush.aces.uA_1) && !('test' in w.db.schedPush.bees.uB_1)); assert.strictEqual(w.db.schedPush.aces.uA_1.t, 'ann', 'the phone stays on the list');
+    assert.deepStrictEqual(w.said, ['Test alerts: 1 asked for, Google took 1.']);
+  });
+  await ok('a removed coach can’t send themselves one', async () => { const w = world(); delete w.db.access.aces.uA; w.db.schedPush.aces.uA_1.test = Date.now(); await w.run(); assert.strictEqual(w.sent.length, 0); });
   console.log(`alert-senders: ${n} checks passed`);
 })().catch(e => { console.error('FAILED', e.message); process.exit(1); });

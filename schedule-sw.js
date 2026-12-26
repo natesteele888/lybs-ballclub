@@ -28,16 +28,27 @@ function payload(event) {
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
+// What this phone did with the last alert that reached it: {at, ok, why,
+// test}. Kept on the phone only, so the Phone alerts card can say whether
+// alerts really get here (Google taking one doesn't mean the phone got it).
+const LOG = 'lybs-alert-log', LAST = new URL('schedule-alerts/last-alert', self.location.href).href;
+async function note(rec) {
+  try { const c = await caches.open(LOG); await c.put(LAST, new Response(JSON.stringify(rec), { headers: { 'Content-Type': 'application/json' } })); } catch (e) {}
+  try { (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach(c => c.postMessage({ lybsAlert: rec })); } catch (e) {}
+}
+
 self.addEventListener('push', event => {
-  const d = payload(event);
-  event.waitUntil(self.registration.showNotification(String(d.title || 'LYBS Team').slice(0, 80), {
+  const d = payload(event), at = Date.now(), test = d.test ? 1 : 0;
+  // Showing it comes first; writing it down never holds that up.
+  const shown = self.registration.showNotification(String(d.title || 'LYBS Team').slice(0, 80), {
     body: String(d.body || 'Something changed on the schedule.').slice(0, 240),
     icon: './assets/images/icon-192.png',
     badge: './assets/images/badge-96.png',
     tag: String(d.tag || 'lybs-schedule').slice(0, 60),
     renotify: true,
     data: { link: safeLink(d.link) },
-  }));
+  });
+  event.waitUntil(shown.then(() => note({ at, ok: true, why: '', test }), e => note({ at, ok: false, why: String((e && e.message) || e).slice(0, 120), test })));
 });
 
 self.addEventListener('notificationclick', e => {

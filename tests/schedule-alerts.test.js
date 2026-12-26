@@ -14,12 +14,12 @@ const src = fs.readFileSync(path.join(__dirname, '../js/schedule-alerts.js'), 'u
 
 function phone(o) {
   o = o || {};
-  const store = {}, db = {}, shown = [];
+  const store = {}, db = {}, shown = [], log = { v: null, on: null };
   let perm = o.perm || 'default', tok = 'tok-1', deleted = 0;
   const reg = { showNotification: (t, b) => { shown.push({ t, b }); return Promise.resolve(); } };
   const ls = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
   const nav = { userAgent: o.ua || 'Mozilla/5.0 (Linux; Android 14; SM-S911U) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36', maxTouchPoints: o.touch || 0, standalone: !!o.standalone,
-    serviceWorker: { register: () => Promise.resolve(reg), getRegistration: () => Promise.resolve(reg) } };
+    serviceWorker: { register: () => Promise.resolve(reg), getRegistration: () => Promise.resolve(reg), addEventListener: (k, fn) => { log.on = fn; } } };
   const win = {
     navigator: nav, localStorage: ls, atob: s => Buffer.from(s, 'base64').toString('binary'),
     matchMedia: () => ({ matches: !!o.standalone }),
@@ -27,6 +27,10 @@ function phone(o) {
     FIREBASE_DB_URL: 'https://test-db.firebaseio.com', FIREBASE_API_KEY: 'k',
     getFirebaseIdToken: async () => 'x.' + Buffer.from(JSON.stringify({ user_id: 'uid1' })).toString('base64') + '.y',
     dbPut: async (p, v) => { if (v === null) delete db[p]; else db[p] = JSON.parse(JSON.stringify(v)); },
+    // One field at a time, the way the database takes it.
+    dbUpdate: async u => { Object.keys(u).forEach(k => { const ks = k.split('/'), f = ks.pop(), q = ks.join('/'); (db[q] = db[q] || {})[f] = JSON.parse(JSON.stringify(u[k])); }); },
+    location: { href: 'https://x.test/schedule.html' }, URL,
+    caches: { open: async () => ({ match: async () => (log.v ? { json: async () => log.v } : undefined) }) },
     firebase: { initializeApp: () => ({}), messaging: () => ({ getToken: async () => tok, deleteToken: async () => { deleted++; } }) },
   };
   if (o.push !== false) win.PushManager = function () {};
@@ -34,7 +38,7 @@ function phone(o) {
   const ctx = vm.createContext(Object.assign({ console, Promise, JSON, Math, Object, Array, String, Number, URLSearchParams, Date, Buffer }, win));
   ctx.window = ctx;
   vm.runInContext(src, ctx);
-  return { SA: ctx.ScheduleAlerts, db, store, shown, setTok: t => { tok = t; }, deleted: () => deleted };
+  return { SA: ctx.ScheduleAlerts, db, store, shown, log, setTok: t => { tok = t; }, deleted: () => deleted };
 }
 
 (async () => {
@@ -96,6 +100,51 @@ function phone(o) {
   assert(!r.ok, 'never asks an iPhone in Safari, where it cannot work');
   r = await phone({ answer: 'denied' }).SA.turnOn('x', 'coach', {});
   assert.strictEqual(r.why, 'blocked');
+
+  /* A test that goes the whole way, and what the phone says came of it. */
+  {
+    const ua = v => `Mozilla/5.0 (Linux; Android 14; SM-S911U) AppleWebKit/537.36 (KHTML, like Gecko) ${v} Mobile Safari/537.36`;
+    const t = phone({ ua: ua('SamsungBrowser/28.0 Chrome/130.0.0.0') });
+    assert.deepStrictEqual(plain(t.SA.where()), { app: false, name: 'Samsung Internet' });
+    assert.deepStrictEqual(plain(phone({ ua: ua('Chrome/131.0.0.0'), standalone: true }).SA.where()), { app: true, name: 'Chrome' });
+    assert.strictEqual((await t.SA.test('sb10-blue')).ok, false, 'not before alerts are on');
+    await t.SA.turnOn('sb10-blue', 'coach', t.SA.prefs('sb10-blue'));
+    assert.strictEqual((await t.SA.testResult()).st, 'none', 'the sample banner is not proof');
+    const got = await t.SA.test('sb10-blue'), key = 'schedPush/sb10-blue/uid1_' + t.store.lybsScheduleDevice;
+    assert(got.ok); assert.strictEqual(t.db[key + '/test'], got.at, 'asked for this phone only');
+    assert.strictEqual((await t.SA.testResult()).st, 'waiting');
+    assert.strictEqual((await t.SA.testResult(got.at + 13 * 60000)).st, 'lost', 'says so when nothing comes');
+    t.log.v = { at: got.at + 1000, ok: true, why: '', test: 0 };
+    assert.strictEqual((await t.SA.testResult()).st, 'waiting', 'another alert is not the test');
+    t.log.v = { at: got.at + 1000, ok: false, why: 'No notification permission', test: 1 };
+    assert.strictEqual((await t.SA.testResult()).st, 'hidden', 'it got here, the phone would not show it');
+    t.log.v = { at: got.at + 1000, ok: true, why: '', test: 1 };
+    assert.strictEqual((await t.SA.testResult()).st, 'shown');
+    // Opening the page, or changing a pick, keeps a test that's still waiting.
+    t.db[key].test = got.at; await t.SA.refresh(() => 'coach'); await t.SA.setPrefs('sb10-blue', 'coach', { change: true });
+    assert.strictEqual(t.db[key].test, got.at); assert.strictEqual(t.db[key].f.change, true);
+    let heard = 0; t.SA.onArrival(() => { heard++; }); t.log.on({ data: { lybsAlert: { at: 1 } } }); t.log.on({ data: { other: 1 } }); assert.strictEqual(heard, 1);
+  }
+
+  /* The phone's side (schedule-sw.js): shows it, then writes down what happened. */
+  {
+    const run = async (data, refuse) => {
+      const on = {}, shown = [], kept = [], told = []; let wait = null;
+      const self = { location: { href: 'https://x.test/schedule-sw.js?k=1', origin: 'https://x.test' }, addEventListener: (k, fn) => { on[k] = fn; }, skipWaiting() {},
+        registration: { showNotification: async (t, o) => { if (refuse) throw new TypeError('No notification permission has been granted'); shown.push([t, o.body, o.tag]); } },
+        clients: { claim() {}, matchAll: async () => [{ postMessage: m => told.push(m) }] } };
+      vm.runInContext(fs.readFileSync(path.join(__dirname, '../schedule-sw.js'), 'utf8'), vm.createContext({ self, URL, Date, JSON, String, Response: function (b) { this.b = b; }, caches: { open: async () => { if (refuse === 'nocache') throw new Error('full'); return { put: async (u, v) => kept.push([u, JSON.parse(v.b)]) }; } } }));
+      on.push({ data: { json: () => data }, waitUntil: p => { wait = p; } }); await wait;
+      return { shown, kept, told };
+    };
+    const msg = { data: { title: 'Test alert', body: 'b', tag: 'lybs-test', test: '1', link: '' }, from: '1', fcmMessageId: 'x' };
+    let w = await run(msg);
+    assert.deepStrictEqual(w.shown, [['Test alert', 'b', 'lybs-test']]); assert.strictEqual(w.kept[0][0], 'https://x.test/schedule-alerts/last-alert');
+    assert.strictEqual(w.kept[0][1].ok, true); assert.strictEqual(w.kept[0][1].test, 1); assert.strictEqual(w.told.length, 1);
+    w = await run(msg, true); assert.strictEqual(w.kept[0][1].ok, false); assert.match(w.kept[0][1].why, /permission/);
+    w = await run({ data: { title: 'Reds', body: 'x' } }); assert.strictEqual(w.kept[0][1].test, 0);
+    await run(msg, 'nocache'); // a full phone still finishes without an error
+  }
 
   console.log('schedule-alerts: all checks passed');
 })().catch(e => { console.error(e); process.exit(1); });

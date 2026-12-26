@@ -1970,6 +1970,34 @@
     app.querySelectorAll('[data-alert-kind]').forEach(x => { out[x.dataset.alertKind] = !!x.checked; });
     return out;
   }
+  // "Send a test alert": goes through the league's script and Google like a
+  // real one, and says whether it got here (js/schedule-alerts.js, testResult).
+  function alertAppWords() {
+    const w = window.ScheduleAlerts.where();
+    return { short: w.app ? 'the LYBS Team app' : w.name, set: w.app ? 'LYBS Team' : w.name === 'this browser' ? 'your browser' : w.name };
+  }
+  const alertAt = t => { const d = new Date(t), day = d.toDateString() === new Date().toDateString() ? 'today' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); return `${day} at ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`; };
+  async function fillAlertTest() {
+    const box = app.querySelector('[data-alert-test]'); if (!box) return;
+    const team = box.dataset.alertTest, SA = window.ScheduleAlerts, r = await SA.testResult(), w = alertAppWords();
+    if (!box.isConnected) return;
+    const name = esc(w.short), set = esc(w.set), ios = isIos();
+    const words = {
+      none: `<p class="ssMuted">Alerts on this phone come to <b>${name}</b>.${r.last ? ` The last one got here ${esc(alertAt(r.last.at))}.` : ''} Not sure they work? Send yourself one.</p>`,
+      waiting: `<p>Test asked for ${esc(alertAt(r.at || 0))}. It should reach <b>${name}</b> within about 5 minutes. You can close this and put the phone down.</p>`,
+      shown: `<p><b>Alerts work here.</b> The test got to ${name} ${esc(alertAt(r.at || 0))}.</p><p class="ssMuted ssSmall">Didn’t see it? Pull down from the top of the screen and look for LYBS Team or ${set}.</p>`,
+      hidden: `<p><b>The test got here ${esc(alertAt(r.at || 0))}, but the phone wouldn’t show it.</b> ${ios ? `Open Settings › Notifications › ${set} and allow them` : `Open Settings › Apps › ${set} › Notifications and allow them`}, then send another.</p>`,
+      lost: `<p><b>The test didn’t reach this phone.</b> ${ios ? 'Check that the phone is online, turn alerts off and on again here, then send another.' : `Open Settings › Apps › ${set}. Allow notifications, and under Battery pick Unrestricted. Then send another.`}</p>`,
+    }[r.st];
+    box.innerHTML = `<div class="ssAlertTest" role="status">${words}</div>${r.st === 'waiting' ? '' : '<button class="ssBtn ssBtnGhost ssWide" data-alert-send>Send a test alert</button>'}`;
+    const b = box.querySelector('[data-alert-send]');
+    if (b) b.addEventListener('click', () => busy(b, async () => {
+      const t = await SA.test(team).catch(() => ({ ok: false }));
+      if (!t.ok) window.showToast(t.why === 'off' ? 'Turn alerts on first.' : 'That didn’t go through. Try again.');
+      await fillAlertTest();
+    }));
+  }
+  if (window.ScheduleAlerts && window.ScheduleAlerts.onArrival) window.ScheduleAlerts.onArrival(() => fillAlertTest().catch(() => {}));
   function alertsHtml(m, coach, board) {
     const SA = window.ScheduleAlerts; if (!SA) return '';
     const s = SA.state(m), fieldWord = esc(fields[view.fieldId] ? fields[view.fieldId].name : 'your field');
@@ -1983,9 +2011,9 @@
       ? '<p class="ssMuted ssSmall">Alerts show as a banner at the top of your screen. To keep a banner up until you swipe it away, open Settings › Notifications › LYBS Team and set Banner Style to Persistent.</p>'
       : '<p class="ssMuted ssSmall">Alerts show as a banner at the top of your screen. If one only lands in the pull-down list, press and hold it, tap Settings, and turn on Pop on screen.</p>';
     const body = {
-      on: `<p class="ssMuted">This phone is set to buzz${pick ? '' : ` when ${esc(what)}`}.</p>${kinds}${pick ? '<p class="ssMuted ssSmall">Changes save as you tap.</p>' : ''}${how}<button class="ssBtn ssBtnGhost ssWide"${offBtn}>Turn off alerts</button>`,
+      on: `<p class="ssMuted">This phone is set to buzz${pick ? '' : ` when ${esc(what)}`}.</p>${kinds}${pick ? '<p class="ssMuted ssSmall">Changes save as you tap.</p>' : ''}${how}<div data-alert-test="${esc(m)}"></div><button class="ssBtn ssBtnGhost ssWide"${offBtn}>Turn off alerts</button>`,
       off: `<p class="ssMuted">${pick ? 'Pick what you want to hear about, then turn alerts on.' : `Get a buzz on this phone when ${esc(what)}.`}</p>${kinds}<button class="ssBtn ssWide"${on}>Turn on alerts</button>`,
-      blocked: '<p class="ssMuted">This phone has alerts blocked for this page. Allow notifications for this site in your phone’s settings, then come back here.</p>',
+      blocked: '<p class="ssMuted">This phone has alerts blocked for this page. Allow notifications for this site in your phone’s settings, then come back here. If you saved LYBS Team to your phone, that copy has its own switch: press and hold its icon, tap the i, then Notifications.</p>',
       iphone: `<p class="ssMuted">On an iPhone or iPad, alerts only work once this page is on your home screen (iOS 16.4 or newer):</p>
         <ol class="ssSteps"><li>In Safari, tap the Share button (the square with the arrow).</li><li>Tap Add to Home Screen, then Add.</li><li>Open LYBS Team from your home screen and sign in there. It doesn’t share Safari’s sign-in.</li><li>Come back to More › ${board ? 'Board phone alerts' : 'Phone alerts'} and turn them on.</li></ol>`,
       iosold: '<p class="ssMuted">Alerts on an iPhone or iPad need iOS 16.4 or newer. Update it in Settings › General › Software Update, then open LYBS Team from your home screen and come back here.</p>',
@@ -3038,6 +3066,7 @@
       else if (r.why !== 'no') window.showToast('Alerts didn’t turn on. Try again in a minute.');
       draw();
     }));
+    fillAlertTest().catch(() => {});
     on('[data-alerts-off]', b => busy(b, async () => { await window.ScheduleAlerts.turnOff(b.dataset.alertsOff === 'board' ? A.LEAGUE_INBOX : myTeam()); window.showToast('Alerts are off for this phone.', 'info'); draw(); }));
     // A coach's picks: saved on the phone, and straight to the league's
     // list when alerts are already on.

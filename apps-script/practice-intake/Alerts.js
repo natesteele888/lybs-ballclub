@@ -64,6 +64,7 @@ async function sendAlerts_() {
 
   const subs = (await window.dbGet('schedPush')) || {};
   await dropGone_(subs);
+  await sendTests_(subs);
   const teamIds = Object.keys(subs).filter(t => subs[t] && Object.keys(subs[t]).length);
   if (!teamIds.length) { props.setProperty('ALERTS_SINCE', String(until)); return { sent: 0 }; }
 
@@ -130,6 +131,28 @@ async function dropGone_(subs) {
     delete subs[t][key];
     await window.dbPut(`schedPush/${t}/${key}`, null).catch(() => {});
   }
+}
+
+// "Send a test alert" on the Phone alerts card: {test: when} on that phone's
+// record. One alert to that phone alone, by the same road as every other one.
+// Taken off before it's sent, so a run that dies never repeats it.
+const TEST_OLD_MS = 30 * 60000;
+async function sendTests_(subs) {
+  let tried = 0, sent = 0;
+  for (const t of Object.keys(subs)) for (const key of Object.keys(subs[t] || {})) {
+    const rec = subs[t][key];
+    if (!rec || !rec.t || typeof rec.test !== 'number') continue;
+    const fresh = Date.now() - rec.test < TEST_OLD_MS;
+    delete rec.test;
+    try { await window.dbPut(`schedPush/${t}/${key}/test`, null); } catch (e) { continue; }
+    if (!fresh) continue;
+    tried++;
+    let r = 'failed';
+    try { r = fcmSend_(rec.t, { title: 'Test alert', body: 'This one came the whole way. Alerts reach this phone.', tag: 'lybs-test', test: '1', link: prop_('SCHEDULE_LINK') }); } catch (e) { console.warn('Test not sent: ' + e); }
+    if (r === 'ok') sent++;
+    else if (r === 'gone') { delete subs[t][key]; await window.dbPut(`schedPush/${t}/${key}`, null).catch(() => {}); }
+  }
+  if (tried) console.log(`Test alerts: ${tried} asked for, Google took ${sent}.`);
 }
 
 // Which kind of field change a log entry is. Entries written before Dec 22
@@ -199,7 +222,7 @@ function alertBatches_(data, teamIds, since, until) {
 // means Google took it, not that the phone showed it.
 function fcmSend_(token, msg) {
   const url = `https://fcm.googleapis.com/v1/projects/${projectId_()}/messages:send`;
-  const body = { message: { token, data: { title: msg.title, body: msg.body, tag: msg.tag, link: msg.link || '' }, webpush: { headers: { TTL: '86400', Urgency: 'high' } } } };
+  const body = { message: { token, data: Object.assign({ title: msg.title, body: msg.body, tag: msg.tag, link: msg.link || '' }, msg.test ? { test: msg.test } : {}), webpush: { headers: { TTL: '86400', Urgency: 'high' } } } };
   const r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, payload: JSON.stringify(body), muteHttpExceptions: true });
   const code = r.getResponseCode();
   if (code >= 200 && code < 300) return 'ok';
