@@ -41,7 +41,7 @@
     // session's earlier light-mode sweeps since those only searched CSS
     // `color:`/style strings, not SVG presentation attributes -- #E6B935
     // was ~1.85:1 against a white chart background, effectively invisible.
-    if (/^t-ball/i.test(name)) return { sport: 'tball', label: name, color: 'var(--gold)' };
+    if (/^t-ball/i.test(name)) return { sport: 'tball', label: name, color: 'var(--accent-purple)' };
     if (/^baseball\s+/i.test(name)) return { sport: 'baseball', label: name.replace(/^baseball\s+/i, ''), color: 'var(--lybs-blue-bright)' };
     if (/^softball\s+/i.test(name)) return { sport: 'softball', label: name.replace(/^softball\s+/i, ''), color: 'var(--accent-pink)' };
     return { sport: 'other', label: name, color: 'var(--text2)' };
@@ -122,7 +122,7 @@
     return `
       <div class="ageChartLegend">
         <span class="ageChartLegendItem"><span class="ageChartSwatch" style="background:var(--lybs-blue-bright);"></span>Baseball</span>
-        <span class="ageChartLegendItem"><span class="ageChartSwatch" style="background:var(--gold);"></span>T-Ball</span>
+        <span class="ageChartLegendItem"><span class="ageChartSwatch" style="background:var(--accent-purple);"></span>T-Ball</span>
         <span class="ageChartLegendItem"><span class="ageChartSwatch" style="background:var(--accent-pink);"></span>Softball</span>
       </div>
       <div class="ageChartWrap">

@@ -1,0 +1,361 @@
+/* ============================================================
+   LYBS look: the one set of styles LYBS Team (schedule.html,
+   access.html) and LYBS Select (index.html) share, matched to the
+   LYBS Dashboard (Nathan, Dec 26 2026: "make sure everything is using
+   the same CSS styling ... the dashboard is like the best").
+
+   HOW TO CHANGE THE LOOK: change a value in block 1, under the same name
+   as on the Dashboard's list. Block 2 only gives those values the names
+   each app's own styles already use.
+
+   1. The values      light, then dark
+   2. Old names       what css/simple-schedule.css, css/coaching.css and
+                      css/styles.css call them
+   3. The pieces      page, headings, labels, buttons, cards, fields,
+                      tabs, badges, empty states, pop-ups, messages
+   4. Going and rides, field pictures and Directions (js/rsvp.js,
+      js/field-photos.js, js/field-directions.js), the same in both
+
+   Loads before each page's own styles, which add only what is special
+   to a screen. css/situations.css doesn't use this file: the App Store
+   loads that one by itself.
+   ============================================================ */
+
+/* ---------- 1. The values ----------
+   Names and numbers are the Dashboard's own list, read from its home screen
+   (LYBS Board & League, "The LYBS look: shared style values", Dec 26 2026).
+   The few at the end of each list marked "ours" aren't on the Dashboard. */
+/* Both fonts come with the app, so they show with no signal too. */
+@font-face { font-family: 'DM Sans'; font-weight: 100 1000; font-style: normal; font-display: swap; src: url("../assets/fonts/dm-sans.woff2") format("woff2"); }
+@font-face { font-family: 'Bebas Neue'; font-weight: 400; font-style: normal; font-display: swap; src: url("../assets/fonts/bebas-neue.woff2") format("woff2"); }
+:root {
+  /* Type */
+  --lybs-font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --lybs-font-head: 'Bebas Neue', 'Oswald', 'Arial Narrow', sans-serif;
+  --lybs-t-head: 34px; --lybs-t-page: 34px; --lybs-t-section: 22px; --lybs-t-card: 20px; --lybs-t-pop: 24px; --lybs-t-num: 34px;
+  --lybs-t-body: 15px; --lybs-t-btn: 13.5px; --lybs-t-tab: 13.5px; --lybs-t-field: 14px; --lybs-t-note: 12.5px; --lybs-t-pill: 12px; --lybs-t-min: 11px;
+
+  /* Corners */
+  --lybs-r-sm: 9px; --lybs-r-btn: 9px; --lybs-r-field: 9px; --lybs-r-note: 10px; --lybs-r-box: 12px; --lybs-r-card: 14px; --lybs-r-sheet: 16px; --lybs-r-pill: 999px;
+
+  /* Space and sizes */
+  --lybs-pad-card: 20px; --lybs-side: 24px; --lybs-wide: 1200px; --lybs-read: 928px;
+  --lybs-h-btn: 36px; --lybs-h-small: 32px; --lybs-h-field: 38px;
+
+  /* Colors: light */
+  --lybs-page: #F4F6FA; --lybs-card: #FFFFFF; --lybs-panel: #F6F7FB; --lybs-field: #FFFFFF; --lybs-line: #E3E6EE; --lybs-line-soft: #EEF0F5;
+  --lybs-ink: #141A2B; --lybs-ink-2: #4A5068; --lybs-ink-3: #6B7088;
+  --lybs-accent: #2E52E8; --lybs-accent-bg: #EAF0FF; --lybs-fill: #2E52E8; --lybs-fill-hover: #2443C8; --lybs-on-fill: #FFFFFF; --lybs-fill-rgb: 46, 82, 232;
+  --lybs-good: #1B7A4E; --lybs-good-bg: #E3F4EA; --lybs-good-rgb: 27, 122, 78;
+  --lybs-warn: #B97A06; --lybs-warn-bg: #FFF7E3; --lybs-warn-line: #F1D9A3; --lybs-warn-rgb: 185, 122, 6;
+  --lybs-bad: #C62F25; --lybs-bad-bg: #FDECEA; --lybs-bad-line: #F3C7C3; --lybs-bad-rgb: 198, 47, 37; --lybs-bad-fill: #C62F25;
+  --lybs-info: #1F4FD8; --lybs-info-bg: #E7EEFF; --lybs-neutral: #5F6680; --lybs-neutral-bg: #EEF0F4;
+  --lybs-baseball: #1D4ED8; --lybs-softball: #BE185D; --lybs-tball: #6D28D9;
+  --lybs-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .06);
+
+  /* The header card: navy in both, always with white text */
+  --lybs-head-a: #0A1628; --lybs-head-b: #16294F; --lybs-head-2: #9FB3E6; --lybs-head-note: #C9D2E8;
+  --lybs-head-btn: rgba(255, 255, 255, .08); --lybs-head-btn-line: rgba(255, 255, 255, .22); --lybs-head-btn-hover: rgba(255, 255, 255, .16);
+  --lybs-navy: #0A1628; --lybs-scrim: rgba(0, 0, 0, .70); --lybs-shadow-pop: 0 25px 60px rgba(0, 0, 0, .50);
+
+  /* Ours: games and practices. Practices are the shared blue; games are the
+     header's navy (white in dark). */
+  --lybs-game: #0A1628; --lybs-on-game: #FFFFFF; --lybs-game-rgb: 10, 22, 40;
+  /* Ours: see-through black or white, and the quiet box, for older rules */
+  --lybs-over-rgb: 20, 26, 43; --lybs-panel-rgb: 227, 230, 238; --lybs-cyan: #266A86;
+}
+/* Dark: LYBS Team marks <html data-ss-theme="dark">, LYBS Select is dark
+   unless it says data-theme="light". The sign-in screens are dark in both. */
+:root[data-ss-theme="dark"], :root[data-app="select"]:not([data-theme="light"]),
+.ssSignIn, #loginScreen, #identityScreen, #teamPickerScreen {
+  --lybs-page: #0B1120; --lybs-card: #131B2E; --lybs-panel: #19223A; --lybs-field: #0F1628; --lybs-line: #283350; --lybs-line-soft: #222B44;
+  --lybs-ink: #E9EDF6; --lybs-ink-2: #B3BBCE; --lybs-ink-3: #8A93AA;
+  --lybs-accent: #7C9BFF; --lybs-accent-bg: rgba(124, 155, 255, .14); --lybs-fill-hover: #4566EE;
+  --lybs-good: #5BD49A; --lybs-good-bg: rgba(76, 208, 142, .15); --lybs-good-rgb: 91, 212, 154;
+  --lybs-warn: #F2B544; --lybs-warn-bg: rgba(242, 181, 68, .10); --lybs-warn-line: rgba(242, 181, 68, .35); --lybs-warn-rgb: 242, 181, 68;
+  --lybs-bad: #FF8A80; --lybs-bad-bg: rgba(255, 99, 88, .15); --lybs-bad-line: rgba(255, 138, 128, .40); --lybs-bad-rgb: 255, 138, 128;
+  --lybs-info: #86A6FF; --lybs-info-bg: rgba(124, 155, 255, .16); --lybs-neutral: #A3ABC0; --lybs-neutral-bg: rgba(163, 171, 192, .14);
+  --lybs-baseball: #93C5FD; --lybs-softball: #F9A8D4; --lybs-tball: #C4B5FD;
+  --lybs-shadow: 0 1px 2px rgba(0, 0, 0, .40);
+  --lybs-head-a: #0D1830; --lybs-head-b: #1B2D55;
+  --lybs-game: #E9EDF6; --lybs-on-game: #0A1628; --lybs-game-rgb: 233, 237, 246;
+  --lybs-over-rgb: 255, 255, 255; --lybs-panel-rgb: 9, 14, 30; --lybs-cyan: #6EA8C9;
+}
+/* On a phone: the Dashboard's smaller header, card and pop-up titles, and
+   bigger boxes and buttons for a thumb. */
+@media (max-width: 640px) {
+  :root { --lybs-t-head: 22px; --lybs-t-card: 17px; --lybs-t-pop: 18px; --lybs-t-tab: 13px; --lybs-t-field: 16px; --lybs-pad-card: 14px; --lybs-side: 12px; --lybs-h-btn: 44px; --lybs-h-small: 36px; --lybs-h-field: 42px; }
+}
+
+/* ---------- 2. Old names ---------- */
+:root, .ssSignIn, #loginScreen, #identityScreen, #teamPickerScreen {
+  /* both */
+  --bg: var(--lybs-page); --card: var(--lybs-card); --text: var(--lybs-ink); --radius-sm: var(--lybs-r-sm); --radius-md: var(--lybs-r-box); --radius-lg: var(--lybs-r-card); --radius-pill: var(--lybs-r-pill);
+  --status-green: var(--lybs-good); --status-red: var(--lybs-bad); --overlay-rgb: var(--lybs-over-rgb); --card-border: var(--lybs-line); --text2: var(--lybs-ink-3); --bg-elevated: var(--lybs-card);
+  --font-display: var(--lybs-font-head); --font-label: var(--lybs-font-body); --font-body: var(--lybs-font-body); --team-primary: var(--lybs-fill); --team-secondary: var(--lybs-fill-hover);
+  /* LYBS Team and its Coaching side */
+  --blue: var(--lybs-fill); --blue-deep: var(--lybs-fill-hover); --navy: var(--lybs-navy); --blue-ink: var(--lybs-accent); --gold-text: var(--lybs-accent); --accent: var(--lybs-fill); --line: var(--lybs-line); --muted: var(--lybs-ink-3);
+  --mine: var(--lybs-accent-bg); --soft: var(--lybs-accent-bg); --taken: var(--lybs-panel); --open: var(--lybs-good-bg); --open-line: var(--lybs-good); --open-ink: var(--lybs-good); --closed: var(--lybs-bad-bg); --danger: var(--lybs-bad);
+  --good: var(--lybs-good); --good-ink: var(--lybs-good); --good-wash: var(--lybs-good-bg); --warn: var(--lybs-warn); --warn-wash: var(--lybs-warn-bg);
+  --game: var(--lybs-game); --on-game: var(--lybs-on-game); --game-wash: rgba(var(--lybs-game-rgb), .08);
+  /* LYBS Select */
+  --lybs-blue: var(--lybs-fill); --lybs-blue-deep: var(--lybs-fill-hover); --lybs-blue-bright: var(--lybs-accent); --lybs-navy-deep: var(--lybs-page); --lybs-silver: var(--lybs-ink-3); --lybs-steel: #7E8284; --lybs-white: #FFFFFF;
+  --card-gradient-end: var(--lybs-card); --text3: var(--lybs-ink-3); --glow: rgba(var(--lybs-fill-rgb), .28); --sunken-rgb: var(--lybs-panel-rgb); --status-orange: var(--lybs-warn);
+  --gold: var(--lybs-warn); --gold-fill: var(--lybs-fill); --on-gold: var(--lybs-on-fill); --accent-blue: var(--lybs-accent); --accent-purple: var(--lybs-tball); --accent-cyan: var(--lybs-cyan); --accent-pink: var(--lybs-softball);
+  --fieldWash: rgba(255, 255, 255, .28);
+}
+:root[data-ss-theme="dark"], :root[data-app="select"]:not([data-theme="light"]) { --fieldWash: rgba(6, 12, 20, .42); }
+
+/* ---------- 3. The pieces ---------- */
+html { background: var(--lybs-page); -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--lybs-ink); background: var(--lybs-page); font-family: var(--lybs-font-body); font-size: var(--lybs-t-body); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+*, *::before, *::after { box-sizing: border-box; }
+a { color: var(--lybs-accent); }
+::placeholder { color: var(--lybs-ink-3); opacity: 1; }
+:focus-visible { outline: 2px solid var(--lybs-accent); outline-offset: 2px; }
+
+/* The header card at the top of both apps: navy, white title, the knight */
+.ssBrand, .topBar, .acTop {
+  display: flex; align-items: center; gap: 10px; flex: none; width: calc(100% - 2 * var(--lybs-side)); max-width: calc(var(--lybs-wide) - 2 * var(--lybs-side)); min-height: 72px;
+  margin: max(16px, env(safe-area-inset-top)) auto 10px; padding: 9px 18px; background: linear-gradient(135deg, var(--lybs-head-a), var(--lybs-head-b)); color: #FFFFFF; border-radius: var(--lybs-r-card); box-shadow: var(--lybs-shadow);
+}
+.ssBrand b, .topBar h1, .acTop b { font-family: var(--lybs-font-head); font-weight: 400; font-size: var(--lybs-t-head); letter-spacing: .6px; line-height: 1.1; color: #FFFFFF; }
+.ssBrand i { font-style: normal; color: var(--lybs-head-2); }
+.ssBrandMark { display: flex; flex: none; }
+.ssBrand .ssBrandMark img { width: auto; height: 54px; }
+.topBarLogo { height: 54px; width: auto; flex: none; }
+.topBar .whoami, .acTop .ssMuted { color: var(--lybs-head-note); font-size: 13px; }
+.topBar button, .topBar a, .acTop .ssLink { font-family: var(--lybs-font-body); font-weight: 600; font-size: var(--lybs-t-btn); color: #FFFFFF; background: var(--lybs-head-btn); border: 1px solid var(--lybs-head-btn-line); border-radius: var(--lybs-r-btn); min-height: 36px; padding: 0 12px; text-decoration: none; box-shadow: none; }
+.topBar a, .acTop .ssLink { display: inline-flex; align-items: center; }
+.topBar button:hover, .topBar a:hover, .acTop .ssLink:hover { background: var(--lybs-head-btn-hover); color: #FFFFFF; }
+@media (max-width: 640px) {
+  .ssBrand, .topBar, .acTop { margin: max(10px, env(safe-area-inset-top)) auto 8px; padding: 12px 12px 10px; min-height: 58px; gap: 8px; }
+  .ssBrand .ssBrandMark img, .topBarLogo { height: 34px; }
+}
+
+.acMain .acTop { width: 100%; justify-content: space-between; }
+.acTop .ssMuted { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* Headings, and the big numbers */
+h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .loginContent h1, .familyJoinTitle,
+.detailCard h3, .dateSeasonTitle, .homeTeamName, .drillHeroTitle, .drillCardTitle, .appModalTitle, .moreHead h2,
+.ssWeekCount b, .ssSumBig b, .ssDDate b, .cz .clDay b, .pcStatValue, .gameResultScore, .tonightFinalScore, .dateChipDay, .unDate b,
+.ssWkLabel, .ssWeekLabel, .calHeaderLabel, .fsWeekLabel, .athTimerDisplay, .athBoardTime, .recordLine b, .cz .page .coverTitle h1 {
+  font-family: var(--lybs-font-head); font-weight: 400; letter-spacing: .5px; text-transform: uppercase; line-height: 1.1;
+}
+.ssPageH, .ssTeamName, .moreHead h2, .drillHeroTitle, .ssSignIn h1, .loginContent h1 { font-size: var(--lybs-t-page); letter-spacing: .6px; }
+.ssMonth, .ssSecHead h2, .ssTmDay h2, .ssWkLabel, .ssWkNav .ssWkLabel, .ssWeekLabel, .calHeaderLabel, .fsWeekLabel, .ssPanelTop h2, .ssPanelDay > h2, .homeTeamName, .cz .hero h2 { font-size: var(--lybs-t-section); }
+h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle, .familyJoinTitle { font-size: var(--lybs-t-card); letter-spacing: 1px; }
+.ssSheet h2, .czScrim .sheet h2, .appModalTitle { font-size: var(--lybs-t-pop); letter-spacing: .5px; }
+.ssWeekCount b, .ssSumBig b, .pcStatValue { font-size: var(--lybs-t-num); line-height: 1; }
+.ssWkLabel .ssLink, .ssWeekLabel .ssLink { font-family: var(--lybs-font-body); letter-spacing: 0; text-transform: none; }
+
+/* Small label over a title or a group: blue, in capitals */
+.sectionLabel, .cz .kicker, .ssPanel h3, .ssTradeLbl, .rsvpListHead, .loginEyebrow, .gameResultDate, .tonightGameTime, .tonightMergedTime, .tonightFinalTag, .teamSponsorLabel, .gearFamName, .rulesGroupHeader, .upNextWhen {
+  font-family: var(--lybs-font-body); font-size: var(--lybs-t-min); font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--lybs-accent);
+}
+/* Over a column, or a day's name by its date */
+.rosterTable thead th, .standingsTable thead th, .pitchCalendar th, .lineScoreTable th, .ssUse thead th, .pcStatLabel, .pcTierRest, .ageChartLegendItem, .dateChipMonth, .unDate span, .unKind, .calKind,
+.calWeekDayHead, .fsDayName, .fsMonHead span, .fsSetDayName, .ssDDate span, .ssWkDay span, .ssMoDow, .calWeekdays div {
+  font-family: var(--lybs-font-body); font-size: var(--lybs-t-min); font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--lybs-ink-3);
+}
+/* Over a box to type in or pick from */
+.ssLabel, .cz label.lbl, .cz .dfSel span, .detailCard label, .srForm label, .alertCompose label, .drillFieldLabel {
+  font-family: var(--lybs-font-body); font-size: 12px; font-weight: 500; letter-spacing: .5px; text-transform: uppercase; color: var(--lybs-ink-2);
+}
+
+.ssLabel .ssMuted, .cz label.lbl .muted, .detailCard label span { font-weight: 400; letter-spacing: 0; text-transform: none; }
+
+/* A code to read out or type: letters and numbers that can't be mixed up */
+.ssBigCode, .familyCodeBig, .fanCodeBig { font-family: var(--lybs-font-body); font-weight: 800; line-height: 1.1; letter-spacing: .18em; }
+
+/* Buttons */
+.btn, .ssBtn, .cz .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-family: var(--lybs-font-body); font-size: var(--lybs-t-btn); font-weight: 600; letter-spacing: 0; text-transform: none; line-height: 1.25; text-align: center; white-space: nowrap; cursor: pointer;
+  background: var(--lybs-fill); color: var(--lybs-on-fill); border: 1px solid transparent; border-radius: var(--lybs-r-btn); padding: 4px 14px; min-height: var(--lybs-h-btn);
+  box-shadow: none; text-decoration: none; transition: background .12s ease;
+}
+.btn:hover, .ssBtn:hover, .cz .btn:hover { background: var(--lybs-fill-hover); }
+.btn:disabled, .ssBtn:disabled, .cz .btn:disabled { opacity: .5; cursor: default; }
+.btnGhost, .ssBtnGhost, .cz .btn.ghost { background: var(--lybs-card); color: var(--lybs-ink); border-color: var(--lybs-line); }
+.btnGhost:hover, .ssBtnGhost:hover, .cz .btn.ghost:hover { background: var(--lybs-panel); }
+.cz .btn.quiet, .btnGhost.active, .btn[aria-pressed="true"].btnGhost { background: var(--lybs-accent-bg); color: var(--lybs-accent); border-color: transparent; }
+.btnDanger, .ssBtnDanger, .cz .btn.danger, .athStopBtn { background: var(--lybs-card); color: var(--lybs-bad); border-color: var(--lybs-bad-line); }
+.btnDanger:hover, .ssBtnDanger:hover, .cz .btn.danger:hover, .athStopBtn:hover { background: var(--lybs-bad-bg); }
+.btnSmall, .cz .btn.small { min-height: var(--lybs-h-small); padding: 4px 12px; }
+/* The small arrows and × beside a row are plain; one main button per screen. */
+.btnTiny:not([data-takeit]):not(.rsvpRideYes) { background: var(--lybs-card); color: var(--lybs-ink); border-color: var(--lybs-line); }
+.btnTiny:not([data-takeit]):not(.rsvpRideYes):hover { background: var(--lybs-panel); }
+.btnTiny { min-height: 36px; min-width: 36px; padding: 4px 10px; font-size: 13px; }
+.btnGoogle, .ssBtn[data-google], .ssBtn[data-go-google], .btnGoogle:hover, .ssBtn[data-google]:hover, .ssBtn[data-go-google]:hover { background: #FFFFFF; color: #1F1F1F; border: 1px solid #DADCE0; }
+
+/* Cards and boxes */
+.ssCard, .ssDay, .ssNext, .ssTile, .ssPost, .ssPostCard, .ssSwitchRow, .ssHpRow, .ssWeekCount, .ssWk, .ssMo, .ssDWeek, .ssPanel > section, .ssEv.ssTmRow, .ssLookBtn,
+.cz .card, .cz .drill, .cz .clRow, .cz .teamLine,
+.detailCard, .dateSeasonCard, .drillCard, .listRow, .moreItem, .unCard, .gameResultCard, .tonightGameRow, .tonightMergedCard, .athTimerCard, .pcStatTile, .ruleItem, .teamCheckRow, .lineupSlot, .calWeekDay, .feedPost, .feedWaiting, .familyJoinCard, .alertBanner, .gcAddForm, .fsCal, .fsMon, .rosterTableWrap, .pitchCalendarWrap {
+  background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-card); box-shadow: var(--lybs-shadow);
+}
+.ssCard, .cz .card, .detailCard, .dateSeasonCard { padding: var(--lybs-pad-card); }
+
+/* Something waiting for you, and a real warning */
+.ssAlert, .ssWkWarn { background: var(--lybs-accent-bg); color: var(--lybs-accent); border: 1px solid var(--lybs-line); border-left: 4px solid var(--lybs-accent); border-radius: var(--lybs-r-note); padding: 12px 14px; font-size: 13.5px; }
+.cz .note, .alertBanner { background: var(--lybs-warn-bg); border: 1px solid var(--lybs-warn-line); border-left: 4px solid var(--lybs-warn); border-radius: var(--lybs-r-note); padding: 12px 14px; font-size: 13.5px; }
+
+/* Arrows to the day, week or month before and after */
+.ssArrow, .ssDStep, .calNavBtn { background: var(--lybs-card); color: var(--lybs-ink); border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-btn); cursor: pointer; }
+.ssArrow:hover, .ssDStep:hover, .calNavBtn:hover { background: var(--lybs-panel); }
+
+/* Boxes to type in or pick from */
+.ssInput, .cz .input, .ssFieldSel select, .ssFieldOne, .ssActAs select,
+.loginContent input, #publicTeamSelect, .detailCard input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), .detailCard select, .detailCard textarea, .gcAddForm input, .gcAddForm textarea,
+.rulesSearchBar input, .rulesSearchBar select, .pcRulesSelect, .drillFreeInput, .lineupSlotSelect, .srForm input:not([type=radio]):not([type=range]), .srForm select,
+.fsForm input:not([type="radio"]):not([type="checkbox"]), .fsForm select, .fsSettings input:not([type="checkbox"]):not([type="color"]), .fsSettings select, .fsSettings textarea,
+.alertCompose input, .alertCompose select, .alertCompose textarea, .gearForm input:not([type="file"]), .gearSearch, .feedCompose textarea, .familyJoinCard input, .fanInviteForm input:not([type]) {
+  font-family: var(--lybs-font-body); font-size: var(--lybs-t-field); letter-spacing: 0; text-transform: none; padding: 9px 12px; min-height: var(--lybs-h-field); color: var(--lybs-ink); background-color: var(--lybs-field); border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-field);
+}
+
+/* Tabs: one strip on its own card, the picked one in soft blue */
+.navCatBar, .ssTabsSide, .cz .seg { background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-box); box-shadow: var(--lybs-shadow); padding: 4px; gap: 4px; }
+.navCatBtn, .ssTabsSide .ssTab, .cz .seg button { font-family: var(--lybs-font-body); font-size: var(--lybs-t-tab); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--lybs-ink-2); background: none; border: 0; border-radius: var(--lybs-r-btn); padding: 10px 16px; cursor: pointer; }
+.navCatBtn:hover, .ssTabsSide .ssTab:hover, .cz .seg button:hover { background: var(--lybs-panel); }
+.navCatBtn.active, .ssTabsSide .ssTabOn, .ssTabsSide .ssTabOn:hover, .cz .seg button[aria-pressed="true"], .cz .secs button[aria-pressed="true"] { background: var(--lybs-accent-bg); color: var(--lybs-accent); }
+/* The second row under it: words with a blue line */
+.tabBtn, .ssSides .ssSide { font-family: var(--lybs-font-body); font-size: var(--lybs-t-tab); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--lybs-ink-2); background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; }
+.tabBtn:hover, .ssSides .ssSide:hover { color: var(--lybs-ink); }
+.tabBtn.active, .ssSides .ssSideOn { color: var(--lybs-accent); border-bottom-color: var(--lybs-accent); }
+/* Month, Week or List: the same screen shown another way. The picked one is solid blue. */
+.ssWkSeg, .ssSeg, .viewSwitch { display: flex; flex: none; width: max-content; max-width: 100%; padding: 2px; gap: 2px; background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-btn); }
+.ssWkSeg button, .ssSeg button, .viewSwitch button { font-family: var(--lybs-font-body); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--lybs-ink); background: none; border: 0; border-radius: 7px; min-height: 34px; padding: 6px 10px; white-space: nowrap; cursor: pointer; }
+.ssWkSeg button:hover, .ssSeg button:hover, .viewSwitch button:hover { background: var(--lybs-panel); }
+.ssWkSeg .ssWkSegOn, .ssSeg .ssSegOn, .viewSwitch .active, .ssWkSeg .ssWkSegOn:hover, .ssSeg .ssSegOn:hover, .viewSwitch .active:hover { background: var(--lybs-fill); color: var(--lybs-on-fill); }
+
+/* Round chips: pick one or more; the picked one is solid blue */
+.ssChip, .ssPill, .ssChipBtn, .ssBmChip, .cz .chip, .cz .lvl, .fsChip, .drillChip, .rsvpChip, .fdPill, .pcTypeBtn {
+  font-family: var(--lybs-font-body); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--lybs-ink); background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-pill); box-shadow: none;
+}
+.ssChipOn, .ssPillOn, .ssChipBtnOn, .ssBmChipOn, .cz .chip[aria-pressed="true"], .cz .lvl[aria-pressed="true"], .fsChipOn, .drillChipOn, .rsvpChipOn, .fdPillPick.on { background: var(--lybs-fill); border-color: var(--lybs-fill); color: var(--lybs-on-fill); }
+
+/* Small tags */
+.badge, .cz .tag, .ssKind, .ssClosedTag, .ssNow, .ssSwapTag, .cz .clBadge, .fsTag, .srChip, .rsvpRideBadge, .athPill, .upNextKind, .alertBannerScope, .teamPickerNow, .pcPitcherRank {
+  font-family: var(--lybs-font-body); font-size: var(--lybs-t-pill); line-height: 1.4; font-weight: 700; letter-spacing: 0; text-transform: none; padding: 3px 10px; border: 0; border-radius: var(--lybs-r-pill); background: var(--lybs-info-bg); color: var(--lybs-info);
+}
+.badgeW, .cz .tag.hub, .cz .clBadge.matt, .srChip.ok, .athPillDone, .rsvpRideBadge.rsvpRideSet, .rsvpSeatBadge { background: var(--lybs-good-bg); color: var(--lybs-good); }
+.badgeL, .ssClosedTag, .fsTagClosed { background: var(--lybs-bad-bg); color: var(--lybs-bad); }
+.badgeT, .cz .tag.clinic, .cz .clBadge.draft, .srChip.warn, .fsTagOff { background: var(--lybs-warn-bg); color: var(--lybs-warn); }
+.badgeTbd, .athPillWait { background: var(--lybs-neutral-bg); color: var(--lybs-neutral); }
+/* A count waiting for you */
+.ssBadge, .srBadge, .fsCount { font-family: var(--lybs-font-body); font-weight: 700; background: var(--lybs-bad-fill); color: #FFFFFF; border-radius: var(--lybs-r-pill); }
+
+/* Nothing here yet */
+.ssEmpty, .emptyState, .homeEmptyState, .cz .empty { color: var(--lybs-ink-3); text-align: center; line-height: 1.5; background: none; border: 1px dashed var(--lybs-line); border-radius: var(--lybs-r-card); padding: 20px 16px; margin-bottom: 12px; }
+.detailCard .emptyState, .drillCard .emptyState, .ssCard .emptyState, .cz .card .empty { border: 0; padding: 10px 4px; margin: 0; }
+
+/* Pop-ups: up from the bottom on a phone, in the middle on a computer */
+.ssSheetBack, .czScrim, .appModalOverlay { background: var(--lybs-scrim); }
+.ssSheet, .czScrim .sheet, .appModalSheet { width: calc(100% - 24px); max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 16px 14px max(20px, env(safe-area-inset-bottom)); background: var(--lybs-card); color: var(--lybs-ink); border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-sheet) var(--lybs-r-sheet) 0 0; box-shadow: var(--lybs-shadow-pop); }
+@media (min-width: 641px) { .ssSheetBack, .czScrim, .appModalOverlay { align-items: center; } .ssSheet, .czScrim .sheet, .appModalSheet { border-radius: var(--lybs-r-sheet); padding: 28px; } }
+.ssX, .czScrim .sheet .close, .appModalClose { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 38px; height: 38px; min-width: 38px; min-height: 38px; padding: 0; border: 0; border-radius: 50%; background: var(--lybs-panel); color: var(--lybs-ink); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+@media (min-width: 641px) { .ssX, .czScrim .sheet .close, .appModalClose { width: 32px; height: 32px; min-width: 32px; min-height: 32px; } }
+
+/* Short messages at the bottom */
+.toast, .cz.czToast, .czToast, .errorToast { font-family: var(--lybs-font-body); font-size: 13px; font-weight: 600; background: var(--lybs-card); color: var(--lybs-ink); border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-note); padding: 10px 14px; box-shadow: 0 6px 20px rgba(3, 6, 20, .22); }
+.toastError, .errorToast { color: var(--lybs-bad); border-color: var(--lybs-bad); }
+
+/* Sign-in: dark in both apps, with the crest in blue light */
+.ssSignIn, #loginScreen, #identityScreen, #teamPickerScreen { color: var(--lybs-ink); background: radial-gradient(900px 620px at 50% -90px, rgba(var(--lybs-fill-rgb), .38), transparent 62%) no-repeat, var(--lybs-page); }
+.ssCrest, .loginCrest { filter: drop-shadow(0 0 30px rgba(var(--lybs-fill-rgb), .75)) drop-shadow(0 2px 12px rgba(var(--lybs-fill-rgb), .55)); }
+
+/* ---------- 4. Going and rides, field pictures, Directions ---------- */
+.rsvpChips { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 10px; }
+.rsvpBtns { display: flex; flex-wrap: wrap; gap: 5px; }
+.rsvpChip {
+  min-height: 40px; min-width: 40px; padding: 0 12px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.rsvpBtns .rsvpChip { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; padding: 0 10px; font-size: 13px; }
+.rsvpIcon { font-size: 15px; line-height: 1; display: inline-flex; }
+.rsvpIcon svg { display: block; }
+.rsvpChip:active { transform: scale(0.97); }
+
+.rsvpChipIn { border-color: var(--lybs-good); background: rgba(var(--lybs-good-rgb), .16); color: var(--lybs-good); }
+.rsvpChipOut { border-color: var(--lybs-bad); background: rgba(var(--lybs-bad-rgb), .14); color: var(--lybs-bad); }
+.rsvpChipRide { border-color: var(--lybs-accent); background: var(--lybs-accent-bg); color: var(--lybs-accent); }
+.rsvpCount { font: 500 12px/1.3 var(--lybs-font-body); color: var(--lybs-ink-3); background: none; border: 0; padding: 4px 2px; min-height: 28px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; text-align: left; }
+.rsvpRideBadge { display: inline-block; padding: 2px 7px; text-decoration: none; }
+.rsvpList { display: grid; gap: 8px; }
+.rsvpListHead { margin-bottom: 4px; }
+.rsvpListHead span { color: var(--lybs-ink-3); margin-left: 4px; }
+.rsvpListIn .rsvpListHead { color: var(--lybs-good); }
+.rsvpListRide .rsvpListHead { color: var(--lybs-accent); }
+.rsvpListOut .rsvpListHead { color: var(--lybs-bad); }
+.rsvpListNames { font-size: 14px; line-height: 1.45; }
+
+.rsvpRideBadge.rsvpRideAsk { background: var(--lybs-fill); color: var(--lybs-on-fill); }
+.rsvpRideRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--lybs-line); }
+.rsvpRideRow:last-child { border-bottom: 0; }
+.rsvpRideRow b { font-weight: 600; }
+.rsvpRideSt { font-size: 13px; color: var(--lybs-ink-3); line-height: 1.35; }
+.rsvpRideRowSet .rsvpRideSt { color: var(--lybs-good); }
+.rsvpRideAct { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: none; }
+.rsvpRideAct .btn { min-height: 36px; }
+.btn.rsvpRideYes, .rsvpRideYes { background: var(--lybs-fill); color: var(--lybs-on-fill); border-color: color-mix(in srgb, var(--lybs-fill) 70%, #000); box-shadow: none; }
+.btn.rsvpRideYes:hover { background: var(--lybs-fill); color: var(--lybs-on-fill); filter: brightness(1.05); }
+.rsvpListDrive .rsvpListHead { color: var(--text); }
+.rsvpDriverRow .rsvpRideSt { color: var(--lybs-good); }
+.rsvpDriverFull .rsvpRideSt { color: var(--lybs-ink-3); font-weight: 700; }
+.rsvpSeatPick { margin-top: 10px; }
+.rsvpSeatPick .helpText { margin: 0 0 6px; }
+.rsvpSeatBtns { display: flex; flex-wrap: wrap; gap: 6px; }
+.rsvpSeatBtns .btn { min-height: 36px; min-width: 44px; }
+.rsvpSeatBtns .btn[disabled] { opacity: .45; }
+
+.rsvpDetail .rsvpChips { margin-top: 4px; }
+.rsvpInline { margin-top: 10px; padding: 6px 12px; border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-box); background: var(--card); }
+.rsvpSumRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+.rsvpSum { font: 600 14px/1.3 var(--lybs-font-body); color: var(--text); background: none; border: 0; padding: 6px 0; min-height: 36px; display: inline-flex; flex-wrap: wrap; align-items: center; text-align: left; cursor: pointer; }
+.rsvpSumStatic { cursor: default; }
+.rsvpSumIn { color: var(--lybs-good); }
+.rsvpSumOut { color: var(--lybs-bad); }
+.rsvpSumRide { color: var(--lybs-accent); }
+.rsvpSumDrive { color: var(--text); }
+.rsvpSumDot { color: var(--lybs-ink-3); white-space: pre; }
+.rsvpSumCaret { margin-left: 8px; color: var(--lybs-ink-3); font-size: 11px; }
+.rsvpSumNone { display: inline-block; padding: 8px 0; font-size: 13px; color: var(--lybs-ink-3); }
+.rsvpSeatPick.rsvpSeatPickInline { margin: 0; }
+.rsvpMore { display: grid; gap: 8px; padding: 8px 0 6px; border-top: 1px solid var(--lybs-line); }
+.rsvpMore[hidden] { display: none; }
+.rsvpList > .rsvpListSec { padding-bottom: 4px; }
+.rsvpNames { font-size: 13px; color: var(--lybs-ink-3); margin-top: 8px; line-height: 1.5; }
+.fieldBanner {
+  --fieldFade: linear-gradient(to bottom, var(--fieldWash) 0%, color-mix(in srgb, var(--card) 40%, transparent) 55%, var(--card) 100%);
+  position: relative; height: 118px; display: flex; align-items: flex-end; padding: 10px 15px;
+  background-color: var(--card);
+  background-image: var(--fieldFade),
+    radial-gradient(ellipse 60% 70% at 50% 108%, #b07a4f 0 38%, transparent 39%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 34px, transparent 34px 68px),
+    linear-gradient(180deg, #4f9257, #2f6b3a);
+  background-size: cover; background-position: center;
+}
+.fieldBanner.hasFieldPhoto { background-image: var(--fieldFade), var(--fieldPhoto); }
+.fieldBannerName { display: grid; gap: 1px; color: var(--text); text-shadow: 0 1px 6px var(--card), 0 0 2px var(--card); }
+.fieldBannerName b { font: 600 17px/1.2 var(--lybs-font-body); letter-spacing: .01em; }
+.fieldBannerName span { font-size: 12px; color: var(--lybs-ink-3); }
+.fdHead { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.fdHead b { color: var(--text); font-size: 16px; }
+.fdHead span { color: var(--lybs-ink-3); font-size: 13px; }
+.fdView { border-radius: var(--lybs-r-box); overflow: hidden; border: 1px solid var(--lybs-line); }
+.fdView .fieldBanner { --card: var(--lybs-card); height: 150px; }
+.fdSum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 12px 0 4px; color: var(--text); font-size: 18px; }
+.fdSum > div { flex-basis: 100%; font-size: 12px; }
+.fdMuted { color: var(--lybs-ink-3); font-size: 13px; }
+.fdWhere { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 12px; }
+.fdWhere b { color: var(--text); }
+.fdWhere span { color: var(--lybs-ink-3); font-size: 13px; }
+.fdOpen { display: flex; justify-content: center; width: 100%; margin-bottom: 14px; }
+.fdPills { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.fdPill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 13px; }
+.fdPillPick { cursor: pointer; color: var(--lybs-ink-3); font-weight: 500; }
+.fdPillPick.on { font-weight: 600; }
+.fdDiamonds { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; color: var(--lybs-ink-3); font-size: 13px; }
+.fdPinSet { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; color: var(--lybs-ink-3); font-size: 13px; }
