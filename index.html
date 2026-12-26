@@ -305,7 +305,7 @@
      cached one of those JSON files keeps serving it forever, even after the
      file changes on disk. Bump this alongside the ?v= bump whenever any
      data/*.json file changes. -->
-<script defer>window.BUILD_V = '20261226c';</script>
+<script defer>window.BUILD_V = '20261226d';</script>
 
 <!-- Theme toggle -- standalone and self-contained since both .topBarThemeBtn
      instances (public view + app shell) need it, independent of sign-in
@@ -367,8 +367,8 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/11.2.0/firebase-auth-compat.min.js"></script>
 <script defer src="js/util.js?v=200"></script>
 <script defer src="js/nav-history.js?v=194"></script>
-<script defer src="js/backend.js?v=215"></script>
-<script defer src="js/list-sync.js?v=2"></script>
+<script defer src="js/backend.js?v=216"></script>
+<script defer src="js/list-sync.js?v=3"></script>
 <script defer src="js/team-registry.js?v=195"></script>
 <script defer src="js/cloud-auth.js?v=209"></script>
 <script defer src="js/google-auth.js?v=213"></script>
@@ -378,32 +378,32 @@
 <script defer src="js/club-logos.js?v=208"></script>
 <script defer src="js/league-teams.js?v=195"></script>
 <script defer src="js/game-card.js?v=194"></script>
-<script defer src="js/pitch-smart.js?v=208"></script>
+<script defer src="js/pitch-smart.js?v=209"></script>
 <script defer src="js/tonight.js?v=209"></script>
 <script defer src="js/announcements.js?v=195"></script>
 <script defer src="js/league-events.js?v=218"></script>
 <script defer src="js/data-admin.js?v=194"></script>
 <script defer src="js/field-tablets.js?v=212"></script>
 <script defer src="js/team-sponsor.js?v=198"></script>
-<script defer src="js/homepage.js?v=201"></script>
+<script defer src="js/homepage.js?v=202"></script>
 <script defer src="js/league-info.js?v=221"></script>
 <script defer src="js/calendar-export.js?v=194"></script>
 <script defer src="js/pitch-count-import.js?v=209"></script>
 <script defer src="js/mac-report.js?v=210"></script>
-<script defer src="js/schedule.js?v=216"></script>
-<script defer src="js/practices.js?v=198"></script>
-<script defer src="js/field-schedule.js?v=24"></script>
+<script defer src="js/schedule.js?v=217"></script>
+<script defer src="js/practices.js?v=199"></script>
+<script defer src="js/field-schedule.js?v=25"></script>
 <script defer src="js/field-photos.js?v=3"></script>
 <!-- The family side: RSVP records, Up Next, Team Feed, alerts, team-code join. -->
-<script defer src="js/rsvp.js?v=12"></script>
+<script defer src="js/rsvp.js?v=13"></script>
 <script defer src="js/team-alerts.js?v=5"></script>
 <script defer src="js/team-feed.js?v=3"></script>
-<script defer src="js/up-next.js?v=17"></script>
+<script defer src="js/up-next.js?v=18"></script>
 <script defer src="js/field-directions.js?v=4"></script>
 <script defer src="js/family-gear.js?v=1"></script>
 <script defer src="js/family-join.js?v=5"></script>
 <script defer src="js/fan-view.js?v=5"></script>
-<script defer src="js/calendar-view.js?v=201"></script>
+<script defer src="js/calendar-view.js?v=202"></script>
 <script defer src="js/roster.js?v=213"></script>
 <script defer src="js/song-requests.js?v=212"></script>
 <script defer src="js/drill-baserunning.js?v=195"></script>
@@ -430,7 +430,7 @@
 <script defer src="js/standings.js?v=218"></script>
 <!-- The watch link (natesteele888/apps watchlink.js, same github.io site): sends the family calendar to the Steele Family watch app. -->
 <script defer src="https://natesteele888.github.io/apps/watchlink.js"></script>
-<script defer src="js/calendar-family.js?v=197"></script>
+<script defer src="js/calendar-family.js?v=198"></script>
 <script defer src="js/archive.js?v=207"></script>
 <script defer src="js/league-schedule.js?v=194"></script>
 <script defer src="js/team-details.js?v=194"></script>
@@ -1065,10 +1065,10 @@
         if (window.FieldSchedule && window.FieldSchedule.renderTeamCard) window.FieldSchedule.renderTeamCard(TEAM_ID, el.querySelector('#fieldTimeSlot'), () => switchTab('fields'));
       } else {
         el.innerHTML = '<div id="scheduleViewToggle"></div><div id="calSlot"></div>';
-        const famField = familySchedule() && window.FieldSchedule ? await window.FieldSchedule.teamBookings(TEAM_ID, '') : null;
+        const field = window.Practices.onField(TEAM_ID); // booked on a field and not typed in
         window.CalendarView.render(el.querySelector('#calSlot'), TEAM_ID, {
           mode: scheduleListMode,
-          field: famField || undefined,
+          field,
           hidePractices: familySchedule() && !familyShowPractices,
           // A family taps an event here to answer Going / Not going / Need a Ride, as in the list.
           dayCards: familySchedule() && window.UpNext && window.UpNext.dayCards ? window.UpNext.dayCards({ teamId: TEAM_ID, name: SESSION.name, showPractices: familyShowPractices }) : undefined,
@@ -1126,7 +1126,7 @@
       if (window.FieldSchedule && window.FieldSchedule.renderTeamCard) {
         const slot = document.createElement('div');
         el.appendChild(slot);
-        window.FieldSchedule.renderTeamCard(TEAM_ID, slot, () => switchTab('fields'));
+        window.FieldSchedule.renderTeamCard(TEAM_ID, slot, () => switchTab('fields'), window.Practices.onField(TEAM_ID));
       }
     } else if (practicesView.mode === 'detail') {
       const item = window.Practices.getItems(TEAM_ID).find(p => p.id === practicesView.id);
@@ -1491,7 +1491,7 @@
      TEAM_REGISTRY, LeagueInfo, Standings, and LeagueEvents to already
      exist, no ordering constraint relative to auth.js/access-control.js
      since it never touches onIdentityReady or the gated app shell at all. -->
-<script defer src="js/public-view.js?v=197"></script>
+<script defer src="js/public-view.js?v=198"></script>
 <!-- sw.js has been carefully version-bumped alongside every change this
      whole build -- but a service worker file on disk does nothing on its
      own until something calls navigator.serviceWorker.register() for it.

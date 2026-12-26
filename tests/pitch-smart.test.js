@@ -12,7 +12,7 @@ const RULES = JSON.parse(read('data/pitch-smart-rules.json'));
 
 function load(fetchOk = true) {
   const win = { BUILD_V: 1, addEventListener() {} };
-  const doc = { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null };
+  const doc = { createElement: () => ({ set textContent(v) { this.innerHTML = String(v); } }), addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null };
   const ctx = { window: win, document: doc, console, setTimeout, clearTimeout, Date, Intl, navigator: {}, location: { search: '', hash: '' }, localStorage: { getItem: () => null, setItem() {} }, fetch: async () => { if (!fetchOk) throw new Error('offline'); return { json: async () => RULES }; } };
   vm.createContext(ctx);
   // Page scripts read these as globals.
@@ -80,6 +80,13 @@ const out = (d, p) => ({ date: d, pitches: p });
     [['17:30', '5:30 PM'], ['5:30 PM', '5:30 PM'], ['5:30', '5:30 PM'], ['09:00', '9:00 AM'], ['9:00', '9:00 AM'], ['12:15 am', '12:15 AM'], ['6pm', '6:00 PM'], ['TBD', 'TBD'], ['', ''], ['25:00', '25:00']].forEach(([a, b]) => assert.strictEqual(w.fmtTime(a), b, a));
     [['5:30 PM', '17:30'], ['05:30', '05:30'], ['TBD', ''], ['12:00 PM', '12:00']].forEach(([a, b]) => assert.strictEqual(w.timeForInput(a), b, a));
     assert.ok(/^Tue, May 4/.test(w.fmtDay('2027-05-04'))); assert.strictEqual(w.fmtDay('soon'), 'soon');
+  });
+  await test('no signal: the list says how old its counts are, before anyone reads "Eligible"', async () => {
+    const box = { innerHTML: '' }, games = [{ date: '2027-05-04', pitchCounts: [{ name: 'Ada A', pitches: 60 }] }];
+    Object.assign(w, { dbGet: async () => { throw new Error('offline'); }, teamPath: (t, p2) => `teams/${t}/${p2}`, Schedule: { oldSince: () => 0 } });
+    await P.renderOurEligibility(box, games, 'Majors', '2027-05-12', 'x'); assert.match(box.innerHTML, /Eligible/); assert.doesNotMatch(box.innerHTML, /No signal/);
+    w.Schedule.oldSince = () => new Date('2027-05-04T21:00:00').getTime();
+    await P.renderOurEligibility(box, games, 'Majors', '2027-05-12', 'x'); assert.match(box.innerHTML, /No signal\. These counts are from Tue, May 4, 9:00 PM[\s\S]*Eligible/);
   });
   console.log(`${n} passed`);
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

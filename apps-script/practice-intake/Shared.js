@@ -2211,23 +2211,30 @@ window.window = window;
   }
   async function readTeamNow(teamId) {
     const [fields, away] = await Promise.all([loadFields(), loadAway(teamId)]);
-    const games = [], practices = [];
+    const games = [], practices = [], on = [];
     await Promise.all(Object.keys(fields).filter(id => fields[id].live).map(async fid => {
       const [settings, teams, slots] = await Promise.all([window.dbGet(path.settings(fid)), window.dbGet(path.teams(fid)), window.dbGet(path.slots(fid))]);
       if (!teams || !teams[teamId]) return;
+      on.push(fid);
       const st = { settings: mergeSettings(settings, fid), teams: withNicks(teams), slots: slots || {} }, f = fields[fid];
       flatSlots(st.slots).filter(x => involves(x, teamId)).forEach(x => {
         // closed: the league closed that night after it was booked (a
         // blackout or a closed weekday), so families see it's off.
         const closed = x.date >= st.settings.seasonStart && x.date <= st.settings.seasonEnd ? closedWhy(st.settings, x.date) : '';
-        if (x.kind !== 'game') { practices.push({ key: x.key, date: x.date, t: x.time, fieldId: fid, when: fmtKey(x.key, st.settings, x), what: 'Practice', field: f.name, site: f.site || '', kind: x.kind, note: x.note || '', closed }); return; }
+        if (x.kind !== 'game') { practices.push({ key: x.key, date: x.date, t: x.time, end: endOf(st.settings, x), fieldId: fid, when: fmtKey(x.key, st.settings, x), what: 'Practice', field: f.name, site: f.site || '', kind: x.kind, note: x.note || '', closed }); return; }
         const visiting = x.oppTeam === teamId;
         games.push({ id: gameId(fid, x.key, x), named: !!x.id, date: x.date, t: x.time, fieldId: fid, opponent: visiting ? teamName(st, x.team) : oppName(st, x), homeAway: visiting ? 'Away' : 'Home',
           place: f.name + (f.site && f.name.indexOf(f.site) < 0 ? `, ${f.site}` : ''), note: x.note || '', st: x.st || (closed ? 'postponed' : ''), why: x.st ? '' : closed, at: x.at || 0 });
       });
     }));
     Object.keys(away).forEach(id => { const g = away[id]; if (g && g.date && g.t) games.push({ id, named: true, date: g.date, t: g.t, fieldId: '', opponent: g.opp || '', homeAway: g.ha === 'home' ? 'Home' : 'Away', place: g.place || '', note: g.note || '', st: OFF_WORDS[g.st] ? g.st : '', why: '', at: g.at || 0 }); });
-    return { games: oneEach(games), practices: practices.sort((a, b) => a.key.localeCompare(b.key)) };
+    return { games: oneEach(games), practices: practices.sort((a, b) => a.key.localeCompare(b.key)), fields: on };
+  }
+  // When a booking ends: its own length, else the block's.
+  function endOf(settings, x) {
+    if (x.kind === 'practice' && x.mins) return addMins(x.time, x.mins);
+    const b = blocksFor(settings, x.date, true).find(y => y.start === x.time);
+    return b ? b.end : addMins(x.time, 90);
   }
   // One entry a game. A game's id in two places (a move that crossed with
   // another) is shown where it was put last; a booking with no id of its own
@@ -2246,10 +2253,15 @@ window.window = window;
     if (!teamId) return [];
     try { return (await readTeam(teamId)).practices.filter(x => x.date >= (from || '')); } catch (e) { return []; }
   }
+  // The same for js/practices.js: {list, fields}, fields being the ones this
+  // team is on now, so a missing booking there really was taken off. Throws
+  // when it can't read, so a bad signal never looks like "taken off".
+  const teamPractices = teamId => teamId ? readTeam(teamId).then(x => ({ list: x.practices, fields: x.fields })) : Promise.resolve({ list: [], fields: [] });
   // The card under a team's Schedule list. Draws nothing without bookings.
-  async function renderTeamCard(teamId, el, onOpen) {
+  // only: draw just these (the Practices tab leaves out the ones in its list).
+  async function renderTeamCard(teamId, el, onOpen, only) {
     if (!el) return;
-    const list = await teamBookings(teamId, today());
+    const list = only ? only.filter(x => x.date >= today()) : await teamBookings(teamId, today());
     if (!list.length) { el.innerHTML = ''; return; }
     el.innerHTML = `<div class="sectionLabel" style="margin-top:16px;">Practices on the field</div><div class="detailCard">${list.slice(0, 30).map(x => `<div class="listRow"${onOpen ? ' role="button" tabindex="0" data-ft-open' : ''}><div class="listRowMain"><div class="listRowTitle">${esc(x.what)}</div><div class="listRowSub">${esc(x.when)} · ${esc(x.field)}</div></div></div>`).join('')}</div>${list.length > 30 ? `<p class="helpText">And ${list.length - 30} more on Field Time.</p>` : ''}`;
     if (onOpen) el.querySelectorAll('[data-ft-open]').forEach(r => r.addEventListener('click', onOpen));
@@ -2356,7 +2368,7 @@ window.window = window;
 
   window.FieldSchedule = {
     api,
-    render, unreadCount, teamGames, teamBookings, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, FIELD_SETTINGS, GC_COLUMNS,
+    render, unreadCount, teamGames, teamBookings, teamPractices, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, FIELD_SETTINGS, GC_COLUMNS,
     _test: { offWord, teamName, gameId, newGameId, firstDay, oneEach, moveWhy, awayAt, weekUse, withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, reqOpen, swapOver, closingTakes, closingNotes, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();

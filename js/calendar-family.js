@@ -52,7 +52,7 @@
       title: `${config.shortName} ${g.homeAway === 'Away' ? '@' : 'vs'} ${g.opponent || 'TBD'}`,
       date: g.date, time: g.gameTime, location: g.location, description: g.notes,
     }));
-    const practiceEvents = practices.filter(p => p.date).map(p => ({
+    const practiceEvents = practices.filter(p => p.date && !p.status).map(p => ({
       uid: p.id,
       title: `${config.shortName} ${TYPE_LABEL[p.type] || 'Practice'}`,
       date: p.date, time: p.time, location: p.location, description: p.notes,
@@ -62,14 +62,15 @@
       ...games.filter(g => g.date && g.status !== 'cancelled' && g.status !== 'postponed').map(g => ({
         d: g.date, t: hhmm(g.gameTime), k: 'g', tm: config.shortName || '', o: g.opponent || '', h: g.homeAway === 'Away' ? 0 : 1, l: g.location || '',
       })),
-      ...practices.filter(p => p.date).map(p => ({
+      ...practices.filter(p => p.date && !p.status).map(p => ({
         d: p.date, t: hhmm(p.time), k: 'p', tm: config.shortName || '', l: p.location || '', x: TYPE_LABEL[p.type] || 'Practice',
       })),
     ];
     // Field Time bookings (js/field-schedule.js): home games, away games and
     // practices on the shared fields, which may not be on the Schedule or
     // Practices tabs at all. Same no-player-data shape.
-    const field = window.FieldSchedule && window.FieldSchedule.teamBookings ? await window.FieldSchedule.teamBookings(teamId, '') : [];
+    // Not the ones in the practices above already, and not a night the league closed.
+    const field = window.Practices.onField(teamId).filter(f => !f.closed);
     const fieldEvents = field.map(f => ({
       uid: `ft-${f.fieldId}-${f.date}-${f.t}`,
       title: `${config.shortName} ${f.what}`,
@@ -236,5 +237,6 @@
     },
     _hhmm: hhmm,
     _buildSchedule: buildSchedule,
+    _teamEvents: loadTeamEvents,
   };
 })();

@@ -70,7 +70,14 @@
   const reading = {};
   const FRESH_MS = window.ListSync.FRESH_MS, SLOW_MS = 2500;
   // Reads again when the copy is a little old. No signal: keeps what it has.
-  function loadShared(teamId) {
+  // old: the last look didn't get through. A game missing from an old list may
+  // just be new, so it isn't taken for one that was taken off.
+  async function loadShared(teamId) {
+    const have = shared[teamId], fresh = await readShared(teamId);
+    if (!fresh && have && have === shared[teamId] && !(Math.abs(Date.now() - have.at) < FRESH_MS)) have.old = true;
+    return fresh;
+  }
+  function readShared(teamId) {
     const FS = window.FieldSchedule, have = shared[teamId], age = have ? Date.now() - have.at : -1;
     if (!FS || !FS.teamGames || (have && age >= 0 && age < FRESH_MS)) return Promise.resolve(false);
     if (!reading[teamId]) {
@@ -131,7 +138,8 @@
   }
   // The team's records and LYBS Team's games as one list, plus the list as
   // it should be saved. Pure: recs and list are not changed.
-  function blend(recs, list) {
+  function blend(recs, from) {
+    const list = from && from.list;
     if (!list) return { games: recs.map(r => Object.assign({}, r, r.sg ? { shared: true } : { typed: true })), save: recs };
     const match = matchTyped(recs, list), games = [], save = [];
     const spoken = new Set();
@@ -146,6 +154,7 @@
       games.push(Object.assign({}, rec, { shared: true, why: g.why || undefined, fieldId: g.fieldId || undefined, coachNote: g.note || undefined }));
     });
     recs.filter(r => !spoken.has(r)).forEach(r => {
+      if (r.sg && from.old) { save.push(r); games.push(Object.assign({}, r, { shared: true })); return; }
       if (r.sg && !hasOwn(r)) return; // taken off in LYBS Team, and nothing here to keep
       if (r.sg && r.ourScore == null) r = Object.assign({}, r, { status: 'cancelled' });
       save.push(r);
@@ -181,7 +190,7 @@
     });
   }
   const rsvpKey = g => window.Rsvp.gameKey(g.sg || g.id);
-  const blended = teamId => blend(cache[teamId] || [], (shared[teamId] || {}).list).games;
+  const blended = teamId => blend(cache[teamId] || [], shared[teamId]).games;
   // Going or Not going saved under a typed game's old name shows on the
   // shared game too (js/rsvp.js).
   function tellRsvp(teamId) {
@@ -190,7 +199,7 @@
   // The team's list and the public copy made from it, saved together.
   // quiet: a tidy-up nobody asked for, so it fails without a word.
   async function putGames(teamId, list, quiet) {
-    const pub = l => ({ [window.publicSchedulePath(teamId, 'games')]: blend(l, (shared[teamId] || {}).list).games.filter(g => !g.gone || g.ourScore != null).map(toPublicGame) });
+    const pub = l => ({ [window.publicSchedulePath(teamId, 'games')]: blend(l, shared[teamId]).games.filter(g => !g.gone || g.ourScore != null).map(toPublicGame) });
     await window.dbPutList(window.teamPath(teamId, 'schedule'), list, pub, quiet ? { quiet: true } : undefined);
     cache[teamId] = list;
   }
@@ -198,9 +207,9 @@
   // LYBS Team, so the field screens, the public page and a phone with no
   // signal have it. Only what changed is written, and only when something did.
   async function catchUp(teamId) {
-    const recs = cache[teamId] || [], list = (shared[teamId] || {}).list;
-    if (!list || !window.dbPutList) return;
-    const { save } = blend(recs, list), order = x => x.slice().sort((a, b) => (a.id < b.id ? -1 : 1));
+    const recs = cache[teamId] || [], from = shared[teamId];
+    if (!from || !window.dbPutList) return;
+    const { save } = blend(recs, from), order = x => x.slice().sort((a, b) => (a.id < b.id ? -1 : 1));
     if (window.ListSync.eq(order(save), order(recs))) return;
     try { await putGames(teamId, save.map(r => JSON.parse(JSON.stringify(r))), true); } catch (e) { /* the next look does it */ }
   }
@@ -522,6 +531,8 @@
       await window.LeagueTeams.ensureLoaded();
       return window.Schedule.getGames(teamId);
     },
+    // js/pitch-smart.js: the time these games are from when there's no signal, else 0.
+    oldSince: teamId => loadGames.oldSince(teamId),
     // The games as copies: change one with saveGame, not in place.
     getGames(teamId) {
       return blended(teamId).sort((a, b) => (a.date || '').localeCompare(b.date || '') || mins(a.gameTime) - mins(b.gameTime));
@@ -537,7 +548,7 @@
       const list = (cache[teamId] || []).map(r => (r.id === id ? Object.assign({}, r, { sg }) : r));
       const g = ((shared[teamId] || {}).list || []).find(x => x.id === sg), rec = list.find(r => r.id === id);
       if (!g || !rec) return null;
-      await putGames(teamId, blend(list, shared[teamId].list).save);
+      await putGames(teamId, blend(list, shared[teamId]).save);
       tellRsvp(teamId);
       return window.Schedule.getGames(teamId).find(x => x.sg === sg) || null;
     },
@@ -558,7 +569,7 @@
       saved.updatedAt = new Date().toISOString();
       if (idx === -1) { saved.id = saved.id || uid('g'); list.push(saved); }
       else { saved.id = list[idx].id; list[idx] = saved; }
-      list = blend(list, (shared[teamId] || {}).list).save;
+      list = blend(list, shared[teamId]).save;
       await putGames(teamId, list);
       return window.Schedule.getGames(teamId).find(g => g.id === saved.id) || saved;
     },

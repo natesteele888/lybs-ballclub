@@ -165,6 +165,16 @@
     return `<div class="helpText pcMissing" style="color:var(--gold);margin-bottom:10px;">&#9888; No pitch counts logged for ${escapeHtml(list)}. Log them before you go by this list.</div>`;
   }
 
+  // A phone with no signal shows the counts it has. A kid who pitched since,
+  // logged on another phone, would read as free to pitch, so say how old
+  // they are.
+  function oldCountsHtml(teamId) {
+    const since = teamId && window.Schedule && window.Schedule.oldSince ? window.Schedule.oldSince(teamId) : 0;
+    if (!since) return '';
+    const when = since > 1 ? new Date(since).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'earlier';
+    return `<div class="helpText pcMissing" style="color:var(--status-red);margin-bottom:10px;">&#9888; No signal. These counts are from ${escapeHtml(when)}. Pitches logged on another phone since then aren\u2019t here, so ask your other coaches before anyone pitches.</div>`;
+  }
+
   // rank/team are both optional -- omitted entirely in the simpler
   // single-team previews (a game's detail page, Home's "Who Can Pitch
   // Today", an opponent's Team Page) that existed before depth order did.
@@ -316,7 +326,7 @@
   // mostly-irrelevant wall of names; the single-team picker below still
   // covers that when a coach wants one team's full breakdown.
   async function allTeamsUnavailableHtml(opts, ourRankMap) {
-    const sharedData = (await window.dbGet(window.sharedPath('pitchSmart'))) || {};
+    const sharedData = (await window.dbGet(window.sharedPath('pitchSmart')).catch(() => null)) || {};
     const groups = [{ label: opts.ourLabel || 'Our Team', byPitcher: appearancesByPitcher(opts.games, opts.roster), rankMap: ourRankMap }];
     if (!(rulesCache && rulesCache[opts.division])) return eligibilityListHtml(groups[0].byPitcher, opts.division, opts.asOfDate, ourRankMap, groups[0].label);
     const warn = missingHtml(opts.games, opts.asOfDate);
@@ -391,7 +401,7 @@
         window.dbGet(window.teamPath(teamId, 'pitcherDepth')).catch(() => null),
         window.Roster ? window.Roster.ensureLoaded(teamId).catch(() => []) : [],
       ]) : [null, []];
-      containerEl.innerHTML = eligibilityListHtml(appearancesByPitcher(games, roster), division, asOfDate, rankMapFromOrder(order), null, games);
+      containerEl.innerHTML = oldCountsHtml(teamId) + eligibilityListHtml(appearancesByPitcher(games, roster), division, asOfDate, rankMapFromOrder(order), null, games);
     },
 
     // Renders an opponent's eligibility from shared/pitchSmart, with an
@@ -435,7 +445,9 @@
 
       async function loadOurDepth() {
         if (ourDepth) return ourDepth;
-        const data = await window.dbGet(window.teamPath(opts.teamId, 'pitcherDepth'));
+        // No signal: the list still shows, just not in depth order.
+        const data = await window.dbGet(window.teamPath(opts.teamId, 'pitcherDepth')).catch(() => undefined);
+        if (data === undefined) return [];
         ourDepth = Array.isArray(data) ? data : [];
         return ourDepth;
       }
@@ -516,7 +528,7 @@
 
         if (selected === 'ALL') {
           await loadOurDepth();
-          body.innerHTML = await allTeamsUnavailableHtml(opts, rankMapFromOrder(ourDepth));
+          body.innerHTML = oldCountsHtml(opts.teamId) + await allTeamsUnavailableHtml(opts, rankMapFromOrder(ourDepth || []));
           depthSlot.innerHTML = '';
           const unavailInfoBtn = body.querySelector('#pcUnavailInfoBtn');
           if (unavailInfoBtn) {
@@ -528,11 +540,11 @@
         }
         if (selected === 'OUR_TEAM') {
           await loadOurDepth();
-          body.innerHTML = eligibilityListHtml(appearancesByPitcher(opts.games, opts.roster), opts.division, opts.asOfDate, rankMapFromOrder(ourDepth), null, opts.games);
-          const importedStats = opts.teamId ? await window.dbGet(window.teamPath(opts.teamId, 'importedStats')) : null;
+          body.innerHTML = oldCountsHtml(opts.teamId) + eligibilityListHtml(appearancesByPitcher(opts.games, opts.roster), opts.division, opts.asOfDate, rankMapFromOrder(ourDepth || []), null, opts.games);
+          const importedStats = opts.teamId ? await window.dbGet(window.teamPath(opts.teamId, 'importedStats')).catch(() => null) : null;
           const pitchingRows = importedStats && Array.isArray(importedStats.pitchingRows) ? importedStats.pitchingRows : [];
           wireDepthEditor(depthSlot, {
-            order: ourDepth, canEdit: !!opts.canEdit,
+            order: ourDepth || [], canEdit: !!opts.canEdit && !!ourDepth,
             addOptions: (opts.roster || []).map(p => p.name),
             suggestFrom: pitchingRows.length ? pitchingRows : null,
             onSave: async (order) => { await window.dbPut(window.teamPath(opts.teamId, 'pitcherDepth'), order); },

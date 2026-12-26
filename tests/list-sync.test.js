@@ -62,8 +62,11 @@ const g = (id, more) => Object.assign({ id, opponent: 'Team ' + id }, more);
     assert.strictEqual((await load('x'))[0].id, 'r1');
     t += 5000; assert.strictEqual((await load('x'))[0].id, 'r1');
     t += 20000; assert.strictEqual((await load('x'))[0].id, 'r2');
-    down = true; t += 60000; assert.strictEqual((await load('x'))[0].id, 'r2');
+    assert.strictEqual(load.oldSince('x'), 0, 'current');
+    const got = t; down = true; t += 60000; assert.strictEqual((await load('x'))[0].id, 'r2');
+    assert.strictEqual(load.oldSince('x'), got, 'says how old the copy is');
     down = false; t -= 3600e3; assert.strictEqual((await load('x'))[0].id, 'r3'); // clock set back
+    assert.strictEqual(load.oldSince('x'), 0);
     Date.now = real;
   });
   console.log(`${n} passed`);

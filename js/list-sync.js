@@ -105,7 +105,7 @@
   }
 
   function loader(cache, pathFor, clean) {
-    const pending = {}, at = {};
+    const pending = {}, at = {}, missed = {};
     async function ensureLoaded(teamId) {
       const have = cache[teamId];
       const age = Date.now() - (at[teamId] || 0); // under 0: the phone's clock was set back
@@ -117,14 +117,19 @@
             // Something was saved from this phone while the read was on its
             // way: that copy is newer than this answer.
             if (cache[teamId] === have) { cache[teamId] = clean(data); at[teamId] = Date.now(); }
+            missed[teamId] = (root.dbCopyFrom && root.dbCopyFrom(pathFor(teamId))) || 0; // no signal: the copy on this phone
             return cache[teamId];
-          } finally { delete pending[teamId]; }
+          } catch (e) { missed[teamId] = missed[teamId] || at[teamId] || 1; throw e; } finally { delete pending[teamId]; }
         })();
       }
       if (!have) return pending[teamId];
       const kept = () => cache[teamId];
       return Promise.race([pending[teamId].catch(kept), new Promise(r => setTimeout(r, SLOW_MS)).then(kept)]);
     }
+    // When the last look didn't get through (no signal, or not back yet), the
+    // time this copy is from; 0 when it's current. For anything where an old
+    // copy could do harm, like who can pitch.
+    ensureLoaded.oldSince = teamId => (!cache[teamId] ? 0 : missed[teamId] || (pending[teamId] && Date.now() - (at[teamId] || 0) > FRESH_MS ? at[teamId] || 1 : 0));
     return ensureLoaded;
   }
   // Each item's own list (a lineup's slots, a plan's blocks) back as [] when

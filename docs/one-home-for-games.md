@@ -22,8 +22,12 @@ there and keeps only what is that team's own.
   the last time anyone on the team opened the app.
 - **Typed games** (from before) have no `sg`. They show until they match a game
   on the same day against the same team, or until a coach says which one it is.
-- **Practices** are not part of this. LYBS Select keeps its own list and shows
-  practices booked on a field beside it, as before.
+- **Practices** can still be typed into LYBS Select (a gym, a cage, a field the
+  league doesn't book) or booked on a field in LYBS Team. One that is in both
+  shows once, as the field booking, with LYBS Select's notes and Going answers.
+  The rules for matching are at the top of `js/practices.js`. When the booking is
+  taken off, the typed one reads as cancelled until a coach says it's still on or
+  deletes it. No database rules change.
 
 ## The database rules this needs
 
