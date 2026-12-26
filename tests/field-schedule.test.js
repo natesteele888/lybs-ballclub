@@ -187,6 +187,7 @@ deq([wetRows.games.length, wetRows.skipped.length, wetRows.practices.length, wet
 assert.match(T.offText(wetRows.off), /closed that night: Mon Apr 6 5:30 PM Team A game; Mon Apr 6 7:00 PM Team C game/);
 assert.strictEqual(T.forTeam(wetRows, 'b').off.length, 1, 'the visitor is told too');
 assert.strictEqual(T.offText([]), '');
+assert.match(T.offText([{ kind: 'game', date: '2099-04-06', start: '1730', name: 'Team A' }, { kind: 'practice' }, { kind: 'practice' }]), /Mon Apr 6 5:30 PM Team A game; 2 practices\. Move/, 'games one by one, practices as a number');
 
 // a note that looks like a formula goes in as words
 assert.ok(T.practicesCsv([Object.assign({}, rows.practices[0], { note: '=HYPERLINK("http://x.test","tap")' })]).includes(`"'=HYPERLINK(`));

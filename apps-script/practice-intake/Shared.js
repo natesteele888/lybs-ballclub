@@ -751,19 +751,27 @@ window.window = window;
   // can't go through GameChanger's importer (no TBD opponents there), so
   // they're listed apart for the board to add by hand. A booking still
   // sitting on a night the league closed (rain) isn't being played, so it
-  // goes in no file and is listed as off.
-  function seasonRows(seasons) {
-    const games = [], practices = [], skipped = [], off = [];
+  // goes in no file and is listed as off. So does one on a field that's
+  // switched off: coaches don't see it anywhere either. away = {teamId: {id: game}}, the
+  // games that aren't on a league field: they're in `elsewhere`.
+  function seasonRows(seasons, away) {
+    const games = [], practices = [], skipped = [], off = [], elsewhere = [];
+    Object.keys(away || {}).forEach(id => Object.values(away[id] || {}).forEach(g => {
+      if (!g || !g.date || !g.t) return;
+      const state = (seasons.find(x => x.state.teams[id]) || {}).state, name = state ? teamName(state, id) : regName(id);
+      if (OFF_WORDS[g.st]) { off.push({ st: g.st, date: g.date, start: g.t, kind: 'game', homeId: id, awayId: '', name, field: g.place || '' }); return; }
+      elsewhere.push({ teamId: id, name, code: state ? cbCode(state, id) : '', date: g.date, start: g.t, opp: g.opp || '', ha: g.ha === 'home' ? 'home' : 'away', place: g.place || '', note: g.note || '' });
+    }));
     seasons.forEach(({ fieldId, field, state }) => {
       flatSlots(state.slots).forEach(x => {
-        if (x.st || closedWhy(state.settings, x.date)) {
-          off.push({ st: x.st || '', date: x.date, start: x.time, kind: x.kind, homeId: x.team, awayId: x.oppTeam || '', name: teamName(state, x.team), field: field.name });
+        if (field.live === false || x.st || closedWhy(state.settings, x.date)) {
+          off.push({ dark: field.live === false, st: x.st || '', date: x.date, start: x.time, kind: x.kind, homeId: x.team, awayId: x.oppTeam || '', name: teamName(state, x.team), field: field.name });
           return;
         }
         const b = blocksFor(state.settings, x.date, true).find(k => k.start === x.time);
         if (x.kind === 'game') {
           const g = { fieldId, date: x.date, start: x.time, duration: b ? toMins(b.end) - toMins(b.start) : 120, location: field.name, homeId: x.team, awayId: x.oppTeam || '', home: gcName(state, x.team), away: x.oppTeam ? gcName(state, x.oppTeam) : (x.opp || ''), key: x.key,
-            cb: cbPlace(state, field), homeCode: cbCode(state, x.team), awayCode: x.oppTeam ? cbCode(state, x.oppTeam) : '', homeName: teamName(state, x.team), awayName: x.oppTeam ? teamName(state, x.oppTeam) : (x.opp || '') };
+            cb: cbPlace(state, field), homeCode: cbCode(state, x.team), awayCode: x.oppTeam ? cbCode(state, x.oppTeam) : '', homeName: teamName(state, x.team), awayName: x.oppTeam ? teamName(state, x.oppTeam) : (x.opp || ''), note: x.note || '' };
           if (x.oppTeam) games.push(g); else skipped.push(g);
         } else {
           const mins = Number(x.mins) || (b ? toMins(b.end) - toMins(b.start) : 60);
@@ -772,16 +780,39 @@ window.window = window;
       });
     });
     const order = (a, b) => (a.date + a.start).localeCompare(b.date + b.start);
-    return { games: games.sort(order), practices: practices.sort((a, b) => a.team.localeCompare(b.team) || order(a, b)), skipped: skipped.sort(order), off: off.sort(order) };
+    return { games: games.sort(order), practices: practices.sort((a, b) => a.team.localeCompare(b.team) || order(a, b)), skipped: skipped.sort(order), off: off.sort(order), elsewhere: elsewhere.sort(order) };
+  }
+  // A team that's on no field here goes by its name in the team list.
+  const regName = id => ((((window.TEAM_REGISTRY || {}).teams || {})[id] || {}).name) || id;
+  // {teamId: its games off the league's fields}, for every team there is.
+  async function loadAllAway(seasons) {
+    const ids = [...new Set(seasons.flatMap(x => Object.keys(x.state.teams)).concat(Object.keys((window.TEAM_REGISTRY || {}).teams || {})))], out = {};
+    const got = await Promise.all(ids.map(loadAway));
+    ids.forEach((id, i) => { if (Object.keys(got[i]).length) out[id] = got[i]; });
+    return out;
   }
   // "Not in the files: the field is closed Tue May 4 (10U Red game, ...)".
   function offText(off) {
-    const list = xs => xs.map(x => `${fmtDay(x.date)} ${fmtTime(x.start)} ${x.name} ${x.kind}`).join('; ');
-    const shut = off.filter(x => !x.st), st = off.filter(x => x.st);
-    return [shut.length ? `Not in the files, because the field is closed that night: ${list(shut)}. Move them to another night to get them in.` : '',
+    // The games one by one, the practices as a number: a wet spring has a
+    // hundred of those, and nobody moves them from here.
+    const list = xs => { const p = xs.filter(x => x.kind !== 'game').length; return xs.filter(x => x.kind === 'game').map(x => `${fmtDay(x.date)} ${fmtTime(x.start)} ${x.name} game`).concat(p ? plural(p, 'practice') : []).join('; '); };
+    const lit = off.filter(x => !x.dark), shut = lit.filter(x => !x.st), st = lit.filter(x => x.st);
+    const dark = off.filter(x => x.dark && x.date >= today()), n = k => dark.filter(x => x.kind === k).length;
+    return [dark.length ? `Not in the files, because ${[...new Set(dark.map(x => x.field))].join(' and ')} is switched off: ${[n('game') && plural(n('game'), 'game'), n('practice') && plural(n('practice'), 'practice')].filter(Boolean).join(' and ')} still to come. Move them to another field, or switch it back on, to get them in.` : '',
+      shut.length ? `Not in the files, because the field is closed that night: ${list(shut)}. Move them to another night to get them in.` : '',
       st.length ? `Not in the files, because they’re postponed or cancelled: ${list(st)}.` : ''].filter(Boolean).join(' ');
   }
   function gamesCsv(games) { return toCsv(GC_COLUMNS.map(c => c.header), games.map(g => GC_COLUMNS.map(c => c.value(g)))); }
+  // Games against another town's team, here or away: GameChanger's import has
+  // no way in for them, so each team adds its own from this list.
+  const OTHER_HEADER = ['team', 'date', 'day', 'start', 'opponent', 'home or away', 'place', 'note'];
+  function otherGames(r) {
+    return r.skipped.map(g => ({ name: g.homeName, date: g.date, start: g.start, opp: g.awayName, ha: 'home', place: g.location, note: g.note })).concat(r.elsewhere)
+      .sort((a, b) => a.name.localeCompare(b.name) || (a.date + a.start).localeCompare(b.date + b.start));
+  }
+  function otherGamesCsv(r) {
+    return toCsv(OTHER_HEADER, otherGames(r).map(g => [g.name, g.date, DAY_SHORT[parseDate(g.date).getDay()], fmtTime(g.start), g.opp || 'TBD', g.ha, g.place, g.note]));
+  }
   // One row per practice: what's needed to enter it in a team's own
   // GameChanger schedule by hand, one event at a time.
   const PRACTICE_HEADER = ['team', 'date', 'day', 'start', 'end', 'minutes', 'field', 'note'];
@@ -799,16 +830,19 @@ window.window = window;
      and whether a row with no Opponent is read as a practice. */
   const CB_HEADER = ['Facility', 'Field', 'Date', 'Start Time', 'End Time', 'Duration in Minutes', 'Team1', 'Team2', 'Opponent', 'Notes'];
   const mdy = date => { const [y, m, d] = date.split('-'); return `${m}/${d}/${y}`; };
-  // One row per booking, games and practices together in date order.
-  function crossbarCsv(games, practices) {
+  // One row per booking, games and practices together in date order. A game
+  // that isn't on a league field has the place its coach typed, and an hour
+  // and a half, the same as in the calendar file.
+  function crossbarCsv(games, practices, elsewhere) {
     const rows = [];
     games.forEach(g => rows.push({ sort: g.date + g.start, r: [g.cb.facility, g.cb.space, mdy(g.date), fmtTime(g.start), fmtTime(addMins(g.start, g.duration)), g.duration, g.homeCode || g.homeName, g.awayCode || (g.awayId ? g.awayName : ''), g.awayName, `${g.homeName} vs ${g.awayName || 'TBD'}`] }));
     practices.forEach(p => rows.push({ sort: p.date + p.start, r: [p.cb.facility, p.cb.space, mdy(p.date), fmtTime(p.start), fmtTime(p.end), p.mins, p.code || p.team, '', '', `${p.team} practice${p.note ? ': ' + p.note : ''}`] }));
+    (elsewhere || []).forEach(g => rows.push({ sort: g.date + g.start, r: [g.place, '', mdy(g.date), fmtTime(g.start), fmtTime(addMins(g.start, 90)), 90, g.code || g.name, '', g.opp || 'TBD', `${g.name} ${g.ha === 'home' ? 'vs' : 'at'} ${g.opp || 'TBD'}`] }));
     return toCsv(CB_HEADER, rows.sort((a, b) => a.sort.localeCompare(b.sort)).map(x => x.r));
   }
   // A team's share of the season: its home and away games, its practices.
   function forTeam(r, id) {
-    return { games: r.games.filter(g => g.homeId === id || g.awayId === id), practices: r.practices.filter(p => p.teamId === id), skipped: r.skipped.filter(g => g.homeId === id), off: r.off.filter(g => g.homeId === id || g.awayId === id) };
+    return { games: r.games.filter(g => g.homeId === id || g.awayId === id), practices: r.practices.filter(p => p.teamId === id), skipped: r.skipped.filter(g => g.homeId === id), off: r.off.filter(g => g.homeId === id || g.awayId === id), elsewhere: r.elsewhere.filter(g => g.teamId === id) };
   }
 
   /* ---------- Bringing in a coach's schedule (board) ----------
@@ -1370,35 +1404,44 @@ window.window = window;
     </div>`;
   }
   async function loadSeason(fields) {
-    const ids = Object.keys(fields).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
-    const states = await Promise.all(ids.map(id => (cache[id] && id === view.fieldId) ? cache[id] : loadField(id)));
+    const ids = Object.keys(fields).sort((a, b) => !!fields[b].live - !!fields[a].live || (fields[a].order || 99) - (fields[b].order || 99));
+    const states = await Promise.all(ids.map(id => loadField(id)));
     return ids.map((id, i) => ({ fieldId: id, field: fields[id], state: states[i] })).filter(x => x.field.live || flatSlots(x.state.slots).length);
   }
-  function exportHtml(seasons) {
-    const r = seasonRows(seasons);
+  // Every team with a file of its own: the ones on the fields, and any other
+  // that has put in games.
+  function exportTeams(seasons, r) {
     const teams = [];
     seasons.forEach(({ state }) => Object.keys(state.teams).forEach(id => { if (!teams.some(t => t.id === id)) teams.push({ id, name: teamName(state, id), cb: cbCode(state, id) }); }));
+    r.elsewhere.forEach(g => { if (!teams.some(t => t.id === g.teamId)) teams.push({ id: g.teamId, name: g.name, cb: g.code }); });
+    return teams;
+  }
+  function exportHtml(seasons, r) {
+    const teams = exportTeams(seasons, r);
     const buttons = (attr, has) => `<div class="detailActions fsDlRow"><button class="btn btnSmall" ${attr}="" ${has(null) ? '' : 'disabled'}>All teams</button>${teams.map(t => `<button class="btn btnSmall btnGhost" ${attr}="${esc(t.id)}" ${has(t.id) ? '' : 'disabled'}>${esc(t.name)}</button>`).join('')}</div>`;
     const gamesFor = id => (id ? forTeam(r, id).games : r.games).length > 0;
     const pracFor = id => (id ? forTeam(r, id).practices : r.practices).length > 0;
-    const anyFor = id => gamesFor(id) || pracFor(id) || (id ? forTeam(r, id).skipped : r.skipped).length > 0;
+    const otherFor = id => otherGames(id ? forTeam(r, id) : r).length > 0;
+    const anyFor = id => gamesFor(id) || pracFor(id) || otherFor(id);
     const noCode = teams.filter(t => !t.cb).map(t => t.name);
     const noPlace = seasons.filter(x => !x.state.settings.cbFacility).map(x => x.field.name);
     return `<div class="detailCard fsSettings">
       <div class="sectionLabel">Season export</div>
-      <p>${plural(r.games.length, 'game')} and ${plural(r.practices.length, 'practice')} on ${seasons.map(x => esc(x.field.name)).join(', ') || 'no fields'}, with every accepted swap and change as it stands now. One tap per file; each team’s file has its home and away games.</p>
+      <p>${plural(r.games.length, 'game')} and ${plural(r.practices.length, 'practice')} on ${seasons.filter(x => x.field.live !== false).map(x => esc(x.field.name)).join(', ') || 'no fields'}, with every accepted swap and change as it stands now. One tap per file, read fresh each time; each team’s file has its home and away games.</p>
       <div class="sectionLabel">GameChanger: games</div>
       <p class="helpText">On web.gc.com, your Organization’s schedule: Add Games, then Import Teams’ Schedule from Spreadsheet. Org admins only; it puts each game on both teams’ schedules. Every team must already be in the Organization.</p>
       ${buttons('data-dl-games', gamesFor)}
       <table class="fsCols"><tr><th>Column</th><th>What goes in</th><th></th></tr>${GC_COLUMNS.map(c => `<tr><td>${esc(c.header)}</td><td>${esc(c.note)}</td><td>${c.confirmed ? '' : '<span class="fsSoon">check</span>'}</td></tr>`).join('')}</table>
       <p class="helpText">“check” = not confirmed on GameChanger’s help pages. Compare with GameChanger’s own Download Formatted CSV before the first import. A game is in both teams’ files, so bring each game in once: the All teams file, or one team’s file at a time.</p>
-      ${r.skipped.length ? `<p class="helpText">Left out (no visiting team from these fields, and GameChanger doesn’t take TBD): ${r.skipped.map(g => esc(`${fmtDay(g.date)} ${fmtTime(g.start)} ${g.home}${g.away ? ' vs ' + g.away : ''}`)).join('; ')}.</p>` : ''}
       ${r.off.length ? `<p class="helpText">${esc(offText(r.off))}</p>` : ''}
+      <div class="sectionLabel">GameChanger: games against other towns</div>
+      <p class="helpText">The import needs both teams to be ours, so ${plural(otherGames(r).length, 'game')} against other towns, here and away, aren’t in the file above. Each team adds its own from this list.</p>
+      ${buttons('data-dl-other', otherFor)}
       <div class="sectionLabel">GameChanger: practices</div>
       <p class="helpText">GameChanger’s importer takes games only, so practices go into each team’s schedule from these lists: date, start, end, minutes and field.</p>
       ${buttons('data-dl-prac', pracFor)}
       <div class="sectionLabel">LYBS website (Crossbar)</div>
-      <p class="helpText">In Crossbar: Dashboard, Scheduler, Upload. Games and practices in one file, matched to teams by their Upload Codes and to the field by its Facility name. Crossbar asks you to match the columns when you upload.</p>
+      <p class="helpText">In Crossbar: Dashboard, Scheduler, Upload. Every game, home and away, and every practice in one file, matched to teams by their Upload Codes and to the field by its Facility name. A game that isn’t on a league field has the place its coach typed, so Crossbar may ask where that is. Crossbar asks you to match the columns when you upload.</p>
       ${buttons('data-dl-cb', anyFor)}
       ${noCode.length ? `<p class="helpText"><span class="fsSoon">check</span> No Crossbar upload code yet for ${esc(noCode.join(', '))}, so their names go in instead. Add the codes in Settings > Teams.</p>` : ''}
       ${noPlace.length ? `<p class="helpText"><span class="fsSoon">check</span> No Crossbar facility name for ${esc(noPlace.join(', '))}, so the field’s name here goes in. Set it in Settings.</p>` : ''}
@@ -1591,14 +1634,22 @@ window.window = window;
   }
   async function wireExport(el, fields) {
     const slot = el.querySelector('[data-export-slot]');
-    const seasons = await loadSeason(fields);
-    slot.innerHTML = exportHtml(seasons);
-    const r = seasonRows(seasons);
-    const nameOf = id => { const t = seasons.map(x => x.state.teams[id]).find(Boolean); return slug((t && t.name) || id); };
-    const each = (attr, fn) => slot.querySelectorAll(`[${attr}]`).forEach(b => b.addEventListener('click', () => fn(b.getAttribute(attr))));
-    each('data-dl-games', id => download(`gamechanger-games-${id ? nameOf(id) : 'all-teams'}.csv`, gamesCsv(id ? forTeam(r, id).games : r.games)));
-    each('data-dl-prac', id => download(`practices-${id ? nameOf(id) : 'all-teams'}.csv`, practicesCsv(id ? forTeam(r, id).practices : r.practices)));
-    each('data-dl-cb', id => { const x = id ? forTeam(r, id) : r; download(`crossbar-schedule-${id ? nameOf(id) : 'all-teams'}.csv`, crossbarCsv(x.games.concat(x.skipped), x.practices)); }); // Crossbar takes outside opponents
+    const read = async () => { const seasons = await loadSeason(fields); return { seasons, r: seasonRows(seasons, await loadAllAway(seasons)) }; };
+    const first = await read();
+    slot.innerHTML = exportHtml(first.seasons, first.r);
+    // Read again at the tap: a game can move while this page sits open.
+    const each = (attr, file, text) => slot.querySelectorAll(`[${attr}]`).forEach(b => b.addEventListener('click', async () => {
+      const id = b.getAttribute(attr); b.disabled = true;
+      try {
+        const { seasons, r } = await read(), t = exportTeams(seasons, r).find(x => x.id === id);
+        download(`${file}-${id ? slug((t && t.name) || id) : 'all-teams'}.csv`, text(id ? forTeam(r, id) : r));
+      } catch (e) { window.showToast('The schedule didn’t load. Try again.'); }
+      b.disabled = false;
+    }));
+    each('data-dl-games', 'gamechanger-games', x => gamesCsv(x.games));
+    each('data-dl-other', 'other-town-games', otherGamesCsv);
+    each('data-dl-prac', 'practices', x => practicesCsv(x.practices));
+    each('data-dl-cb', 'crossbar-schedule', x => crossbarCsv(x.games.concat(x.skipped), x.practices, x.elsewhere)); // Crossbar takes outside opponents
   }
 
 
@@ -1888,7 +1939,8 @@ window.window = window;
     const x = now.slot, slots = JSON.parse(JSON.stringify(state.slots || {})), [d, t] = toKey.split('/');
     if (at.field === toField) { const [d0, t0] = at.key.split('/'); if (slots[d0]) delete slots[d0][t0]; }
     if (at.field === toField && at.key === toKey) return 'That’s when it is now.';
-    const st = Object.assign({}, state, { slots });
+    // It's one of the team's home games here already, so how many it has doesn't matter.
+    const st = Object.assign({}, state, { slots }, at.field === toField ? { settings: Object.assign({}, state.settings, { homeGames: 0 }) } : null);
     if (x.oppTeam && !state.teams[x.oppTeam]) return 'The other team isn’t on that field.';
     const c = canBook(st, x.team, toKey, 'game', today(), 0, x.oppTeam);
     if (c.ok) return '';
@@ -2345,10 +2397,15 @@ window.window = window;
     const state = await loadField(fieldId);
     const t = state.teams[teamId];
     if (!t) return 'That team isn’t on this field.';
-    const before = t.name;
+    const before = t.name, full = v ? `${t.division ? t.division + ' ' : ''}${v}` : (t.slotName || t.name);
+    // Two teams with one name can't be told apart, here or in the season
+    // files, whichever field they're on.
+    let lists;
+    try { lists = await Promise.all(Object.keys(await loadFields()).map(id => window.dbGet(path.teams(id)))); } catch (e) { return 'That didn’t save. Try again.'; }
+    const taken = lists.some(l => { const teams = withNicks(l || {}); return Object.keys(teams).some(id => id !== teamId && teams[id] && String(teams[id].name || '').toLowerCase() === full.toLowerCase()); });
+    if (taken) return `Another team is already ${full}. Pick another name.`;
     try { await window.dbPut(`${path.teams(fieldId)}/${teamId}/nick`, v || null); } catch (e) { return 'That didn’t save. Try again.'; }
-    const after = v ? `${t.division ? t.division + ' ' : ''}${v}` : (t.slotName || t.name);
-    if (after !== before) await window.dbUpdate({ [path.logItem(fieldId, newId('l'))]: { text: `${before} is now ${after}.`, team: teamId, at: nowStamp() } }).catch(() => {});
+    if (full !== before) await window.dbUpdate({ [path.logItem(fieldId, newId('l'))]: { text: `${before} is now ${full}.`, team: teamId, at: nowStamp() } }).catch(() => {});
     await loadField(fieldId);
     return '';
   }
@@ -2372,7 +2429,7 @@ window.window = window;
     return 'changed';
   }
   const api = {
-    loadFields, loadField, loadInbox, savePlan, sendNote, LEAGUE_INBOX, renameTeam, NICK_RE,
+    loadFields, loadField, loadAllAway, loadInbox, savePlan, sendNote, LEAGUE_INBOX, renameTeam, NICK_RE,
     book: (f, key, team, mins, note, opts) => onField(f, () => book(key, team, 'practice', {}, note, null, opts, mins)),
     // A game two coaches on the field arrange themselves (T-ball: "practices
     // and/or games", nothing scored). Same checks and rules as the board's.
@@ -2394,7 +2451,7 @@ window.window = window;
   window.FieldSchedule = {
     api,
     render, unreadCount, teamGames, teamBookings, teamPractices, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, FIELD_SETTINGS, GC_COLUMNS,
-    _test: { offWord, teamName, gameId, newGameId, firstDay, oneEach, moveWhy, awayAt, weekUse, withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, reqOpen, swapOver, closingTakes, closingNotes, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
+    _test: { otherGames, otherGamesCsv, exportTeams, offWord, teamName, gameId, newGameId, firstDay, oneEach, moveWhy, awayAt, weekUse, withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, reqOpen, swapOver, closingTakes, closingNotes, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();
 

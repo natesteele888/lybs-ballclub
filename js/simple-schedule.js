@@ -1754,13 +1754,19 @@
      files as the Coaches app's Season export (js/field-schedule.js). */
   let exportData = null;
   async function loadExport() {
-    const ids = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
-    const states = await Promise.all(ids.map(id => id === view.fieldId ? st : A.loadField(id)));
-    const seasons = ids.map((id, i) => ({ fieldId: id, field: fields[id], state: states[i] }));
-    const teams = [];
-    seasons.forEach(({ state }) => Object.keys(state.teams || {}).forEach(id => { if (!teams.some(t => t.id === id)) teams.push({ id, name: (state.teams[id] || {}).name || id }); }));
-    exportData = { rows: T.seasonRows(seasons), teams, fieldNames: seasons.map(x => x.field.name) };
+    const ids = Object.keys(fields).sort((a, b) => !!fields[b].live - !!fields[a].live || (fields[a].order || 99) - (fields[b].order || 99));
+    const states = await Promise.all(ids.map(id => A.loadField(id)));
+    const seasons = ids.map((id, i) => ({ fieldId: id, field: fields[id], state: states[i] })).filter(x => x.field.live || T.flatSlots(x.state.slots).length), rows = T.seasonRows(seasons, await A.loadAllAway(seasons));
+    exportData = { rows, teams: T.exportTeams(seasons, rows), fieldNames: seasons.filter(x => x.field.live).map(x => x.field.name) };
   }
+  // Read again at the tap: a game can move while this page sits open.
+  const exportFile = (attr, file, text) => app.querySelectorAll(`[${attr}]`).forEach(b => b.addEventListener('click', () => busy(b, async () => {
+    const id = b.getAttribute(attr);
+    try { await loadExport(); } catch (e) { window.showToast('The schedule didn’t load. Try again.'); return; }
+    const r = exportData.rows, t = exportData.teams.find(x => x.id === id);
+    saveCsv(`${file}-${id ? (t && t.name) || id : 'all-teams'}.csv`, text(id ? T.forTeam(r, id) : r));
+    draw();
+  })));
   function exportHtml() {
     if (!exportData) return '<section class="ssCard"><h2>GameChanger export</h2><p class="ssMuted">Getting every field’s schedule…</p></section>';
     const r = exportData.rows, pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -1772,8 +1778,10 @@
       <h3 class="ssExpH">1. Games</h3>
       <p class="ssMuted ssSmall">On web.gc.com, open the Organization’s schedule, then Add Games and Import Teams’ Schedule from Spreadsheet. Org admins only, and every team has to be in the Organization first. Use the All teams file once, so no game goes in twice.</p>
       ${row('data-gcgames', id => part(id, 'games').length > 0)}
-      ${r.skipped.length ? `<details class="ssMuted ssSmall ssExpOut"><summary>${pl(r.skipped.length, 'game')} left out because GameChanger won’t take a game with no opponent team</summary><ul>${r.skipped.map(g => `<li>${esc(`${dayShort(g.date)} ${T.fmtTime(g.start)} ${g.homeName}`)}</li>`).join('')}</ul></details>` : ''}
-      <h3 class="ssExpH">2. Practices</h3>
+      <h3 class="ssExpH">2. Games against other towns</h3>
+      <p class="ssMuted ssSmall">GameChanger’s import needs both teams to be ours, so ${pl(T.otherGames(r).length, 'game')} against other towns, here and away, ${T.otherGames(r).length === 1 ? 'isn’t' : 'aren’t'} in the first file. Each team adds its own from this list.</p>
+      ${row('data-gcother', id => T.otherGames(id ? T.forTeam(r, id) : r).length > 0)}
+      <h3 class="ssExpH">3. Practices</h3>
       <p class="ssMuted ssSmall">GameChanger’s import takes games only, so practices go onto each team’s schedule from this list: team, date, start, end and field.</p>
       ${row('data-gcprac', id => part(id, 'practices').length > 0)}
       <p class="ssMuted ssSmall">Check the first file against GameChanger’s own sample spreadsheet before the first import, since its date format isn’t on its help pages.</p></section>`;
@@ -2484,7 +2492,9 @@
     let m = forTeam ? '' : me();
     if (forTeam && !teamIds.length) { window.showToast('No teams on this field yet.', 'info'); return; }
     const lens = T.practiceLengths(s, d, b);
-    const kinds = b.kinds || [], canPrac = kinds.includes('practice') && lens.length > 0, canGame = kinds.includes('game');
+    const kinds = b.kinds || [], canGame = kinds.includes('game');
+    // A team at its weekly limit gets here to add a game, so practice isn't a choice.
+    const canPrac = kinds.includes('practice') && lens.length > 0 && (!canGame || forTeam || T.canBook(st, m, key, 'practice', today()).ok);
     const weeklyFor = team => team && canPrac ? T.planImport(st, [{ team, day: parse(d).getDay(), start: t, kind: 'practice', mins: lens[lens.length - 1] }], d).filter(p => p.ok).length : 0;
     const weekly = !canPrac ? 0 : forTeam ? 2 : weeklyFor(m);
     // A game goes in here too: against a team on this field, or one from
@@ -2622,8 +2632,9 @@
         if (q('[data-mvfield]')) q('[data-mvfield]').hidden = !field;
         if (q('[data-mvelse]')) q('[data-mvelse]').hidden = field;
         if (!field) return;
-        const list = A.gameTimes(states[f], now, at, f, opts());
-        q('#ssMvTime').innerHTML = list.length ? `<option value="">Pick a time</option>${list.map(k => `<option value="${esc(k)}">${esc(T.fmtKey(k, states[f].settings))}</option>`).join('')}` : '<option value="">No open game times left</option>';
+        const list = A.gameTimes(states[f], now, at, f, opts()), cap = Number(states[f].settings.homeGames) || 0;
+        const none = cap && f !== at.field && T.gameCount(states[f].slots, whoFor) >= cap ? `All ${cap} home games here are booked` : 'No open game times left';
+        q('#ssMvTime').innerHTML = list.length ? `<option value="">Pick a time</option>${list.map(k => `<option value="${esc(k)}">${esc(T.fmtKey(k, states[f].settings))}</option>`).join('')}` : `<option value="">${none}</option>`;
       };
       if (where) where.addEventListener('change', times);
       times();
@@ -2634,7 +2645,7 @@
           let to;
           if (fid() === AWAY) { to = readAway(el); if (!to.date || !to.t) { window.showToast('Pick the new date and time.', 'info'); return; } if (!(await clashOk([awaySpan(to)], [at.key || at.id], true))) return; }
           else { const k = q('#ssMvTime').value; if (!k) { window.showToast('Pick the new time.', 'info'); return; } to = { field: fid(), key: k }; }
-          if (to.field === view.fieldId && !(await clashOk([spanOf(to.key, { kind: 'game' })], [at.key || at.id]))) return;
+          if (to.field && !(await clashOk([spanOf(to.key, { kind: 'game' }, states[to.field].settings)], [at.key || at.id], isAway))) return;
           await finish(await A.moveGame(at, to, opts(), whoFor));
         },
         on: async () => finish(await A.setGameOff(at, '', opts(), whoFor)),
@@ -2813,9 +2824,9 @@
     });
   }
 
-  // When a booked time on this field runs, for clashOk.
-  function spanOf(key, slot) {
-    const [date, start] = key.split('/'), b = T.blocksFor(st.settings, date, true).find(x => x.start === start);
+  // When a booked time on this field (or with other settings, on another) runs, for clashOk.
+  function spanOf(key, slot, settings) {
+    const [date, start] = key.split('/'), b = T.blocksFor(settings || st.settings, date, true).find(x => x.start === start);
     return { date, start, end: slot.kind === 'practice' && slot.mins ? addMins(start, Number(slot.mins)) : b ? b.end : addMins(start, 90) };
   }
   function openAsk(key) {
@@ -2853,7 +2864,8 @@
       const blk = x.kind === 'game' && fid !== AWAY ? T.blocksFor(fst.settings, x.date, true).find(b => b.start === x.time) : null;
       const end = x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : blk ? blk.end : addMins(x.time, 90);
       const d = x.date.replace(/-/g, '');
-      return ['BEGIN:VEVENT', `UID:${x.key.replace(/\W/g, '')}-${m}@lybs-practice`, `DTSTAMP:${stamp}`, `DTSTART;TZID=America/New_York:${d}T${x.time}00`, `DTEND;TZID=America/New_York:${d}T${end}00`,
+      const uid = x.kind === 'game' && fid !== AWAY ? T.gameId(fid, x.key, x) : x.key; // a game that moves keeps its id, so a new download moves it instead of adding another
+      return ['BEGIN:VEVENT', `UID:${uid.replace(/\W/g, '')}-${m}@lybs-practice`, `DTSTAMP:${stamp}`, `DTSTART;TZID=America/New_York:${d}T${x.time}00`, `DTEND;TZID=America/New_York:${d}T${end}00`,
         `SUMMARY:${(x.kind === 'practice' ? `${tname(m)} practice` : fid === AWAY ? x.title : T.gameLabel(fst, x, m)).replace(/[,;]/g, ' ')}`, `LOCATION:${String(f ? f.name : x.place || '').replace(/[,;]/g, ' ')}`, 'END:VEVENT'].join('\r\n');
     });
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LYBS//LYBS Team//EN'].concat(ev, ['END:VCALENDAR']).join('\r\n') + '\r\n';
@@ -2924,9 +2936,9 @@
     const openMore = id => { view.morePage = id; if (id === 'export') { exportData = null; loadExport().then(draw, () => { window.showToast('The schedule didn’t load. Try again.'); }); } draw(); window.scrollTo(0, 0); };
     on('[data-morepage]', b => { focusReads = null; openMore(b.dataset.morepage); });
     on('[data-gomore]', b => { view.tab = 'more'; openMore(b.dataset.gomore); });
-    const expName = id => id ? (exportData.teams.find(t => t.id === id) || {}).name || id : 'all-teams';
-    on('[data-gcgames]', b => { const id = b.dataset.gcgames, r = exportData.rows; saveCsv(`gamechanger-games-${expName(id)}.csv`, T.gamesCsv(id ? T.forTeam(r, id).games : r.games)); });
-    on('[data-gcprac]', b => { const id = b.dataset.gcprac, r = exportData.rows; saveCsv(`practices-${expName(id)}.csv`, T.practicesCsv(id ? T.forTeam(r, id).practices : r.practices)); });
+    exportFile('data-gcgames', 'gamechanger-games', x => T.gamesCsv(x.games));
+    exportFile('data-gcother', 'other-town-games', T.otherGamesCsv);
+    exportFile('data-gcprac', 'practices', x => T.practicesCsv(x.practices));
     on('[data-tab]', b => { view.tab = b.dataset.tab; if (b.dataset.side) view.side = b.dataset.side; if (b.dataset.tmset) view.tmMode = b.dataset.tmset; view.morePage = ''; draw(); window.scrollTo(0, 0); if (view.tab === 'chat' && chatWhich() === 'coaches') markRead(); });
     on('[data-chatgo]', b => { view.tab = 'chat'; view.chat = b.dataset.chatgo; draw(); window.scrollTo(0, 0); if (chatWhich() === 'coaches') markRead(); });
     on('[data-goday]', b => { const d = b.dataset.goday; view.tab = 'week'; view.side = 'field'; view.day = d; view.monday = T.mondayOf(d); draw(); window.scrollTo(0, 0); });
