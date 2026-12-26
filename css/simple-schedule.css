@@ -441,7 +441,7 @@ button.ssMoCell:active { background: var(--bg); }
 .ssInstallText span { font-size: .8rem; opacity: .85; }
 .ssInstallGo { background: #fff; color: var(--navy); border: 0; font-weight: 800; padding: 8px 14px; border-radius: var(--lybs-r-btn); min-height: 0; }
 .ssInstallX { background: transparent; border: 0; color: #fff; font-size: 1.5rem; line-height: 1; width: 32px; height: 32px; cursor: pointer; opacity: .8; }
-@media (max-width: 640px) { .ssInstall { bottom: calc(70px + env(safe-area-inset-bottom)); } }
+@media (max-width: 760px) { .ssInstall { bottom: calc(70px + env(safe-area-inset-bottom)); } }
 
 /* Board messages (Dec 15): pick teams, a field, a division or a program. */
 .ssBmChips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }

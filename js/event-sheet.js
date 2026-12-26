@@ -28,6 +28,8 @@
      nothing; returns {el, close(then)}.
    EventSheet.early(born, e)  a real second tap, too soon to be meant for
      what has just opened under the thumb
+   EventSheet.shut()  a sheet just closed: the second half of a double tap
+     lands on the page under it, so for a moment that page takes no taps
    Tested by tests/event-sheet.test.js.
    ============================================================ */
 (function () {
@@ -141,6 +143,10 @@
   }
   const GUARD_MS = 350;
   const early = (born, e) => !!(e && e.isTrusted) && Date.now() - born < GUARD_MS && Date.now() >= born;
+  let shutAt = 0;
+  const shut = () => { shutAt = Date.now(); };
+  const under = e => early(shutAt, e) && !(e.target.closest && e.target.closest('.appModalOverlay, .ssSheetBack'));
+  document.addEventListener('click', e => { if (under(e)) { e.preventDefault(); e.stopPropagation(); } }, true);
 
   // LYBS Select's pop-up. The phone's Back closes it (js/nav-history.js).
   // EventSheet.current: the one that's open, for a page that moves on under it.
@@ -152,7 +158,7 @@
     const sheet = back.firstElementChild, NH = window.NavHistory;
     let gone = false;
     const drop = () => {
-      if (gone) return; gone = true;
+      if (gone) return; gone = true; shut();
       window.EventSheet.current = null;
       document.removeEventListener('keydown', onKey);
       back.remove();
@@ -181,5 +187,5 @@
     return (window.EventSheet.current = { el: sheet, close });
   }
 
-  window.EventSheet = { current: null, row, result, link, list, label, hero, html, wire, open, early, icon, dayLong, dayWord, monthName, scoreWords };
+  window.EventSheet = { current: null, row, result, link, list, label, hero, html, wire, open, early, shut, under, icon, dayLong, dayWord, monthName, scoreWords };
 })();

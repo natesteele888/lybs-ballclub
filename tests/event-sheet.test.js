@@ -62,6 +62,19 @@ checks('event-sheet', [
     assert.ok(s.q('.evSheet')); assert.strictEqual(s.q('.evSheet').style.transform, '');
     s.q('.evScroll').scrollTop = 80; s.swipe(s.q('.evName'), 100, 260); assert.ok(s.q('.evSheet'), 'scrolling back up isn’t closing');
   }],
+  ['the second half of a double tap does nothing, on the sheet that opened or the page under the one that closed', async () => {
+    const s = select(), tap = t => ({ isTrusted: true, target: t }), row = s.q('#from'), o = s.E.open(EV);
+    assert.ok(s.E.early(Date.now(), tap(row))); assert.ok(!s.E.early(Date.now() - 500, tap(row)), 'a tap that’s meant works');
+    assert.ok(!s.E.under(tap(row))); o.close(); assert.ok(s.E.under(tap(row)), 'just closed');
+    s.E.open(EV); assert.ok(!s.E.under(tap(s.q('.evX'))), 'a sheet that opens next has its own guard'); await wait(400);
+    assert.ok(!s.E.under(tap(row)), 'and then the page works again');
+  }],
+  ['tapping Cancelled three times cancels once', async () => {
+    const p = await openPage({ db: d => { d.fieldSched.slots['fitz-softball'] = { '2027-05-06': { 1730: { team: 'team-a', kind: 'game', opp: 'Ashford' } } }; } });
+    await p.tap('.evHeroOpen'); await p.tap('[data-ev-change]'); await p.wait(100);
+    const c = p.q('[data-gc="cancelled"]'); c.click(); c.click(); c.click(); await p.wait(300);
+    assert.deepStrictEqual(p.toasts, ['Marked cancelled.']); assert.strictEqual(p.db().fieldSched.slots['fitz-softball']['2027-05-06'][1730].st, 'cancelled'); p.close();
+  }],
   ['LYBS Team’s event sheet: a swipe and a tap outside close it', async () => {
     const p = await openPage({ db });
     const swipe = (from, to) => [['touchstart', from], ['touchmove', to], ['touchend', to]].forEach(([type, y]) => { const e = new p.w.Event(type, { bubbles: true }); e.touches = type === 'touchend' ? [] : [{ clientX: 100, clientY: y }]; p.q('.ssSheet .evGrab').dispatchEvent(e); });

@@ -2414,7 +2414,7 @@
     // Escape closes the top pop-up, and the keyboard goes back to where it was.
     const from = document.activeElement;
     const onKey = e => { const all = document.querySelectorAll('.ssSheetBack'); if (e.key === 'Escape' && all[all.length - 1] === back) { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
-    const close = () => { document.removeEventListener('keydown', onKey); back.remove(); if (from && document.contains(from)) from.focus({ preventScroll: true }); if (live.dirty) liveKick(); if (onClose) onClose(); };
+    const close = () => { document.removeEventListener('keydown', onKey); back.remove(); ES.shut(); if (from && document.contains(from)) from.focus({ preventScroll: true }); if (live.dirty) liveKick(); if (onClose) onClose(); };
     document.addEventListener('keydown', onKey);
     // A double tap that opened this doesn't also press what came up under it.
     back.addEventListener('click', e => { if (ES.early(born, e)) { e.preventDefault(); e.stopPropagation(); } }, true);

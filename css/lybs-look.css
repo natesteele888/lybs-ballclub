@@ -393,13 +393,13 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
 .evRow:hover, .evLink:hover, .evTwo .moreItem:hover { background: var(--lybs-panel); }
 .evRow:focus-visible, .evLink:focus-visible, .evTwo .moreItem:focus-visible { outline-offset: -3px; }
 .evDay { flex: none; width: 40px; margin-right: 12px; text-align: center; }
-.evDay i { display: block; font-size: 11px; font-weight: 600; font-style: normal; line-height: 12px; letter-spacing: .4px; text-transform: uppercase; color: var(--lybs-ink-3); }
-.evDay b { display: block; font-family: var(--lybs-font-head); font-weight: 400; font-size: 22px; line-height: 22px; }
+.evDay i { display: block; font-size: 11px; font-weight: 600; font-style: normal; line-height: 1.0909; letter-spacing: .4px; text-transform: uppercase; color: var(--lybs-ink-3); }
+.evDay b { display: block; font-family: var(--lybs-font-head); font-weight: 400; font-size: 22px; line-height: 1; }
 .evToday .evDay i, .evToday .evDay b { color: var(--lybs-accent); }
 .evMain { flex: 1 1 0; min-width: 0; padding-right: 6px; }
 .evTitle, .evTime { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.evTitle { font-size: 16px; font-weight: 700; line-height: 20px; }
-.evTime { font-size: 13.5px; line-height: 18px; color: var(--lybs-ink-2); }
+.evTitle { font-size: 16px; font-weight: 700; line-height: 1.25; }
+.evTime { font-size: 13.5px; line-height: 1.3333; color: var(--lybs-ink-2); }
 .evTime em, .evScore em { font-style: normal; font-weight: 700; color: var(--lybs-bad); }
 .evOff .evTitle { color: var(--lybs-ink-3); text-decoration: line-through; }
 .evPast { opacity: .75; }
@@ -412,7 +412,7 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
 .evWon .evScore { color: var(--lybs-good); }
 /* A setting, or a way somewhere */
 .evLink { display: flex; align-items: center; width: 100%; min-height: 48px; margin: 0; padding: 6px 12px 6px 14px; text-align: left; text-decoration: none; font-family: var(--lybs-font-body); color: var(--lybs-ink); background: none; border: 0; border-top: 1px solid var(--lybs-line-soft); cursor: pointer; }
-.evLink b { flex: 1 1 0; min-width: 0; font-size: 15px; font-weight: 600; line-height: 20px; }
+.evLink b { flex: 1 1 0; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.3333; }
 .evLink > span:not(.evGo):not(.ssBadge) { flex: 0 1 auto; min-width: 0; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; color: var(--lybs-ink-2); }
 .evHot { background: var(--lybs-accent-bg); }
 .evHot b { color: var(--lybs-accent); font-weight: 700; }
@@ -439,9 +439,9 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
 .evHeroCard { margin: 0 0 8px; padding-top: 10px; background: linear-gradient(135deg, var(--lybs-head-a), var(--lybs-head-b)); border-radius: 16px; }
 .evHero .evHeroOpen { display: block; width: 100%; min-height: 0; margin: 0; padding: 2px 0 0; text-align: left; font-family: var(--lybs-font-body); color: inherit; background: none; border: 0; border-radius: 6px; cursor: pointer; }
 .evHero .evHeroOpen:hover { background: none; }
-.evHeroWhen { display: block; font-size: 13.5px; font-weight: 700; line-height: 18px; color: #B9C8F2; }
-.evHeroTitle { display: block; padding-top: 3px; font-family: var(--lybs-font-head); font-weight: 400; font-size: 30px; line-height: 32px; letter-spacing: .5px; overflow-wrap: anywhere; }
-.evHeroPlace { display: block; font-size: 14px; font-weight: 500; line-height: 18px; color: #D5DDF0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evHeroWhen { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.3333; color: #B9C8F2; }
+.evHeroTitle { display: block; padding-top: 3px; font-family: var(--lybs-font-head); font-weight: 400; font-size: 30px; line-height: 1.0667; letter-spacing: .5px; overflow-wrap: anywhere; }
+.evHeroPlace { display: block; font-size: 14px; font-weight: 500; line-height: 1.2857; color: #D5DDF0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .evHero .evTag { position: absolute; right: 14px; top: 4px; pointer-events: none; background: #FFF3D6; color: #8F5A00; }
 .evHeroBtns { display: flex; gap: 8px; margin-top: 11px; }
 .evBtn { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 10px; font: 600 14.5px/1.2 var(--lybs-font-body); text-align: center; text-decoration: none; color: var(--lybs-ink); background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: 22px; cursor: pointer; }
@@ -462,18 +462,18 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
 .evGrab { flex: none; width: 40px; height: 5px; margin: 9px auto 5px; border-radius: 3px; background: var(--lybs-line); }
 .evX { position: absolute; right: 12px; top: 14px; z-index: 1; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; color: var(--lybs-ink); background: var(--lybs-panel); border: 0; border-radius: 50%; cursor: pointer; }
 .evScroll { flex: 0 1 auto; min-height: 0; padding: 0 16px 6px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-.evKind { margin: 0; padding-right: 52px; font-size: 13px; font-weight: 700; line-height: 18px; color: var(--lybs-accent); }
-.evSheet .evName { margin: 3px 0 0; padding-right: 52px; font-family: var(--lybs-font-head); font-weight: 400; font-size: 30px; line-height: 31px; letter-spacing: .5px; text-transform: uppercase; overflow-wrap: anywhere; }
-.evNotice { margin: 8px 0 4px; padding: 10px 14px; font-size: 14.5px; font-weight: 700; line-height: 20px; color: var(--lybs-bad); background: var(--lybs-bad-bg); border-radius: 12px; }
+.evKind { margin: 0; padding-right: 52px; font-size: 13px; font-weight: 700; line-height: 1.3846; color: var(--lybs-accent); }
+.evSheet .evName { margin: 3px 0 0; padding-right: 52px; font-family: var(--lybs-font-head); font-weight: 400; font-size: 30px; line-height: 1.0333; letter-spacing: .5px; text-transform: uppercase; overflow-wrap: anywhere; }
+.evNotice { margin: 8px 0 4px; padding: 10px 14px; font-size: 14.5px; font-weight: 700; line-height: 1.3793; color: var(--lybs-bad); background: var(--lybs-bad-bg); border-radius: 12px; }
 .evLine { display: flex; gap: 13px; padding: 10px 0 9px; border-top: 1px solid var(--lybs-line-soft); }
 .evName + .evLine, .evNotice + .evLine { border-top: 0; margin-top: 3px; }
 .evLine .evIcon { width: 20px; height: 20px; margin: 1px 0 0 1px; stroke-width: 1.8; color: var(--lybs-ink-3); }
 .evMark { flex: none; width: 21px; display: flex; justify-content: center; }
 .evMark > * { margin: 0 !important; }
 .evLine > div { min-width: 0; }
-.evLine b { display: block; font-size: 15px; font-weight: 600; line-height: 20px; overflow-wrap: anywhere; white-space: pre-line; }
-.evLine > div > span { display: block; font-size: 13.5px; line-height: 18px; color: var(--lybs-ink-2); }
-.evInline { min-height: 44px; margin: -12px 0; padding: 0; font: 600 15px/20px var(--lybs-font-body); color: var(--lybs-accent); background: none; border: 0; cursor: pointer; }
+.evLine b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3333; overflow-wrap: anywhere; white-space: pre-line; }
+.evLine > div > span { display: block; font-size: 13.5px; line-height: 1.3333; color: var(--lybs-ink-2); }
+.evInline { min-height: 44px; margin: -12px 0; padding: 0; font: 600 15px/1.3333 var(--lybs-font-body); color: var(--lybs-accent); background: none; border: 0; cursor: pointer; }
 .evQuiet { margin: 6px 0 10px; font-size: 14px; color: var(--lybs-ink-2); }
 /* Are you going? */
 .evWho { border-top: 1px solid var(--lybs-line-soft); }
@@ -487,13 +487,13 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
 .evPick-ride, .evPick-ride:hover { font-weight: 700; color: var(--lybs-warn); background: var(--lybs-warn-bg); border-color: var(--lybs-warn); }
 .evWhoRow { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 0; border-top: 1px solid var(--lybs-line-soft); }
 .evAsk + .evWhoRow, .evPicks + .evWhoRow { border-top: 0; }
-.evWhoRow b { flex: none; width: 104px; font-size: 14px; font-weight: 700; line-height: 18px; }
-.evWhoRow > span { flex: 1 1 0; min-width: 0; font-size: 13.5px; line-height: 18px; color: var(--lybs-ink-2); overflow-wrap: anywhere; }
+.evWhoRow b { flex: none; width: 104px; font-size: 14px; font-weight: 700; line-height: 1.2857; }
+.evWhoRow > span { flex: 1 1 0; min-width: 0; font-size: 13.5px; line-height: 1.3333; color: var(--lybs-ink-2); overflow-wrap: anywhere; }
 .evSmall { position: relative; flex: none; min-height: 34px; padding: 0 12px; font: 600 13px/1.2 var(--lybs-font-body); color: var(--lybs-ink); background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: 17px; cursor: pointer; }
 .evSmallOn { font-weight: 700; color: var(--lybs-accent); background: var(--lybs-accent-bg); border-color: var(--lybs-accent); }
 .evRide { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; min-height: 46px; padding: 5px 0 5px 12px; border-left: 3px solid var(--lybs-warn-line); }
-.evRide b { display: block; font-size: 14px; line-height: 18px; }
-.evRide > div > span { display: block; font-size: 13px; line-height: 17px; color: var(--lybs-ink-2); }
+.evRide b { display: block; font-size: 14px; line-height: 1.2857; }
+.evRide > div > span { display: block; font-size: 13px; line-height: 1.3077; color: var(--lybs-ink-2); }
 .evRideAct, .evSeats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .evSeats { padding: 6px 0 8px; }
 .evSeats > span { flex: 1 0 100%; font-size: 13px; color: var(--lybs-ink-2); }
