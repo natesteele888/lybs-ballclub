@@ -877,8 +877,6 @@ a.ssBtn { display: inline-flex; align-items: center; justify-content: center; te
 /* The two-places warning: one line per time, room for the words. */
 .ssClash { margin: 6px 0 12px; padding-left: 20px; }
 .ssClash li { margin: 6px 0; }
-.ssExpOut summary { cursor: pointer; padding: 6px 0; }
-.ssExpOut ul { margin: 4px 0 8px; padding-left: 20px; columns: 260px; }
 /* An iPhone zooms the page in when a box with small type is tapped. */
 @supports (-webkit-touch-callout: none) { .ssInput, .ssFieldSel select, .cz .input, .cz .dfSel select { font-size: 16px !important; } }
 

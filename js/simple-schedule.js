@@ -1755,12 +1755,18 @@
   let exportData = null;
   async function loadExport() {
     const ids = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
-    const states = await Promise.all(ids.map(id => id === view.fieldId ? st : A.loadField(id)));
-    const seasons = ids.map((id, i) => ({ fieldId: id, field: fields[id], state: states[i] }));
-    const teams = [];
-    seasons.forEach(({ state }) => Object.keys(state.teams || {}).forEach(id => { if (!teams.some(t => t.id === id)) teams.push({ id, name: (state.teams[id] || {}).name || id }); }));
-    exportData = { rows: T.seasonRows(seasons), teams, fieldNames: seasons.map(x => x.field.name) };
+    const states = await Promise.all(ids.map(id => A.loadField(id)));
+    const seasons = ids.map((id, i) => ({ fieldId: id, field: fields[id], state: states[i] })), rows = T.seasonRows(seasons, await A.loadAllAway(seasons));
+    exportData = { rows, teams: T.exportTeams(seasons, rows), fieldNames: seasons.map(x => x.field.name) };
   }
+  // Read again at the tap: a game can move while this page sits open.
+  const exportFile = (attr, file, text) => app.querySelectorAll(`[${attr}]`).forEach(b => b.addEventListener('click', () => busy(b, async () => {
+    const id = b.getAttribute(attr);
+    try { await loadExport(); } catch (e) { window.showToast('The schedule didn’t load. Try again.'); return; }
+    const r = exportData.rows, t = exportData.teams.find(x => x.id === id);
+    saveCsv(`${file}-${id ? (t && t.name) || id : 'all-teams'}.csv`, text(id ? T.forTeam(r, id) : r));
+    draw();
+  })));
   function exportHtml() {
     if (!exportData) return '<section class="ssCard"><h2>GameChanger export</h2><p class="ssMuted">Getting every field’s schedule…</p></section>';
     const r = exportData.rows, pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -1772,8 +1778,10 @@
       <h3 class="ssExpH">1. Games</h3>
       <p class="ssMuted ssSmall">On web.gc.com, open the Organization’s schedule, then Add Games and Import Teams’ Schedule from Spreadsheet. Org admins only, and every team has to be in the Organization first. Use the All teams file once, so no game goes in twice.</p>
       ${row('data-gcgames', id => part(id, 'games').length > 0)}
-      ${r.skipped.length ? `<details class="ssMuted ssSmall ssExpOut"><summary>${pl(r.skipped.length, 'game')} left out because GameChanger won’t take a game with no opponent team</summary><ul>${r.skipped.map(g => `<li>${esc(`${dayShort(g.date)} ${T.fmtTime(g.start)} ${g.homeName}`)}</li>`).join('')}</ul></details>` : ''}
-      <h3 class="ssExpH">2. Practices</h3>
+      <h3 class="ssExpH">2. Games against other towns</h3>
+      <p class="ssMuted ssSmall">GameChanger’s import needs both teams to be ours, so ${pl(T.otherGames(r).length, 'game')} against other towns, here and away, ${T.otherGames(r).length === 1 ? 'isn’t' : 'aren’t'} in the first file. Each team adds its own from this list.</p>
+      ${row('data-gcother', id => T.otherGames(id ? T.forTeam(r, id) : r).length > 0)}
+      <h3 class="ssExpH">3. Practices</h3>
       <p class="ssMuted ssSmall">GameChanger’s import takes games only, so practices go onto each team’s schedule from this list: team, date, start, end and field.</p>
       ${row('data-gcprac', id => part(id, 'practices').length > 0)}
       <p class="ssMuted ssSmall">Check the first file against GameChanger’s own sample spreadsheet before the first import, since its date format isn’t on its help pages.</p></section>`;
@@ -2889,9 +2897,9 @@
     const openMore = id => { view.morePage = id; if (id === 'export') { exportData = null; loadExport().then(draw, () => { window.showToast('The schedule didn’t load. Try again.'); }); } draw(); window.scrollTo(0, 0); };
     on('[data-morepage]', b => { focusReads = null; openMore(b.dataset.morepage); });
     on('[data-gomore]', b => { view.tab = 'more'; openMore(b.dataset.gomore); });
-    const expName = id => id ? (exportData.teams.find(t => t.id === id) || {}).name || id : 'all-teams';
-    on('[data-gcgames]', b => { const id = b.dataset.gcgames, r = exportData.rows; saveCsv(`gamechanger-games-${expName(id)}.csv`, T.gamesCsv(id ? T.forTeam(r, id).games : r.games)); });
-    on('[data-gcprac]', b => { const id = b.dataset.gcprac, r = exportData.rows; saveCsv(`practices-${expName(id)}.csv`, T.practicesCsv(id ? T.forTeam(r, id).practices : r.practices)); });
+    exportFile('data-gcgames', 'gamechanger-games', x => T.gamesCsv(x.games));
+    exportFile('data-gcother', 'other-town-games', T.otherGamesCsv);
+    exportFile('data-gcprac', 'practices', x => T.practicesCsv(x.practices));
     on('[data-tab]', b => { view.tab = b.dataset.tab; if (b.dataset.side) view.side = b.dataset.side; if (b.dataset.tmset) view.tmMode = b.dataset.tmset; view.morePage = ''; draw(); window.scrollTo(0, 0); if (view.tab === 'chat' && chatWhich() === 'coaches') markRead(); });
     on('[data-chatgo]', b => { view.tab = 'chat'; view.chat = b.dataset.chatgo; draw(); window.scrollTo(0, 0); if (chatWhich() === 'coaches') markRead(); });
     on('[data-goday]', b => { const d = b.dataset.goday; view.tab = 'week'; view.side = 'field'; view.day = d; view.monday = T.mondayOf(d); draw(); window.scrollTo(0, 0); });
