@@ -2827,7 +2827,8 @@
       const blk = x.kind === 'game' && fid !== AWAY ? T.blocksFor(fst.settings, x.date, true).find(b => b.start === x.time) : null;
       const end = x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : blk ? blk.end : addMins(x.time, 90);
       const d = x.date.replace(/-/g, '');
-      return ['BEGIN:VEVENT', `UID:${x.key.replace(/\W/g, '')}-${m}@lybs-practice`, `DTSTAMP:${stamp}`, `DTSTART;TZID=America/New_York:${d}T${x.time}00`, `DTEND;TZID=America/New_York:${d}T${end}00`,
+      const uid = x.kind === 'game' && fid !== AWAY ? T.gameId(fid, x.key, x) : x.key; // a game that moves keeps its id, so a new download moves it instead of adding another
+      return ['BEGIN:VEVENT', `UID:${uid.replace(/\W/g, '')}-${m}@lybs-practice`, `DTSTAMP:${stamp}`, `DTSTART;TZID=America/New_York:${d}T${x.time}00`, `DTEND;TZID=America/New_York:${d}T${end}00`,
         `SUMMARY:${(x.kind === 'practice' ? `${tname(m)} practice` : fid === AWAY ? x.title : T.gameLabel(fst, x, m)).replace(/[,;]/g, ' ')}`, `LOCATION:${String(f ? f.name : x.place || '').replace(/[,;]/g, ' ')}`, 'END:VEVENT'].join('\r\n');
     });
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LYBS//LYBS Team//EN'].concat(ev, ['END:VCALENDAR']).join('\r\n') + '\r\n';

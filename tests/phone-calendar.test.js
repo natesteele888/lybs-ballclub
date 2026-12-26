@@ -19,4 +19,10 @@ checks('phone-calendar', [['both fields, no closed night', async () => {
   assert.deepStrictEqual(ev.map(e => e[0]), ['20270506T173000', '20270507T173000']);
   assert.ok(/Fitz/.test(place[0]) && /Marshall/.test(place[1]), place.join());
   assert.match(ev[1][1], /10U Green/);
+}], ['a game that moved keeps its name in the file, so the phone moves it', async () => {
+  const F = 'fitz-softball', p = await openPage({ db: d => { d.fieldSched.slots[F] = { '2027-05-06': { 1730: { team: 'team-a', kind: 'game', opp: 'Ashford', at: 1 } } }; } });
+  const uid = async () => { p.saved.length = 0; await p.tap('.ssTabsBottom [data-tab="more"]'); await p.tap('[data-morepage="cal"]'); await p.tap('[data-ics]'); const t = p.saved[0].text; return [t.match(/UID:(.*)/)[1].trim(), t.match(/DTSTART[^:]*:(.*)/)[1].trim()]; };
+  const was = await uid();
+  await p.w.FieldSchedule.api.moveGame({ field: F, key: '2027-05-06/1730' }, { field: F, key: '2027-05-11/1730' }, { teamId: 'team-a', isCoach: true, name: 'Pat' }, 'team-a'); await p.w.SimpleSchedule.reload(); await p.wait(80);
+  const now = await uid(); assert.strictEqual(now[0], was[0]); assert.deepStrictEqual([was[1], now[1]], ['20270506T173000', '20270511T173000']); p.close();
 }]]);
