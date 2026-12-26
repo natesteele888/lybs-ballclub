@@ -1,18 +1,18 @@
 // Run: node tests/one-home-rules.test.js
-// The database rules one home for games needs (docs/one-home-for-games.md;
-// not live yet), tried on the page's own writes: a coach's moves pass, a
-// stranger's don't, and what saves under today's rules still saves.
+// The database rules one home for games needs (docs/one-home-for-games.md,
+// live since Dec 25), tried on the page's own writes: a coach's moves pass, a
+// stranger's don't, and what an app left open from before saves still saves.
 const assert = require('assert');
 const { phone, league, coach, board, at, F, T1, T2, SLOTS } = require('./helpers/pretend-phones');
-const { load, withGames, checker, gateCoach, gatePlayer, boardUser } = require('./helpers/rules-check');
-const now = checker(load()), next = checker(withGames(load()));
+const { load, checker, gateCoach, gatePlayer, boardUser } = require('./helpers/rules-check');
+const next = checker(load());
 let n = 0; const ok = async (name, fn) => { await fn(); n++; console.log('ok - ' + name); };
 // A phone the rules apply to: R the rules, who is signed in.
 const as = (db, R, auth, name) => { const why = []; const p = phone(db, { name, refuse: u => { const w = R.write(db, u, auth); if (w) why.push(w); return !!w; }, refuseRead: q => /^fieldSched\/away/.test(q) && !R.read(db, q, auth) }); p.why = why; return p; };
 const start = () => Object.assign(league(), { boardMembers: { 'board-1': true } });
 
 (async () => {
-  await ok('with the new rules a coach books, moves, postpones, cancels and takes off a game, on a field and away', async () => {
+  await ok('a coach books, moves, postpones, cancels and takes off a game, on a field and away', async () => {
     const db = start(), c = as(db, next, gateCoach(T1), 'c'); const good = async (x, what) => assert.ok((await x) !== false && !c.why.length, `${what}: ${c.why.join(' | ')} ${c.toasts.join(' | ')}`);
     await good(c.A.bookGameVs(F, '2027-05-04/1730', T1, { oppTeam: T2 }, 'white', coach), 'book'); assert.ok(c.get(`${SLOTS}/2027-05-04/1730/id`));
     await good(c.A.setGameOff(at('2027-05-04/1730'), 'postponed', coach, T1), 'postpone'); await good(c.A.moveGame(at('2027-05-04/1730'), at('2027-05-11/1730'), coach, T1), 'move');
@@ -40,13 +40,11 @@ const start = () => Object.assign(league(), { boardMembers: { 'board-1': true } 
     await Promise.all([a.A.moveGame({ away: T1, id }, at('2027-05-21/1730'), coach, T1), b.A.moveGame({ away: T1, id }, at('2027-05-24/1730'), coach, T1)]);
     assert.strictEqual((await a.look()).filter(g => g.opponent === 'Birch Hill').length, 1); assert.strictEqual(Object.values(a.get(SLOTS)).flatMap(d => Object.values(d || {})).length, 2);
   });
-  await ok('today’s rules: practices and new games save as before, a move is refused whole, and the new rules take everything today’s take', async () => {
-    const db = start(), c = as(db, now, gateCoach(T1), 'c');
-    assert.strictEqual(await c.A.book(F, '2027-05-03/1730', T1, 90, '', coach), true); assert.strictEqual(await c.A.bookGameVs(F, '2027-05-04/1730', T1, { oppTeam: T2 }, '', coach), true, c.why.join('|'));
-    assert.strictEqual(c.get(`${SLOTS}/2027-05-04/1730/id`), null); const was = c.get('fieldSched');
-    assert.strictEqual(await c.A.moveGame(at('2027-05-04/1730'), at('2027-05-11/1730'), coach, T1), false); assert.deepStrictEqual(c.get('fieldSched'), was);
+  await ok('a practice, and a game from a page left open since before games had an id, still save', async () => {
+    const db = start(), c = as(db, next, gateCoach(T1), 'c');
+    assert.strictEqual(await c.A.book(F, '2027-05-03/1730', T1, 90, '', coach), true, c.why.join('|'));
     const plain = { [`${SLOTS}/2027-05-05/1730`]: { team: T1, kind: 'game', opp: 'Ashford', at: 1 }, [`fieldSched/nights/2027-05-05/${T1}`]: { f: F, t: '1730' } };
-    assert.strictEqual(now.write(db, plain, gateCoach(T1)), ''); assert.strictEqual(next.write(db, plain, gateCoach(T1)), '');
+    assert.strictEqual(next.write(db, plain, gateCoach(T1)), '');
   });
   console.log(`${n} passed`);
 })().catch(e => { console.error('FAIL', e); process.exit(1); });

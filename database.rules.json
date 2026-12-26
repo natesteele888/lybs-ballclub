@@ -420,6 +420,7 @@
             "change": { ".validate": "newData.isBoolean()" },
             "$other": { ".validate": false }
           },
+          "test": { ".validate": "newData.isNumber()" },
           "$other": { ".validate": false }
         }
       }
