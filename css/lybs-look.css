@@ -165,6 +165,10 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
 }
 
 .ssLabel .ssMuted, .cz label.lbl .muted, .detailCard label span { font-weight: 400; letter-spacing: 0; text-transform: none; }
+/* Words beside a box to tick are a sentence, not a heading over a box */
+.detailCard .fsSetRow:not(.fsSetCol), .detailCard .fsKind label, .detailCard .fsOffDay, .detailCard .fanCheck, .srForm .srKinds label {
+  font-size: var(--lybs-t-field); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--lybs-ink);
+}
 
 /* A code to read out or type: letters and numbers that can't be mixed up */
 .ssBigCode, .familyCodeBig, .fanCodeBig { font-family: var(--lybs-font-body); font-weight: 800; line-height: 1.1; letter-spacing: .18em; }

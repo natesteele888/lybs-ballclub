@@ -102,6 +102,7 @@ html, body { height: 100%; }
   #publicView .topBarActions { gap: 8px; flex: 0 0 auto; }
   #publicViewBack { padding: 8px 10px; }
 }
+@media (max-width: 380px) { #publicViewBack { padding: 8px 6px; } }
 #publicTeamSelect {
   width: 100%; font-size: 15px; margin-bottom: 12px;
 }
@@ -1307,6 +1308,7 @@ html, body { height: 100%; }
 .fsSetRow { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; font-size: 14px; color: var(--text); min-height: 40px; }
 .fsSetCol { flex-direction: column !important; align-items: stretch; }
 .fsSettings label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text2); }
+.fsSettings .fsKind label { flex-direction: row; }
 .fsSetGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 10px 0 14px; }
 .fsSetDay { display: grid; grid-template-columns: 96px 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid var(--card-border); }
 .fsSetDayName { padding-top: 10px; }
@@ -1320,6 +1322,7 @@ html, body { height: 100%; }
 .fsFoot { margin-top: 14px; }
 @media (max-width: 420px) {
   .fsSetDay { grid-template-columns: 1fr; }
+  .fsSetBlock { flex-wrap: wrap; }
   .fsTeamRow { grid-template-columns: 1fr 1fr 44px 36px; }
   .fsTeamRow [data-t="division"] { display: none; }
 }
@@ -1528,7 +1531,6 @@ html, body { height: 100%; }
   .familyReqBtns .btn { flex: none; }
 }
 .upNextStandRow.standingsUsRow { padding-left: 8px; border-radius: var(--lybs-r-sm); }
-=======
 /* Field Time on a phone: the field's month with a bar per block, and a day sheet. */
 .fsPhoneOnly { display: block; }
 .fsWideOnly { display: none; }
@@ -1632,6 +1634,10 @@ html, body { height: 100%; }
   content: 'Swipe sideways to see it all'; display: block; position: sticky; left: 0; width: max-content;
     padding: 8px 12px; font-size: 12px; color: var(--text2);
   }
+}
+/* The narrowest phones: a long team name (Rookies White) still shows whole. */
+@media (max-width: 380px) {
+  .topBar .topBarLogo { height: 22px; }
 }
 @media (max-width: 350px) {
   #appShell .topBarManyTeams .topBarThemeBtn { display: none; }
