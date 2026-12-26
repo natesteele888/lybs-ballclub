@@ -22,7 +22,7 @@ What we ask of every player is the same at every level: give your best effort, a
 - Four runs a team per inning, except the last inning, which has no limit.
 - Every player gets 6 outs in the field in a 6 inning game. Four outfielders are recommended, and outfielders stay off the infield dirt.
 - Catchers wear full gear. Plastic cleats only.
-- No balks are called. A new pitcher gets 6 warm up pitches, a returning one 4. A second coach visit to the mound in one inning means a new pitcher.
+- No balks are called. A new pitcher gets 6 warm up pitches, a returning one 4. A second coach visit to the pitcher in one inning means a new pitcher.
 - A pitcher who hits 4 batters in a game is done pitching that game. Once pulled, a pitcher can't come back to pitch.
 
 **Pitching rules that keep arms healthy:**

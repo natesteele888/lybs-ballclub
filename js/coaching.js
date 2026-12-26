@@ -70,7 +70,8 @@
   const quizFor = id => (D.quiz[id] || []).filter(q => !q.sport || q.sport === sport());
   const bookletFor = id => { const b = D.booklet[id] || {}; return sport() === 'softball' && b.softball ? Object.assign({}, b, b.softball) : b; };
   const level = () => lvls().find(l => l.id === S.level) || lvls()[0];
-  const skill = id => D.skills.find(s => s.id === id);
+  // Skill names are the Dashboard's, word for word; softball pitches from the circle.
+  const skill = id => { const k = D.skills.find(s => s.id === id); return k && sport() === 'softball' && /\bmound\b/.test(k.label + ' ' + k.look) ? Object.assign({}, k, { label: k.label.replace(/\bmound\b/g, 'circle'), look: k.look.replace(/\bmound\b/g, 'circle') }) : k; };
   const drill = id => D.drills.find(d => d.id === id);
   const domain = key => D.domains.find(d => d.key === key) || { key: 'every', label: '' };
   const tier = id => D.tiers.find(t => t.id === id);
