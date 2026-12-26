@@ -164,7 +164,7 @@
   function applyTheme() {
     const t = themeNow();
     document.documentElement.setAttribute('data-ss-theme', t);
-    const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute('content', t === 'dark' ? '#0D1528' : '#F5F6FA');
+    const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute('content', t === 'dark' ? '#0B1120' : '#F4F6FA');
     return t;
   }
   applyTheme();

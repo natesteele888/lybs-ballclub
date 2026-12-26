@@ -6,7 +6,7 @@
 <!-- This repo's own icons: /apps/icons/ only exists on natesteele888.github.io, not at lybs-ballclub.web.app. -->
 <link rel="icon" type="image/png" sizes="192x192" href="assets/images/icon-192.png">
 <link rel="apple-touch-icon" href="assets/images/icon-192.png">
-<meta name="theme-color" content="#0D1528" id="themeColorMeta">
+<meta name="theme-color" content="#0B1120" id="themeColorMeta">
 <title>Lunenburg Blue Knights — Select</title>
 <!-- Applies a saved light-mode choice before the stylesheet below even
      loads, let alone paints -- without this, every page load would flash
@@ -26,8 +26,8 @@
 <script src="https://natesteele888.github.io/apps/health.js" defer></script>
 <!-- The one set of colors, type, buttons and cards LYBS Team uses too. -->
 <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/lybs-look.css?v=1">
-<link rel="stylesheet" href="css/styles.css?v=244">
+<link rel="stylesheet" href="css/lybs-look.css?v=2">
+<link rel="stylesheet" href="css/styles.css?v=245">
 <!-- Situations Trainer's own scoped "Sandlot" design system -- deliberately
      separate from styles.css, see css/situations.css's own header comment. -->
 <link rel="stylesheet" href="css/situations.css?v=195">
@@ -297,7 +297,7 @@
      cached one of those JSON files keeps serving it forever, even after the
      file changes on disk. Bump this alongside the ?v= bump whenever any
      data/*.json file changes. -->
-<script defer>window.BUILD_V = '20261226i';</script>
+<script defer>window.BUILD_V = '20261226j';</script>
 
 <!-- Theme toggle -- standalone and self-contained since both .topBarThemeBtn
      instances (public view + app shell) need it, independent of sign-in
@@ -319,7 +319,7 @@
       btn.title = label;
     });
     var meta = document.getElementById('themeColorMeta');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#F5F6FA' : '#0D1528');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#F4F6FA' : '#0B1120');
   }
   function setTheme(theme) {
     if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
@@ -1016,11 +1016,11 @@
   const familySchedule = () => !canEdit() && !IS_BOARD;
   function renderScheduleViewToggle(el) {
     el.innerHTML = `
-      <div class="leagueSectionTabs">
-        <button class="tabBtn ${scheduleListMode === 'list' ? 'active' : ''}" data-m="list">List</button>
-        <button class="tabBtn ${scheduleListMode === 'month' ? 'active' : ''}" data-m="month">Month</button>
-        <button class="tabBtn ${scheduleListMode === 'week' ? 'active' : ''}" data-m="week">Week</button>
-        ${familySchedule() ? `<button class="tabBtn schedPracticeSwitch ${familyShowPractices ? 'active' : ''}" data-practices aria-pressed="${familyShowPractices}">Practices ${familyShowPractices ? 'on' : 'off'}</button>` : ''}
+      <div class="viewSwitch schedViews">
+        <button class="${scheduleListMode === 'list' ? 'active' : ''}" data-m="list">List</button>
+        <button class="${scheduleListMode === 'month' ? 'active' : ''}" data-m="month">Month</button>
+        <button class="${scheduleListMode === 'week' ? 'active' : ''}" data-m="week">Week</button>
+        ${familySchedule() ? `<button class="schedPracticeSwitch ${familyShowPractices ? 'active' : ''}" data-practices aria-pressed="${familyShowPractices}">Practices ${familyShowPractices ? 'on' : 'off'}</button>` : ''}
       </div>`;
     const ps = el.querySelector('[data-practices]');
     if (ps) ps.addEventListener('click', () => {
