@@ -17,6 +17,15 @@ checks('games in LYBS Team', [
     const x = slots(p)['2027-05-06']['1730']; assert.deepStrictEqual([x.team, x.kind, x.opp, !!x.id, !!x.mins], ['team-a', 'game', 'Ashford', true, false]);
     assert.deepStrictEqual(p.errors, []); p.close();
   }],
+  ['a team at its weekly limit can add a game there, not a third practice, board member or not', async () => {
+    for (const who of ['coach', 'two']) {
+      const prac = { team: 'team-a', kind: 'practice', mins: 90 }, p = await openPage({ who, db: d => { d.fieldSched.slots[F] = { '2027-05-03': { 1730: prac }, '2027-05-05': { 1730: prac } }; } });
+      await field(p); await p.tap('[data-wkday="2027-05-07"]'); assert.match(p.text('.ssSheet'), /at your limit this week.*Add a game/); await p.tap('.ssSheet [data-book]');
+      assert.ok(![...p.q('#ssBookVs').options].some(o => /Practice/.test(o.textContent))); await p.tap('.ssSheet [data-do]'); await p.wait(80);
+      assert.match(p.toasts.pop(), /Pick who the game is against/); assert.ok(!slots(p)['2027-05-07'], who);
+      await p.type('#ssBookVs', 'team-b'); await p.tap('.ssSheet [data-do]'); await p.wait(80); assert.strictEqual(slots(p)['2027-05-07']['1730'].kind, 'game'); p.close();
+    }
+  }],
   ['the board adds a game in a game-only time for a team it picks', async () => {
     const p = await openPage({ who: 'board', db: d => { d.fieldSched.settings[F].blocks[4] = [{ start: '1730', end: '1930', kind: 'game' }]; } });
     await field(p); await p.tap('[data-wkday="2027-05-06"]'); assert.match(p.text('.ssSheet'), /Kept for games.*Add a game/); await p.tap('.ssSheet [data-book]');

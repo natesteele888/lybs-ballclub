@@ -2487,7 +2487,9 @@
     let m = forTeam ? '' : me();
     if (forTeam && !teamIds.length) { window.showToast('No teams on this field yet.', 'info'); return; }
     const lens = T.practiceLengths(s, d, b);
-    const kinds = b.kinds || [], canPrac = kinds.includes('practice') && lens.length > 0, canGame = kinds.includes('game');
+    const kinds = b.kinds || [], canGame = kinds.includes('game');
+    // A team at its weekly limit gets here to add a game, so practice isn't a choice.
+    const canPrac = kinds.includes('practice') && lens.length > 0 && (!canGame || forTeam || T.canBook(st, m, key, 'practice', today()).ok);
     const weeklyFor = team => team && canPrac ? T.planImport(st, [{ team, day: parse(d).getDay(), start: t, kind: 'practice', mins: lens[lens.length - 1] }], d).filter(p => p.ok).length : 0;
     const weekly = !canPrac ? 0 : forTeam ? 2 : weeklyFor(m);
     // A game goes in here too: against a team on this field, or one from
