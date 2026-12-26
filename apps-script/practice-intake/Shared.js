@@ -793,7 +793,9 @@ window.window = window;
   }
   // "Not in the files: the field is closed Tue May 4 (10U Red game, ...)".
   function offText(off) {
-    const list = xs => xs.map(x => `${fmtDay(x.date)} ${fmtTime(x.start)} ${x.name} ${x.kind}`).join('; ');
+    // The games one by one, the practices as a number: a wet spring has a
+    // hundred of those, and nobody moves them from here.
+    const list = xs => { const p = xs.filter(x => x.kind !== 'game').length; return xs.filter(x => x.kind === 'game').map(x => `${fmtDay(x.date)} ${fmtTime(x.start)} ${x.name} game`).concat(p ? plural(p, 'practice') : []).join('; '); };
     const lit = off.filter(x => !x.dark), shut = lit.filter(x => !x.st), st = lit.filter(x => x.st);
     const dark = off.filter(x => x.dark && x.date >= today()), n = k => dark.filter(x => x.kind === k).length;
     return [dark.length ? `Not in the files, because ${[...new Set(dark.map(x => x.field))].join(' and ')} is switched off: ${[n('game') && plural(n('game'), 'game'), n('practice') && plural(n('practice'), 'practice')].filter(Boolean).join(' and ')} still to come. Move them to another field, or switch it back on, to get them in.` : '',
