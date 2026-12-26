@@ -17,7 +17,7 @@
 // zone at the field didn't just show stale data -- it broke outright: the
 // shell loaded but every tab's own module was missing, since only
 // index.html/styles.css/manifest.json were ever cached.
-const CACHE_NAME = 'lybs-ballclub-shell-20261226a';
+const CACHE_NAME = 'lybs-ballclub-shell-20261226b';
 // Only ever delete our own caches. Every natesteele888.github.io app shares
 // one origin and so one Cache Storage, so deleting "everything but ours"
 // wiped other apps' offline copies (Power Program, Toolbox...) on each update.
@@ -25,6 +25,9 @@ const CACHE_PREFIX = 'lybs-ballclub-shell-';
 const SHELL_FILES = [
   './index.html',
   './schedule.html',
+  './access.html',
+  './js/access-admin.js',
+  './js/schedule-alerts.js',
   './css/simple-schedule.css',
   './js/simple-schedule.js',
   './css/coaching.css',
@@ -135,6 +138,7 @@ const SHELL_FILES = [
 const CDN_FILES = [
   'https://cdnjs.cloudflare.com/ajax/libs/firebase/11.2.0/firebase-app-compat.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/firebase/11.2.0/firebase-auth-compat.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/firebase/11.2.0/firebase-messaging-compat.min.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -147,7 +151,9 @@ self.addEventListener('install', (event) => {
   // never runs against a half-populated cache.
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_FILES).then(() =>
+      // cache: 'reload' goes to the server. Without it a file the browser saved
+      // in the last hour, before this update, went in as part of the new one.
+      .then((cache) => cache.addAll(SHELL_FILES.map((f) => new Request(f, { cache: 'reload' }))).then(() =>
         // Best effort: a CDN hiccup must never block the install. The next
         // visit with signal fills these in when the worker updates.
         Promise.all(CDN_FILES.map((u) => cache.add(u).catch(() => {})))))
@@ -170,33 +176,65 @@ function timeout(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+// Each page keeps its own saved copy. Any other page (division-check.html...)
+// waits for the network rather than opening as a different app.
+const PAGES = ['schedule.html', 'access.html'];
+function pageKey(url) {
+  const name = new URL(url).pathname.split('/').pop();
+  if (!name || name === 'index.html' || !/\.html$/.test(name)) return './index.html';
+  return PAGES.includes(name) ? './' + name : null;
+}
+// Pages that opened from the saved copy: their scripts come from it too, so
+// one page is never half this version and half the next.
+const savedPages = new Set();
+// Is the saved copy of this file the version the page is asking for? Right
+// after an update a phone can have the new page and last week's scripts.
+async function rightVersion(request) {
+  const u = new URL(request.url), v = u.searchParams.get('v');
+  if (!v || !u.href.startsWith(self.registration.scope)) return true;
+  const want = `${u.href.slice(self.registration.scope.length).split('?')[0]}?v=${v}`;
+  for (const p of ['./index.html'].concat(PAGES.map((x) => './' + x))) {
+    const page = await caches.match(p);
+    const text = page ? await page.text() : '';
+    if (text.includes(want) || text.includes(`BUILD_V = '${v}'`)) return true;
+  }
+  return false;
+}
+
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  const request = event.request;
+  if (request.method !== 'GET') return;
   // Navigating to the bare scope root (a bookmark, a home-screen icon
   // added without the manifest's exact start_url, a plain shared link)
   // never matches a cache entry keyed by the resolved './index.html' URL
-  // SHELL_FILES caches it under -- route every top-level navigation to
-  // that one entry regardless of the exact URL requested.
-  // The Practice Schedule page (schedule.html) is its own page, not the app.
-  const cacheKey = event.request.mode === 'navigate'
-    ? (/\/schedule\.html$/.test(new URL(event.request.url).pathname) ? './schedule.html' : './index.html')
-    : event.request;
+  // SHELL_FILES caches it under -- pageKey sends those to that one entry.
+  const opening = request.mode === 'navigate';
+  const cacheKey = opening ? pageKey(request.url) : request;
+  // ignoreSearch: a request for js/util.js?v=82 still matches the entry
+  // cached as js/util.js -- see SHELL_FILES' header comment above.
+  const saved = () => (cacheKey ? caches.match(cacheKey, { ignoreSearch: true, ignoreVary: true }) : Promise.resolve(undefined));
   event.respondWith((async () => {
-    const networkPromise = fetch(event.request).catch(() => null);
+    if (!opening && savedPages.has(event.clientId) && request.url.startsWith(self.registration.scope)) {
+      const same = await saved();
+      if (same) return same;
+    }
+    const networkPromise = fetch(request).catch(() => null);
     // On a weak sideline connection fetch() can sit pending a long time
     // before it ever rejects -- race it against a short timeout instead of
     // only falling back once the network definitively fails, so a slow
     // link gets the cached shell promptly instead of a long hang.
     const early = await Promise.race([networkPromise, timeout(2500)]);
     if (early) return early;
-    // ignoreSearch: a request for js/util.js?v=82 still matches the entry
-    // cached as js/util.js -- see SHELL_FILES' header comment above.
-    const cached = await caches.match(cacheKey, { ignoreSearch: true, ignoreVary: true });
-    if (cached) return cached;
-    // Nothing cached for this request -- wait out the slow network instead
-    // of failing outright.
-    const late = await networkPromise;
-    return late || Response.error();
+    const cached = await saved();
+    // Nothing saved for this request -- wait out the slow network instead
+    // of failing outright. A saved copy from another version waits a while too.
+    if (!cached) return (await networkPromise) || Response.error();
+    if (!opening && !(await rightVersion(request))) {
+      const late = await Promise.race([networkPromise, timeout(15000)]);
+      if (late) return late;
+    }
+    if (opening && event.resultingClientId) savedPages.add(event.resultingClientId);
+    return cached;
   })());
 });
 

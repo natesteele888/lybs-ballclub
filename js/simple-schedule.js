@@ -2199,7 +2199,7 @@
       const i = app.querySelector(`[data-cmin="${cssEsc(id)}"]`), text = String(i ? i.value : '').trim().slice(0, 300);
       if (!text) return;
       const now = Date.now(), cid = now.toString(36) + Math.random().toString(36).slice(2, 6), rec = { n: myName(), text, at: now, uid: who.uid || 'coach' };
-      try { await window.dbPut(`${base}/comments/${id}/${cid}`, rec); } catch (e) { window.showToast('That didn’t send. Try again.'); return; }
+      try { await window.dbPut(`${base}/comments/${id}/${cid}`, rec); } catch (e) { return; }
       feed.comments[id] = Object.assign({}, feed.comments[id], { [cid]: rec });
       draw();
     };
@@ -2506,6 +2506,7 @@
           if (!forTeam && !(await clashOk(plan.filter(p => p.ok).map(p => ({ date: p.key.split('/')[0], start: t, end: addMins(t, len) }))))) return;
           const res = await A.savePlan(view.fieldId, plan, opts(), 'from LYBS Team');
           close();
+          if (res.lost) { window.showToast(`The signal dropped partway. ${res.saved ? `Booked ${res.saved} so far` : 'None are booked for sure'}, so check the schedule once you have signal and book the rest.`); await reload(); return; }
           const skipped = plan.filter(p => !p.ok).length;
           window.showToast(`Booked ${res.saved} ${DAY_LONG[parse(d).getDay()]}${res.saved === 1 ? '' : 's'}.${skipped || res.failed.length ? ` ${skipped + res.failed.length} couldn’t be booked (taken, your weekly limit, or kept for games).` : ''}`, 'info');
         } else {
@@ -2537,13 +2538,13 @@
       const off = el.querySelector('[data-offer]');
       if (off) off.addEventListener('click', e => busy(e.target, async () => {
         const ok = await A.offerSwap(view.fieldId, key, off.dataset.offer === '1', opts(), slot.team);
-        if (ok === false) { window.showToast('That didn’t save. Try again.'); return; }
+        if (ok === false) return; // js/backend.js said why
         if (ok !== 'changed') window.showToast(off.dataset.offer === '1' ? 'Offered. Coaches on the field can ask to swap.' : 'Not offered for a swap anymore.', 'info');
         close(); await reload();
       }));
       el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
         const ok = await A.release(view.fieldId, key, opts(), slot.team);
-        if (ok === false) { window.showToast('That didn’t save. Try again.'); return; }
+        if (ok === false) return; // js/backend.js said why
         close(); await reload();
       }));
     });
@@ -2803,7 +2804,7 @@
         if (!(await clashOk([spanOf(key, slot)], [give]))) return;
         const ok = await A.ask(view.fieldId, key, m, give, el.querySelector('#ssWhy').value.trim(), opts(), 'other', slot.team);
         if (ok === 'no') return; // said why; the pop-up stays so they can offer another time
-        if (ok === false) { window.showToast('That didn’t send. Try again.'); return; }
+        if (ok === false) return;
         close(); await reload();
       }));
     });
@@ -2954,7 +2955,7 @@
     on('[data-passon]', b => busy(b, async () => {
       const r = (st.requests || {})[b.dataset.passon], m = me(); if (!r || !m) return;
       const ok = await A.sendNote(view.fieldId, m, A.LEAGUE_INBOX, passText(r), opts());
-      if (!ok) { window.showToast('That didn’t send. Try again.'); return; }
+      if (!ok) return; // js/backend.js said why
       window.showToast(`Passed to ${coordName().replace(/^The/, 'the')}.`, 'info'); await reload();
     }));
     on('[data-accept]', b => busy(b, async () => {
@@ -2995,7 +2996,7 @@
       const now = Date.now(), u = {};
       to.forEach(id => { u[T.path.inboxItem(id, window.uid('n'))] = { text: `League board: ${text}`.slice(0, 240), from: A.LEAGUE_INBOX, field: bmTeam(id).fields[0] || view.fieldId, kind: 'board', at: now }; });
       u[T.path.inboxItem(A.LEAGUE_INBOX, window.uid('n'))] = { text: `To ${bmLabel(to)}: ${text}`.slice(0, 240), from: A.LEAGUE_INBOX, field: view.fieldId, kind: 'sent', at: now, read: true };
-      try { await window.dbUpdate(u); } catch (e) { window.showToast('That didn’t send. Try again.'); return; }
+      try { await window.dbUpdate(u); } catch (e) { return; }
       window.showToast(`Sent to ${to.length} team${to.length === 1 ? '' : 's'}.`, 'info');
       view.bmText = ''; view.bmPick = [];
       await reload();
@@ -3004,7 +3005,7 @@
       const text = app.querySelector('#ssNote').value.trim(), to = app.querySelector('#ssTo').value;
       if (!text) { window.showToast('Type a message first.'); return; }
       const ok = await A.sendNote(view.fieldId, me(), to, text, opts());
-      if (!ok) { window.showToast('That didn’t send. Try again.'); return; }
+      if (!ok) return; // js/backend.js said why
       window.showToast(to === '*' ? 'Sent to every coach on the field.' : to === A.LEAGUE_INBOX ? `Sent to ${coordName().replace(/^The/, 'the')}.` : `Sent to ${tname(to)}.`, 'info');
       await reload();
     }));

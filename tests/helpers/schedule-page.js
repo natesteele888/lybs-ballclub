@@ -23,6 +23,29 @@ function league() {
   return { fieldSched: { fields: { 'fitz-softball': { live: true } }, settings: { 'fitz-softball': settings }, teams: { 'fitz-softball': teams }, slots: { 'fitz-softball': {} } } };
 }
 
+function pretendServer(w, tree, mode) {
+  const get = p => { const v = p.split('/').filter(Boolean).reduce((x, k) => (x == null ? null : x[k]), tree); return v === undefined ? null : JSON.parse(JSON.stringify(v)); };
+  const set = (p, v) => { const ks = p.split('/').filter(Boolean), last = ks.pop(), at = ks.reduce((x, k) => (x[k] = x[k] || {}), tree); if (v === null) delete at[last]; else at[last] = JSON.parse(JSON.stringify(v)); };
+  const net = { mode: typeof mode === 'function' ? mode : () => '', calls: [], get, set };
+  w.FIREBASE_DB_URL = 'https://db.example.test'; w.DB_WAIT_MS = 400;
+  w.fetch = async (url, r) => {
+    r = r || {};
+    if (!String(url).startsWith(w.FIREBASE_DB_URL)) throw new w.TypeError('Failed to fetch');
+    const p = String(url).slice(w.FIREBASE_DB_URL.length + 1).replace(/\.json.*$/, ''), m = r.method || 'GET', body = r.body && JSON.parse(r.body);
+    const how = net.mode(m, p, body), signal = r.signal; net.calls.push([m, p, how]);
+    if (typeof how === 'number') await wait(how);
+    if (how === 'gone') throw new w.TypeError('Failed to fetch');
+    if (how === 'hang') return new Promise((ok, no) => { if (signal) signal.addEventListener('abort', () => no(new w.DOMException('Aborted', 'AbortError'))); });
+    const reply = (status, v) => ({ ok: status < 300, status, json: async () => v });
+    if (m === 'GET') return reply(200, get(p));
+    if ((r.headers || {})['if-match'] && get(p) != null) return reply(412, null);
+    if (m === 'PATCH') Object.keys(body).forEach(k => set(k, body[k])); else set(p, body);
+    if (how === 'lost') throw new w.TypeError('Failed to fetch');
+    return reply(200, body);
+  };
+  return net;
+}
+
 async function openPage(o) {
   o = o || {};
   const html = fs.readFileSync(path.join(ROOT, 'schedule.html'), 'utf8');
@@ -43,19 +66,26 @@ async function openPage(o) {
   const saved = [], toasts = [];
   w.__ssSaveFile = (name, text) => { saved.push({ name, text }); };
   w.fetch = async () => { throw new w.TypeError('no network in tests'); };
+  // o.net: the page talks to a pretend database server (js/backend.js's real
+  // calls) instead of the in-browser store, so a test can weaken the signal.
+  // net.mode(method, path) says what happens to a call: '' answers, 'gone'
+  // never arrives, 'lost' lands but its answer doesn't come back, 'hang'
+  // waits for good (until the page gives up on it), a number waits that long.
+  const net = o.net ? pretendServer(w, tree, o.net) : null;
   w.SCHEDULE_CONFIG = Object.assign({}, o.config);
   w.DRILL_LAYER = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/drill-layer.json'), 'utf8'));
   if (o.who !== 'nobody') w.__ssTestWho = () => Object.assign({}, WHO[o.who || 'coach']);
   files.forEach(f => {
     w.eval(fs.readFileSync(path.join(ROOT, f), 'utf8'));
     if (f === 'js/util.js') { const t = w.showToast; w.showToast = (m, k) => { toasts.push(m); t(m, k); }; }
+    if (f === 'js/cloud-auth.js' && net) w.firebaseAuthed = async u => u;
     if (f === 'js/backend.js' && o.wrapDb) o.wrapDb(w);
   });
   for (let i = 0; i < 100 && !d.querySelector('.ssMain, [data-go-account], [data-retry]'); i++) await wait(20);
   await wait(60);
   const q = s => d.querySelector(s), tap = async s => { const el = typeof s === 'string' ? q(s) : s; if (!el) throw new Error('nothing to tap: ' + s); el.click(); await wait(60); };
   return {
-    w, d, q, tap, saved, toasts, errors, wait,
+    w, d, q, tap, saved, toasts, errors, wait, net,
     qa: s => [...d.querySelectorAll(s)],
     text: s => ((q(s) || {}).textContent || '').replace(/\s+/g, ' ').trim(),
     type: async (s, v) => { const el = q(s); el.focus(); el.value = v; el.dispatchEvent(new w.Event('input', { bubbles: true })); el.dispatchEvent(new w.Event('change', { bubbles: true })); el.blur(); await wait(20); },

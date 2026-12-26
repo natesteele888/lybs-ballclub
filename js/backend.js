@@ -223,6 +223,25 @@
     return `${window.FIREBASE_DB_URL}/${path}.json`;
   }
 
+  // One bar of signal can leave a call waiting for minutes with the button
+  // stuck on "Saving…". After this long it counts as no signal, the same
+  // TypeError fetch() gives when the network fails. A write that timed out may
+  // still land, so callers look before they say it didn't (js/field-schedule.js).
+  const WAIT_MS = 20000;
+  async function dbFetch(url, init) {
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), window.DB_WAIT_MS || WAIT_MS) : null;
+    try {
+      const res = await fetch(url, ctl ? Object.assign({ signal: ctl.signal }, init) : init);
+      if (init || !res.ok) return res;
+      const data = await res.json(); // the answer itself can stall too
+      return { ok: true, status: res.status, json: async () => data };
+    } catch (e) {
+      if (ctl && ctl.signal.aborted) throw new TypeError('No answer in time');
+      throw e;
+    } finally { if (timer) clearTimeout(timer); }
+  }
+
   // Both below surface a network/HTTP failure with window.showToast (see
   // js/util.js) before rethrowing -- a tap on a dead sideline connection
   // used to just silently do nothing (withBusyButton's own `finally`
@@ -274,7 +293,7 @@
   // the caller's own array or object, updated in place so the screen has it too.
   async function mergeLatest(path, value, explicitToken) {
     if (!window.ListSync || !window.ListSync.SHARED_LIST.test(path) || !value || typeof value !== 'object') return;
-    const res = await fetch(await window.firebaseAuthed(restUrl(path), explicitToken));
+    const res = await dbFetch(await window.firebaseAuthed(restUrl(path), explicitToken));
     if (!res.ok) return; // can't read it: save as asked, the rules decide
     const theirs = await res.json(), base = seen[path] === undefined ? null : JSON.parse(seen[path]);
     if (window.ListSync.eq(theirs, base)) return;
@@ -302,7 +321,7 @@
     }
     try {
       const url = await window.firebaseAuthed(restUrl(path), explicitToken);
-      const res = await fetch(url);
+      const res = await dbFetch(url);
       if (!res.ok) throw httpError(`dbGet ${path}`, res.status);
       const data = await res.json();
       saveCopy(path, data);
@@ -344,7 +363,7 @@
     try {
       await mergeLatest(path, value, explicitToken);
       const url = await window.firebaseAuthed(restUrl(path), explicitToken);
-      const res = await fetch(url, {
+      const res = await dbFetch(url, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(value),
@@ -370,6 +389,17 @@
   // js/cloud-auth.js's firebaseAuthed() header for the one real use
   // (access-control.js's redeemInvites(), a brand-new Google sign-in's
   // own first reads/writes, before window.__activeAuthMode is set).
+  // o.check: one of the paths in `updates`, new and readable (a log line, the
+  // booking itself). When the answer gets lost on a weak signal, it's looked
+  // up to learn whether the save landed, so nobody hears "couldn't save" about
+  // a booking they have. When that can't be read either, they hear it may have.
+  const MAYBE = window.DB_MAYBE = 'The signal dropped before we heard back. It may have saved, so check the schedule once you have signal.';
+  async function landed(check, value, token) {
+    try {
+      const got = await window.dbGet(check, token, { quiet: true });
+      return !!got && (value && value.at ? got.at === value.at : JSON.stringify(got) === JSON.stringify(value));
+    } catch (e) { return null; }
+  }
   window.dbUpdate = async function (updates, explicitToken, o) {
     if (isMock()) {
       const db = loadMockDb();
@@ -379,7 +409,7 @@
     }
     try {
       const url = await window.firebaseAuthed(restUrl(''), explicitToken);
-      const res = await fetch(url, {
+      const res = await dbFetch(url, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updates),
@@ -388,9 +418,15 @@
       Object.keys(updates).forEach(path => { saveCopy(path, updates[path]); noteSeen(path, updates[path]); });
       return updates;
     } catch (e) {
+      let unsure = false;
+      if (o && o.check && e instanceof TypeError) {
+        const there = await landed(o.check, updates[o.check], explicitToken);
+        if (there) return updates;
+        unsure = e.unsure = there === null;
+      }
       if (o && o.quiet) throw e;
       e.told = true;
-      window.showToast(refused(e) ? "That didn't save. Someone may have changed it first, or your access changed." : "Couldn't save -- check your connection and try again.");
+      window.showToast(refused(e) ? "That didn't save. Someone may have changed it first, or your access changed." : unsure ? MAYBE : "Couldn't save -- check your connection and try again.");
       if (refused(e)) tellDenied(e.path || '');
       throw e;
     }
@@ -431,7 +467,7 @@
       return true;
     }
     const url = await window.firebaseAuthed(restUrl(path));
-    const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'if-match': 'null_etag' }, body: JSON.stringify(value) });
+    const res = await dbFetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'if-match': 'null_etag' }, body: JSON.stringify(value) });
     if (res.status === 412) return false;
     if (!res.ok) throw httpError(`dbCreate ${path}`, res.status);
     return true;
