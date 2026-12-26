@@ -1160,7 +1160,7 @@
     if (!mine.length) return '';
     const kid = String(famLink.player || 'your player').trim().split(/\s+/)[0];
     const seen = id => { try { return !!localStorage.getItem('lybsHpSeen:' + id); } catch (e) { return true; } };
-    const sk = id => skillLabel(id);
+    const sk = id => skillLabel(id, coachSport());
     return `<div class="ssSecHead"><h2>Home practice for ${esc(kid)}</h2></div>
       <div class="ssEvList">${mine.slice(0, 5).map(r => { const done = !!r.done; return `<button class="ssHpRow" data-hpopen="${esc(r.id)}">
         <span><b>${esc(sk(r.skill))}</b><span class="ssMuted ssSmall">${(r.drills || []).length} drill${(r.drills || []).length === 1 ? '' : 's'} · ${esc(r.by || 'Coach')} · ${esc(ago(r.at))}</span></span>
@@ -1872,7 +1872,12 @@
     const mt = myTeam(), l = focusList();
     return l.find(f => !mt || !f.to || !f.to.length || f.to.includes(mt)) || null;
   }
-  const skillLabel = id => { const s = window.LYBSCoaching ? window.LYBSCoaching.skills().find(x => x.id === id) : null; return s ? s.label : id; };
+  // sp: the reader's sport. Left out, the words serve both sports (the board's own pages).
+  const skillLabel = (id, sp) => { const s = window.LYBSCoaching ? window.LYBSCoaching.skills(sp).find(x => x.id === id) : null; return s ? s.label : id; };
+  // A focus with no headline of its own takes the skill's name in each reader's sport. Older posts saved
+  // that name as their headline, so a headline that only repeats it counts as none.
+  const focusTitle = (f, sp) => { const own = (f.title || '').trim(); return own && !(window.LYBSCoaching && window.LYBSCoaching.skillNames(f.skill).includes(own)) ? own : skillLabel(f.skill, sp); };
+  const teamSport = t => /softball/i.test(`${t.division || ''} ${t.name || ''} ${t.program || ''} ${((fields[(t.fields || [])[0]] || {}).sport) || ''}`) ? 'softball' : 'baseball';
   function focusCardHtml() {
     if (czPrefs().focus === false || !czReady || who.isFamily) return '';
     const f = myFocus(); if (!f) return '';
@@ -1881,7 +1886,7 @@
     markFocusRead(f);
     return `<div class="ssSecHead ssFocusHead"><h2>Coaching</h2>${coachOn() ? '<button class="ssLink" data-tab="coach">Open Coaching</button>' : ''}</div>
     <section class="ssCard ssFocus"><div class="ssMuted ssSmall">This week’s focus · ${esc(f.by || 'League')} · ${esc(ago(f.at))}</div>
-      <h2>${esc(f.title || skillLabel(f.skill))}</h2>
+      <h2>${esc(focusTitle(f, coachSport()))}</h2>
       ${f.text ? `<p>${esc(f.text)}</p>` : ''}
       ${drills.length && coachOn() ? `<div class="ssChipRow">${drills.map(d => `<button class="ssChipBtn" data-focusdrill="${esc(d.id)}">${esc(d.title)}</button>`).join('')}</div>` : ''}
     </section>`;
@@ -1925,7 +1930,7 @@
     ${list.length ? `<section class="ssCard"><h2>Posted</h2>${list.map(f => {
       const reads = Object.values((focusReads || {})[f.id] || {}), readTeams = new Set(reads.map(r => r.teamId).filter(Boolean));
       const notYet = (f.to || []).filter(t => !readTeams.has(t)).map(t => bmTeam(t).name);
-      return `<div class="ssFocusRow"><b>${esc(f.title || skillLabel(f.skill))}</b><div class="ssMuted ssSmall">${esc(ago(f.at))} · ${esc(f.toLabel || '')}</div>
+      return `<div class="ssFocusRow"><b>${esc(focusTitle(f))}</b><div class="ssMuted ssSmall">${esc(ago(f.at))} · ${esc(f.toLabel || '')}</div>
         ${seeReads ? `<details><summary>Opened by ${reads.length}${f.to && f.to.length ? ` · ${readTeams.size} of ${f.to.length} teams` : ''}</summary>
           ${reads.length ? `<ul class="ssReadList">${reads.sort((a, b) => (a.at || 0) - (b.at || 0)).map(r => `<li>${esc(r.name)}${r.team ? ` · ${esc(r.team)}` : ''} <span class="ssMuted">${esc(ago(r.at))}</span></li>`).join('')}</ul>` : '<p class="ssMuted ssSmall">Nobody has opened it yet.</p>'}
           ${notYet.length ? `<p class="ssMuted ssSmall"><b>Not opened yet:</b> ${esc(notYet.join(', '))}</p>` : ''}</details>` : ''}
@@ -2899,11 +2904,12 @@
       const o = bmFind(view.fcTo || 'all'); const to = o ? o[2] : [];
       if (!view.fcSkill) { window.showToast('Pick a focus first.'); return; }
       if (!to.length) { window.showToast('Pick who it goes to.'); return; }
-      const fid = window.uid('f'), now = Date.now(), title = (view.fcTitle || '').trim() || skillLabel(view.fcSkill), text = (view.fcText || '').trim();
+      const fid = window.uid('f'), now = Date.now(), own = (view.fcTitle || '').trim().slice(0, 80), text = (view.fcText || '').trim();
       const u = {};
-      u[`${FOCUS}/${fid}`] = { skill: view.fcSkill, title: title.slice(0, 80), text: text.slice(0, 240), to, toLabel: o[1], by: who.name || 'League', at: now };
+      // No headline typed: save none, so each coach sees the skill's name in their own sport.
+      u[`${FOCUS}/${fid}`] = { skill: view.fcSkill, title: own, text: text.slice(0, 240), to, toLabel: o[1], by: who.name || 'League', at: now };
       // A note in each team's inbox is what buzzes coaches' phones.
-      to.forEach(id => { u[T.path.inboxItem(id, window.uid('n'))] = { text: `Coaching focus: ${title}${text ? '. ' + text : ''}`.slice(0, 240), from: A.LEAGUE_INBOX, field: bmTeam(id).fields[0] || view.fieldId, kind: 'board', at: now }; });
+      to.forEach(id => { const title = own || skillLabel(view.fcSkill, teamSport(bmTeam(id))); u[T.path.inboxItem(id, window.uid('n'))] = { text: `Coaching focus: ${title}${text ? '. ' + text : ''}`.slice(0, 240), from: A.LEAGUE_INBOX, field: bmTeam(id).fields[0] || view.fieldId, kind: 'board', at: now }; });
       try { await window.dbUpdate(u); } catch (e) { window.showToast('That didn\u2019t post. Try again.'); return; }
       window.showToast(`Posted to ${to.length} team${to.length === 1 ? '' : 's'}.`, 'info');
       view.fcTitle = ''; view.fcText = ''; focusReads = null;
