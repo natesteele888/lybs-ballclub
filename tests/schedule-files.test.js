@@ -35,6 +35,12 @@ checks('schedule files', [
     assert.match(x.text, /3 games against other towns/); assert.strictEqual((await fieldTime(p, '[data-dl-other=""]')).rows.length, 4);
     assert.strictEqual((await fieldTime(p, '[data-dl-cb="team-b"]')).rows.length, 3); assert.deepStrictEqual(p.errors, []); p.close();
   }],
+  ['a field that’s switched off: neither page puts its games in a file, and both say so', async () => {
+    const M = 'marshall-upper', off = d => { db(d); const f = d.fieldSched; f.fields[M] = { live: false, name: 'Marshall Upper Softball' }; f.settings[M] = f.settings[F]; f.teams[M] = f.teams[F]; f.slots[M] = { '2027-05-03': { 1730: { team: 'team-a', kind: 'practice', mins: 90 } }, '2027-05-12': { 1730: { team: 'team-a', kind: 'game', oppTeam: 'team-b' } }, '2027-05-13': { 1730: { team: 'team-b', kind: 'practice', mins: 90 } } }; };
+    const say = /because Marshall Upper Softball is switched off: 1 game and 1 practice still to come\./, p = await open({ db: off });
+    assert.match(p.text('.ssExport'), say); assert.strictEqual((await file(p, '[data-gcgames=""]')).rows.length, 2);
+    const x = await fieldTime(p, '[data-dl-games=""]'); assert.match(x.text, say); assert.strictEqual(x.rows.length, 2); p.close();
+  }],
   ['a file has the schedule as it is at the tap, not when the page was opened', async () => {
     const p = await open(), s = p.db().fieldSched.slots[F]['2027-05-04'][1730];
     await p.write(`fieldSched/slots/${F}/2027-05-04/1730`, null); await p.write(`fieldSched/slots/${F}/2027-05-11/1730`, s);

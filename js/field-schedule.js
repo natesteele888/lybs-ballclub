@@ -706,7 +706,8 @@
   // can't go through GameChanger's importer (no TBD opponents there), so
   // they're listed apart for the board to add by hand. A booking still
   // sitting on a night the league closed (rain) isn't being played, so it
-  // goes in no file and is listed as off. away = {teamId: {id: game}}, the
+  // goes in no file and is listed as off. So does one on a field that's
+  // switched off: coaches don't see it anywhere either. away = {teamId: {id: game}}, the
   // games that aren't on a league field: they're in `elsewhere`.
   function seasonRows(seasons, away) {
     const games = [], practices = [], skipped = [], off = [], elsewhere = [];
@@ -718,8 +719,8 @@
     }));
     seasons.forEach(({ fieldId, field, state }) => {
       flatSlots(state.slots).forEach(x => {
-        if (x.st || closedWhy(state.settings, x.date)) {
-          off.push({ st: x.st || '', date: x.date, start: x.time, kind: x.kind, homeId: x.team, awayId: x.oppTeam || '', name: teamName(state, x.team), field: field.name });
+        if (field.live === false || x.st || closedWhy(state.settings, x.date)) {
+          off.push({ dark: field.live === false, st: x.st || '', date: x.date, start: x.time, kind: x.kind, homeId: x.team, awayId: x.oppTeam || '', name: teamName(state, x.team), field: field.name });
           return;
         }
         const b = blocksFor(state.settings, x.date, true).find(k => k.start === x.time);
@@ -748,8 +749,10 @@
   // "Not in the files: the field is closed Tue May 4 (10U Red game, ...)".
   function offText(off) {
     const list = xs => xs.map(x => `${fmtDay(x.date)} ${fmtTime(x.start)} ${x.name} ${x.kind}`).join('; ');
-    const shut = off.filter(x => !x.st), st = off.filter(x => x.st);
-    return [shut.length ? `Not in the files, because the field is closed that night: ${list(shut)}. Move them to another night to get them in.` : '',
+    const lit = off.filter(x => !x.dark), shut = lit.filter(x => !x.st), st = lit.filter(x => x.st);
+    const dark = off.filter(x => x.dark && x.date >= today()), n = k => dark.filter(x => x.kind === k).length;
+    return [dark.length ? `Not in the files, because ${[...new Set(dark.map(x => x.field))].join(' and ')} is switched off: ${[n('game') && plural(n('game'), 'game'), n('practice') && plural(n('practice'), 'practice')].filter(Boolean).join(' and ')} still to come. Move them to another field, or switch it back on, to get them in.` : '',
+      shut.length ? `Not in the files, because the field is closed that night: ${list(shut)}. Move them to another night to get them in.` : '',
       st.length ? `Not in the files, because they’re postponed or cancelled: ${list(st)}.` : ''].filter(Boolean).join(' ');
   }
   function gamesCsv(games) { return toCsv(GC_COLUMNS.map(c => c.header), games.map(g => GC_COLUMNS.map(c => c.value(g)))); }
@@ -1354,7 +1357,7 @@
     </div>`;
   }
   async function loadSeason(fields) {
-    const ids = Object.keys(fields).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
+    const ids = Object.keys(fields).sort((a, b) => !!fields[b].live - !!fields[a].live || (fields[a].order || 99) - (fields[b].order || 99));
     const states = await Promise.all(ids.map(id => loadField(id)));
     return ids.map((id, i) => ({ fieldId: id, field: fields[id], state: states[i] })).filter(x => x.field.live || flatSlots(x.state.slots).length);
   }
@@ -1377,7 +1380,7 @@
     const noPlace = seasons.filter(x => !x.state.settings.cbFacility).map(x => x.field.name);
     return `<div class="detailCard fsSettings">
       <div class="sectionLabel">Season export</div>
-      <p>${plural(r.games.length, 'game')} and ${plural(r.practices.length, 'practice')} on ${seasons.map(x => esc(x.field.name)).join(', ') || 'no fields'}, with every accepted swap and change as it stands now. One tap per file, read fresh each time; each team’s file has its home and away games.</p>
+      <p>${plural(r.games.length, 'game')} and ${plural(r.practices.length, 'practice')} on ${seasons.filter(x => x.field.live !== false).map(x => esc(x.field.name)).join(', ') || 'no fields'}, with every accepted swap and change as it stands now. One tap per file, read fresh each time; each team’s file has its home and away games.</p>
       <div class="sectionLabel">GameChanger: games</div>
       <p class="helpText">On web.gc.com, your Organization’s schedule: Add Games, then Import Teams’ Schedule from Spreadsheet. Org admins only; it puts each game on both teams’ schedules. Every team must already be in the Organization.</p>
       ${buttons('data-dl-games', gamesFor)}

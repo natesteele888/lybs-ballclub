@@ -1754,10 +1754,10 @@
      files as the Coaches app's Season export (js/field-schedule.js). */
   let exportData = null;
   async function loadExport() {
-    const ids = Object.keys(fields).filter(id => fields[id].live).sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99));
+    const ids = Object.keys(fields).sort((a, b) => !!fields[b].live - !!fields[a].live || (fields[a].order || 99) - (fields[b].order || 99));
     const states = await Promise.all(ids.map(id => A.loadField(id)));
-    const seasons = ids.map((id, i) => ({ fieldId: id, field: fields[id], state: states[i] })), rows = T.seasonRows(seasons, await A.loadAllAway(seasons));
-    exportData = { rows, teams: T.exportTeams(seasons, rows), fieldNames: seasons.map(x => x.field.name) };
+    const seasons = ids.map((id, i) => ({ fieldId: id, field: fields[id], state: states[i] })).filter(x => x.field.live || T.flatSlots(x.state.slots).length), rows = T.seasonRows(seasons, await A.loadAllAway(seasons));
+    exportData = { rows, teams: T.exportTeams(seasons, rows), fieldNames: seasons.filter(x => x.field.live).map(x => x.field.name) };
   }
   // Read again at the tap: a game can move while this page sits open.
   const exportFile = (attr, file, text) => app.querySelectorAll(`[${attr}]`).forEach(b => b.addEventListener('click', () => busy(b, async () => {
