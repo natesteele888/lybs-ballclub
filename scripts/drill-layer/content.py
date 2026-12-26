@@ -953,6 +953,10 @@ def build():
         if f.get('levels'):
             d['levels'] = f['levels']; d['byLevel'] = {k: v for k, v in d['byLevel'].items() if k in d['levels']}
         if f.get('sport'): d['sport'] = f['sport']
+        for old, new in f.get('diagramLabel', []):
+            its = [it for it in (d.get('diagram') or {}).get('items', []) if it.get('label') == old]
+            assert its, (d['id'], 'diagram label', old)
+            for it in its: it['label'] = new
         if f.get('source'): d['source'] = dict(d.get('source') or {}, **f['source'])
         if f.get('adapted'): d['adapted'] = f['adapted']
     assert set(REVIEW_FIXES) <= {d['id'] for d in DRILLS}, set(REVIEW_FIXES) - {d['id'] for d in DRILLS}
