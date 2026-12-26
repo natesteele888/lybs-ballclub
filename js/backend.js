@@ -247,7 +247,7 @@
     try {
       // A path that's empty online (null) stays empty offline, not an error.
       const json = JSON.stringify(value === undefined ? null : value);
-      if (json.length <= COPY_MAX_CHARS) localStorage.setItem(COPY_PREFIX + path, json);
+      if (json.length <= COPY_MAX_CHARS) { localStorage.setItem(COPY_PREFIX + path, json); localStorage.setItem(`${COPY_PREFIX}at:${path}`, String(Date.now())); }
     } catch (e) {} // storage full or blocked: just go without a copy
   }
   function readCopy(path) {
@@ -257,6 +257,10 @@
       return json === null ? undefined : JSON.parse(json);
     } catch (e) { return undefined; }
   }
+  // When the last read of a path was answered by the copy on this phone, the
+  // time that copy was saved (1 if not known); 0 when it came from the database.
+  const fromCopy = {};
+  window.dbCopyFrom = path => fromCopy[path] || 0;
   window.clearOfflineCopies = function () {
     try {
       Object.keys(localStorage).filter(k => k.startsWith(COPY_PREFIX)).forEach(k => localStorage.removeItem(k));
@@ -306,6 +310,7 @@
       if (!res.ok) throw httpError(`dbGet ${path}`, res.status);
       const data = await res.json();
       saveCopy(path, data);
+      delete fromCopy[path];
       noteSeen(path, data);
       return data === undefined ? null : data;
     } catch (e) {
@@ -316,6 +321,7 @@
       const noNetwork = e instanceof TypeError || (e && e.code === 'auth/network-request-failed');
       const copy = noNetwork ? readCopy(path) : undefined;
       if (copy !== undefined) {
+        try { fromCopy[path] = Number(localStorage.getItem(`${COPY_PREFIX}at:${path}`)) || 1; } catch (x) { fromCopy[path] = 1; }
         if (Date.now() - copyToastAt > 30000) {
           copyToastAt = Date.now();
           window.showToast('No signal -- showing the last saved copy.');
