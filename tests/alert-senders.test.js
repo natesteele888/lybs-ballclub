@@ -10,7 +10,7 @@ const dir = path.join(__dirname, '../apps-script/practice-intake');
 
 function world(o) {
   o = o || {};
-  const at = Date.now() - 2 * 60000, sent = [], props = { FIREBASE_DB_URL: 'https://test-db.firebaseio.com', ALERTS_SINCE: String(Date.now() - 10 * 60000), SCHEDULE_LINK: 'https://schedule.example.org' };
+  const at = Date.now() - 2 * 60000, sent = [], said = [], props = { FIREBASE_DB_URL: 'https://test-db.firebaseio.com', ALERTS_SINCE: String(Date.now() - 10 * 60000), SCHEDULE_LINK: 'https://schedule.example.org' };
   const all = { me: true, offer: true, open: true, book: true, swap: true, change: false };
   const phone = (t, f) => ({ t, who: 'coach', at: 1, f: Object.assign({}, all, f) });
   const db = {
@@ -21,10 +21,10 @@ function world(o) {
   };
   const get = p => p.split('/').reduce((x, k) => (x == null ? undefined : x[k]), db);
   const set = (p, v) => { const ks = p.split('/'), last = ks.pop(); const x = ks.reduce((y, k) => (y[k] = y[k] || {}), db); if (v === null) delete x[last]; else x[last] = v; };
-  const ctx = vm.createContext({ console: { warn() {}, error() {}, log() {} }, Date, Promise, JSON, Math, Object, Array, String, Number, Set, Map, RegExp, Error,
+  const ctx = vm.createContext({ console: { warn() {}, error() {}, log(x) { said.push(x); } }, Date, Promise, JSON, Math, Object, Array, String, Number, Set, Map, RegExp, Error,
     ScriptApp: { getOAuthToken: () => 'tok' }, LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = String(v); } }) },
-    UrlFetchApp: { fetch(url, r) { const m = JSON.parse(r.payload).message; if (o.crash && o.crash(m.token, sent)) throw new Error('Address unavailable'); sent.push({ to: m.token, title: m.data.title, body: m.data.body }); return { getResponseCode: () => 200, getContentText: () => '{}' }; } } });
+    UrlFetchApp: { fetch(url, r) { const m = JSON.parse(r.payload).message; if (o.crash && o.crash(m.token, sent)) throw new Error('Address unavailable'); sent.push({ to: m.token, title: m.data.title, body: m.data.body, urgency: m.webpush.headers.Urgency }); return { getResponseCode: () => 200, getContentText: () => '{}' }; } } });
   ctx.globalThis = ctx; ctx.window = ctx;
   ctx.prop_ = k => props[k] || '';
   ctx.dbGet = async p => { const v = get(p); return v === undefined ? null : JSON.parse(JSON.stringify(v)); };
@@ -34,7 +34,7 @@ function world(o) {
   let n = 0;
   const log = (team, k, text, t) => set(`fieldSched/log/tball/l${++n}`, { team, k, text, at: t || at });
   const note = (team, from, kind, text, t, x) => set(`fieldSched/inbox/${team}/n${++n}`, Object.assign({ from, kind, text, at: t || at }, x));
-  return { db, get, set, log, note, at, sent, run: () => ctx.alerts(), to: t => sent.filter(s => s.to === t), props, again: () => { props.ALERTS_SINCE = String(Date.now() - 10 * 60000); } };
+  return { db, get, set, log, note, at, sent, said, run: () => ctx.alerts(), to: t => sent.filter(s => s.to === t), props, again: () => { props.ALERTS_SINCE = String(Date.now() - 10 * 60000); } };
 }
 let n = 0; const ok = async (name, fn) => { await fn(); n++; console.log('ok - ' + name); };
 
@@ -74,6 +74,11 @@ let n = 0; const ok = async (name, fn) => { await fn(); n++; console.log('ok - '
   await ok('coaching two teams on a field: another team’s booking buzzes once', async () => {
     const w = world(); w.db.access.bees.uA = 'coach'; w.db.schedPush.bees.uA_1 = Object.assign({}, w.db.schedPush.aces.uA_1); w.log('cubs', 'book', 'Cubs booked Tue.'); w.log('bees', 'book', 'Bees booked Wed.');
     await w.run(); assert.deepStrictEqual(w.to('ann').map(x => x.body), ['Cubs booked Tue.'], 'and not for their own other team');
+  });
+  await ok('alerts go out as urgent, and the run says how many Google took, with no names or words', async () => {
+    const w = world(); w.note('aces', 'aces', 'board', 'The league booked Wed Apr 21, 5:30 PM–7:00 PM for you.'); await w.run();
+    assert.strictEqual(w.to('ann')[0].urgency, 'high'); assert.deepStrictEqual(w.said, ['Alerts: 1 to send, Google took 1.']);
+    const q = world(); await q.run(); assert.deepStrictEqual(q.said, [], 'a quiet run says nothing');
   });
   console.log(`alert-senders: ${n} checks passed`);
 })().catch(e => { console.error('FAILED', e.message); process.exit(1); });

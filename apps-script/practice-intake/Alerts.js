@@ -99,19 +99,22 @@ async function sendAlerts_() {
   const told = {}, own = {};
   teamIds.forEach(t => Object.keys(subs[t]).forEach(key => { const k = (subs[t][key] || {}).t; if (k) (own[k] = own[k] || {})[t] = true; }));
   const order = { coach: 0, family: 1, field: 2 };
-  let sent = 0;
+  let sent = 0, tried = 0;
   for (const b of batches.slice().sort((x, y) => order[x.who] - order[y.who])) {
     const list = subs[b.team] || {};
     for (const key of Object.keys(list)) {
       const rec = list[key], heard = rec && rec.t ? (told[rec.t] = told[rec.t] || {}) : null;
       const msg = heard ? alertFor_(b, rec, heard, own[rec.t]) : null;
       if (!msg) continue;
-      let r = 'failed';
+      let r = 'failed'; tried++;
       try { r = fcmSend_(rec.t, { title: msg.title, body: msg.body, tag: msg.tag, link }); } catch (e) { console.warn('Alert not sent: ' + e); }
       if (r === 'gone') await window.dbPut(`schedPush/${b.team}/${key}`, null).catch(() => {});
       else if (r === 'ok') { sent++; (msg.said || []).forEach(x => { heard[x.at] = (heard[x.at] || '') + '\n' + x.text; }); }
     }
   }
+  // Shows in the script's run log, so a quiet phone can be traced: did a run
+  // find anything, and did Google take it? Counts only, never who or what.
+  if (tried) console.log(`Alerts: ${tried} to send, Google took ${sent}.`);
   return { sent };
 }
 
@@ -191,9 +194,12 @@ function alertBatches_(data, teamIds, since, until) {
 }
 
 // One alert to one phone. 'ok', 'gone' (drop this phone) or 'failed'.
+// High urgency, because Android can hold a normal one back while the phone
+// is asleep, and each of these is something a coach should see now. 'ok'
+// means Google took it, not that the phone showed it.
 function fcmSend_(token, msg) {
   const url = `https://fcm.googleapis.com/v1/projects/${projectId_()}/messages:send`;
-  const body = { message: { token, data: { title: msg.title, body: msg.body, tag: msg.tag, link: msg.link || '' }, webpush: { headers: { TTL: '86400', Urgency: 'normal' } } } };
+  const body = { message: { token, data: { title: msg.title, body: msg.body, tag: msg.tag, link: msg.link || '' }, webpush: { headers: { TTL: '86400', Urgency: 'high' } } } };
   const r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, payload: JSON.stringify(body), muteHttpExceptions: true });
   const code = r.getResponseCode();
   if (code >= 200 && code < 300) return 'ok';
