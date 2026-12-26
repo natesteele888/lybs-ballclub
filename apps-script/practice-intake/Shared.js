@@ -2360,8 +2360,11 @@ window.window = window;
     const t = state.teams[teamId];
     if (!t) return 'That team isn’t on this field.';
     const before = t.name, full = v ? `${t.division ? t.division + ' ' : ''}${v}` : (t.slotName || t.name);
-    // Two teams with one name can't be told apart, here or in the season files.
-    const taken = Object.keys(state.teams).some(id => id !== teamId && state.teams[id].name.toLowerCase() === full.toLowerCase());
+    // Two teams with one name can't be told apart, here or in the season
+    // files, whichever field they're on.
+    let lists;
+    try { lists = await Promise.all(Object.keys(await loadFields()).map(id => window.dbGet(path.teams(id)))); } catch (e) { return 'That didn’t save. Try again.'; }
+    const taken = lists.some(l => { const teams = withNicks(l || {}); return Object.keys(teams).some(id => id !== teamId && teams[id] && String(teams[id].name || '').toLowerCase() === full.toLowerCase()); });
     if (taken) return `Another team is already ${full}. Pick another name.`;
     try { await window.dbPut(`${path.teams(fieldId)}/${teamId}/nick`, v || null); } catch (e) { return 'That didn’t save. Try again.'; }
     if (full !== before) await window.dbUpdate({ [path.logItem(fieldId, newId('l'))]: { text: `${before} is now ${full}.`, team: teamId, at: nowStamp() } }).catch(() => {});

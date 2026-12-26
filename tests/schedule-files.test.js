@@ -46,10 +46,12 @@ checks('schedule files', [
     await p.write(`fieldSched/slots/${F}/2027-05-04/1730`, null); await p.write(`fieldSched/slots/${F}/2027-05-11/1730`, s);
     assert.match((await file(p, '[data-gcgames=""]')).rows[1], /^05\/11\/2027/); p.close();
   }],
-  ['two teams on a field can’t take the same name', async () => {
+  ['two teams can’t take the same name, on one field or two', async () => {
     const p = await openPage(), A = p.w.FieldSchedule.api, me = { teamId: 'team-a', isCoach: true, name: 'Pat' };
     p.db(); await p.write(`fieldSched/teams/${F}/team-b/nick`, 'Pixies');
     assert.match(await A.renameTeam(F, 'team-a', 'pixies', me), /Another team is already 10U Softball pixies/); assert.ok(!p.db().fieldSched.teams[F]['team-a'].nick);
-    assert.strictEqual(await A.renameTeam(F, 'team-a', 'River Cats', me), ''); assert.strictEqual(await A.renameTeam(F, 'team-a', 'River Cats', me), '', 'saving it again is fine'); p.close();
+    assert.strictEqual(await A.renameTeam(F, 'team-a', 'River Cats', me), ''); assert.strictEqual(await A.renameTeam(F, 'team-a', 'River Cats', me), '', 'saving it again is fine');
+    await p.write('fieldSched/teams/marshall-upper', { 'team-c': { name: '10U Gold', division: '10U Softball', nick: 'Sparks' } });
+    assert.match(await A.renameTeam(F, 'team-a', 'Sparks', me), /Another team is already 10U Softball Sparks/); p.close();
   }],
 ]);
