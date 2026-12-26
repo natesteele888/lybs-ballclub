@@ -164,7 +164,7 @@
   function applyTheme() {
     const t = themeNow();
     document.documentElement.setAttribute('data-ss-theme', t);
-    const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute('content', t === 'dark' ? '#05071C' : '#F3F5FA');
+    const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute('content', t === 'dark' ? '#0D1528' : '#F5F6FA');
     return t;
   }
   applyTheme();
@@ -959,7 +959,7 @@
     // Brand strip with the knight helmet and the app's name (Nathan,
     // Dec 15: "it needs a header bar with the knight helmet and the app
     // title at the top strip"). Not sticky: it scrolls away with the page.
-    const brand = '<div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30"></span><b>LYBS Team</b></div>';
+    const brand = '<div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30"></span><b>LYBS <i>Team</i></b></div>';
     const picks = hat || fieldPick ? `<div class="ssPicks ${hat && fieldPick ? 'ssPicks2' : ''}">${hat}${fieldPick}</div>` : '';
     if (deskOn) {
       const panel = view.tab === 'week';

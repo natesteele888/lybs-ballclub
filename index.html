@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-app="select">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- This repo's own icons: /apps/icons/ only exists on natesteele888.github.io, not at lybs-ballclub.web.app. -->
 <link rel="icon" type="image/png" sizes="192x192" href="assets/images/icon-192.png">
 <link rel="apple-touch-icon" href="assets/images/icon-192.png">
-<meta name="theme-color" content="#090D32" id="themeColorMeta">
+<meta name="theme-color" content="#0D1528" id="themeColorMeta">
 <title>Lunenburg Blue Knights — Select</title>
 <!-- Applies a saved light-mode choice before the stylesheet below even
      loads, let alone paints -- without this, every page load would flash
@@ -24,19 +24,10 @@
 <link rel="manifest" href="manifest.json">
 <script src="https://natesteele888.github.io/apps/install.js" defer></script>
 <script src="https://natesteele888.github.io/apps/health.js" defer></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- A direct link here, not the @import that used to live at the top of
-     styles.css -- @import only starts once the browser has fetched AND
-     parsed the whole stylesheet first, turning one font request into a
-     serial chain (styles.css -> discover @import -> fonts.googleapis.com
-     -> discover the actual font files -> fonts.gstatic.com) instead of
-     starting alongside everything else <head> already kicks off in
-     parallel. The two preconnects above only warmed up the connections;
-     this is what actually uses them early. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="css/styles.css?v=243">
+<!-- The one set of colors, type, buttons and cards LYBS Team uses too. -->
+<link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/lybs-look.css?v=1">
+<link rel="stylesheet" href="css/styles.css?v=244">
 <!-- Situations Trainer's own scoped "Sandlot" design system -- deliberately
      separate from styles.css, see css/situations.css's own header comment. -->
 <link rel="stylesheet" href="css/situations.css?v=195">
@@ -306,7 +297,7 @@
      cached one of those JSON files keeps serving it forever, even after the
      file changes on disk. Bump this alongside the ?v= bump whenever any
      data/*.json file changes. -->
-<script defer>window.BUILD_V = '20261226h';</script>
+<script defer>window.BUILD_V = '20261226i';</script>
 
 <!-- Theme toggle -- standalone and self-contained since both .topBarThemeBtn
      instances (public view + app shell) need it, independent of sign-in
@@ -328,7 +319,7 @@
       btn.title = label;
     });
     var meta = document.getElementById('themeColorMeta');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#FFFFFF' : '#090D32');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#F5F6FA' : '#0D1528');
   }
   function setTheme(theme) {
     if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
@@ -387,7 +378,7 @@
 <script defer src="js/field-tablets.js?v=212"></script>
 <script defer src="js/team-sponsor.js?v=198"></script>
 <script defer src="js/homepage.js?v=202"></script>
-<script defer src="js/league-info.js?v=221"></script>
+<script defer src="js/league-info.js?v=222"></script>
 <script defer src="js/calendar-export.js?v=194"></script>
 <script defer src="js/pitch-count-import.js?v=209"></script>
 <script defer src="js/mac-report.js?v=210"></script>
