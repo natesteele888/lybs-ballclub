@@ -16,7 +16,7 @@
    of real contact info this app stores, it exists only to pre-fill
    a parent invite (see js/team-access.js) so a coach doesn't have to
    retype an email they already have on file, and it deliberately
-   never appears in renderTable()'s read-only roster view below --
+   never appears in the roster's rows or sheet below --
    only in renderForm(), while a coach is actively editing that one
    player's entry.
 
@@ -71,8 +71,7 @@
       await putPlayers(teamId, (cache[teamId] || []).filter(p => p.id !== id));
     },
 
-    // Shared by the live (editable) roster and History's read-only archived
-    // rosters -- pass canEdit:false and no onEdit for a plain display table.
+    // A plain table, for History's read-only archived rosters.
     renderTable(players, opts) {
       opts = opts || {};
       // Extra columns after B/T: opts.extraCell/extraHead (one column, the
@@ -95,23 +94,35 @@
         </div>`;
     },
 
+    // The Roster tab: one row a player, and everything about them in the
+    // slide-up sheet (js/event-sheet.js). opts: canEdit, topHtml (something
+    // waiting on the coach), bottomHtml, cells: [{head, html(p)}] and
+    // wireCells(el) for their buttons, onAdd, onEdit(id).
     render(teamId, containerEl, opts) {
       opts = opts || {};
-      const players = window.Roster.getPlayers(teamId);
+      const ES = window.EventSheet, players = window.Roster.getPlayers(teamId);
+      const facts = p => [p.position, p.batsThrows].filter(Boolean).join(' · ');
       containerEl.innerHTML = `
         ${opts.topHtml || ''}
-        <div class="sectionHeader">
-          <div></div>
-          ${opts.canEdit ? '<button class="btn btnSmall" id="addPlayerBtn">+ Add player</button>' : ''}
-        </div>
-        ${window.Roster.renderTable(players, opts)}`;
-      if (opts.canEdit) {
-        const addBtn = containerEl.querySelector('#addPlayerBtn');
-        if (addBtn) addBtn.addEventListener('click', () => opts.onAdd && opts.onAdd());
-        containerEl.querySelectorAll('tr.rosterTableEditable').forEach(row => {
-          row.addEventListener('click', () => opts.onEdit && opts.onEdit(row.dataset.id));
+        ${ES.label(players.length ? `${players.length} player${players.length === 1 ? '' : 's'}` : 'Roster', opts.canEdit ? '<button type="button" class="evPill evPillMain" id="addPlayerBtn">+ Add player</button>' : '')}
+        ${ES.list(players.map(p => `<button type="button" class="evRow rosterRow" data-id="${escapeHtml(p.id || '')}"><span class="rosterAvatar" aria-hidden="true">${escapeHtml(p.number || '?')}</span><span class="evMain"><b class="evTitle">${escapeHtml(p.name || '')}</b><span class="evTime">${p.number ? `<span class="srOnly">Number ${escapeHtml(p.number)}. </span>` : ''}${escapeHtml(facts(p))}</span></span><span class="evGo" aria-hidden="true"></span></button>`)) || '<div class="emptyState">No players yet.</div>'}
+        ${opts.bottomHtml || ''}`;
+      const addBtn = containerEl.querySelector('#addPlayerBtn');
+      if (addBtn) addBtn.addEventListener('click', () => opts.onAdd && opts.onAdd());
+      containerEl.querySelectorAll('.rosterRow').forEach(row => row.addEventListener('click', () => {
+        const p = players.find(x => String(x.id || '') === row.dataset.id); if (!p) return;
+        const cells = (opts.cells || []).map(c => ({ head: c.head, html: c.html(p) })).filter(c => c.html);
+        ES.open({
+          kind: p.number ? `Number ${p.number}` : 'Player', title: p.name || 'Player',
+          extra: `<div class="evWhoRow"><b>Position</b><span>${escapeHtml(p.position || '—')}</span></div><div class="evWhoRow"><b>Bats, throws</b><span>${escapeHtml(p.batsThrows || '—')}</span></div>
+            ${cells.map(c => `<div class="evWhoRow rosterCell"><b>${escapeHtml(c.head)}</b><span>${c.html}</span></div>`).join('')}`,
+          buttons: opts.canEdit ? ['<button type="button" class="evBtn evBtnMain" data-player-edit>Edit player and notes</button>'] : [],
+        }, (el, close) => {
+          if (opts.wireCells) opts.wireCells(el);
+          const edit = el.querySelector('[data-player-edit]');
+          if (edit) edit.addEventListener('click', () => close(() => opts.onEdit && opts.onEdit(p.id)));
         });
-      }
+      }));
     },
 
     // opts.teamId is only used to mount Benchmarks and Coach's Notes below

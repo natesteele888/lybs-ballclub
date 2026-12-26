@@ -162,7 +162,7 @@
 
         return `
           <div class="drillHero">
-            <div class="drillHeroTitle">Session complete</div>
+            <div class="drillHeroTitle drillHeroKeep">Session complete</div>
             ${PC.pitcher ? `<div class="drillHeroSub">${escapeHtml(PC.pitcher)}</div>` : ''}
           </div>
           <div class="pcStatRow">

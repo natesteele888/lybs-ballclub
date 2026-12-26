@@ -1177,24 +1177,23 @@
       const SR = window.SongRequests;
       if (SR) await SR.ensureLoaded(TEAM_ID);
       const players = window.Roster.getPlayers(TEAM_ID);
-      const srOpts = { isCoach: canEdit(), isBoard: IS_BOARD, byName: SESSION && SESSION.name, onChange: () => renderRosterTab() };
+      const srOpts = { isCoach: canEdit(), isBoard: IS_BOARD, byName: SESSION && SESSION.name, onChange: () => { if (window.EventSheet.current) window.EventSheet.current.close(); renderRosterTab(); } };
       // Steele Cards card photos (js/card-photos.js): coaches on every row,
       // a parent only on their own player's row (parent email match).
       const CP = window.CardPhotos;
       const cpWho = { isCoach: canEdit(), email: SESSION && SESSION.email, name: SESSION && SESSION.name };
       if (CP) await CP.ensureLoaded(TEAM_ID);
       const showCards = CP && players.some(p => CP._test.canSendFor(p, cpWho));
+      // The coach's walk-up queue goes on top while something waits, else under the players.
+      const panel = SR && canEdit() ? SR.panelHtml(TEAM_ID, players, srOpts) : '', waits = /data-rid=/.test(panel);
       window.Roster.render(TEAM_ID, el, {
-        canEdit: canEdit(),
-        topHtml: SR && canEdit() ? SR.panelHtml(TEAM_ID, players, srOpts) : '',
-        extraHead: SR ? 'Walk-up' : '',
-        extraCell: SR ? p => SR.cellHtml(TEAM_ID, p) : null,
-        extraCols: showCards ? [{ head: 'Card', cell: p => CP.cellHtml(TEAM_ID, p, cpWho) }] : [],
+        canEdit: canEdit(), topHtml: waits ? panel : '', bottomHtml: waits ? '' : panel,
+        cells: [SR ? { head: 'Walk-up song', html: p => SR.cellHtml(TEAM_ID, p) } : null, showCards ? { head: 'Card', html: p => CP.cellHtml(TEAM_ID, p, cpWho) } : null].filter(Boolean),
+        wireCells: box => { if (SR) SR.wireCells(TEAM_ID, box, players, srOpts); if (showCards) CP.wireCells(TEAM_ID, box, players, cpWho, srOpts.onChange); },
         onAdd: () => { rosterView = { mode: 'edit', player: {} }; renderRosterTab(); },
         onEdit: id => { rosterView = { mode: 'edit', player: window.Roster.getPlayers(TEAM_ID).find(p => p.id === id) }; renderRosterTab(); },
       });
-      if (SR) { SR.wireCells(TEAM_ID, el, players, srOpts); if (canEdit()) SR.wirePanel(TEAM_ID, el, players, srOpts); }
-      if (showCards) CP.wireCells(TEAM_ID, el, players, cpWho, () => renderRosterTab());
+      if (SR && canEdit()) SR.wirePanel(TEAM_ID, el, players, srOpts);
     } else {
       window.Roster.renderForm(rosterView.player, el, {
         teamId: TEAM_ID,

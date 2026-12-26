@@ -207,11 +207,8 @@ html, body { height: 100%; }
    same pill-row look as the real sub-tab bar above (reuses .tabBtn), just
    not sticky/fixed-position like that one is, since this lives inside a
    single tabPanel's own scrolling content instead of the page chrome. */
-.leagueSectionTabs {
-  display: flex; overflow-x: auto; gap: 0; scrollbar-width: none;
-  border-bottom: 1px solid var(--card-border); margin: 10px 0 16px;
-}
-.leagueSectionTabs::-webkit-scrollbar { display: none; }
+.leagueSectionTabs { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 8px 0 14px; }
+.leagueSectionTabs .tabBtn { flex: none; padding: 0 14px; }
 
 /* Important Dates (League tab) -- one big card per season instead of a
    flat bulleted block, each event inside broken into its own labeled row
@@ -297,6 +294,15 @@ html, body { height: 100%; }
 
 /* ---- Lists ---- */
 .listBody { display: flex; flex-direction: column; gap: 10px; }
+/* Rows sit together on one card with a thin line between them, like the
+   event rows, not a card each (the look Nathan picked, Dec 26). */
+.listBody:has(> .listRow), .listBody:has(> .rulesSectionCard) { gap: 0; background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-card); overflow: hidden; }
+.detailCard .listBody:has(> .listRow) { background: none; border: 0; border-radius: 0; }
+.listBody > .listRow, .rulesSectionCard > .listRow { min-height: 54px; padding: 7px 14px; background: none; border: 0; border-top: 1px solid var(--lybs-line-soft); border-radius: 0; box-shadow: none; }
+.detailCard .listBody > .listRow { padding-left: 0; padding-right: 0; }
+.listBody > .listRow:first-child, .rulesSectionCard:first-child > .listRow { border-top: 0; }
+.listBody > .listRow:hover, .listBody > .listRow:active, .rulesSectionCard > .listRow:hover, .rulesSectionCard > .listRow:active { transform: none; box-shadow: none; background: var(--lybs-panel); }
+.listBody > .listRow .listRowSub { margin-top: 0; line-height: 18px; }
 .listRow { padding: 13px 15px;
   display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
   transition: border-color .15s, transform .15s, box-shadow .15s;
@@ -323,6 +329,12 @@ html, body { height: 100%; }
 .rosterTable tbody tr:last-child td { border-bottom: none; }
 .rosterTable tbody tr:hover { background: rgba(var(--overlay-rgb),0.03); }
 .rosterTable tbody tr.rosterTableEditable { cursor: pointer; }
+.rosterRow { min-height: 52px; padding-left: 12px; }
+.rosterRow::before { display: none; }
+.rosterRow .rosterAvatar { flex: none; margin-right: 12px; font-size: 16px; color: var(--lybs-accent); background: var(--lybs-accent-bg); box-shadow: none; }
+.rosterCell > span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.srPanel { margin-top: 16px; }
+.srPanel + .evLabel { margin-top: 6px; }
 .rosterAvatarCell { width: 44px; }
 .rosterAvatar {
   width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
@@ -423,8 +435,8 @@ html, body { height: 100%; }
 }
 
 .rulesCatIcon {
-  width: 38px; height: 38px; border-radius: var(--lybs-r-btn); flex: 0 0 auto;
-  display: flex; align-items: center; justify-content: center; font-size: 17px;
+  width: 34px; height: 34px; border-radius: var(--lybs-r-btn); flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
 }
 /* The plain gray recordLine text this replaced was easy to miss as "which
    division am I even looking at" -- a colored pill matching the category's
@@ -435,7 +447,7 @@ html, body { height: 100%; }
    the card it expanded from rather than a new sibling list. */
 .rulesSectionCard { display: flex; flex-direction: column; }
 .rulesSectionChevron { font-size: 13px; color: var(--text3); flex: 0 0 auto; }
-.rulesSectionRules { padding: 10px 0 2px 14px; border-left: 2px solid var(--card-border); margin: 6px 0 0 19px; }
+.rulesSectionRules { padding: 4px 12px 8px; }
 .rulesGroup { margin-bottom: 18px; }
 .rulesGroupHeader {
   display: flex; align-items: center; gap: 7px; margin-bottom: 9px;
@@ -722,7 +734,9 @@ html, body { height: 100%; }
 .homeTicker > .tonightMergedCard { flex: 0 0 260px; }
 
 /* ---- Coaching drills (Around the Horn + Pitch Chart) ---- */
-.drillHero { text-align: center; padding: 10px 0 20px; }
+.drillHero { padding: 4px 0 10px; }
+/* The header or the pill above already says the page's name. */
+@media (max-width: 760px) { .tabPanel .drillHeroTitle:not(.drillHeroKeep) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 .drillHeroTitle { color: var(--lybs-ink); }
 .drillHeroSub { font-size: 12.5px; color: var(--text2); margin-top: 4px; line-height: 1.5; }
 .drillCard {
@@ -1578,7 +1592,7 @@ html, body { height: 100%; }
 @media (max-width: 480px) {
   /* Rows of buttons that ran off the edge with nothing to show there was
      more (Around the Horn, League Ages): two lines instead. */
-  .coachingToggle, .leagueSectionTabs { flex-wrap: wrap; }
+  .coachingToggle { flex-wrap: wrap; }
   /* These two tables are always wider than a phone. */
   .rosterTableWrap::before, .pitchCalendarWrap::before {
   content: 'Swipe sideways to see it all'; display: block; position: sticky; left: 0; width: max-content;

@@ -1376,7 +1376,6 @@
     const list = czRoster.slice().sort((a, b) => (Number(a.number) || 999) - (Number(b.number) || 999) || String(a.name).localeCompare(String(b.name)));
     const next = teamEvents(m).find(x => x.date >= today());
     return `<button class="ssBack" data-tab="home">‹ Home</button>
-      <h1 class="ssPageH">${esc(team.nick || tname(m))}</h1>
       <p class="ssMuted ssTeamWhere">${esc([team.nick ? tname(m) : '', team.division, where.join(', ')].filter(Boolean).join(' · '))}</p>
       ${next ? ES.label('Next up', '<button class="ssLink" data-tab="week" data-side="team" data-tmset="list">Whole season</button>') + ES.list([eventRow(next, m, { months: true })]) : ''}
       ${ES.label('Roster', list.length ? `<span class="evRight">${list.length} player${list.length === 1 ? '' : 's'}</span>` : '')}
@@ -2287,14 +2286,14 @@
   function boardMsgHtml() {
     if (!boardDir) {
       if (!boardDirBusy) { boardDirBusy = true; loadBoardDir().then(() => { boardDirBusy = false; draw(); }, () => { boardDirBusy = false; boardDir = { fieldIds: [], teams: [] }; draw(); }); }
-      return '<section class="ssCard ssBm"><h2>Message coaches</h2><p class="ssMuted">Getting every field’s teams…</p></section>';
+      return '<section class="ssCard ssBm" id="ssWrite"' + (view.noteOpen === 'ssWrite' ? '' : ' hidden') + '><h2>Message coaches</h2><p class="ssMuted">Getting every field’s teams…</p></section>';
     }
     const pick = view.bmPick || [], to = bmTargets(), opts = bmOptions();
     const pl = n => `${n} team${n === 1 ? '' : 's'}`;
     const names = to.map(id => bmTeam(id).name);
     const chips = pick.map(k => { const o = bmFind(k); return o ? `<button class="ssBmChip ssBmChipOn" data-bmdrop="${esc(k)}" aria-label="Take off ${esc(o[1])}">${esc(o[1])} <span aria-hidden="true">×</span></button>` : ''; }).join('');
     const sent = Object.values(leagueBox).filter(n => n && n.kind === 'sent').sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 5);
-    return `<section class="ssCard ssBm"><h2>Message coaches</h2>
+    return `<section class="ssCard ssBm" id="ssWrite" ${view.noteOpen === 'ssWrite' ? '' : 'hidden'}><h2>Message coaches</h2>
       <p class="ssMuted ssSmall">It shows in their Requests in this app.</p>
       <label class="ssLabel" for="ssBmTo">To</label>
       <select id="ssBmTo" class="ssInput"><option value="">${pick.length ? 'Add more…' : 'Pick who it goes to…'}</option>${opts.map(([g, list]) => `<optgroup label="${esc(g)}">${list.filter(o => !pick.includes(o[0])).map(([k, label, tids]) => `<option value="${esc(k)}">${esc(label)}${k.startsWith('t:') ? '' : ` · ${pl(tids.length)}`}</option>`).join('')}</optgroup>`).join('')}</select>
@@ -2362,8 +2361,8 @@
           `${r.st === 'pending' && !passed(r) && Date.now() - (r.at || 0) >= 864e5 ? `<button class="ssBtn" data-passon="${esc(rid)}">Pass it to the board</button>` : ''}<button class="ssBtn ssBtnGhost" data-withdraw="${esc(rid)}">Cancel</button>`)).join('')}
         ${waitingOk.map(([, r]) => trade(`Change request from <b>${esc(tname(r.from))}</b>`,
           [['You give', r.want, false], r.give && ['You get', r.give, true]], r.note, 'You said yes. The coordinator OKs it next.', '')).join('')}</section>` : ''}
-      ${who.isBoard ? boardMsgHtml() : ''}
-      ${m || !who.isBoard ? `<section class="ssCard">
+      ${who.isBoard ? writeLabel('Bookings, swaps and notes', 'Message coaches', 'ssWrite') + boardMsgHtml() + msgList(toBoard, 'Nothing yet. Coach bookings, change requests and notes show here.') : ''}
+      ${m || !who.isBoard ? `${writeLabel('Messages', 'Send a note', 'ssNoteCard')}<section class="ssCard" id="ssNoteCard" ${view.noteOpen === 'ssNoteCard' ? '' : 'hidden'}>
         <h2>Send a note</h2>
         <label class="ssLabel" for="ssTo">To</label>
         <select id="ssTo" class="ssInput"><option value="*">Every coach on ${esc(fields[view.fieldId].name)}</option>${m ? `<option value="${A.LEAGUE_INBOX}">${esc(coord)}</option>` : ''}${others.map(id => `<option value="${esc(id)}">${esc(tname(id))}</option>`).join('')}</select>
@@ -2371,11 +2370,12 @@
         <textarea id="ssNote" class="ssInput" rows="3" maxlength="200" placeholder="Running 10 minutes late Tuesday, we’ll be off by 7:10."></textarea>
         <button class="ssBtn ssWide" data-send>Send</button>
       </section>` : ''}
-      ${who.isBoard ? `<section class="ssCard"><h2>Bookings, swaps and notes</h2>
-        ${toBoard.length ? toBoard.map(([, n]) => `<div class="ssMsg ${n.read ? '' : 'ssMsgNew'}"><div>${esc(n.text)}</div><div class="ssMuted ssMsgWhen">${esc(ago(n.at))}</div></div>`).join('') : '<p class="ssMuted">Nothing yet. Coach bookings, change requests and notes show here.</p>'}</section>` : ''}
-      ${m ? `<section class="ssCard"><h2>Messages</h2>
-        ${items.length ? items.map(([id, n]) => `<div class="ssMsg ${n.read || n.kind === 'sent' ? '' : 'ssMsgNew'}${n.from === A.LEAGUE_INBOX ? ' ssMsgBoard' : ''}"><div>${esc(n.text)}</div><div class="ssMuted ssMsgWhen">${esc(ago(n.at))}</div></div>`).join('') : '<p class="ssMuted">No messages yet.</p>'}</section>` : ''}`;
+      ${m ? msgList(items, 'No messages yet.') : ''}`;
   }
+  // The name over a list, with the button that opens the form to write one.
+  const writeLabel = (name, label, id) => ES.label(name, `<button type="button" class="evPill evPillMain" data-write="${id}" aria-expanded="${view.noteOpen === id}" aria-controls="${id}">${label}</button>`);
+  // Messages, newest first: what it says, then how long ago in the same breath.
+  const msgList = (list, none) => (list.length ? `<div class="evList ssMsgs">${list.map(([, n]) => `<div class="ssMsg ${n.read || n.kind === 'sent' ? '' : 'ssMsgNew'}${n.from === A.LEAGUE_INBOX && n.kind !== 'sent' ? ' ssMsgBoard' : ''}">${esc(n.text)} <span class="ssMuted ssMsgWhen">${esc(ago(n.at))}</span></div>`).join('')}</div>` : `<p class="ssMuted">${none}</p>`);
   function ago(at) {
     if (!at) return '';
     const mins = Math.round((Date.now() - at) / 60000);
@@ -3007,15 +3007,21 @@
       u[T.path.inboxItem(A.LEAGUE_INBOX, window.uid('n'))] = { text: `To ${bmLabel(to)}: ${text}`.slice(0, 240), from: A.LEAGUE_INBOX, field: view.fieldId, kind: 'sent', at: now, read: true };
       try { await window.dbUpdate(u); } catch (e) { return; }
       window.showToast(`Sent to ${to.length} team${to.length === 1 ? '' : 's'}.`, 'info');
-      view.bmText = ''; view.bmPick = [];
+      view.bmText = ''; view.bmPick = []; view.noteOpen = '';
       await reload();
     }));
+    on('[data-write]', b => {
+      const card = document.getElementById(b.dataset.write); if (!card) return;
+      card.hidden = !card.hidden; view.noteOpen = card.hidden ? '' : b.dataset.write; b.setAttribute('aria-expanded', String(!card.hidden));
+      const box = view.noteOpen && card.querySelector('select'); if (box) box.focus({ preventScroll: true });
+    });
     on('[data-send]', b => busy(b, async () => {
       const text = app.querySelector('#ssNote').value.trim(), to = app.querySelector('#ssTo').value;
       if (!text) { window.showToast('Type a message first.'); return; }
       const ok = await A.sendNote(view.fieldId, me(), to, text, opts());
       if (!ok) return; // js/backend.js said why
       window.showToast(to === '*' ? 'Sent to every coach on the field.' : to === A.LEAGUE_INBOX ? `Sent to ${coordName().replace(/^The/, 'the')}.` : `Sent to ${tname(to)}.`, 'info');
+      view.noteOpen = '';
       await reload();
     }));
     on('[data-ics]', () => { const mt = myTeam(); saveIcs(mt, null, `${tname(mt).replace(/\W+/g, '-')}-schedule.ics`); });

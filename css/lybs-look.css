@@ -202,7 +202,7 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
 
 /* Cards and boxes */
 .ssCard, .ssDay, .ssNext, .ssTile, .ssPost, .ssPostCard, .ssSwitchRow, .ssHpRow, .ssWeekCount, .ssWk, .ssMo, .ssDWeek, .ssPanel > section, .ssEv.ssTmRow, .ssLookBtn,
-.cz .card, .cz .drill, .cz .clRow, .cz .teamLine,
+.cz .card, .cz .drill, .cz .clRow,
 .detailCard, .dateSeasonCard, .drillCard, .listRow, .moreItem, .unCard, .gameResultCard, .tonightGameRow, .tonightMergedCard, .athTimerCard, .pcStatTile, .ruleItem, .teamCheckRow, .lineupSlot, .calWeekDay, .feedPost, .feedWaiting, .familyJoinCard, .alertBanner, .gcAddForm, .fsCal, .fsMon, .rosterTableWrap, .pitchCalendarWrap {
   background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-card); box-shadow: var(--lybs-shadow);
 }
@@ -236,7 +236,7 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
 .ssWkSeg button, .ssSeg button, .viewSwitch button, .cz .seg button { position: relative; font: 600 13px/1.2 var(--lybs-font-body); letter-spacing: 0; text-transform: none; color: var(--lybs-ink-2); background: none; border: 0; border-radius: 15px; min-height: 30px; padding: 0 11px; white-space: nowrap; cursor: pointer; }
 .ssWkSeg button::after, .ssSeg button::after, .viewSwitch button::after, .cz .seg button::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
 .ssWkSeg .ssWkSegOn, .ssSeg .ssSegOn, .viewSwitch .active, .cz .seg button[aria-pressed="true"] { background: var(--lybs-card); color: var(--lybs-accent); font-weight: 700; box-shadow: 0 1px 2px rgba(16, 24, 40, .10); }
-.cz .secs button[aria-pressed="true"] { background: var(--lybs-accent-bg); color: var(--lybs-accent); }
+.cz .secs button[aria-pressed="true"] { background: var(--lybs-fill); border-color: var(--lybs-fill); color: var(--lybs-on-fill); }
 
 /* Round chips: pick one or more; the picked one is solid blue */
 .ssChip, .ssPill, .ssChipBtn, .ssBmChip, .cz .chip, .cz .lvl, .fsChip, .drillChip, .rsvpChip, .fdPill, .pcTypeBtn {
