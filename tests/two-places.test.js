@@ -46,6 +46,16 @@ checks('two-places', [
     assert.strictEqual(st(), 'accepted'); assert.strictEqual(at(p, '2027-05-06'), 'team-a');
     p.close();
   }],
+  ['a game moved to their other field is checked too', async () => {
+    const p = await openPage({ who: 'two', db: d => {
+      db(d); const f = d.fieldSched; f.teams[M]['team-a'] = f.teams[F]['team-a']; f.slots[M] = {};
+      f.slots[F] = { '2027-05-06': { 1730: { team: 'team-a', kind: 'game', opp: 'Ashford', at: 1 } }, '2027-05-07': { 1730: prac('team-b') } };
+    } });
+    await p.tap('.ssTabsBottom [data-tab="week"]'); await p.tap('[data-tmmode="list"]'); await p.tap(`[data-tev="${F}|2027-05-06/1730"]`); await p.tap('[data-ev-change]'); await p.wait(80); await p.tap('[data-gc="move"]');
+    await p.type('#ssMvWhere', M); await p.type('#ssMvTime', '2027-05-07/1730'); await p.tap('[data-gc="save"]'); await p.wait(100);
+    assert.match(p.text('.ssClash'), /10U Green practice, Fri May 7/); assert.strictEqual(at(p, '2027-05-06'), 'team-a');
+    await p.tap('[data-clash-go]'); await p.wait(150); assert.strictEqual(p.db().fieldSched.slots[M]['2027-05-07'][1730].team, 'team-a'); assert.deepStrictEqual(p.errors, []); p.close();
+  }],
   ['a free night, a closed night and a one-team coach get no warning', async () => {
     let p = await openPage({ who: 'two', db });
     await book(p, '2027-05-07'); await p.tap('.ssSheet [data-do]'); await p.wait(150);

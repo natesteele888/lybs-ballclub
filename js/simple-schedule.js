@@ -2608,7 +2608,7 @@
           let to;
           if (fid() === AWAY) { to = readAway(el); if (!to.date || !to.t) { window.showToast('Pick the new date and time.', 'info'); return; } if (!(await clashOk([awaySpan(to)], [at.key || at.id], true))) return; }
           else { const k = q('#ssMvTime').value; if (!k) { window.showToast('Pick the new time.', 'info'); return; } to = { field: fid(), key: k }; }
-          if (to.field === view.fieldId && !(await clashOk([spanOf(to.key, { kind: 'game' })], [at.key || at.id]))) return;
+          if (to.field && !(await clashOk([spanOf(to.key, { kind: 'game' }, states[to.field].settings)], [at.key || at.id], isAway))) return;
           await finish(await A.moveGame(at, to, opts(), whoFor));
         },
         on: async () => finish(await A.setGameOff(at, '', opts(), whoFor)),
@@ -2787,9 +2787,9 @@
     });
   }
 
-  // When a booked time on this field runs, for clashOk.
-  function spanOf(key, slot) {
-    const [date, start] = key.split('/'), b = T.blocksFor(st.settings, date, true).find(x => x.start === start);
+  // When a booked time on this field (or with other settings, on another) runs, for clashOk.
+  function spanOf(key, slot, settings) {
+    const [date, start] = key.split('/'), b = T.blocksFor(settings || st.settings, date, true).find(x => x.start === start);
     return { date, start, end: slot.kind === 'practice' && slot.mins ? addMins(start, Number(slot.mins)) : b ? b.end : addMins(start, 90) };
   }
   function openAsk(key) {
