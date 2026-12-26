@@ -1061,6 +1061,10 @@ html, body { height: 100%; }
 .calWeekDayHead { margin-bottom: 8px; }
 @media (max-width: 420px) {
   .calCellNum { font-size: 11px; }
+  /* "Practice" fits whole in a day's box on a 360px phone. */
+  .calGrid, .calWeekdays { gap: 2px; }
+  .calGrid .calCell:not(.calCellEmpty) { padding: 5px 1px 4px; }
+  .calTag { padding: 1px 1px 1px 2px; letter-spacing: -.25px; }
   /* "Lunenburg Select (Majors A)" at 21px wraps with just "A)" orphaned
      on its own line on a narrow phone -- one size down fits the common
      "Town Teamname (Division X)" shape on one or two balanced lines. */
@@ -1371,7 +1375,7 @@ html, body { height: 100%; }
 .topBarBellBtn:disabled { opacity: .6; }
 
 .alertCompose { display: flex; flex-direction: column; gap: 10px; }
-.alertCompose label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text2); }
+.alertCompose label { display: flex; flex-direction: column; gap: 4px; }
 .alertCompose input, .alertCompose select, .alertCompose textarea { font-size: 16px; min-height: 44px; }
 .alertKinds { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -1608,12 +1612,14 @@ html, body { height: 100%; }
 .moreFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--card-border); }
 .moreFoot .helpText { margin: 0; flex: 1 1 140px; overflow-wrap: anywhere; }
 @media (max-width: 480px) {
+  /* Four tabs (families) fit a 360px phone. */
+  .navCatBtn { padding: 10px 8px; }
   /* The light/dark button, Share and the bell all fit beside the team's name, down to 360px. */
   .topBar .topBarLogo { height: 28px; }
   .topBar .topBarBrand { gap: 6px; }
   .topBar .topBarActions { gap: 6px; margin-left: auto; flex: none; }
   .topBar .topBarThemeBtn { width: 34px; height: 34px; min-height: 34px; }
-  .topBar .topBarShareBtn { min-height: 34px; padding: 0 9px; }
+  .topBar .topBarShareBtn { min-height: 34px; padding: 0 7px; font-size: 13px; }
   #appShell .topBar .whoami, #appShell #topBarSwitchBtn { display: none; }
   #appShell .topBarManyTeams .topBarBrand h1 { display: none; }
   #appShell .topBarManyTeams .topBarShareBtn { padding: 10px; }

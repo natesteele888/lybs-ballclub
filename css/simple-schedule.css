@@ -470,7 +470,7 @@ textarea.ssInput { resize: vertical; }
 
 /* The field picker: one dropdown, not a wall of chips (Nathan, Dec 15). */
 .ssFieldSel { display: block; max-width: 1100px; margin: 0 auto 8px; position: relative; }
-.ssFieldSel select { width: 100%; appearance: none; -webkit-appearance: none; font: inherit; font-weight: 600; padding-right: 40px; cursor: pointer; }
+.ssFieldSel select { width: 100%; appearance: none; -webkit-appearance: none; font: inherit; font-weight: 600; padding-right: 34px; cursor: pointer; }
 .ssFieldSel::after { content: ''; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
 .ssSr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -733,8 +733,8 @@ a.ssBtn { display: inline-flex; align-items: center; justify-content: center; te
    colors mean. Middle: the week as one row per day, top to bottom, every
    time a card with its button; or the month as big boxes. Right: the
    picked day in a month, how the week stands, open times, what's next. */
-.ssDeskGrid { flex: 1; display: grid; grid-template-columns: 208px minmax(0, 1fr) 264px; gap: 20px; width: 100%; max-width: var(--lybs-wide); margin: 0 auto; padding: 10px var(--lybs-side) 36px; align-items: start; }
-.ssDeskGrid.ssDeskNoPanel { grid-template-columns: 208px minmax(0, 1fr); }
+.ssDeskGrid { flex: 1; display: grid; grid-template-columns: 224px minmax(0, 1fr) 264px; gap: 20px; width: 100%; max-width: var(--lybs-wide); margin: 0 auto; padding: 10px var(--lybs-side) 36px; align-items: start; }
+.ssDeskGrid.ssDeskNoPanel { grid-template-columns: 224px minmax(0, 1fr); }
 .ssSide, .ssPanel { position: sticky; top: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; max-height: calc(100vh - 44px); overflow-y: auto; scrollbar-width: thin; }
 .ssSide > *, .ssPanel > * { flex: none; }
 .ssSide .ssPicks { flex-direction: column; margin: 0; width: 100%; }
@@ -853,8 +853,8 @@ body:has(#app.ssDesk) .ssInstall { display: none; }
   #app.ssDesk .ssMoBar b { margin-right: 3px; }
 }
 @media (max-width: 1240px) {
-  .ssDeskGrid { grid-template-columns: 196px minmax(0, 1fr) 252px; gap: 18px; padding-bottom: 30px; }
-  .ssDeskGrid.ssDeskNoPanel { grid-template-columns: 196px minmax(0, 1fr); }
+  .ssDeskGrid { grid-template-columns: 200px minmax(0, 1fr) 252px; gap: 18px; padding-bottom: 30px; }
+  .ssDeskGrid.ssDeskNoPanel { grid-template-columns: 200px minmax(0, 1fr); }
   .ssSide, .ssPanel { top: 18px; max-height: calc(100vh - 36px); }
   .ssDCards { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
   .ssDRow { grid-template-columns: 76px minmax(0, 1fr); }

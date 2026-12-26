@@ -133,6 +133,9 @@ a { color: var(--lybs-accent); }
   .ssBrand .ssBrandMark img, .topBarLogo { height: 34px; }
 }
 
+.acMain .acTop { width: 100%; justify-content: space-between; }
+.acTop .ssMuted { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
 /* Headings, and the big numbers */
 h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .loginContent h1, .familyJoinTitle,
 .detailCard h3, .dateSeasonTitle, .homeTeamName, .drillHeroTitle, .drillCardTitle, .appModalTitle, .moreHead h2,
@@ -157,11 +160,11 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
   font-family: var(--lybs-font-body); font-size: var(--lybs-t-min); font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--lybs-ink-3);
 }
 /* Over a box to type in or pick from */
-.ssLabel, .cz label.lbl, .cz .dfSel span, .detailCard label, .srForm label, .drillFieldLabel {
+.ssLabel, .cz label.lbl, .cz .dfSel span, .detailCard label, .srForm label, .alertCompose label, .drillFieldLabel {
   font-family: var(--lybs-font-body); font-size: 12px; font-weight: 500; letter-spacing: .5px; text-transform: uppercase; color: var(--lybs-ink-2);
 }
 
-.ssLabel .ssMuted, .cz label.lbl .muted { font-weight: 400; letter-spacing: 0; text-transform: none; }
+.ssLabel .ssMuted, .cz label.lbl .muted, .detailCard label span { font-weight: 400; letter-spacing: 0; text-transform: none; }
 
 /* A code to read out or type: letters and numbers that can't be mixed up */
 .ssBigCode, .familyCodeBig, .fanCodeBig { font-family: var(--lybs-font-body); font-weight: 800; line-height: 1.1; letter-spacing: .18em; }
@@ -181,6 +184,9 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
 .btnDanger, .ssBtnDanger, .cz .btn.danger, .athStopBtn { background: var(--lybs-card); color: var(--lybs-bad); border-color: var(--lybs-bad-line); }
 .btnDanger:hover, .ssBtnDanger:hover, .cz .btn.danger:hover, .athStopBtn:hover { background: var(--lybs-bad-bg); }
 .btnSmall, .cz .btn.small { min-height: var(--lybs-h-small); padding: 4px 12px; }
+/* The small arrows and × beside a row are plain; one main button per screen. */
+.btnTiny:not([data-takeit]):not(.rsvpRideYes) { background: var(--lybs-card); color: var(--lybs-ink); border-color: var(--lybs-line); }
+.btnTiny:not([data-takeit]):not(.rsvpRideYes):hover { background: var(--lybs-panel); }
 .btnTiny { min-height: 36px; min-width: 36px; padding: 4px 10px; font-size: 13px; }
 .btnGoogle, .ssBtn[data-google], .ssBtn[data-go-google], .btnGoogle:hover, .ssBtn[data-google]:hover, .ssBtn[data-go-google]:hover { background: #FFFFFF; color: #1F1F1F; border: 1px solid #DADCE0; }
 
