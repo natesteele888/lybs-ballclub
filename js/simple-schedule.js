@@ -1053,7 +1053,7 @@
     const up = (m ? teamEvents(m) : eventsFor('').sort((a, b) => a.key.localeCompare(b.key))).filter(e => e.date >= t).slice(0, 5);
     const line = e => {
       const d = parse(e.date);
-      return `<li><button class="${e.kind === 'game' ? 'ssUpG' : 'ssUpP'}" ${evAct(e)}><span class="ssUpDate"><small>${DAY_SHORT[d.getDay()]}</small><b>${d.getDate()}</b></span><span class="ssUpText"><b>${esc(e.kind === 'game' && !m ? `${short(e.team)} v ${e.oppTeam ? short(e.oppTeam) : e.opp || 'TBD'}` : evTitle(e, m))}</b><small>${MONTHS[d.getMonth()]} ${d.getDate()} · ${esc(T.fmtTime(e.time))}</small></span></button></li>`;
+      return `<li><button class="${e.kind === 'game' ? 'ssUpG' : 'ssUpP'}" ${evAct(e)}><span class="ssUpDate"><small>${DAY_SHORT[d.getDay()]}</small><b>${d.getDate()}</b></span><span class="ssUpText"><b class="${e.off ? 'ssEvStruck' : ''}">${esc(e.kind === 'game' && !m ? `${short(e.team)} v ${e.oppTeam ? short(e.oppTeam) : e.opp || 'TBD'}` : evTitle(e, m))}</b><small>${MONTHS[d.getMonth()]} ${d.getDate()} · ${esc(T.fmtTime(e.time))}</small>${e.off ? `<small class="ssTmOff">${esc(offNote(e.off))}</small>` : ''}</span></button></li>`;
     };
     return `<section class="ssSum"><h3>${esc(label)}${m ? ` · ${esc(tname(m))}` : ''}</h3>${head}${opens}</section>
       ${waiting ? `<button class="ssSumAsk" data-tab="chat"><b>${waiting}</b> ${waiting === 1 ? 'request needs' : 'requests need'} you <span aria-hidden="true">›</span></button>` : ''}
@@ -1284,7 +1284,7 @@
     const dt = parse(x.date);
     return `<button class="ssEv ssTmRow ${x.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'} ${x.date < t ? 'ssEvPast' : ''}" ${tevAct(x)}>
       ${dated ? `<span class="ssEvDate"><span>${DAY_SHORT[dt.getDay()]}</span><b>${dt.getDate()}</b>${x.date === t ? '<em>Today</em>' : ''}</span>` : ''}
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(x.title)}</b><span class="ssEvTime">${esc(x.end ? range(x.time, x.end) : T.fmtTime(x.time))}</span></span>
+      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle ${x.off ? 'ssEvStruck' : ''}">${esc(x.title)}</b><span class="ssEvTime ${x.off ? 'ssEvStruck' : ''}">${esc(x.end ? range(x.time, x.end) : T.fmtTime(x.time))}</span></span>
         <span class="ssEvPlace">${esc(placeOf(x))}${x.note ? ` · ${esc(x.note)}` : ''}</span>${x.off ? `<span class="ssTmOff">${esc(offNote(x.off))}</span>` : ''}</span></button>`;
   }
   function teamMonthHtml(m) {
@@ -1625,7 +1625,7 @@
     const place = placeOf(x);
     return `<button class="ssEv ${x.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'} ${x.date < t ? 'ssEvPast' : ''}" ${evAct(x)}>
       <span class="ssEvDate"><span>${DAY_SHORT[dt.getDay()]}</span><b>${dt.getDate()}</b>${soon ? '<em>Today</em>' : ''}</span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(evTitle(x, team))}</b><span class="ssEvTime">${esc(x.end ? range(x.time, x.end) : T.fmtTime(x.time))}</span></span>
+      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle ${x.off ? 'ssEvStruck' : ''}">${esc(evTitle(x, team))}</b><span class="ssEvTime ${x.off ? 'ssEvStruck' : ''}">${esc(x.end ? range(x.time, x.end) : T.fmtTime(x.time))}</span></span>
         <span class="ssEvPlace">${esc(place)}${x.note && team ? ` · ${esc(x.note)}` : ''}</span>${x.off ? `<span class="ssTmOff">${esc(offNote(x.off))}</span>` : ''}</span></button>`;
   }
   function eventsHtml() {
@@ -1698,7 +1698,7 @@
       const dt = parse(next.date), when = soonWord(next.date, t);
       return `<button class="ssNext ${next.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'}" ${evAct(next)}>
         <span class="ssEvDate"><span>${MONTHS[dt.getMonth()]}</span><b>${dt.getDate()}</b><em>${esc(when || DAY_SHORT[dt.getDay()])}</em></span>
-        <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(evTitle(next, mt))}</b><span class="ssEvTime">${esc(next.end ? range(next.time, next.end) : T.fmtTime(next.time))}</span></span>
+        <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle ${next.off ? 'ssEvStruck' : ''}">${esc(evTitle(next, mt))}</b><span class="ssEvTime ${next.off ? 'ssEvStruck' : ''}">${esc(next.end ? range(next.time, next.end) : T.fmtTime(next.time))}</span></span>
           <span class="ssEvPlace">${esc(placeOf(next) || f.name || '')}</span>${next.off ? `<span class="ssTmOff">${esc(offNote(next.off))}</span>` : ''}${next.note && mt ? `<span class="ssEvNote">${esc(next.note)}</span>` : ''}</span></button>`;
     })() : `<div class="ssEmpty">${m ? 'Nothing booked yet.<br><button class="ssBtn" data-tab="week" data-side="field">Book a practice time</button>' : 'Nothing on the calendar yet.'}</div>`;
     return `
@@ -2750,7 +2750,7 @@
         if (rec && rec.pin) place.dest = `${rec.pin.lat},${rec.pin.lng}`;
         if (!document.body.contains(where)) return;
         if (window.FieldPhotos) where.innerHTML = window.FieldPhotos.bannerHtml(f.name || (fac && fac.name) || 'The field', place.address || '');
-        if (FD) where.insertAdjacentHTML('beforeend', FD.pillsHtml(FD.haveFor(fac, rec), fac && fac.diamonds).replace('helpText fdNoInfo', 'helpText fdNoInfo ssEvNoInfo'));
+        if (FD) where.insertAdjacentHTML('beforeend', FD.pillsHtml(FD.haveFor(fac, rec), FD.diamondsAt(fac, f.name)).replace('helpText fdNoInfo', 'helpText fdNoInfo ssEvNoInfo'));
         const k = window.FieldPhotos ? window.FieldPhotos.pick(photos, view.fieldId, fac) : '';
         if (k) window.FieldPhotos.apply(where.querySelector('.fieldBanner'), photos[k]);
         const fl = el.querySelectorAll('.ssFact')[1];

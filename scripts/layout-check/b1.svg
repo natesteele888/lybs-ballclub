@@ -998,8 +998,14 @@ body:has(#app.ssDesk) .ssSheet { max-width: 560px; }
 }
 
 
-.ssTwo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.ssTwo { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); column-gap: 10px; }
 .ssTwo > div { min-width: 0; }
+
+
+.ssEvStruck { text-decoration: line-through; }
+.ssUpText .ssTmOff { color: var(--danger); }
+@container ss (max-width: 340px) { .ssEvTop { flex-wrap: wrap; } }
 
 
 .cz { --blue: #2E52E8; --blue-deep: #1A2CBD; --navy: #090D32; --bg: #F3F5FA; --card: #FFFFFF; --line: #DDE2EE; --text: #0B1030; --muted: #5B6482;
@@ -1271,583 +1277,196 @@ body:has(#app.ssDesk) .ssSheet { max-width: 560px; }
   .acList li > div:first-child { flex: 1 1 200px; }
   .acCoachAdd { display: flex; gap: 8px; width: 100%; align-items: center; }
   .acCoachAdd select { flex: 1; margin: 0; min-width: 0; }
-]]></style><rect width="2436" height="1284" fill="#bbb"/><text x="4" y="13" font-size="12" font-family="sans-serif">Gp-a2</text><foreignObject x="0" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
-<div id="app" class="">
+]]></style><rect width="2436" height="1284" fill="#bbb"/><text x="4" y="13" font-size="12" font-family="sans-serif">Lpdsb-field</text><foreignObject x="0" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="dark" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
+<div id="app" class="ssFill">
       <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30" /></span><b>LYBS Team</b></div>
-      <header class="ssTop ssTopBare">
-        
-        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
+      <header class="ssTop ">
+        <div class="ssPicks "><div class="ssFieldSel ssFieldOne" title="Your team's field">Fitzgerald Park Softball</div></div>
+        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
       </header>
-      <main class="ssMain ssMain-week"><div class="ssSides" role="group" aria-label="Whose schedule"><button class="ssSide ssSideOn" data-schside="team" aria-pressed="true">My team</button><button class="ssSide " data-schside="field" aria-pressed="false">Field</button></div><div class="ssWkNav ssTmHead ssTmNav"><div class="ssWkSeg" role="group" aria-label="Which dates"><button data-evpast="0" class="ssWkSegOn" aria-pressed="true">Coming up 22</button><button data-evpast="1" class="" aria-pressed="false">Past 8</button></div><div class="ssWkSeg ssTmSeg" role="group" aria-label="Show"><button data-tmmode="month" class="" aria-pressed="false">Month</button><button data-tmmode="week" class="" aria-pressed="false">Week</button><button data-tmmode="list" class="ssWkSegOn" aria-pressed="true">List</button></div></div>
-      <div class="ssTmList"><h3 class="ssMonth">April</h3><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a1">
-      <span class="ssEvDate"><span>Fri</span><b>30</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Ashford</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">12 Main Street Field, Ashford · Gray jerseys, arrive by 5:15</span></span></button><h3 class="ssMonth">May</h3><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-01/1200">
-      <span class="ssEvDate"><span>Sat</span><b>1</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a2">
-      <span class="ssEvDate"><span>Sun</span><b>2</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Townsend-Pepperell Lightning Bolts Softball</b><span class="ssEvTime">10:30 AM</span></span>
-        <span class="ssEvPlace">Squannacook Meadow Middle School lower field, 71 Brookline Street, Townsend</span><span class="ssTmOff">Postponed. No new time yet</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-02/1300">
-      <span class="ssEvDate"><span>Sun</span><b>2</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-04/1800">
-      <span class="ssEvDate"><span>Tue</span><b>4</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-08/1030">
-      <span class="ssEvDate"><span>Sat</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a3">
-      <span class="ssEvDate"><span>Sat</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs Shirley</b><span class="ssEvTime">5:45 PM</span></span>
-        <span class="ssEvPlace">Home at the high school</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-11/1800">
-      <span class="ssEvDate"><span>Tue</span><b>11</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-13/1800">
-      <span class="ssEvDate"><span>Thu</span><b>13</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span><span class="ssTmOff">Postponed. No new time yet</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a4">
-      <span class="ssEvDate"><span>Sat</span><b>15</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Groton</b><span class="ssEvTime">9:00 AM</span></span>
-        <span class="ssEvPlace">Cow Pond Brook Fields</span><span class="ssTmOff">Cancelled</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-15/1030">
-      <span class="ssEvDate"><span>Sat</span><b>15</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-20/1800">
-      <span class="ssEvDate"><span>Thu</span><b>20</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-22/1200">
-      <span class="ssEvDate"><span>Sat</span><b>22</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-23/1300">
-      <span class="ssEvDate"><span>Sun</span><b>23</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-29/1200">
-      <span class="ssEvDate"><span>Sat</span><b>29</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U Gray</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span><span class="ssTmOff">Cancelled</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-30/1300">
-      <span class="ssEvDate"><span>Sun</span><b>30</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><h3 class="ssMonth">June</h3><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-01/1800">
-      <span class="ssEvDate"><span>Tue</span><b>1</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-04/1730">
-      <span class="ssEvDate"><span>Fri</span><b>4</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">5:30 – 7:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-08/1800">
-      <span class="ssEvDate"><span>Tue</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-10/1800">
-      <span class="ssEvDate"><span>Thu</span><b>10</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-12/1030">
-      <span class="ssEvDate"><span>Sat</span><b>12</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-19/1030">
-      <span class="ssEvDate"><span>Sat</span><b>19</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button></div>
-      <button class="ssBtn ssBtnGhost ssWide" data-addgame="">Add an away game</button>
-      <button class="ssBtn ssBtnGhost ssWide" data-ics="">Add these to my phone’s calendar</button></main>
-      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
-
-
-
-<div class="ssSheetBack"><div class="ssSheet" role="dialog" aria-modal="true"><div class="ssEvSheet ssEvGame">
-      <div class="ssSheetTop"><span class="ssKind">Game · Away</span><button class="ssX" data-close="" aria-label="Close">×</button></div>
-      <h2 class="ssEvH">Away at Townsend-Pepperell Lightning Bolts Softball</h2>
-      <p class="ssTmOff">Postponed. No new time yet.</p>
-      <div class="ssFacts"><div class="ssFact"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><div><b>Sunday, May 2 · In 4 days</b><span>10:30 AM</span></div></div><div class="ssFact"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><b>Squannacook Meadow Middle School lower field, 71 Brookline Street, Townsend</b></div></div><div class="ssFact"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l7 7M4 19l7-7M20 5l-7 7M20 19l-7-7"/></svg><div><b>Opponent: Townsend-Pepperell Lightning Bolts Softball</b></div></div></div>
-      <div class="ssEvBtns"><button class="ssBtn" data-aw="dir">Directions</button><button class="ssBtn ssBtnGhost" data-aw="ics">Add to calendar</button></div>
-      <div class="ssEvRsvp" data-ev-rsvp=""><div class="sectionLabel">Going and rides</div>
-      <div class="rsvpDetail">
-      <div class="rsvpChips" data-rsvp-ev="g-a2" data-rsvp-title="">
-        <div class="rsvpBtns"><button type="button" class="rsvpChip " data-rsvp-a="in" aria-pressed="false" title="Going"><span class="rsvpIcon" aria-hidden="true">✓</span>Going</button><button type="button" class="rsvpChip " data-rsvp-a="out" aria-pressed="false" title="Not going"><span class="rsvpIcon" aria-hidden="true">✕</span>Not going</button><button type="button" class="rsvpChip " data-rsvp-a="ride" aria-pressed="false" title="Need a Ride"><span class="rsvpIcon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11a2 2 0 0 1 2 2v4a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-4a2 2 0 0 1 2-2zm2.1 0h9.8l-1.1-3.4a.8.8 0 0 0-.8-.6H9a.8.8 0 0 0-.8.6zM7 15.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg></span>Need a Ride</button></div>
-        <button type="button" class="rsvpCount" data-rsvp-list="" aria-label="See who is going">0 going · 0 out</button>
+      <main class="ssMain ssMain-week"><div class="ssSides" role="group" aria-label="Whose schedule"><button class="ssSide " data-schside="team" aria-pressed="false">My team</button><button class="ssSide ssSideOn" data-schside="field" aria-pressed="true">Field</button></div><div class="ssWkNav">
+        <button class="ssArrow" data-week="-1" aria-label="Previous week">‹</button>
+        <div class="ssWkLabel">May 17 – 23</div>
+        <button class="ssArrow" data-week="1" aria-label="Next week">›</button>
+        <div class="ssWkSeg" role="group" aria-label="Show"><button data-wkmode="week" class="ssWkSegOn" aria-pressed="true">Week</button><button data-wkmode="month" class="" aria-pressed="false">Month</button></div>
       </div>
-      <div class="rsvpInline" data-rsvp-inline=""><div class="rsvpList" data-rsvp-key="sb10-blue|g-a2">
-      <div class="rsvpSumRow"><span class="rsvpSumNone">No answers yet</span></div>
-      
-      </div></div></div></div>
-      <div class="ssEvMore"><button class="ssBtn ssBtnGhost" data-aw="change">Move or cancel</button><button class="ssBtn ssBtnGhost" data-aw="edit">Opponent, place or note</button></div></div></div></div></div></div></foreignObject><text x="410" y="13" font-size="12" font-family="sans-serif">Gp-a1ch</text><foreignObject x="406" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
-<div id="app" class="">
+      <div class="ssWk"><div class="ssWkRow  ssWkPast ">
+        <button data-wkday="2027-05-17" class="ssWkDay" aria-label="Monday, May 17"><span>Mon</span><b>17</b></button>
+        <div class="ssWkItems"></div></div><div class="ssWkRow ssWkToday  ">
+        <button data-wkday="2027-05-18" class="ssWkDay" aria-label="Tuesday, May 18"><span>Tue</span><b>18</b></button>
+        <div class="ssWkItems"><span class="ssWkNote">Full</span></div></div><div class="ssWkRow   ">
+        <button data-wkday="2027-05-19" class="ssWkDay" aria-label="Wednesday, May 19"><span>Wed</span><b>19</b></button>
+        <div class="ssWkItems"><span class="ssWkNote">Full</span></div></div><div class="ssWkRow   ">
+        <button data-wkday="2027-05-20" class="ssWkDay" aria-label="Thursday, May 20"><span>Thu</span><b>20</b></button>
+        <div class="ssWkItems"><span class="ssWkNote">Full</span></div></div><div class="ssWkRow   ">
+        <button data-wkday="2027-05-21" class="ssWkDay" aria-label="Friday, May 21"><span>Fri</span><b>21</b></button>
+        <div class="ssWkItems"><span class="ssWkNote">Full</span></div></div><div class="ssWkRow   ">
+        <button data-wkday="2027-05-22" class="ssWkDay" aria-label="Saturday, May 22"><span>Sat</span><b>22</b></button>
+        <div class="ssWkItems"><span class="ssWkNote">Full</span></div></div><div class="ssWkRow   ">
+        <button data-wkday="2027-05-23" class="ssWkDay" aria-label="Sunday, May 23"><span>Sun</span><b>23</b></button>
+        <div class="ssWkItems"><button class="ssWkOpen" data-wkday="2027-05-23">Open + 1</button></div></div></div></main>
+      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
+
+
+
+</div></div></foreignObject><text x="410" y="13" font-size="12" font-family="sans-serif">Lpdsb-day</text><foreignObject x="406" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="dark" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
+<div id="app" class="ssFill">
       <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30" /></span><b>LYBS Team</b></div>
-      <header class="ssTop ssTopBare">
-        
-        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
+      <header class="ssTop ">
+        <div class="ssPicks "><div class="ssFieldSel ssFieldOne" title="Your team's field">Fitzgerald Park Softball</div></div>
+        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
       </header>
-      <main class="ssMain ssMain-week"><div class="ssSides" role="group" aria-label="Whose schedule"><button class="ssSide ssSideOn" data-schside="team" aria-pressed="true">My team</button><button class="ssSide " data-schside="field" aria-pressed="false">Field</button></div><div class="ssWkNav ssTmHead ssTmNav"><div class="ssWkSeg" role="group" aria-label="Which dates"><button data-evpast="0" class="ssWkSegOn" aria-pressed="true">Coming up 22</button><button data-evpast="1" class="" aria-pressed="false">Past 8</button></div><div class="ssWkSeg ssTmSeg" role="group" aria-label="Show"><button data-tmmode="month" class="" aria-pressed="false">Month</button><button data-tmmode="week" class="" aria-pressed="false">Week</button><button data-tmmode="list" class="ssWkSegOn" aria-pressed="true">List</button></div></div>
-      <div class="ssTmList"><h3 class="ssMonth">April</h3><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a1">
-      <span class="ssEvDate"><span>Fri</span><b>30</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Ashford</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">12 Main Street Field, Ashford · Gray jerseys, arrive by 5:15</span></span></button><h3 class="ssMonth">May</h3><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-01/1200">
-      <span class="ssEvDate"><span>Sat</span><b>1</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a2">
-      <span class="ssEvDate"><span>Sun</span><b>2</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Townsend-Pepperell Lightning Bolts Softball</b><span class="ssEvTime">10:30 AM</span></span>
-        <span class="ssEvPlace">Squannacook Meadow Middle School lower field, 71 Brookline Street, Townsend</span><span class="ssTmOff">Postponed. No new time yet</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-02/1300">
-      <span class="ssEvDate"><span>Sun</span><b>2</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-04/1800">
-      <span class="ssEvDate"><span>Tue</span><b>4</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-08/1030">
-      <span class="ssEvDate"><span>Sat</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a3">
-      <span class="ssEvDate"><span>Sat</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs Shirley</b><span class="ssEvTime">5:45 PM</span></span>
-        <span class="ssEvPlace">Home at the high school</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-11/1800">
-      <span class="ssEvDate"><span>Tue</span><b>11</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-13/1800">
-      <span class="ssEvDate"><span>Thu</span><b>13</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span><span class="ssTmOff">Postponed. No new time yet</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a4">
-      <span class="ssEvDate"><span>Sat</span><b>15</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Groton</b><span class="ssEvTime">9:00 AM</span></span>
-        <span class="ssEvPlace">Cow Pond Brook Fields</span><span class="ssTmOff">Cancelled</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-15/1030">
-      <span class="ssEvDate"><span>Sat</span><b>15</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-20/1800">
-      <span class="ssEvDate"><span>Thu</span><b>20</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-22/1200">
-      <span class="ssEvDate"><span>Sat</span><b>22</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-23/1300">
-      <span class="ssEvDate"><span>Sun</span><b>23</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-29/1200">
-      <span class="ssEvDate"><span>Sat</span><b>29</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U Gray</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span><span class="ssTmOff">Cancelled</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-30/1300">
-      <span class="ssEvDate"><span>Sun</span><b>30</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><h3 class="ssMonth">June</h3><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-01/1800">
-      <span class="ssEvDate"><span>Tue</span><b>1</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-04/1730">
-      <span class="ssEvDate"><span>Fri</span><b>4</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">5:30 – 7:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-08/1800">
-      <span class="ssEvDate"><span>Tue</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-10/1800">
-      <span class="ssEvDate"><span>Thu</span><b>10</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-12/1030">
-      <span class="ssEvDate"><span>Sat</span><b>12</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-19/1030">
-      <span class="ssEvDate"><span>Sat</span><b>19</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button></div>
-      <button class="ssBtn ssBtnGhost ssWide" data-addgame="">Add an away game</button>
-      <button class="ssBtn ssBtnGhost ssWide" data-ics="">Add these to my phone’s calendar</button></main>
-      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
+      <main class="ssMain ssMain-week"><div class="ssSides" role="group" aria-label="Whose schedule"><button class="ssSide " data-schside="team" aria-pressed="false">My team</button><button class="ssSide ssSideOn" data-schside="field" aria-pressed="true">Field</button></div><div class="ssWkNav">
+        <button class="ssArrow" data-week="-1" aria-label="Previous week">‹</button>
+        <div class="ssWkLabel">May 24 – 30 <button class="ssLink" data-thisweek="">Today</button></div>
+        <button class="ssArrow" data-week="1" aria-label="Next week">›</button>
+        <div class="ssWkSeg" role="group" aria-label="Show"><button data-wkmode="week" class="ssWkSegOn" aria-pressed="true">Week</button><button data-wkmode="month" class="" aria-pressed="false">Month</button></div>
+      </div>
+      <div class="ssWk"><div class="ssWkRow   ">
+        <button data-wkday="2027-05-24" class="ssWkDay" aria-label="Monday, May 24"><span>Mon</span><b>24</b></button>
+        <div class="ssWkItems"><span class="ssWkNote">Full</span></div></div><div class="ssWkRow   ">
+        <button data-wkday="2027-05-25" class="ssWkDay" aria-label="Tuesday, May 25"><span>Tue</span><b>25</b></button>
+        <div class="ssWkItems"><button class="ssWkChip ssWkGame " data-ev="2027-05-25/1730"><b>5:30p</b> Game vs Cedar Hill</button></div></div><div class="ssWkRow   ">
+        <button data-wkday="2027-05-26" class="ssWkDay" aria-label="Wednesday, May 26"><span>Wed</span><b>26</b></button>
+        <div class="ssWkItems"><span class="ssWkNote">Full</span></div></div><div class="ssWkRow   ">
+        <button data-wkday="2027-05-27" class="ssWkDay" aria-label="Thursday, May 27"><span>Thu</span><b>27</b></button>
+        <div class="ssWkItems"><span class="ssWkNote">Full</span></div></div><div class="ssWkRow   ">
+        <button data-wkday="2027-05-28" class="ssWkDay" aria-label="Friday, May 28"><span>Fri</span><b>28</b></button>
+        <div class="ssWkItems"><span class="ssWkNote">Full</span></div></div><div class="ssWkRow   ">
+        <button data-wkday="2027-05-29" class="ssWkDay" aria-label="Saturday, May 29"><span>Sat</span><b>29</b></button>
+        <div class="ssWkItems"><button class="ssWkOpen" data-wkday="2027-05-29">Open + 1</button></div></div><div class="ssWkRow   ">
+        <button data-wkday="2027-05-30" class="ssWkDay" aria-label="Sunday, May 30"><span>Sun</span><b>30</b></button>
+        <div class="ssWkItems"><button class="ssWkOpen" data-wkday="2027-05-30">Open + 1</button></div></div></div></main>
+      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
+
+
+
+<div class="ssSheetBack"><div class="ssSheet" role="dialog" aria-modal="true"><div class="ssSheetTop"><h2>Saturday, May 29</h2><button class="ssX" data-close="" aria-label="Close">×</button></div><p class="ssMuted">Fitzgerald Park Softball · 10U Gray: 0 of 2 practices that week</p>
+      
+      <div class="ssWkRows"><div class="ssRow ssRowTaken "><div class="ssWhen">9:00 – 10:30 AM</div><div class="ssWhat"><b>Booked</b></div><button class="ssBtn ssBtnGhost" data-ask="2027-05-29/0900">Request a change</button></div><div class="ssRow ssRowTaken "><div class="ssWhen">10:30 AM – 12:00 PM</div><div class="ssWhat"><b>Booked</b></div><button class="ssBtn ssBtnGhost" data-ask="2027-05-29/1030">Request a change</button></div><div class="ssRow ssRowOpen"><div class="ssWhen">12:00 – 1:30 PM</div><div class="ssWhat">Open</div><button class="ssBtn" data-book="2027-05-29/1200">Book</button></div></div></div></div></div></div></foreignObject><text x="816" y="13" font-size="12" font-family="sans-serif">Lpdsb-book</text><foreignObject x="812" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="dark" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
+<div id="app" class="ssFill">
+      <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30" /></span><b>LYBS Team</b></div>
+      <header class="ssTop ">
+        <div class="ssPicks "><div class="ssFieldSel ssFieldOne" title="Your team's field">Fitzgerald Park Softball</div></div>
+        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
+      </header>
+      <main class="ssMain ssMain-week"><div class="ssSides" role="group" aria-label="Whose schedule"><button class="ssSide " data-schside="team" aria-pressed="false">My team</button><button class="ssSide ssSideOn" data-schside="field" aria-pressed="true">Field</button></div><div class="ssWkNav">
+        <button class="ssArrow" data-week="-1" aria-label="Previous week">‹</button>
+        <div class="ssWkLabel">May 24 – 30 <button class="ssLink" data-thisweek="">Today</button></div>
+        <button class="ssArrow" data-week="1" aria-label="Next week">›</button>
+        <div class="ssWkSeg" role="group" aria-label="Show"><button data-wkmode="week" class="ssWkSegOn" aria-pressed="true">Week</button><button data-wkmode="month" class="" aria-pressed="false">Month</button></div>
+      </div>
+      <div class="ssWk"><div class="ssWkRow   ">
+        <button data-wkday="2027-05-24" class="ssWkDay" aria-label="Monday, May 24"><span>Mon</span><b>24</b></button>
+        <div class="ssWkItems"><span class="ssWkNote">Full</span></div></div><div class="ssWkRow   ">
+        <button data-wkday="2027-05-25" class="ssWkDay" aria-label="Tuesday, May 25"><span>Tue</span><b>25</b></button>
+        <div class="ssWkItems"><button class="ssWkChip ssWkGame " data-ev="2027-05-25/1730"><b>5:30p</b> Game vs Cedar Hill</button></div></div><div class="ssWkRow   ">
+        <button data-wkday="2027-05-26" class="ssWkDay" aria-label="Wednesday, May 26"><span>Wed</span><b>26</b></button>
+        <div class="ssWkItems"><span class="ssWkNote">Full</span></div></div><div class="ssWkRow   ">
+        <button data-wkday="2027-05-27" class="ssWkDay" aria-label="Thursday, May 27"><span>Thu</span><b>27</b></button>
+        <div class="ssWkItems"><span class="ssWkNote">Full</span></div></div><div class="ssWkRow   ">
+        <button data-wkday="2027-05-28" class="ssWkDay" aria-label="Friday, May 28"><span>Fri</span><b>28</b></button>
+        <div class="ssWkItems"><span class="ssWkNote">Full</span></div></div><div class="ssWkRow   ">
+        <button data-wkday="2027-05-29" class="ssWkDay" aria-label="Saturday, May 29"><span>Sat</span><b>29</b></button>
+        <div class="ssWkItems"><button class="ssWkOpen" data-wkday="2027-05-29">Open + 1</button></div></div><div class="ssWkRow   ">
+        <button data-wkday="2027-05-30" class="ssWkDay" aria-label="Sunday, May 30"><span>Sun</span><b>30</b></button>
+        <div class="ssWkItems"><button class="ssWkOpen" data-wkday="2027-05-30">Open + 1</button></div></div></div></main>
+      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
 
 
 
 <div class="ssSheetBack"><div class="ssSheet" role="dialog" aria-modal="true">
-      <h2>Away at Ashford</h2>
-      <p class="ssBig">Fri Apr 30, 6:00 PM at 12 Main Street Field, Ashford</p>
+      <h2>Book a practice</h2>
+      <p class="ssBig">Saturday, May 29<br />12:00 PM · Fitzgerald Park Softball</p>
+      
+      
+      <p class="ssLabel" data-len-label="">How long?</p>
+      <div class="ssLens" data-lens=""><button class="ssLen " data-len="60">1 hour<span class="ssMuted"> to 1:00 PM</span></button><button class="ssLen " data-len="75">1 hr 15 min<span class="ssMuted"> to 1:15 PM</span></button><button class="ssLen ssLenOn" data-len="90">1 hr 30 min<span class="ssMuted"> to 1:30 PM</span></button></div>
+      
+      <label class="ssLabel" for="ssBookNote">Note <span class="ssMuted">(optional)</span></label>
+      <input id="ssBookNote" class="ssInput" maxlength="120" placeholder="Pitchers only, bring helmets" value="" />
+      <div class="ssSheetBtns"><button class="ssBtn ssBtnBig" data-do="">Book it</button><button class="ssBtn ssBtnGhost" data-close="">Cancel</button></div></div></div></div></div></foreignObject><text x="1222" y="13" font-size="12" font-family="sans-serif">Lpdsb-gamechange</text><foreignObject x="1218" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="dark" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
+<div id="app" class="">
+      <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30" /></span><b>LYBS Team</b></div>
+      <header class="ssTop ssTopBare">
+        
+        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
+      </header>
+      <main class="ssMain ssMain-week"><div class="ssSides" role="group" aria-label="Whose schedule"><button class="ssSide ssSideOn" data-schside="team" aria-pressed="true">My team</button><button class="ssSide " data-schside="field" aria-pressed="false">Field</button></div><div class="ssWkNav ssTmHead ssTmNav"><div class="ssWkSeg" role="group" aria-label="Which dates"><button data-evpast="0" class="ssWkSegOn" aria-pressed="true">Coming up 3</button><button data-evpast="1" class="" aria-pressed="false">Past 11</button></div><div class="ssWkSeg ssTmSeg" role="group" aria-label="Show"><button data-tmmode="month" class="" aria-pressed="false">Month</button><button data-tmmode="week" class="" aria-pressed="false">Week</button><button data-tmmode="list" class="ssWkSegOn" aria-pressed="true">List</button></div></div>
+      <div class="ssTmList"><h3 class="ssMonth">May</h3><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-25/1730">
+      <span class="ssEvDate"><span>Tue</span><b>25</b></span>
+      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs Cedar Hill</b><span class="ssEvTime">5:30 PM</span></span>
+        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><h3 class="ssMonth">June</h3><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-03/1730">
+      <span class="ssEvDate"><span>Thu</span><b>3</b></span>
+      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Blue</b><span class="ssEvTime">5:30 PM</span></span>
+        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-04/1730">
+      <span class="ssEvDate"><span>Fri</span><b>4</b></span>
+      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U Blue</b><span class="ssEvTime">5:30 PM</span></span>
+        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button></div>
+      <button class="ssBtn ssBtnGhost ssWide" data-addgame="">Add an away game</button>
+      <button class="ssBtn ssBtnGhost ssWide" data-ics="">Add these to my phone’s calendar</button></main>
+      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
+
+
+
+<div class="ssSheetBack"><div class="ssSheet" role="dialog" aria-modal="true">
+      <h2>10U Gray vs Cedar Hill</h2>
+      <p class="ssBig">Tue May 25, 5:30 PM–7:30 PM at Fitzgerald Park Softball</p>
       
       <button class="ssBtn ssWide" data-gc="move">Move it to a new time</button>
       <div data-gcmove="" hidden="">
-        <label class="ssLabel" for="ssMvWhere">Where</label><select id="ssMvWhere" class="ssInput"><option value="fitz-softball">Fitzgerald Park Softball</option><option value="_away" selected="">Somewhere else</option></select>
-        <div data-mvfield="" hidden=""><label class="ssLabel" for="ssMvTime">New time</label><select id="ssMvTime" class="ssInput"></select></div>
-        <div data-mvelse="">
-      <div class="ssTwo"><div><label class="ssLabel" for="ssAwDate">Date</label><input id="ssAwDate" class="ssInput" type="date" value="2027-04-30" /></div>
-      <div><label class="ssLabel" for="ssAwTime">Time</label><input id="ssAwTime" class="ssInput" type="time" value="18:00" /></div></div>
-      <label class="ssLabel" for="ssAwPlace">Place</label><input id="ssAwPlace" class="ssInput" maxlength="100" autocomplete="off" placeholder="Field and town" value="12 Main Street Field, Ashford" />
+        <label class="ssLabel" for="ssMvWhere">Where</label><select id="ssMvWhere" class="ssInput"><option value="fitz-softball" selected="">Fitzgerald Park Softball</option><option value="_away">Somewhere else</option></select>
+        <div data-mvfield=""><label class="ssLabel" for="ssMvTime">New time</label><select id="ssMvTime" class="ssInput"><option value="" selected="">No open game times left</option></select></div>
+        <div data-mvelse="" hidden="">
+      <div class="ssTwo"><div><label class="ssLabel" for="ssAwDate">Date</label><input id="ssAwDate" class="ssInput" type="date" value="" /></div>
+      <div><label class="ssLabel" for="ssAwTime">Time</label><input id="ssAwTime" class="ssInput" type="time" value="" /></div></div>
+      <label class="ssLabel" for="ssAwPlace">Place</label><input id="ssAwPlace" class="ssInput" maxlength="100" autocomplete="off" placeholder="Field and town" value="" />
       <label class="ssLabel" for="ssAwHa">Home or away</label><select id="ssAwHa" class="ssInput"><option value="away" selected="">Away</option><option value="home">Home</option></select></div>
         <button class="ssBtn ssWide" data-gc="save">Move the game</button>
       </div>
       
       <button class="ssBtn ssBtnGhost ssWide" data-gc="postponed">Postponed, no new time yet</button>
       <button class="ssBtn ssBtnGhost ssWide" data-gc="cancelled">Cancelled</button>
-      <p class="ssMuted ssSmall">Postponed and cancelled games stay on the schedule, crossed out. Entered by mistake? Take it off.</p>
-      <div class="ssSheetBtns"><button class="ssBtn ssBtnDanger" data-gc="drop">Take it off the schedule</button><button class="ssBtn ssBtnGhost" data-close="">Close</button></div></div></div></div></div></foreignObject><text x="816" y="13" font-size="12" font-family="sans-serif">Gp-a1mv</text><foreignObject x="812" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
-<div id="app" class="">
-      <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30" /></span><b>LYBS Team</b></div>
-      <header class="ssTop ssTopBare">
-        
-        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
-      </header>
-      <main class="ssMain ssMain-week"><div class="ssSides" role="group" aria-label="Whose schedule"><button class="ssSide ssSideOn" data-schside="team" aria-pressed="true">My team</button><button class="ssSide " data-schside="field" aria-pressed="false">Field</button></div><div class="ssWkNav ssTmHead ssTmNav"><div class="ssWkSeg" role="group" aria-label="Which dates"><button data-evpast="0" class="ssWkSegOn" aria-pressed="true">Coming up 22</button><button data-evpast="1" class="" aria-pressed="false">Past 8</button></div><div class="ssWkSeg ssTmSeg" role="group" aria-label="Show"><button data-tmmode="month" class="" aria-pressed="false">Month</button><button data-tmmode="week" class="" aria-pressed="false">Week</button><button data-tmmode="list" class="ssWkSegOn" aria-pressed="true">List</button></div></div>
-      <div class="ssTmList"><h3 class="ssMonth">April</h3><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a1">
-      <span class="ssEvDate"><span>Fri</span><b>30</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Ashford</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">12 Main Street Field, Ashford · Gray jerseys, arrive by 5:15</span></span></button><h3 class="ssMonth">May</h3><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-01/1200">
-      <span class="ssEvDate"><span>Sat</span><b>1</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a2">
-      <span class="ssEvDate"><span>Sun</span><b>2</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Townsend-Pepperell Lightning Bolts Softball</b><span class="ssEvTime">10:30 AM</span></span>
-        <span class="ssEvPlace">Squannacook Meadow Middle School lower field, 71 Brookline Street, Townsend</span><span class="ssTmOff">Postponed. No new time yet</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-02/1300">
-      <span class="ssEvDate"><span>Sun</span><b>2</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-04/1800">
-      <span class="ssEvDate"><span>Tue</span><b>4</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-08/1030">
-      <span class="ssEvDate"><span>Sat</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a3">
-      <span class="ssEvDate"><span>Sat</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs Shirley</b><span class="ssEvTime">5:45 PM</span></span>
-        <span class="ssEvPlace">Home at the high school</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-11/1800">
-      <span class="ssEvDate"><span>Tue</span><b>11</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-13/1800">
-      <span class="ssEvDate"><span>Thu</span><b>13</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span><span class="ssTmOff">Postponed. No new time yet</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a4">
-      <span class="ssEvDate"><span>Sat</span><b>15</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Groton</b><span class="ssEvTime">9:00 AM</span></span>
-        <span class="ssEvPlace">Cow Pond Brook Fields</span><span class="ssTmOff">Cancelled</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-15/1030">
-      <span class="ssEvDate"><span>Sat</span><b>15</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-20/1800">
-      <span class="ssEvDate"><span>Thu</span><b>20</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-22/1200">
-      <span class="ssEvDate"><span>Sat</span><b>22</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-23/1300">
-      <span class="ssEvDate"><span>Sun</span><b>23</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-29/1200">
-      <span class="ssEvDate"><span>Sat</span><b>29</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U Gray</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span><span class="ssTmOff">Cancelled</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-30/1300">
-      <span class="ssEvDate"><span>Sun</span><b>30</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><h3 class="ssMonth">June</h3><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-01/1800">
-      <span class="ssEvDate"><span>Tue</span><b>1</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-04/1730">
-      <span class="ssEvDate"><span>Fri</span><b>4</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">5:30 – 7:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-08/1800">
-      <span class="ssEvDate"><span>Tue</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-10/1800">
-      <span class="ssEvDate"><span>Thu</span><b>10</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-12/1030">
-      <span class="ssEvDate"><span>Sat</span><b>12</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-19/1030">
-      <span class="ssEvDate"><span>Sat</span><b>19</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button></div>
-      <button class="ssBtn ssBtnGhost ssWide" data-addgame="">Add an away game</button>
-      <button class="ssBtn ssBtnGhost ssWide" data-ics="">Add these to my phone’s calendar</button></main>
-      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
-
-
-
-<div class="ssSheetBack"><div class="ssSheet" role="dialog" aria-modal="true">
-      <h2>Away at Ashford</h2>
-      <p class="ssBig">Fri Apr 30, 6:00 PM at 12 Main Street Field, Ashford</p>
-      
-      <button class="ssBtn ssWide" data-gc="move" hidden="">Move it to a new time</button>
-      <div data-gcmove="">
-        <label class="ssLabel" for="ssMvWhere">Where</label><select id="ssMvWhere" class="ssInput"><option value="fitz-softball">Fitzgerald Park Softball</option><option value="_away" selected="">Somewhere else</option></select>
-        <div data-mvfield="" hidden=""><label class="ssLabel" for="ssMvTime">New time</label><select id="ssMvTime" class="ssInput"></select></div>
-        <div data-mvelse="">
-      <div class="ssTwo"><div><label class="ssLabel" for="ssAwDate">Date</label><input id="ssAwDate" class="ssInput" type="date" value="2027-04-30" /></div>
-      <div><label class="ssLabel" for="ssAwTime">Time</label><input id="ssAwTime" class="ssInput" type="time" value="18:00" /></div></div>
-      <label class="ssLabel" for="ssAwPlace">Place</label><input id="ssAwPlace" class="ssInput" maxlength="100" autocomplete="off" placeholder="Field and town" value="12 Main Street Field, Ashford" />
-      <label class="ssLabel" for="ssAwHa">Home or away</label><select id="ssAwHa" class="ssInput"><option value="away" selected="">Away</option><option value="home">Home</option></select></div>
-        <button class="ssBtn ssWide" data-gc="save">Move the game</button>
-      </div>
-      
-      <button class="ssBtn ssBtnGhost ssWide" data-gc="postponed">Postponed, no new time yet</button>
-      <button class="ssBtn ssBtnGhost ssWide" data-gc="cancelled">Cancelled</button>
-      <p class="ssMuted ssSmall">Postponed and cancelled games stay on the schedule, crossed out. Entered by mistake? Take it off.</p>
-      <div class="ssSheetBtns"><button class="ssBtn ssBtnDanger" data-gc="drop">Take it off the schedule</button><button class="ssBtn ssBtnGhost" data-close="">Close</button></div></div></div></div></div></foreignObject><text x="1222" y="13" font-size="12" font-family="sans-serif">Gp-a1ed</text><foreignObject x="1218" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
-<div id="app" class="">
-      <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30" /></span><b>LYBS Team</b></div>
-      <header class="ssTop ssTopBare">
-        
-        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
-      </header>
-      <main class="ssMain ssMain-week"><div class="ssSides" role="group" aria-label="Whose schedule"><button class="ssSide ssSideOn" data-schside="team" aria-pressed="true">My team</button><button class="ssSide " data-schside="field" aria-pressed="false">Field</button></div><div class="ssWkNav ssTmHead ssTmNav"><div class="ssWkSeg" role="group" aria-label="Which dates"><button data-evpast="0" class="ssWkSegOn" aria-pressed="true">Coming up 22</button><button data-evpast="1" class="" aria-pressed="false">Past 8</button></div><div class="ssWkSeg ssTmSeg" role="group" aria-label="Show"><button data-tmmode="month" class="" aria-pressed="false">Month</button><button data-tmmode="week" class="" aria-pressed="false">Week</button><button data-tmmode="list" class="ssWkSegOn" aria-pressed="true">List</button></div></div>
-      <div class="ssTmList"><h3 class="ssMonth">April</h3><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a1">
-      <span class="ssEvDate"><span>Fri</span><b>30</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Ashford</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">12 Main Street Field, Ashford · Gray jerseys, arrive by 5:15</span></span></button><h3 class="ssMonth">May</h3><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-01/1200">
-      <span class="ssEvDate"><span>Sat</span><b>1</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a2">
-      <span class="ssEvDate"><span>Sun</span><b>2</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Townsend-Pepperell Lightning Bolts Softball</b><span class="ssEvTime">10:30 AM</span></span>
-        <span class="ssEvPlace">Squannacook Meadow Middle School lower field, 71 Brookline Street, Townsend</span><span class="ssTmOff">Postponed. No new time yet</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-02/1300">
-      <span class="ssEvDate"><span>Sun</span><b>2</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-04/1800">
-      <span class="ssEvDate"><span>Tue</span><b>4</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-08/1030">
-      <span class="ssEvDate"><span>Sat</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a3">
-      <span class="ssEvDate"><span>Sat</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs Shirley</b><span class="ssEvTime">5:45 PM</span></span>
-        <span class="ssEvPlace">Home at the high school</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-11/1800">
-      <span class="ssEvDate"><span>Tue</span><b>11</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-13/1800">
-      <span class="ssEvDate"><span>Thu</span><b>13</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span><span class="ssTmOff">Postponed. No new time yet</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a4">
-      <span class="ssEvDate"><span>Sat</span><b>15</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Groton</b><span class="ssEvTime">9:00 AM</span></span>
-        <span class="ssEvPlace">Cow Pond Brook Fields</span><span class="ssTmOff">Cancelled</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-15/1030">
-      <span class="ssEvDate"><span>Sat</span><b>15</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-20/1800">
-      <span class="ssEvDate"><span>Thu</span><b>20</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-22/1200">
-      <span class="ssEvDate"><span>Sat</span><b>22</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-23/1300">
-      <span class="ssEvDate"><span>Sun</span><b>23</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-29/1200">
-      <span class="ssEvDate"><span>Sat</span><b>29</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U Gray</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span><span class="ssTmOff">Cancelled</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-30/1300">
-      <span class="ssEvDate"><span>Sun</span><b>30</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><h3 class="ssMonth">June</h3><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-01/1800">
-      <span class="ssEvDate"><span>Tue</span><b>1</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-04/1730">
-      <span class="ssEvDate"><span>Fri</span><b>4</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">5:30 – 7:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-08/1800">
-      <span class="ssEvDate"><span>Tue</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-10/1800">
-      <span class="ssEvDate"><span>Thu</span><b>10</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-12/1030">
-      <span class="ssEvDate"><span>Sat</span><b>12</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-19/1030">
-      <span class="ssEvDate"><span>Sat</span><b>19</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button></div>
-      <button class="ssBtn ssBtnGhost ssWide" data-addgame="">Add an away game</button>
-      <button class="ssBtn ssBtnGhost ssWide" data-ics="">Add these to my phone’s calendar</button></main>
-      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
-
-
-
-<div class="ssSheetBack"><div class="ssSheet" role="dialog" aria-modal="true"><h2>Change the details</h2>
-      
-      <label class="ssLabel" for="ssAwOpp">Who are you playing?</label><input id="ssAwOpp" class="ssInput" maxlength="60" autocomplete="off" placeholder="Ashford" value="Ashford" />
-      
-      <div class="ssTwo"><div><label class="ssLabel" for="ssAwDate">Date</label><input id="ssAwDate" class="ssInput" type="date" value="2027-04-30" /></div>
-      <div><label class="ssLabel" for="ssAwTime">Time</label><input id="ssAwTime" class="ssInput" type="time" value="18:00" /></div></div>
-      <label class="ssLabel" for="ssAwPlace">Place</label><input id="ssAwPlace" class="ssInput" maxlength="100" autocomplete="off" placeholder="Field and town" value="12 Main Street Field, Ashford" />
-      <label class="ssLabel" for="ssAwHa">Home or away</label><select id="ssAwHa" class="ssInput"><option value="away" selected="">Away</option><option value="home">Home</option></select>
-      <label class="ssLabel" for="ssAwNote">Note <span class="ssMuted">(optional)</span></label><input id="ssAwNote" class="ssInput" maxlength="120" autocomplete="off" value="Gray jerseys, arrive by 5:15" />
-      <div class="ssSheetBtns"><button class="ssBtn ssBtnBig" data-do="">Save</button><button class="ssBtn ssBtnGhost" data-close="">Cancel</button></div></div></div></div></div></foreignObject><text x="1628" y="13" font-size="12" font-family="sans-serif">Gp-hch</text><foreignObject x="1624" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
-<div id="app" class="">
-      <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30" /></span><b>LYBS Team</b></div>
-      <header class="ssTop ssTopBare">
-        
-        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
-      </header>
-      <main class="ssMain ssMain-week"><div class="ssSides" role="group" aria-label="Whose schedule"><button class="ssSide ssSideOn" data-schside="team" aria-pressed="true">My team</button><button class="ssSide " data-schside="field" aria-pressed="false">Field</button></div><div class="ssWkNav ssTmHead ssTmNav"><div class="ssWkSeg" role="group" aria-label="Which dates"><button data-evpast="0" class="ssWkSegOn" aria-pressed="true">Coming up 22</button><button data-evpast="1" class="" aria-pressed="false">Past 8</button></div><div class="ssWkSeg ssTmSeg" role="group" aria-label="Show"><button data-tmmode="month" class="" aria-pressed="false">Month</button><button data-tmmode="week" class="" aria-pressed="false">Week</button><button data-tmmode="list" class="ssWkSegOn" aria-pressed="true">List</button></div></div>
-      <div class="ssTmList"><h3 class="ssMonth">April</h3><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a1">
-      <span class="ssEvDate"><span>Fri</span><b>30</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Ashford</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">12 Main Street Field, Ashford · Gray jerseys, arrive by 5:15</span></span></button><h3 class="ssMonth">May</h3><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-01/1200">
-      <span class="ssEvDate"><span>Sat</span><b>1</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a2">
-      <span class="ssEvDate"><span>Sun</span><b>2</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Townsend-Pepperell Lightning Bolts Softball</b><span class="ssEvTime">10:30 AM</span></span>
-        <span class="ssEvPlace">Squannacook Meadow Middle School lower field, 71 Brookline Street, Townsend</span><span class="ssTmOff">Postponed. No new time yet</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-02/1300">
-      <span class="ssEvDate"><span>Sun</span><b>2</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-04/1800">
-      <span class="ssEvDate"><span>Tue</span><b>4</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-08/1030">
-      <span class="ssEvDate"><span>Sat</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a3">
-      <span class="ssEvDate"><span>Sat</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs Shirley</b><span class="ssEvTime">5:45 PM</span></span>
-        <span class="ssEvPlace">Home at the high school</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-11/1800">
-      <span class="ssEvDate"><span>Tue</span><b>11</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-13/1800">
-      <span class="ssEvDate"><span>Thu</span><b>13</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span><span class="ssTmOff">Postponed. No new time yet</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a4">
-      <span class="ssEvDate"><span>Sat</span><b>15</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Groton</b><span class="ssEvTime">9:00 AM</span></span>
-        <span class="ssEvPlace">Cow Pond Brook Fields</span><span class="ssTmOff">Cancelled</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-15/1030">
-      <span class="ssEvDate"><span>Sat</span><b>15</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-20/1800">
-      <span class="ssEvDate"><span>Thu</span><b>20</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-22/1200">
-      <span class="ssEvDate"><span>Sat</span><b>22</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-23/1300">
-      <span class="ssEvDate"><span>Sun</span><b>23</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-29/1200">
-      <span class="ssEvDate"><span>Sat</span><b>29</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U Gray</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span><span class="ssTmOff">Cancelled</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-30/1300">
-      <span class="ssEvDate"><span>Sun</span><b>30</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><h3 class="ssMonth">June</h3><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-01/1800">
-      <span class="ssEvDate"><span>Tue</span><b>1</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-04/1730">
-      <span class="ssEvDate"><span>Fri</span><b>4</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">5:30 – 7:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-08/1800">
-      <span class="ssEvDate"><span>Tue</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-10/1800">
-      <span class="ssEvDate"><span>Thu</span><b>10</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-12/1030">
-      <span class="ssEvDate"><span>Sat</span><b>12</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-19/1030">
-      <span class="ssEvDate"><span>Sat</span><b>19</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button></div>
-      <button class="ssBtn ssBtnGhost ssWide" data-addgame="">Add an away game</button>
-      <button class="ssBtn ssBtnGhost ssWide" data-ics="">Add these to my phone’s calendar</button></main>
-      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
-
-
-
-<div class="ssSheetBack"><div class="ssSheet" role="dialog" aria-modal="true">
-      <h2>10U Blue vs 10U Gray</h2>
-      <p class="ssBig">Tue May 11, 6:00 PM–7:30 PM at Fitzgerald Park Softball</p>
-      
-      <button class="ssBtn ssWide" data-gc="move">Move it to a new time</button>
-      <div data-gcmove="" hidden="">
-        
-        <div data-mvfield=""><label class="ssLabel" for="ssMvTime">New time</label><select id="ssMvTime" class="ssInput"><option value="" selected="">No open game times left</option></select></div>
-        
-        <button class="ssBtn ssWide" data-gc="save">Move the game</button>
-      </div>
-      
-      <button class="ssBtn ssBtnGhost ssWide" data-gc="postponed">Postponed, no new time yet</button>
-      <button class="ssBtn ssBtnGhost ssWide" data-gc="cancelled">Cancelled</button>
       <p class="ssMuted ssSmall">Postponed and cancelled games stay on the schedule, crossed out, and the field stays held. Entered by mistake, or want the field time open again? Take it off.</p>
-      <div class="ssSheetBtns"><button class="ssBtn ssBtnDanger" data-gc="drop">Take it off the schedule</button><button class="ssBtn ssBtnGhost" data-close="">Close</button></div></div></div></div></div></foreignObject><text x="2034" y="13" font-size="12" font-family="sans-serif">Gp-hmv</text><foreignObject x="2030" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="light" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
+      <div class="ssSheetBtns"><button class="ssBtn ssBtnDanger" data-gc="drop">Take it off the schedule</button><button class="ssBtn ssBtnGhost" data-close="">Close</button></div></div></div></div></div></foreignObject><text x="1628" y="13" font-size="12" font-family="sans-serif">Lpdsb-req</text><foreignObject x="1624" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="dark" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
 <div id="app" class="">
       <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30" /></span><b>LYBS Team</b></div>
-      <header class="ssTop ssTopBare">
-        
-        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
+      <header class="ssTop ">
+        <div class="ssPicks "><div class="ssFieldSel ssFieldOne" title="Your team's field">Fitzgerald Park Softball</div></div>
+        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
       </header>
-      <main class="ssMain ssMain-week"><div class="ssSides" role="group" aria-label="Whose schedule"><button class="ssSide ssSideOn" data-schside="team" aria-pressed="true">My team</button><button class="ssSide " data-schside="field" aria-pressed="false">Field</button></div><div class="ssWkNav ssTmHead ssTmNav"><div class="ssWkSeg" role="group" aria-label="Which dates"><button data-evpast="0" class="ssWkSegOn" aria-pressed="true">Coming up 22</button><button data-evpast="1" class="" aria-pressed="false">Past 8</button></div><div class="ssWkSeg ssTmSeg" role="group" aria-label="Show"><button data-tmmode="month" class="" aria-pressed="false">Month</button><button data-tmmode="week" class="" aria-pressed="false">Week</button><button data-tmmode="list" class="ssWkSegOn" aria-pressed="true">List</button></div></div>
-      <div class="ssTmList"><h3 class="ssMonth">April</h3><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a1">
-      <span class="ssEvDate"><span>Fri</span><b>30</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Ashford</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">12 Main Street Field, Ashford · Gray jerseys, arrive by 5:15</span></span></button><h3 class="ssMonth">May</h3><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-01/1200">
-      <span class="ssEvDate"><span>Sat</span><b>1</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a2">
-      <span class="ssEvDate"><span>Sun</span><b>2</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Townsend-Pepperell Lightning Bolts Softball</b><span class="ssEvTime">10:30 AM</span></span>
-        <span class="ssEvPlace">Squannacook Meadow Middle School lower field, 71 Brookline Street, Townsend</span><span class="ssTmOff">Postponed. No new time yet</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-02/1300">
-      <span class="ssEvDate"><span>Sun</span><b>2</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-04/1800">
-      <span class="ssEvDate"><span>Tue</span><b>4</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-08/1030">
-      <span class="ssEvDate"><span>Sat</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a3">
-      <span class="ssEvDate"><span>Sat</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs Shirley</b><span class="ssEvTime">5:45 PM</span></span>
-        <span class="ssEvPlace">Home at the high school</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-11/1800">
-      <span class="ssEvDate"><span>Tue</span><b>11</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-13/1800">
-      <span class="ssEvDate"><span>Thu</span><b>13</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span><span class="ssTmOff">Postponed. No new time yet</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="_away|a4">
-      <span class="ssEvDate"><span>Sat</span><b>15</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at Groton</b><span class="ssEvTime">9:00 AM</span></span>
-        <span class="ssEvPlace">Cow Pond Brook Fields</span><span class="ssTmOff">Cancelled</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-15/1030">
-      <span class="ssEvDate"><span>Sat</span><b>15</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-20/1800">
-      <span class="ssEvDate"><span>Thu</span><b>20</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-22/1200">
-      <span class="ssEvDate"><span>Sat</span><b>22</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-23/1300">
-      <span class="ssEvDate"><span>Sun</span><b>23</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-05-29/1200">
-      <span class="ssEvDate"><span>Sat</span><b>29</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U Gray</b><span class="ssEvTime">12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span><span class="ssTmOff">Cancelled</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-05-30/1300">
-      <span class="ssEvDate"><span>Sun</span><b>30</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">1:00 – 2:30 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><h3 class="ssMonth">June</h3><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-01/1800">
-      <span class="ssEvDate"><span>Tue</span><b>1</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Game vs 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-04/1730">
-      <span class="ssEvDate"><span>Fri</span><b>4</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">5:30 – 7:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-08/1800">
-      <span class="ssEvDate"><span>Tue</span><b>8</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U Gray</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvGame " data-tev="fitz-softball|2027-06-10/1800">
-      <span class="ssEvDate"><span>Thu</span><b>10</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Away at 10U White</b><span class="ssEvTime">6:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-12/1030">
-      <span class="ssEvDate"><span>Sat</span><b>12</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button><button class="ssEv ssTmRow ssEvPractice " data-tev="fitz-softball|2027-06-19/1030">
-      <span class="ssEvDate"><span>Sat</span><b>19</b></span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">Practice</b><span class="ssEvTime">10:30 AM – 12:00 PM</span></span>
-        <span class="ssEvPlace">Fitzgerald Park Softball</span></span></button></div>
-      <button class="ssBtn ssBtnGhost ssWide" data-addgame="">Add an away game</button>
-      <button class="ssBtn ssBtnGhost ssWide" data-ics="">Add these to my phone’s calendar</button></main>
-      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
-
-
-
-<div class="ssSheetBack"><div class="ssSheet" role="dialog" aria-modal="true">
-      <h2>10U Blue vs 10U Gray</h2>
-      <p class="ssBig">Tue May 11, 6:00 PM–7:30 PM at Fitzgerald Park Softball</p>
+      <main class="ssMain ssMain-chat">
       
-      <button class="ssBtn ssWide" data-gc="move" hidden="">Move it to a new time</button>
-      <div data-gcmove="">
-        
-        <div data-mvfield=""><label class="ssLabel" for="ssMvTime">New time</label><select id="ssMvTime" class="ssInput"><option value="" selected="">No open game times left</option></select></div>
-        
-        <button class="ssBtn ssWide" data-gc="save">Move the game</button>
-      </div>
       
-      <button class="ssBtn ssBtnGhost ssWide" data-gc="postponed">Postponed, no new time yet</button>
-      <button class="ssBtn ssBtnGhost ssWide" data-gc="cancelled">Cancelled</button>
-      <p class="ssMuted ssSmall">Postponed and cancelled games stay on the schedule, crossed out, and the field stays held. Entered by mistake, or want the field time open again? Take it off.</p>
-      <div class="ssSheetBtns"><button class="ssBtn ssBtnDanger" data-gc="drop">Take it off the schedule</button><button class="ssBtn ssBtnGhost" data-close="">Close</button></div></div></div></div></div></foreignObject></svg>
+      
+      
+      
+      <section class="ssCard">
+        <h2>Send a note</h2>
+        <label class="ssLabel" for="ssTo">To</label>
+        <select id="ssTo" class="ssInput"><option value="*" selected="">Every coach on Fitzgerald Park Softball</option><option value="_league">The softball coordinator</option><option value="sb8-blue">8U Blue</option><option value="sb8-gray">8U Gray</option><option value="sb8-pink">8U Pink</option><option value="sb8-green">8U Green</option><option value="sb10-blue">10U Blue</option></select>
+        <label class="ssLabel" for="ssNote">Message</label>
+        <textarea id="ssNote" class="ssInput" rows="3" maxlength="200" placeholder="Running 10 minutes late Tuesday, we’ll be off by 7:10."></textarea>
+        <button class="ssBtn ssWide" data-send="">Send</button>
+      </section>
+      
+      <section class="ssCard"><h2>Messages</h2>
+        <div class="ssMsg ssMsgNew"><div>8U Pink wants to swap their Sat May 15, 9:00 AM–10:30 AM for your Fri May 14, 5:30 PM–7:30 PM. “Any chance we can switch?”</div><div class="ssMuted ssMsgWhen">Mar 20</div></div></section></main>
+      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests <span class="ssBadge">1</span></span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
+
+
+
+</div></div></foreignObject><text x="2034" y="13" font-size="12" font-family="sans-serif">Lpdsb-more</text><foreignObject x="2030" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-ss-theme="dark" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div style="margin-top:-0px">
+<div id="app" class="">
+      <div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30" /></span><b>LYBS Team</b></div>
+      <header class="ssTop ">
+        <div class="ssPicks "><div class="ssFieldSel ssFieldOne" title="Your team's field">Fitzgerald Park Softball</div></div>
+        <nav class="ssTabs ssTabsTop" role="tablist"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav>
+      </header>
+      <main class="ssMain ssMain-more"><h1 class="ssPageH">More</h1>
+      <div class="ssBento"><button class="ssTile " data-teampage=""><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8"/></svg><b>Team</b><span>Roster, 11 players</span></button><button class="ssTile ssTileHot" data-morepage="name"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4"/></svg><b>Name your team</b><span>Not named yet</span></button><button class="ssTile ssTileHot" data-morepage="alerts"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 20a2 2 0 0 0 4 0"/></svg><b>Phone alerts</b><span>Requests and your field</span></button><button class="ssTile " data-morepage="cal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM12 12v5M9.5 14.5h5"/></svg><b>Phone calendar</b><span>Add the schedule</span></button><button class="ssTile " data-morepage="off"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg><b>Nights off</b><span>None set</span></button><button class="ssTile " data-morepage="coaching"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg><b>Coaching</b><span>Everything shows</span></button><button class="ssTile " data-morepage="tour"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M10 9.5a2.2 2.2 0 1 1 3 2c-.7.3-1 .8-1 1.5M12 16.5v.5"/></svg><b>How it works</b><span>See the walk-through</span></button><button class="ssTile " data-morepage="look"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg><b>Light or dark</b><span>Dark</span></button><button class="ssTile " data-morepage="you"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><b>Signed in</b><span>Imogen Starling (pretend)</span></button></div></main>
+      <nav class="ssTabs ssTabsBottom" aria-label="Sections"><button role="tab" class="ssTab " aria-selected="false" data-tab="home"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span class="ssTabLabel">Home</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="week"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 9-9 9-9-9 9-9z"/><path d="M12 8l4 4-4 4-4-4 4-4z"/></svg><span class="ssTabLabel">Schedule</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="chat"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg><span class="ssTabLabel">Requests</span></button><button role="tab" class="ssTab " aria-selected="false" data-tab="coach"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><circle cx="9.5" cy="10" r="1.3"/><path d="M13 9l2.5 2.5M15.5 9L13 11.5M9 16.5c1.5-2.5 4-3 6-2"/><path d="M14 13.5l1 1-1.3.6"/></svg><span class="ssTabLabel">Coaching</span></button><button role="tab" class="ssTab ssTabOn" aria-selected="true" data-tab="more"><svg xmlns="http://www.w3.org/2000/svg" class="ssTabIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span class="ssTabLabel">More</span></button></nav></div>
+
+
+
+</div></div></foreignObject></svg>
