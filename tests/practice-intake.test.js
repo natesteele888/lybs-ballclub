@@ -13,7 +13,7 @@ const vm = require('vm');
 const dir = path.join(__dirname, '../apps-script/practice-intake');
 const pad = n => String(n).padStart(2, '0');
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const md = d => `${d.getMonth() + 1}/${d.getDate()}`;
+const md = d => `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`; // with the year: a date typed without one is read in the season’s year, and this pretend season can run over New Year
 const day = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
 const m0 = (() => { const d = day(0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; })();
 const plus = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };

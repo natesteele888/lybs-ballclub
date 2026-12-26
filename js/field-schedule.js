@@ -114,6 +114,8 @@
     night: (d, t) => `${ROOT}/nights/${d}/${t}`,
     unavailAll: () => `${ROOT}/unavail`,
     unavail: t => `${ROOT}/unavail/${t}`,
+    away: t => `${ROOT}/away/${t}`, // games that aren't on a league field
+    awayGame: (t, id) => `${ROOT}/away/${t}/${id}`,
   };
 
   /* ---------- Starter setup ----------
@@ -436,7 +438,7 @@
   function weekUse(state, team, monday) {
     if (!state.settings.gamesCount) return practiceCount(state.slots, team, monday);
     const days = new Set(weekDates(monday));
-    return flatSlots(state.slots).filter(s => days.has(s.date) && involves(s, team)).length;
+    return flatSlots(state.slots).filter(s => days.has(s.date) && involves(s, team) && s.st !== 'cancelled').length;
   }
   // Why this team can't take another time that week, or ''.
   function weekFull(state, team, date) {
@@ -445,7 +447,7 @@
     return state.settings.gamesCount ? `${teamName(state, team)} already has ${plural(cap, 'time')} that week. Drop one first.`
       : `${teamName(state, team)} already has ${plural(cap, 'practice')} that week. Drop one first.`;
   }
-  function gameCount(tree, team) { return flatSlots(tree).filter(s => s.team === team && s.kind === 'game').length; }
+  function gameCount(tree, team) { return flatSlots(tree).filter(s => s.team === team && s.kind === 'game' && s.st !== 'cancelled').length; }
   // The field teams in a game: the home team, then the visitor when the
   // visitor is a team on this field.
   const gameTeams = slot => (slot && slot.kind === 'game') ? [slot.team, slot.oppTeam].filter(Boolean) : [];
@@ -464,12 +466,35 @@
   }
   function oppName(state, slot) { return slot.oppTeam ? teamName(state, slot.oppTeam) : (slot.opp || ''); }
   // "Game vs Team B" from the home side; "Away at Team A" for the visitor.
-  function gameLabel(state, slot, me) {
+  function gameLabel(state, slot, me, plain) {
     if (!slot || slot.kind !== 'game') return 'Practice';
-    if (me && slot.oppTeam === me) return `Away at ${teamName(state, slot.team)}`;
+    const off = slot.st && !plain ? ` (${offWord(slot.st).toLowerCase()})` : '';
+    if (me && slot.oppTeam === me) return `Away at ${teamName(state, slot.team)}${off}`;
     const o = oppName(state, slot);
-    return `Game vs ${o || 'TBD'}`;
+    return `Game vs ${o || 'TBD'}${off}`;
   }
+
+  /* ---------- One home for games (Dec 25, 2026) ----------
+     A game lives here and nowhere else: LYBS Select shows it from here
+     (teamGames below), so a time change is made once. Three things a plain
+     booking didn't have:
+       id   the game's own name, kept when it moves, so a team's pitch
+            counts, notes and Going or Not going stay with it. A game booked
+            before this has none: its first time and field stand in for it
+            (gameId), and the id is written down when it moves.
+       st   'postponed' (no new time yet) or 'cancelled'. The game stays
+            where it was, crossed out, until it moves or is taken off.
+       away fieldSched/away/{teamId}/{gameId}: a game that isn't on a league
+            field, so nothing is booked: {date, t, opp, place, ha, note, st}.
+     The database rules have to know about id, st and away before any of it
+     can be saved; docs/one-home-for-games.md has them. */
+  const OFF_WORDS = { postponed: 'Postponed', cancelled: 'Cancelled' };
+  function offWord(st) { return OFF_WORDS[st] || ''; }
+  function gameId(fieldId, key, slot) { return (slot && slot.id) || `f-${fieldId}_${key.replace('/', '_')}`.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80); }
+  // The day a game was first set for is in its id, so a game typed into
+  // LYBS Select on that day is still recognized after it moves.
+  function newGameId(date) { return `g${date}-${String(newId('')).replace(/[^A-Za-z0-9]/g, '').slice(-14)}`; }
+  function firstDay(id) { const m = String(id || '').match(/20\d\d-\d\d-\d\d/); return m ? m[0] : ''; }
   // nights/ index writes for blocks that change: [[key, before, after], ...].
   // Clears every team that left a game first, then points every team in a
   // game at it, so a swap of two games on one night comes out right.
@@ -589,7 +614,7 @@
     // block, the two trade places (the old home team becomes the visitor).
     const moved = (old, to, from) => clean({
       team: to, kind: old.kind, mins: old.kind === 'practice' ? old.mins : null, req: rid, at: now, by: who,
-      oppTeam: old.kind === 'game' ? (old.oppTeam === to ? from : old.oppTeam) : '', opp: old.kind === 'game' ? old.opp : '',
+      oppTeam: old.kind === 'game' ? (old.oppTeam === to ? from : old.oppTeam) : '', opp: old.kind === 'game' ? old.opp : '', id: old.kind === 'game' ? old.id : '',
     });
     const newWant = moved(want, req.from, req.to), newGive = req.give ? moved(give, req.to, req.from) : null;
     const after = JSON.parse(JSON.stringify(state.slots || {}));
@@ -686,8 +711,8 @@
     const games = [], practices = [], skipped = [], off = [];
     seasons.forEach(({ fieldId, field, state }) => {
       flatSlots(state.slots).forEach(x => {
-        if (closedWhy(state.settings, x.date)) {
-          off.push({ date: x.date, start: x.time, kind: x.kind, homeId: x.team, awayId: x.oppTeam || '', name: teamName(state, x.team), field: field.name });
+        if (x.st || closedWhy(state.settings, x.date)) {
+          off.push({ st: x.st || '', date: x.date, start: x.time, kind: x.kind, homeId: x.team, awayId: x.oppTeam || '', name: teamName(state, x.team), field: field.name });
           return;
         }
         const b = blocksFor(state.settings, x.date, true).find(k => k.start === x.time);
@@ -706,7 +731,10 @@
   }
   // "Not in the files: the field is closed Tue May 4 (10U Red game, ...)".
   function offText(off) {
-    return off.length ? `Not in the files, because the field is closed that night: ${off.map(x => `${fmtDay(x.date)} ${fmtTime(x.start)} ${x.name} ${x.kind}`).join('; ')}. Move them to another night to get them in.` : '';
+    const list = xs => xs.map(x => `${fmtDay(x.date)} ${fmtTime(x.start)} ${x.name} ${x.kind}`).join('; ');
+    const shut = off.filter(x => !x.st), st = off.filter(x => x.st);
+    return [shut.length ? `Not in the files, because the field is closed that night: ${list(shut)}. Move them to another night to get them in.` : '',
+      st.length ? `Not in the files, because they’re postponed or cancelled: ${list(st)}.` : ''].filter(Boolean).join(' ');
   }
   function gamesCsv(games) { return toCsv(GC_COLUMNS.map(c => c.header), games.map(g => GC_COLUMNS.map(c => c.value(g)))); }
   // One row per practice: what's needed to enter it in a team's own
@@ -1664,6 +1692,16 @@
   // the write lands (window.dbCreate). A game needs its nights/ entries in
   // the same write, so it gets one more look just before.
   async function saveNew(fieldId, key, rec, opts) {
+    // A new game gets its own id. If the database doesn't know that field yet
+    // (its rules go live on their own day), the game still books without one.
+    if (rec.kind === 'game' && !rec.id) {
+      const named = Object.assign({ id: newGameId(key.split('/')[0]) }, rec);
+      try { return await writeNew(fieldId, key, named, opts, { quiet: true }); }
+      catch (e) { if (!e || e.taken || (e.status !== 401 && e.status !== 403)) { if (e && !e.taken && !e.told) window.showToast('Couldn’t save -- check your connection and try again.'); throw e; } }
+    }
+    return writeNew(fieldId, key, rec, opts);
+  }
+  async function writeNew(fieldId, key, rec, opts, how) {
     const taken = () => Object.assign(new Error('That block was just taken.'), { taken: true });
     if ((opts && opts.isBoard) || window.dbWritesAnywhere) {
       if (rec.kind !== 'game' && window.dbCreate) {
@@ -1674,13 +1712,13 @@
       }
       if (await window.dbGet(path.slot(fieldId, key))) throw taken();
     }
-    await window.dbUpdate(Object.assign({ [path.slot(fieldId, key)]: rec }, nightUpdates(fieldId, [[key, null, rec]])));
+    await window.dbUpdate(Object.assign({ [path.slot(fieldId, key)]: rec }, nightUpdates(fieldId, [[key, null, rec]])), undefined, how);
   }
   async function book(key, team, kind, o, note, locked, opts, mins) {
     const fieldId = view.fieldId;
     const state = await loadField(fieldId); // fresh read, so a block someone else just took says so
     const vs = oppFields(kind, o || {});
-    if (kind === 'game' && !opts.isBoard && !vs.oppTeam) { window.showToast('Pick the visiting team.'); return false; }
+    if (kind === 'game' && !opts.isBoard && !vs.oppTeam && !vs.opp) { window.showToast('Pick the visiting team.'); return false; }
     const check = canBook(state, team, key, kind, today(), mins, vs.oppTeam);
     // The board can book past the field's limits (a league makeup game), never over a booking
     // or into a night one of the teams already plays (the rules refuse that for everyone).
@@ -1713,11 +1751,12 @@
   async function saveOwn(key, slot, next, opts) {
     const fieldId = view.fieldId, state = cache[fieldId], now = nowStamp();
     const vs = oppFields(next.kind, next);
-    if (next.kind === 'game' && !opts.isBoard && !vs.oppTeam) { window.showToast('Pick the visiting team.'); return false; }
+    if (next.kind === 'game' && !opts.isBoard && !vs.oppTeam && !vs.opp) { window.showToast('Pick the visiting team.'); return false; }
     const check = canChange(state, key, next.team, next.kind, next.mins, vs.oppTeam);
     if (!check.ok && !opts.isBoard) { window.showToast(check.why); return false; }
     const len = next.kind === 'practice' ? (check.mins || next.mins || slot.mins || Number(state.settings.practiceMax) || 90) : null;
-    const rec = clean({ team: next.team, kind: next.kind, oppTeam: vs.oppTeam, opp: vs.opp, mins: len, note: next.note, locked: next.locked || null, swap: slot.swap && next.team === slot.team && next.kind === 'practice' ? true : null, at: now, by: opts.name || '' });
+    const still = next.kind === 'game' && slot.kind === 'game';
+    const rec = clean({ id: still ? slot.id : null, st: still ? slot.st : null, team: next.team, kind: next.kind, oppTeam: vs.oppTeam, opp: vs.opp, mins: len, note: next.note, locked: next.locked || null, swap: slot.swap && next.team === slot.team && next.kind === 'practice' ? true : null, at: now, by: opts.name || '' });
     const u = Object.assign({ [path.slot(fieldId, key)]: rec }, nightUpdates(fieldId, [[key, slot, rec]]));
     u[path.logItem(fieldId, newId('l'))] = { text: `${teamName(state, next.team)} changed ${fmtKey(key, state.settings)} to ${next.kind === 'game' ? 'a home game vs ' + (oppName(state, rec) || 'TBD') : `a ${len}-minute practice`}.`, team: next.team, k: 'change', at: now };
     if (opts.isBoard && next.team !== slot.team) {
@@ -1730,25 +1769,162 @@
     if (now2 && now2 !== was) u[path.inboxItem(now2, newId('n'))] = { text: `${teamName(state, next.team)} booked a home game against you: ${fmtKey(key, state.settings)}.`, from: next.team, field: fieldId, kind: 'game', at: now };
     try { await window.dbUpdate(u); } catch (e) { window.showToast('That didn’t save. One of the teams may already play that night.'); return false; }
   }
-  async function release(key, slot, opts) {
-    const fieldId = view.fieldId, state = cache[fieldId], now = nowStamp();
-    const u = Object.assign({ [path.slot(fieldId, key)]: null }, nightUpdates(fieldId, [[key, slot, null]]));
-    u[path.logItem(fieldId, newId('l'))] = { text: `${teamName(state, slot.team)} gave up ${fmtKey(key, state.settings)}. It’s open.`, team: slot.team, k: 'open', at: now };
-    if (opts.isBoard && slot.team !== opts.teamId) u[path.inboxItem(slot.team, newId('n'))] = { text: `The league cleared your ${fmtKey(key, state.settings)}.`, from: slot.team, field: fieldId, kind: 'board', at: now };
-    if (slot.kind === 'game' && slot.oppTeam) u[path.inboxItem(slot.oppTeam, newId('n'))] = { text: `${teamName(state, slot.team)} called off the home game against you on ${fmtKey(key, state.settings)}.`, from: slot.team, field: fieldId, kind: 'game', at: now };
-    // Any request for this block, or offering it, can't happen now. The
-    // other coach hears why, instead of it just going from their list.
+  // Any request for this block, or offering it, can't happen now. The
+  // other coach hears why, instead of it just going from their list.
+  function closeRequests(u, state, fieldId, key, slot, opts, now, did, open) {
     Object.entries(state.requests).forEach(([rid, r]) => {
       if (!reqOpen(r) || (r.want !== key && r.give !== key) || (r.to !== slot.team && r.from !== slot.team)) return;
       const other = r.to === slot.team ? r.from : r.to;
       if (r.st === 'agreed' && r.to === slot.team && !opts.isBoard) return; // only the board or the asker can close one that's agreed
       u[path.request(fieldId, rid) + '/st'] = opts.isBoard || r.to === slot.team ? 'declined' : 'cancelled';
       u[path.request(fieldId, rid) + '/answeredAt'] = now;
-      u[path.inboxItem(other, newId('n'))] = { text: `${teamName(state, slot.team)} gave up ${fmtKey(key, state.settings, slot)}, so ${other === r.from ? 'your request' : 'their request to you'} is closed.${r.want === key ? ' The time is open now.' : ''}`.slice(0, 240), from: slot.team, field: fieldId, kind: 'answer', at: now };
+      u[path.inboxItem(other, newId('n'))] = { text: `${teamName(state, slot.team)} ${did} ${fmtKey(key, state.settings, slot)}, so ${other === r.from ? 'your request' : 'their request to you'} is closed.${r.want === key ? open : ''}`.slice(0, 240), from: slot.team, field: fieldId, kind: 'answer', at: now };
     });
+  }
+  async function release(key, slot, opts) {
+    const fieldId = view.fieldId, state = cache[fieldId], now = nowStamp();
+    const u = Object.assign({ [path.slot(fieldId, key)]: null }, nightUpdates(fieldId, [[key, slot, null]]));
+    u[path.logItem(fieldId, newId('l'))] = { text: `${teamName(state, slot.team)} gave up ${fmtKey(key, state.settings)}. It’s open.`, team: slot.team, k: 'open', at: now };
+    if (opts.isBoard && slot.team !== opts.teamId) u[path.inboxItem(slot.team, newId('n'))] = { text: `The league cleared your ${fmtKey(key, state.settings)}.`, from: slot.team, field: fieldId, kind: 'board', at: now };
+    if (slot.kind === 'game' && slot.oppTeam) u[path.inboxItem(slot.oppTeam, newId('n'))] = { text: `${teamName(state, slot.team)} called off the home game against you on ${fmtKey(key, state.settings)}.`, from: slot.team, field: fieldId, kind: 'game', at: now };
+    closeRequests(u, state, fieldId, key, slot, opts, now, 'gave up', ' The time is open now.');
     try { await window.dbUpdate(u); } catch (e) { return false; }
     window.showToast('Block released. Everyone on the field can see it’s open.', 'info');
   }
+  /* ---------- Moving, postponing and calling off a game ----------
+     `at` says where a game is: {field, key} on a league field, or
+     {away: teamId, id} anywhere else. Moving keeps its id. */
+  const cleanAway = (g, opts) => clean({ date: g.date, t: g.t, opp: String(g.opp || '').trim().slice(0, 60), place: String(g.place || '').trim().slice(0, 100),
+    ha: g.ha === 'home' ? 'home' : 'away', note: String(g.note || '').trim().slice(0, 120), st: OFF_WORDS[g.st] ? g.st : null, at: nowStamp(), by: opts.name || '' });
+  const awayAt = g => `${fmtDay(g.date)}, ${fmtTime(g.t)}${g.place ? ` at ${g.place}` : ''}`;
+  // Every game a team has off the league's fields: {id: game}. A database
+  // that doesn't know this list yet refuses it; that reads as none.
+  async function loadAway(teamId) {
+    if (!teamId) return {};
+    try { return (await window.dbGet(path.away(teamId), undefined, { quiet: true })) || {}; }
+    catch (e) { if (e && (e.status === 401 || e.status === 403)) return {}; throw e; }
+  }
+  // A game as it stands in the database right now, or null when it's gone.
+  async function gameNow(at) {
+    if (at.away) {
+      const g = (await loadAway(at.away))[at.id];
+      return g ? { slot: { team: at.away, kind: 'game', opp: g.opp, note: g.note, st: g.st }, id: at.id, g, was: awayAt(g) } : null;
+    }
+    const state = await loadField(at.field), slot = slotAt(state.slots, at.key);
+    return slot && slot.kind === 'game' ? { slot, id: gameId(at.field, at.key, slot), state, was: `${fmtKey(at.key, state.settings)} at ${fieldName(at.field)}` } : null;
+  }
+  const mayChange = (now, opts, team) => opts.isBoard ? true : !now.slot.locked && now.slot.team === (team || opts.teamId);
+  // Can this game go to that time? '' or why not. The board can go past a
+  // field's limits, as it can when it books.
+  function moveWhy(state, now, at, toField, toKey, opts) {
+    const x = now.slot, slots = JSON.parse(JSON.stringify(state.slots || {})), [d, t] = toKey.split('/');
+    if (at.field === toField) { const [d0, t0] = at.key.split('/'); if (slots[d0]) delete slots[d0][t0]; }
+    if (at.field === toField && at.key === toKey) return 'That’s when it is now.';
+    const st = Object.assign({}, state, { slots });
+    if (x.oppTeam && !state.teams[x.oppTeam]) return 'The other team isn’t on that field.';
+    const c = canBook(st, x.team, toKey, 'game', today(), 0, x.oppTeam);
+    if (c.ok) return '';
+    const b = blocksFor(state.settings, d).find(z => z.start === t);
+    if (opts.isBoard && b && state.teams[x.team] && d >= today() && !slotAt(slots, toKey) && !nightClash(st, slots, toKey, x)) return '';
+    return c.why;
+  }
+  // The times on a field a game could move to, soonest first.
+  function gameTimes(state, now, at, fieldId, opts) {
+    const out = [], s = state.settings;
+    for (let d = today() > s.seasonStart ? today() : s.seasonStart; d <= s.seasonEnd; d = addDays(d, 1)) {
+      blocksFor(s, d).forEach(b => {
+        const key = `${d}/${b.start}`;
+        if ((b.kind || 'any') !== 'practice' && !moveWhy(state, now, at, fieldId, key, opts)) out.push(key);
+      });
+    }
+    return out;
+  }
+  // to: {field, key}, or {date, t, place, ha} for somewhere that isn't a
+  // league field. true, false (didn't save) or 'changed' (someone else moved
+  // or removed it first; they've been told).
+  async function moveGame(at, to, opts, team) {
+    const now = await gameNow(at);
+    if (!now || (team && now.slot.team !== team)) { window.showToast('That game changed a moment ago. Have another look.'); return 'changed'; }
+    if (!mayChange(now, opts, team)) { window.showToast('The league set this game. Ask the board to change it.'); return 'changed'; }
+    const x = now.slot, u = {}, stamp = nowStamp();
+    if (!to.field && x.oppTeam) { window.showToast('Both teams are on this field, so it needs one of its times.'); return false; }
+    // Off the old time first, then onto the new one, so the same night works.
+    if (at.field) Object.assign(u, { [path.slot(at.field, at.key)]: null }, nightUpdates(at.field, [[at.key, x, null]]));
+    else u[path.awayGame(at.away, at.id)] = null;
+    let where, state = now.state;
+    if (to.field) {
+      state = to.field === at.field ? now.state : await loadField(to.field);
+      const why = moveWhy(state, now, at, to.field, to.key, opts);
+      if (why) { window.showToast(why); return false; }
+      const rec = clean({ id: now.id, team: x.team, kind: 'game', oppTeam: x.oppTeam, opp: x.oppTeam ? '' : x.opp, note: x.note, locked: x.locked || null, at: stamp, by: opts.name || '' });
+      Object.assign(u, { [path.slot(to.field, to.key)]: rec }, nightUpdates(to.field, [[to.key, null, rec]]));
+      where = `${fmtKey(to.key, state.settings)} at ${fieldName(to.field)}`;
+    } else {
+      const g = cleanAway(Object.assign({ opp: x.opp, note: x.note }, now.g, to, { st: null }), opts);
+      u[path.awayGame(x.team, now.id)] = g;
+      where = awayAt(g);
+    }
+    const logField = to.field || at.field, names = now.state || state;
+    if (logField) {
+      const who = teamName(names, x.team), vs = x.oppTeam ? teamName(names, x.oppTeam) : x.opp || 'TBD';
+      const text = `${who} moved their game vs ${vs} from ${now.was} to ${where}.`.slice(0, 240);
+      u[path.logItem(logField, newId('l'))] = { text, team: x.team, k: 'change', at: stamp };
+      if (!opts.isBoard) u[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text, from: x.team, field: logField, kind: 'book', at: stamp };
+      else if (x.team !== opts.teamId) u[path.inboxItem(x.team, newId('n'))] = { text: `The league moved your game vs ${vs} to ${where}.`.slice(0, 240), from: x.team, field: logField, kind: 'board', at: stamp };
+      if (x.oppTeam) u[path.inboxItem(x.oppTeam, newId('n'))] = { text: `Your game at ${who} moved to ${where}.`.slice(0, 240), from: x.team, field: logField, kind: 'game', at: stamp };
+    }
+    if (at.field) closeRequests(u, now.state, at.field, at.key, x, opts, stamp, 'moved', '');
+    try { await window.dbUpdate(u); } catch (e) { return false; }
+    window.showToast(`Moved to ${where}.`, 'info');
+    return true;
+  }
+  // st: 'postponed', 'cancelled', or '' when it's back on.
+  async function setGameOff(at, st, opts, team) {
+    const now = await gameNow(at);
+    if (!now || (team && now.slot.team !== team)) { window.showToast('That game changed a moment ago. Have another look.'); return 'changed'; }
+    if (!mayChange(now, opts, team)) { window.showToast('The league set this game. Ask the board to change it.'); return 'changed'; }
+    const u = {}, x = now.slot, stamp = nowStamp(), word = st ? offWord(st).toLowerCase() : 'back on';
+    if (at.away) u[path.awayGame(at.away, at.id)] = cleanAway(Object.assign({}, now.g, { st }), opts);
+    else {
+      const rec = clean(Object.assign({}, x, { st: OFF_WORDS[st] ? st : null, req: null, at: stamp, by: opts.name || '' }));
+      Object.assign(u, { [path.slot(at.field, at.key)]: rec }, nightUpdates(at.field, [[at.key, x, rec]]));
+      const who = teamName(now.state, x.team), vs = x.oppTeam ? teamName(now.state, x.oppTeam) : x.opp || 'TBD';
+      const text = `${who}’s game vs ${vs} on ${now.was} is ${word}.`.slice(0, 240);
+      u[path.logItem(at.field, newId('l'))] = { text, team: x.team, k: 'change', at: stamp };
+      if (!opts.isBoard) u[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text, from: x.team, field: at.field, kind: 'book', at: stamp };
+      else if (x.team !== opts.teamId) u[path.inboxItem(x.team, newId('n'))] = { text: `The league marked your game ${word}: ${now.was}.`.slice(0, 240), from: x.team, field: at.field, kind: 'board', at: stamp };
+      if (x.oppTeam) u[path.inboxItem(x.oppTeam, newId('n'))] = { text: `Your game at ${who} on ${now.was} is ${word}.`.slice(0, 240), from: x.team, field: at.field, kind: 'game', at: stamp };
+    }
+    try { await window.dbUpdate(u); } catch (e) { return false; }
+    window.showToast(st ? `Marked ${word}.` : 'It’s back on.', 'info');
+    return true;
+  }
+  // A game that isn't on a league field: added, or its details changed.
+  // Two coaches adding the same one end up with one game: the same day, time
+  // and opponent make the same id. Resolves the id, or false.
+  async function saveAwayGame(teamId, id, g, opts) {
+    const rec = cleanAway(g, opts);
+    if (!teamId || !/^20\d\d-\d\d-\d\d$/.test(rec.date || '') || !validTime(rec.t || '')) { window.showToast('Pick a date and a time.'); return false; }
+    if (!rec.opp) { window.showToast('Type who you’re playing.'); return false; }
+    const have = await loadAway(teamId).catch(() => null);
+    if (!have) { window.showToast('Couldn’t check the schedule. Try again when you have signal.'); return false; }
+    if (id && !have[id]) { window.showToast('That game changed a moment ago. Have another look.'); return false; }
+    const same = Object.keys(have).find(k => k !== id && have[k].date === rec.date && have[k].t === rec.t);
+    if (same) { window.showToast(`You already have a game then, vs ${have[same].opp}.`); return false; }
+    if (!id) {
+      id = `g${rec.date}-${rec.t}-${rec.opp.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 20)}`;
+      if (have[id]) id = newGameId(rec.date); // that game has since moved; this is another one
+    }
+    try { await window.dbUpdate({ [path.awayGame(teamId, id)]: rec }); } catch (e) { return false; }
+    window.showToast('Saved.', 'info');
+    return id;
+  }
+  async function dropAwayGame(teamId, id) {
+    try { await window.dbUpdate({ [path.awayGame(teamId, id)]: null }); } catch (e) { return false; }
+    window.showToast('Taken off the schedule.', 'info');
+    return true;
+  }
+
   // A coach puts one of their own practices up for a swap (Nathan, Dec 22:
   // "if a coach makes a practice date available for switch"). Nothing
   // moves: the time stays theirs, other coaches on the field see it marked
@@ -1980,32 +2156,57 @@
     return Object.values(inbox).filter(n => n && !n.read).length;
   }
 
-  // A team's own Field Time bookings, home, away and practice, on every
-  // field that's on, for its Schedule tab. [] when it has none or can't read.
+  // Everything a team has, on every field that's on, plus its games off the
+  // league's fields: {games, practices}. Throws when it can't all be read, so
+  // nobody takes a bad signal for "no games". Two callers at once share a read.
+  const teamReads = {};
+  function readTeam(teamId) {
+    if (!teamReads[teamId]) teamReads[teamId] = readTeamNow(teamId).finally(() => { delete teamReads[teamId]; });
+    return teamReads[teamId];
+  }
+  async function readTeamNow(teamId) {
+    const [fields, away] = await Promise.all([loadFields(), loadAway(teamId)]);
+    const games = [], practices = [];
+    await Promise.all(Object.keys(fields).filter(id => fields[id].live).map(async fid => {
+      const [settings, teams, slots] = await Promise.all([window.dbGet(path.settings(fid)), window.dbGet(path.teams(fid)), window.dbGet(path.slots(fid))]);
+      if (!teams || !teams[teamId]) return;
+      const st = { settings: mergeSettings(settings, fid), teams: withNicks(teams), slots: slots || {} }, f = fields[fid];
+      flatSlots(st.slots).filter(x => involves(x, teamId)).forEach(x => {
+        // closed: the league closed that night after it was booked (a
+        // blackout or a closed weekday), so families see it's off.
+        const closed = x.date >= st.settings.seasonStart && x.date <= st.settings.seasonEnd ? closedWhy(st.settings, x.date) : '';
+        if (x.kind !== 'game') { practices.push({ key: x.key, date: x.date, t: x.time, fieldId: fid, when: fmtKey(x.key, st.settings, x), what: 'Practice', field: f.name, site: f.site || '', kind: x.kind, note: x.note || '', closed }); return; }
+        const visiting = x.oppTeam === teamId;
+        games.push({ id: gameId(fid, x.key, x), named: !!x.id, date: x.date, t: x.time, fieldId: fid, opponent: visiting ? teamName(st, x.team) : oppName(st, x), homeAway: visiting ? 'Away' : 'Home',
+          place: f.name + (f.site && f.name.indexOf(f.site) < 0 ? `, ${f.site}` : ''), note: x.note || '', st: x.st || (closed ? 'postponed' : ''), why: x.st ? '' : closed, at: x.at || 0 });
+      });
+    }));
+    Object.keys(away).forEach(id => { const g = away[id]; if (g && g.date && g.t) games.push({ id, named: true, date: g.date, t: g.t, fieldId: '', opponent: g.opp || '', homeAway: g.ha === 'home' ? 'Home' : 'Away', place: g.place || '', note: g.note || '', st: OFF_WORDS[g.st] ? g.st : '', why: '', at: g.at || 0 }); });
+    return { games: oneEach(games), practices: practices.sort((a, b) => a.key.localeCompare(b.key)) };
+  }
+  // One entry a game. A game's id in two places (a move that crossed with
+  // another) is shown where it was put last; a booking with no id of its own
+  // that landed where a moved game used to be is a different game.
+  function oneEach(games) {
+    const by = {};
+    games.filter(g => g.named).forEach(g => { if (!by[g.id] || g.at > by[g.id].at) by[g.id] = g; });
+    games.filter(g => !g.named).forEach(g => { let id = g.id; while (by[id]) id += '_2'; by[id] = Object.assign(g, { id }); });
+    return Object.values(by).sort((a, b) => (a.date + a.t).localeCompare(b.date + b.t));
+  }
+  // A team's games, home and away, league field or not. Throws with no signal.
+  const teamGames = teamId => teamId ? readTeam(teamId).then(x => x.games) : Promise.resolve([]);
+  // A team's practices booked on the fields. (Its games come from teamGames,
+  // through js/schedule.js.) [] when it has none or can't read.
   async function teamBookings(teamId, from) {
     if (!teamId) return [];
-    try {
-      const fields = await loadFields(), out = [];
-      await Promise.all(Object.keys(fields).filter(id => fields[id].live).map(async fid => {
-        const [settings, teams, slots] = await Promise.all([window.dbGet(path.settings(fid)), window.dbGet(path.teams(fid)), window.dbGet(path.slots(fid))]);
-        if (!teams || !teams[teamId]) return;
-        const st = { settings: mergeSettings(settings, fid), teams: withNicks(teams), slots: slots || {} };
-        flatSlots(st.slots).filter(x => x.date >= (from || '') && involves(x, teamId)).forEach(x => {
-          // closed: the league closed that night after it was booked (a
-          // blackout or a closed weekday), so families see it's off.
-          const inSeason = x.date >= st.settings.seasonStart && x.date <= st.settings.seasonEnd;
-          out.push({ key: x.key, date: x.date, t: x.key.split('/')[1], fieldId: fid, when: fmtKey(x.key, st.settings, x), what: gameLabel(st, x, teamId), field: fields[fid].name, site: fields[fid].site || '', kind: x.kind, note: x.note || '', closed: inSeason ? closedWhy(st.settings, x.date) : '' });
-        });
-      }));
-      return out.sort((a, b) => a.key.localeCompare(b.key));
-    } catch (e) { return []; }
+    try { return (await readTeam(teamId)).practices.filter(x => x.date >= (from || '')); } catch (e) { return []; }
   }
   // The card under a team's Schedule list. Draws nothing without bookings.
   async function renderTeamCard(teamId, el, onOpen) {
     if (!el) return;
     const list = await teamBookings(teamId, today());
     if (!list.length) { el.innerHTML = ''; return; }
-    el.innerHTML = `<div class="sectionLabel" style="margin-top:16px;">Field Time bookings</div><div class="detailCard">${list.slice(0, 30).map(x => `<div class="listRow"${onOpen ? ' role="button" tabindex="0" data-ft-open' : ''}><div class="listRowMain"><div class="listRowTitle">${esc(x.what)}</div><div class="listRowSub">${esc(x.when)} · ${esc(x.field)}</div></div></div>`).join('')}</div>${list.length > 30 ? `<p class="helpText">And ${list.length - 30} more on Field Time.</p>` : ''}`;
+    el.innerHTML = `<div class="sectionLabel" style="margin-top:16px;">Practices on the field</div><div class="detailCard">${list.slice(0, 30).map(x => `<div class="listRow"${onOpen ? ' role="button" tabindex="0" data-ft-open' : ''}><div class="listRowMain"><div class="listRowTitle">${esc(x.what)}</div><div class="listRowSub">${esc(x.when)} · ${esc(x.field)}</div></div></div>`).join('')}</div>${list.length > 30 ? `<p class="helpText">And ${list.length - 30} more on Field Time.</p>` : ''}`;
     if (onOpen) el.querySelectorAll('[data-ft-open]').forEach(r => r.addEventListener('click', onOpen));
   }
 
@@ -2094,6 +2295,8 @@
     // A game two coaches on the field arrange themselves (T-ball: "practices
     // and/or games", nothing scored). Same checks and rules as the board's.
     bookGame: (f, key, team, oppTeam, note, opts) => onField(f, () => book(key, team, 'game', { oppTeam }, note, null, opts, 0)),
+    bookGameVs: (f, key, team, vs, note, opts) => onField(f, () => book(key, team, 'game', vs, note, null, opts, 0)),
+    gameNow, gameTimes, moveGame, setGameOff, saveAwayGame, dropAwayGame, loadAway,
     release: (f, key, opts, team) => onField(f, st => stillTheirs(st, key, team, slot => release(key, slot, opts))),
     offerSwap: (f, key, on, opts, team) => onField(f, st => stillTheirs(st, key, team, slot => offerSwap(key, slot, on, opts))),
     ask: (f, key, me, give, note, opts, why, team) => onField(f, st => stillTheirs(st, key, team, slot => ask(key, slot, me, give, note, opts, why))),
@@ -2108,7 +2311,7 @@
 
   window.FieldSchedule = {
     api,
-    render, unreadCount, teamBookings, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, FIELD_SETTINGS, GC_COLUMNS,
-    _test: { weekUse, withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, reqOpen, swapOver, closingTakes, closingNotes, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
+    render, unreadCount, teamGames, teamBookings, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, FIELD_SETTINGS, GC_COLUMNS,
+    _test: { offWord, teamName, gameId, newGameId, firstDay, oneEach, moveWhy, awayAt, weekUse, withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, reqOpen, swapOver, closingTakes, closingNotes, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();

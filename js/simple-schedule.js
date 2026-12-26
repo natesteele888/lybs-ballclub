@@ -1,5 +1,5 @@
 /* ============================================================
-   LYBS Coaches -- the page for coaches (schedule.html).
+   LYBS Team -- the page for coaches (schedule.html).
 
    The board asked (Dec 8, 2026) for scheduling only: a handful of coaches
    booking practice time on a shared field and talking to each other,
@@ -64,13 +64,13 @@
   let tourChecked = false, tourAt = -1;
   function tourSteps() {
     if (who && who.isBoard) return [
-      { tab: 'home', title: 'Welcome to LYBS Coaches', text: 'Every field’s practices and games in one place. Home shows what’s next and anything waiting on you. Here’s the board’s side in four quick steps.' },
+      { tab: 'home', title: 'Welcome to LYBS Team', text: 'Every field’s practices and games in one place. Home shows what’s next and anything waiting on you. Here’s the board’s side in four quick steps.' },
       { tab: 'week', title: 'Schedule: each field’s week', text: 'Pick a field at the top to see every team’s times on it. Tap a time to book it for a team or change it. Switch to Month to see the whole month.' },
       { tab: 'chat', title: 'Requests: swaps and messages', text: 'When a coach books an open time, asks to change one or swaps with another coach, it shows here. You don’t need to OK anything. Use Message coaches to reach every team, a program, a division, a field’s teams or one team.' },
       { tab: 'more', title: 'More: the board’s tools', text: 'Turn on Board phone alerts here to hear about bookings and change requests. Field use by week, the GameChanger export and your settings are here too. Tap How it works to see this walk-through again.' }
     ];
     return [
-      { tab: 'home', title: 'Welcome to LYBS Coaches', text: 'Home shows the team you’re scheduling for, what’s next and anything waiting on you. Coach more than one team? Switch teams in the box at the top. Here’s how it works in four quick steps.' },
+      { tab: 'home', title: 'Welcome to LYBS Team', text: 'Home shows the team you’re scheduling for, what’s next and anything waiting on you. Coach more than one team? Switch teams in the box at the top. Here’s how it works in four quick steps.' },
       { tab: 'week', title: 'Schedule: your team and the field', text: 'My team shows only your practices and games, by month, week or as a list. Tap a day to see what’s on it. Tap Field to see the shared field and book an Open + time for your team.' },
       { tab: 'chat', title: 'Requests: swaps and notes', text: 'Ask another coach to swap a time, answer their asks and read notes from the league board. When the other coach says yes, the times move right away.' },
       { tab: 'more', title: 'More: your team’s settings', text: `Turn on Phone alerts and pick what buzzes your phone: swap asks, times that open up or get booked on your field. Set the nights you can’t coach${CFG().sheetUrl ? ', add your schedule to your phone’s calendar, or use the league spreadsheet' : ' and add your schedule to your phone’s calendar'}. Tap How it works to see this again.` }
@@ -208,6 +208,11 @@
   const ukey = u => String(u || '').replace(/[.#$\[\]\/]/g, '_');
   let homeP = {}, famLink = null;
   let otherFields = []; // [{id, st}]: the coach's team on its other fields, for My team
+  // Games that aren't on a league field (away, mostly): {id: game} for one
+  // team. A coach whose team isn't on any field here still has these.
+  let awayGames = {};
+  const AWAY = '_away'; // stands in for a field's id on these
+  const gamesTeam = () => (st && me()) || (who && who.isCoach && who.teamId && !(who.isBoard && view.asBoard) && !view.actAs ? who.teamId : '') || (st && myTeam()) || '';
 
   let homeBadge = 0, focus = {}, focusReads = null, czReady = false, czRoster = []; // czRoster: the coach's players, for home practice only
 
@@ -298,7 +303,7 @@
   function signInScreen(msg) {
     if (!familiesOn()) return coachSignIn(msg);
     screen(`
-        <h1>LYBS Coaches</h1>
+        <h1>LYBS Team</h1>
         <p class="ssLead">Practices, games and team updates for LYBS teams.</p>
         <label class="ssLabel" for="ssJoin">Team code</label>
         <input id="ssJoin" class="ssInput ssCodeInput" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="ABC234" value="${esc(pendingCode())}">
@@ -331,7 +336,7 @@
   function coachSignIn(msg) {
     keepCode('');
     screen(`
-        <h1>LYBS Coaches</h1>
+        <h1>LYBS Team</h1>
         <p class="ssLead">Practice times, games and coaching help. For coaches and the league board.</p>
         <button class="ssBtn ssBtnBig" data-go-google>Continue with Google</button>
         <div class="ssOr"><span>or</span></div>
@@ -849,9 +854,10 @@
       who.isBoard ? A.loadInbox(A.LEAGUE_INBOX) : {},
       mt && familiesOn() ? window.dbGet(window.teamPath ? window.teamPath(mt, 'roster') : `teams/${mt}/roster`).catch(() => null) : null,
       loadElsewhere(),
+      A.loadAway(gamesTeam()).catch(() => awayGames), // no signal: what was there
     ]);
     if (old()) return;
-    elsewhere = got[6];
+    elsewhere = got[6]; awayGames = got[7] || {};
     roster = (Array.isArray(got[5]) ? got[5] : Object.values(got[5] || {})).filter(x => x && x.name);
     const fm = who.isFamily ? mt : '';
     homeP = !familiesOn() ? {} : m ? ((await window.dbGet(`${HOMEP}/${m}`).catch(() => null)) || {})
@@ -953,7 +959,7 @@
     // Brand strip with the knight helmet and the app's name (Nathan,
     // Dec 15: "it needs a header bar with the knight helmet and the app
     // title at the top strip"). Not sticky: it scrolls away with the page.
-    const brand = '<div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30"></span><b>LYBS Coaches</b></div>';
+    const brand = '<div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30"></span><b>LYBS Team</b></div>';
     const picks = hat || fieldPick ? `<div class="ssPicks ${hat && fieldPick ? 'ssPicks2' : ''}">${hat}${fieldPick}</div>` : '';
     if (deskOn) {
       const panel = view.tab === 'week';
@@ -1215,7 +1221,7 @@
       const bar = e => {
         const game = e.kind === 'game', own = !m || T.involves(e, m), opp = e.oppTeam ? short(e.oppTeam) : (e.opp || 'TBD');
         const who2 = !own ? 'Booked' : game ? (m ? `${e.team === m ? 'vs' : '@'} ${e.team === m ? opp : short(e.team)}` : `${short(e.team)} v ${opp}`) : (m ? 'Practice' : short(e.team));
-        return `<i class="ssMoBar ${!own ? 'ssMoX' : game ? 'ssMoG' : 'ssMoP'}"><b>${esc(T.shortTime(e.time).replace(/p$/, ''))}</b>${esc(who2)}</i>`;
+        return `<i class="ssMoBar ${!own ? 'ssMoX' : game ? 'ssMoG' : 'ssMoP'} ${e.st ? 'ssTmStruck' : ''}"><b>${esc(T.shortTime(e.time).replace(/p$/, ''))}</b>${esc(who2)}</i>`;
       };
       const fit = deskOn ? 4 : 2;
       const dots = all.slice(0, fit).map(bar).join('') + (all.length > fit ? `<i class="ssMoMore">+${all.length - fit} more</i>` : '');
@@ -1254,16 +1260,22 @@
       team ? { month: teamMonthHtml, week: teamWeekHtml, list: teamListHtml }[tmModeNow()](m) : slimWeekHtml(m)}`;
   }
   // Rained out or closed: a booking still on that night is off.
-  const offNote = why => `${why}, so this is off`;
+  const offNote = why => (why === 'Postponed' ? 'Postponed. No new time yet' : why === 'Cancelled' ? why : `${why}, so this is off`);
+  const slotOff = (s, x) => T.offWord(x.st) || offWhy(s, x.date);
+  const placeOf = x => (x.fieldId === AWAY ? x.place || (x.ha === 'home' ? 'Home' : 'Away') : (fields[x.fieldId || view.fieldId] || {}).name || '');
+  // The team's games off the league's fields, in the same shape as the rest.
+  const awayEvents = () => Object.keys(awayGames).map(id => Object.assign({}, awayGames[id], { id, key: id, time: awayGames[id].t, kind: 'game', fieldId: AWAY,
+    title: awayGames[id].ha === 'home' ? `Game vs ${awayGames[id].opp}` : `Away at ${awayGames[id].opp}`, tag: `${awayGames[id].ha === 'home' ? 'vs' : '@'} ${awayGames[id].opp}`, off: T.offWord(awayGames[id].st) }));
+  const byTime = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
   const offWhy = (s, date) => (date >= s.settings.seasonStart && date <= s.settings.seasonEnd ? T.closedWhy(s.settings, date) : '');
   // This team's times on every field it's on, oldest first.
   function teamEvents(m) {
     const on = (id, s) => T.flatSlots(s.slots).filter(x => T.involves(x, m)).map(x => Object.assign({}, x, {
       fieldId: id, end: x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : '',
-      title: x.kind === 'game' ? T.gameLabel(s, x, m) : 'Practice',
+      title: x.kind === 'game' ? T.gameLabel(s, x, m, true) : 'Practice',
       tag: x.kind === 'game' ? `${x.oppTeam === m ? '@' : 'vs'} ${x.oppTeam === m ? T.shortName(s, x.team) : x.oppTeam ? T.shortName(s, x.oppTeam) : (x.opp || 'TBD')}` : 'Practice',
-      off: offWhy(s, x.date) }));
-    return otherFields.reduce((a, f) => a.concat(on(f.id, f.st)), on(view.fieldId, st)).sort((a, b) => a.key.localeCompare(b.key));
+      off: slotOff(s, x) }));
+    return otherFields.reduce((a, f) => a.concat(on(f.id, f.st)), on(view.fieldId, st)).concat(m === gamesTeam() ? awayEvents() : []).sort(byTime);
   }
   const tevAct = x => `data-tev="${esc(x.fieldId)}|${esc(x.key)}"`;
   const tmToggle = () => `<div class="ssWkSeg ssTmSeg" role="group" aria-label="Show">${[['month', 'Month'], ['week', 'Week'], ['list', 'List']].map(([k, l]) => `<button data-tmmode="${k}" class="${tmModeNow() === k ? 'ssWkSegOn' : ''}" aria-pressed="${tmModeNow() === k}">${l}</button>`).join('')}</div>`;
@@ -1273,7 +1285,7 @@
     return `<button class="ssEv ssTmRow ${x.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'} ${x.date < t ? 'ssEvPast' : ''}" ${tevAct(x)}>
       ${dated ? `<span class="ssEvDate"><span>${DAY_SHORT[dt.getDay()]}</span><b>${dt.getDate()}</b>${x.date === t ? '<em>Today</em>' : ''}</span>` : ''}
       <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(x.title)}</b><span class="ssEvTime">${esc(x.end ? range(x.time, x.end) : T.fmtTime(x.time))}</span></span>
-        <span class="ssEvPlace">${esc((fields[x.fieldId] || {}).name || '')}${x.note ? ` · ${esc(x.note)}` : ''}</span>${x.off ? `<span class="ssTmOff">${esc(offNote(x.off))}</span>` : ''}</span></button>`;
+        <span class="ssEvPlace">${esc(placeOf(x))}${x.note ? ` · ${esc(x.note)}` : ''}</span>${x.off ? `<span class="ssTmOff">${esc(offNote(x.off))}</span>` : ''}</span></button>`;
   }
   function teamMonthHtml(m) {
     const t = today(), evs = teamEvents(m);
@@ -1297,8 +1309,10 @@
         ${tmToggle()}
       </div>
       <div class="ssMo ssTmMo" style="--weeks:${Math.ceil((lead + n) / 7)}">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(w => `<span class="ssMoDow">${w}</span>`).join('')}${cells}</div>
-      ${deskOn ? '' : `<section class="ssTmDay" aria-live="polite">${teamDayHtml(m)}</section>`}`;
+      ${deskOn ? '' : `<section class="ssTmDay" aria-live="polite">${teamDayHtml(m)}</section>`}
+      ${addGameBtn()}`;
   }
+  const addGameBtn = () => '<button class="ssBtn ssBtnGhost ssWide" data-addgame>Add an away game</button>';
   // The picked day's times: under the month on a phone, beside it on a computer.
   function teamDayHtml(m) {
     const t = today(), sel = view.tmDay, day = sel ? teamEvents(m).filter(x => x.date === sel) : [], open = sel ? dayLook(sel, m).open : 0;
@@ -1335,6 +1349,7 @@
     const tab = (past, label, n) => `<button data-evpast="${past}" class="${!!view.evPast === !!past ? 'ssWkSegOn' : ''}" aria-pressed="${!!view.evPast === !!past}">${label}${n ? ` ${n}` : ''}</button>`;
     return `<div class="ssWkNav ssTmHead ssTmNav"><div class="ssWkSeg" role="group" aria-label="Which dates">${tab(0, 'Coming up', up.length)}${tab(1, 'Past', old.length)}</div>${tmToggle()}</div>
       <div class="ssTmList">${rows || `<p class="ssEmpty">${view.evPast ? 'Nothing yet.' : 'Nothing booked yet.<br><button class="ssBtn" data-schside="field">Book a practice time</button>'}</p>`}</div>
+      ${view.evPast ? '' : addGameBtn()}
       ${up.length && !view.evPast ? '<button class="ssBtn ssBtnGhost ssWide" data-ics>Add these to my phone’s calendar</button>' : ''}`;
   }
   /* ---------- Team: the roster and the team's own things (Nathan, Dec 23) ----------
@@ -1367,12 +1382,12 @@
         const game = e.kind === 'game', opp = e.oppTeam ? short(e.oppTeam) : (e.opp || 'TBD');
         const text = game ? (m ? `Game ${e.team === m ? 'vs' : '@'} ${e.team === m ? opp : short(e.team)}` : `${short(e.team)} v ${opp}`) : (m ? (e.swap ? 'Practice · swap?' : 'Practice') : short(e.team));
         const act = m ? `data-ev="${esc(e.key)}"` : (game ? `data-ev="${esc(e.key)}"` : (past ? `data-ev="${esc(e.key)}"` : `data-mine="${esc(e.key)}"`));
-        return `<button class="ssWkChip ${game ? 'ssWkGame' : (m ? 'ssWkMine' : 'ssWkPrac')}" ${act}><b>${esc(T.shortTime(e.time))}</b> ${esc(text)}</button>`;
+        return `<button class="ssWkChip ${game ? 'ssWkGame' : (m ? 'ssWkMine' : 'ssWkPrac')} ${e.st ? 'ssTmStruck' : ''}" ${act}><b>${esc(T.shortTime(e.time))}</b> ${esc(text)}</button>`;
       }).join('');
       const tail = p.closed && inSeason ? `<span class="ssWkNote">${esc(p.closed)}</span>`
         : !inSeason ? (list.length ? '' : '<span class="ssWkNote">No field time</span>')
         : (open ? `<button class="ssWkOpen" data-wkday="${d}">Open + ${open}</button>` : '') + (swaps ? `<button class="ssWkOpen ssWkSwap" data-wkday="${d}" aria-label="${swaps} up for swap">Swap ${swaps}</button>` : '')
-          || (!list.length && !past && p.blocks.length ? '<span class="ssWkNote">Full</span>' : '');
+          || (!list.length && !past && p.blocks.length ? `<span class="ssWkNote">${p.blocks.some(b => (b.kinds || []).includes('game') && !T.slotAt(st.slots, `${d}/${b.start}`)) ? 'Kept for games' : 'Full'}</span>` : '');
       const tap = inSeason && (p.blocks.length || list.length);
       return `<div class="ssWkRow ${d === t ? 'ssWkToday' : ''} ${past ? 'ssWkPast' : ''} ${!list.length && (!inSeason || !p.blocks.length || p.closed) ? 'ssWkDim' : ''}">
         <${tap ? `button data-wkday="${d}"` : 'div'} class="ssWkDay" aria-label="${esc(dayLong(d))}"><span>${DAY_SHORT[x.getDay()]}</span><b>${x.getDate()}</b></${tap ? 'button' : 'div'}>
@@ -1529,7 +1544,7 @@
       const when = end ? range(b.start, end) : T.fmtTime(b.start);
       const isMine = mt && T.involves(slot, mt);
       const color = teamColor(slot.team);
-      const what = slot.kind === 'game' ? (isMine ? T.gameLabel(st, slot, mt) : `Game: ${tname(slot.team)} vs ${T.oppName(st, slot) || 'TBD'}`) : 'Practice';
+      const what = slot.kind === 'game' ? (isMine ? T.gameLabel(st, slot, mt) : `Game: ${tname(slot.team)} vs ${T.oppName(st, slot) || 'TBD'}${slot.st ? ` (${T.offWord(slot.st).toLowerCase()})` : ''}`) : 'Practice';
       const who2 = slot.kind === 'game' ? '' : tname(slot.team);
       const up = slot.swap && slot.kind === 'practice' && !past;
       if (m && !isMine) return `<div class="ssRow ssRowTaken ${up ? 'ssRowSwap' : ''}"><div class="ssWhen">${esc(when)}</div><div class="ssWhat"><b>${slot.kind === 'game' ? 'Game' : 'Booked'}</b>${up ? ' <span class="ssSwapTag">Up for swap</span>' : ''}</div>${!past && slot.kind === 'practice' && !slot.locked ? `<button class="ssBtn ${up ? '' : 'ssBtnGhost'}" data-ask="${esc(key)}">${up ? 'Ask to swap' : 'Request a change'}</button>` : ''}</div>`;
@@ -1543,10 +1558,15 @@
     if (closed) return `<div class="ssRow ssRowClosed"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Field closed</div></div>`;
     if (past) return `<div class="ssRow ssRowPast"><div class="ssWhen">${esc(when)}</div><div class="ssWhat ssMuted">Open</div></div>`;
     const practiceOK = (b.kinds || []).includes('practice');
-    if (!practiceOK) return `<div class="ssRow ssRowGameOnly"><div class="ssWhen">${esc(when)}</div><div class="ssWhat ssMuted">Kept for games</div></div>`;
+    if (!practiceOK) {
+      const mayAdd = (b.kinds || []).includes('game') && (m ? T.canBook(st, m, key, 'game', today()).ok : who.isBoard);
+      return `<div class="ssRow ssRowGameOnly"><div class="ssWhen">${esc(when)}</div><div class="ssWhat ssMuted">Kept for games</div>${mayAdd ? `<button class="ssBtn ssBtnGhost" data-book="${esc(key)}">Add a game</button>` : ''}</div>`;
+    }
     if (!m && who.isBoard) return `<div class="ssRow ssRowOpen"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open</div><button class="ssBtn" data-book="${esc(key)}">Book</button></div>`;
     if (!m) return `<div class="ssRow ssRowOpen"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open</div></div>`;
     const check = T.canBook(st, m, key, 'practice', today());
+    // At the practice limit, or a night kept from practices: a game can still go in.
+    if (!check.ok && (b.kinds || []).includes('game') && T.canBook(st, m, key, 'game', today()).ok) return `<div class="ssRow ssRowOpen"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open <span class="ssMuted">· ${esc(shortWhy(check.why))}</span></div><button class="ssBtn ssBtnGhost" data-book="${esc(key)}">Add a game</button></div>`;
     if (!check.ok) return `<div class="ssRow ssRowOpen ssRowNo"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open <span class="ssMuted">· ${esc(shortWhy(check.why))}</span></div></div>`;
     return `<div class="ssRow ssRowOpen"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open</div><button class="ssBtn" data-book="${esc(key)}">Book</button></div>`;
   }
@@ -1587,11 +1607,11 @@
      the time each ends. Practices have a blue bar, games a navy one. */
   function eventsFor(team) {
     return T.flatSlots(st.slots).filter(x => !team || T.involves(x, team))
-      .map(x => Object.assign({}, x, { end: x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : '', off: offWhy(st, x.date) }));
+      .map(x => Object.assign({}, x, { end: x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : '', off: slotOff(st, x) }));
   }
   function evTitle(x, team) {
     if (x.title) return x.title; // from teamEvents, already named on its own field
-    if (x.kind === 'game') return team ? T.gameLabel(st, x, team) : `${tname(x.team)} vs ${T.oppName(st, x) || 'TBD'}`;
+    if (x.kind === 'game') return team ? T.gameLabel(st, x, team, true) : `${tname(x.team)} vs ${T.oppName(st, x) || 'TBD'}`;
     return team ? 'Practice' : `${tname(x.team)} practice`;
   }
   // Tapping an event opens its own page (openEvent).
@@ -1602,7 +1622,7 @@
   }
   function evRow(x, team, t) {
     const dt = parse(x.date), soon = x.date === t;
-    const place = (fields[x.fieldId || view.fieldId] || {}).name || '';
+    const place = placeOf(x);
     return `<button class="ssEv ${x.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'} ${x.date < t ? 'ssEvPast' : ''}" ${evAct(x)}>
       <span class="ssEvDate"><span>${DAY_SHORT[dt.getDay()]}</span><b>${dt.getDate()}</b>${soon ? '<em>Today</em>' : ''}</span>
       <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(evTitle(x, team))}</b><span class="ssEvTime">${esc(x.end ? range(x.time, x.end) : T.fmtTime(x.time))}</span></span>
@@ -1650,6 +1670,7 @@
       return `<section class="ssCard"><h1 class="ssPageH">${esc((who.teamNames && who.teamNames[who.teamId]) || 'Your team')}</h1>
         <p class="ssLead">Your team isn’t on a field in the app yet.</p>
         <p class="ssMuted">There’s nothing to book until the league board puts it on one. Then its practices and games show here.</p></section>
+        ${(up => `<div class="ssSecHead"><h2>Your games</h2></div>${up.length ? `<div class="ssTmList">${up.map(x => teamRow(x, t, true)).join('')}</div>` : '<p class="ssMuted">No games yet. A game that isn’t on a league field, home or away, goes in here.</p>'}${addGameBtn()}`)(awayEvents().filter(x => x.date >= t).sort(byTime))}
         ${elsewhereHtml()}${focusCardHtml()}`;
     }
     const team = mt ? (st.teams[mt] || {}) : null;
@@ -1678,7 +1699,7 @@
       return `<button class="ssNext ${next.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'}" ${evAct(next)}>
         <span class="ssEvDate"><span>${MONTHS[dt.getMonth()]}</span><b>${dt.getDate()}</b><em>${esc(when || DAY_SHORT[dt.getDay()])}</em></span>
         <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(evTitle(next, mt))}</b><span class="ssEvTime">${esc(next.end ? range(next.time, next.end) : T.fmtTime(next.time))}</span></span>
-          <span class="ssEvPlace">${esc((fields[next.fieldId] || f).name || '')}</span>${next.off ? `<span class="ssTmOff">${esc(offNote(next.off))}</span>` : ''}${next.note && mt ? `<span class="ssEvNote">${esc(next.note)}</span>` : ''}</span></button>`;
+          <span class="ssEvPlace">${esc(placeOf(next) || f.name || '')}</span>${next.off ? `<span class="ssTmOff">${esc(offNote(next.off))}</span>` : ''}${next.note && mt ? `<span class="ssEvNote">${esc(next.note)}</span>` : ''}</span></button>`;
     })() : `<div class="ssEmpty">${m ? 'Nothing booked yet.<br><button class="ssBtn" data-tab="week" data-side="field">Book a practice time</button>' : 'Nothing on the calendar yet.'}</div>`;
     return `
       <section class="ssHero" style="--team:${esc(mt ? teamColor(mt) : '#2E52E8')}">
@@ -1959,15 +1980,15 @@
     const p = pick ? SA.prefs(m) : null;
     const kinds = pick ? `<fieldset class="ssKinds"><legend>Buzz this phone when</legend>${ALERT_KINDS.map(([k, label]) => `<label class="ssCheck"><input type="checkbox" data-alert-kind="${k}" ${p[k] ? 'checked' : ''}><span>${esc(label).replace('your field', fieldWord)}</span></label>`).join('')}</fieldset>` : '';
     const how = isIos()
-      ? '<p class="ssMuted ssSmall">Alerts show as a banner at the top of your screen. To keep a banner up until you swipe it away, open Settings › Notifications › LYBS Coaches and set Banner Style to Persistent.</p>'
+      ? '<p class="ssMuted ssSmall">Alerts show as a banner at the top of your screen. To keep a banner up until you swipe it away, open Settings › Notifications › LYBS Team and set Banner Style to Persistent.</p>'
       : '<p class="ssMuted ssSmall">Alerts show as a banner at the top of your screen. If one only lands in the pull-down list, press and hold it, tap Settings, and turn on Pop on screen.</p>';
     const body = {
       on: `<p class="ssMuted">This phone is set to buzz${pick ? '' : ` when ${esc(what)}`}.</p>${kinds}${pick ? '<p class="ssMuted ssSmall">Changes save as you tap.</p>' : ''}${how}<button class="ssBtn ssBtnGhost ssWide"${offBtn}>Turn off alerts</button>`,
       off: `<p class="ssMuted">${pick ? 'Pick what you want to hear about, then turn alerts on.' : `Get a buzz on this phone when ${esc(what)}.`}</p>${kinds}<button class="ssBtn ssWide"${on}>Turn on alerts</button>`,
       blocked: '<p class="ssMuted">This phone has alerts blocked for this page. Allow notifications for this site in your phone’s settings, then come back here.</p>',
       iphone: `<p class="ssMuted">On an iPhone or iPad, alerts only work once this page is on your home screen (iOS 16.4 or newer):</p>
-        <ol class="ssSteps"><li>In Safari, tap the Share button (the square with the arrow).</li><li>Tap Add to Home Screen, then Add.</li><li>Open LYBS Coaches from your home screen and sign in there. It doesn’t share Safari’s sign-in.</li><li>Come back to More › ${board ? 'Board phone alerts' : 'Phone alerts'} and turn them on.</li></ol>`,
-      iosold: '<p class="ssMuted">Alerts on an iPhone or iPad need iOS 16.4 or newer. Update it in Settings › General › Software Update, then open LYBS Coaches from your home screen and come back here.</p>',
+        <ol class="ssSteps"><li>In Safari, tap the Share button (the square with the arrow).</li><li>Tap Add to Home Screen, then Add.</li><li>Open LYBS Team from your home screen and sign in there. It doesn’t share Safari’s sign-in.</li><li>Come back to More › ${board ? 'Board phone alerts' : 'Phone alerts'} and turn them on.</li></ol>`,
+      iosold: '<p class="ssMuted">Alerts on an iPhone or iPad need iOS 16.4 or newer. Update it in Settings › General › Software Update, then open LYBS Team from your home screen and come back here.</p>',
       unsupported: '<p class="ssMuted">This browser can’t show alerts. Chrome on Android works, and so does an iPhone once the page is on its home screen.</p>',
       soon: '<p class="ssMuted">Phone alerts are coming soon.</p>',
     }[s] || '';
@@ -2388,19 +2409,24 @@
   /* ---------- One coach, two places ----------
      A coach of two teams (or with a team on two fields) hears it before a
      time lands on top of another of theirs. It's a warning, not a stop:
-     another coach may have that team that night. spans = [{date, start,
-     end}] on this field; resolves true to go ahead. */
-  async function clashOk(spans, skipKeys) {
+     another coach may have that team that night. Away games count too, for
+     every coach. spans = [{date, start, end}]; skipKeys: the time on this
+     field, or the away game, that's being changed. Resolves true to go ahead. */
+  const awaySpan = g => ({ date: g.date, start: g.t, end: addMins(g.t, 90) });
+  async function clashOk(spans, skipKeys, isAway) {
     const mine = coachTeams(), ids = Object.keys(fields).filter(id => fields[id].live);
-    if (!me() || (mine.length < 2 && (view.teamFields || []).length < 2)) return true;
+    if (!me() || (!isAway && !Object.keys(awayGames).length && mine.length < 2 && (view.teamFields || []).length < 2)) return true;
     const got = await Promise.all(ids.map(async id => {
       const [set, slots] = await Promise.all([window.dbGet(T.path.settings(id)), window.dbGet(T.path.slots(id))]).catch(() => []);
       const s = T.mergeSettings(set, id);
-      return T.flatSlots(slots || {}).filter(x => mine.some(t => T.involves(x, t)) && !T.closedWhy(s, x.date) && !(id === view.fieldId && (skipKeys || []).includes(x.key))).map(x => {
+      return T.flatSlots(slots || {}).filter(x => mine.some(t => T.involves(x, t)) && !x.st && !T.closedWhy(s, x.date) && !(id === view.fieldId && (skipKeys || []).includes(x.key))).map(x => {
         const b = x.kind === 'practice' && x.mins ? null : T.blocksFor(s, x.date, true).find(k => k.start === x.time);
         return { team: mine.find(t => T.involves(x, t)), kind: x.kind, date: x.date, start: x.time, end: b ? b.end : addMins(x.time, Number(x.mins) || 90), field: id };
       });
-    }));
+    }).concat(mine.map(async t => {
+      const own = t === gamesTeam() ? awayGames : await A.loadAway(t).catch(() => ({}));
+      return Object.keys(own).filter(id => !own[id].st && !(skipKeys || []).includes(id)).map(id => Object.assign(awaySpan(own[id]), { team: t, kind: 'game', place: own[id].place || (own[id].ha === 'home' ? 'Home' : 'Away') }));
+    })));
     const hits = got.flat().filter(x => spans.some(s => s.date === x.date && s.start < x.end && x.start < s.end)).sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
     if (!hits.length) return true;
     const nm = id => (who.teamNames && who.teamNames[id]) || tname(id);
@@ -2408,7 +2434,7 @@
       let ok = false;
       sheet(`<h2>You’d be in two places at once</h2>
         <p class="ssMuted">You already have:</p>
-        <ul class="ssClash">${hits.slice(0, 5).map(x => `<li><b>${esc(nm(x.team))}</b> ${esc(x.kind)}, ${esc(dayShort(x.date))}, ${esc(range(x.start, x.end))} at ${esc((fields[x.field] || {}).name || '')}</li>`).join('')}${hits.length > 5 ? `<li>and ${hits.length - 5} more</li>` : ''}</ul>
+        <ul class="ssClash">${hits.slice(0, 5).map(x => `<li><b>${esc(nm(x.team))}</b> ${esc(x.kind)}, ${esc(dayShort(x.date))}, ${esc(range(x.start, x.end))} at ${esc(x.place || (fields[x.field] || {}).name || '')}</li>`).join('')}${hits.length > 5 ? `<li>and ${hits.length - 5} more</li>` : ''}</ul>
         <p class="ssMuted">That’s fine if another coach has one of them.</p>
         <div class="ssSheetBtns"><button class="ssBtn" data-clash-go>Go ahead anyway</button><button class="ssBtn ssBtnGhost" data-close>Go back</button></div>`,
       (el, close) => { el.querySelector('[data-clash-go]').addEventListener('click', () => { ok = true; close(); }); }, () => done(ok));
@@ -2425,21 +2451,27 @@
     let m = forTeam ? '' : me();
     if (forTeam && !teamIds.length) { window.showToast('No teams on this field yet.', 'info'); return; }
     const lens = T.practiceLengths(s, d, b);
-    const weeklyFor = team => team ? T.planImport(st, [{ team, day: parse(d).getDay(), start: t, kind: 'practice', mins: lens[lens.length - 1] }], d).filter(p => p.ok).length : 0;
-    const weekly = forTeam ? 2 : weeklyFor(m);
-    // T-ball teams play each other in their own practice times and nothing
-    // is scored, so there a coach can pick a team to play.
-    const canPlay = !forTeam && !!s.gamesCount && (b.kinds || []).includes('game');
-    const rivals = canPlay ? T.opponentsFor(st, m).map(id => ({ id, why: T.canBook(st, m, key, 'game', today(), 0, id) })).sort((x, y) => tname(x.id).localeCompare(tname(y.id))) : [];
+    const kinds = b.kinds || [], canPrac = kinds.includes('practice') && lens.length > 0, canGame = kinds.includes('game');
+    const weeklyFor = team => team && canPrac ? T.planImport(st, [{ team, day: parse(d).getDay(), start: t, kind: 'practice', mins: lens[lens.length - 1] }], d).filter(p => p.ok).length : 0;
+    const weekly = !canPrac ? 0 : forTeam ? 2 : weeklyFor(m);
+    // A game goes in here too: against a team on this field, or one from
+    // somewhere else, typed in. LYBS Select shows it from here.
+    const VS_OTHER = '_other';
+    const vsHtml = team => {
+      const rivals = (team ? T.opponentsFor(st, team) : []).map(id => ({ id, why: T.canBook(st, team, key, 'game', today(), 0, id) })).sort((x, y) => tname(x.id).localeCompare(tname(y.id)));
+      const out = team ? T.canBook(st, team, key, 'game', today()) : { ok: false };
+      return `${canPrac ? '<option value="">Practice</option>' : '<option value="">Pick who you’re playing</option>'}${rivals.map(r => `<option value="${esc(r.id)}" ${r.why.ok ? '' : 'disabled'}>Play ${esc(tname(r.id))}${r.why.ok ? '' : /that week/.test(r.why.why) ? ' (full that week)' : ' (busy)'}</option>`).join('')}${s.gamesCount ? '' : `<option value="${VS_OTHER}" ${out.ok || forTeam ? '' : 'disabled'}>Play a team from somewhere else</option>`}`;
+    };
     sheet(`
-      <h2>${rivals.length ? 'Book this time' : 'Book a practice'}</h2>
+      <h2>${canGame ? (canPrac ? 'Book this time' : 'Add a game') : 'Book a practice'}</h2>
       <p class="ssBig">${esc(dayLong(d))}<br>${esc(T.fmtTime(t))} · ${esc(fields[view.fieldId].name)}</p>
       ${forTeam ? `<label class="ssLabel" for="ssBookTeam">For which team?</label>
       <select id="ssBookTeam" class="ssInput"><option value="">Pick a team</option>${teamIds.map(id => `<option value="${esc(id)}">${esc(tname(id))}</option>`).join('')}</select>` : ''}
-      ${rivals.length ? `<label class="ssLabel" for="ssBookVs">Practice, or play another team?</label>
-      <select id="ssBookVs" class="ssInput"><option value="">Practice</option>${rivals.map(r => `<option value="${esc(r.id)}" ${r.why.ok ? '' : 'disabled'}>Play ${esc(tname(r.id))}${r.why.ok ? '' : /that week/.test(r.why.why) ? ' (full that week)' : ' (busy)'}</option>`).join('')}</select>` : ''}
-      <p class="ssLabel" data-len-label>How long?</p>
-      <div class="ssLens" data-lens>${lens.map((l, i) => `<button class="ssLen ${i === lens.length - 1 ? 'ssLenOn' : ''}" data-len="${l}">${esc(lenWords(l))}<span class="ssMuted"> to ${esc(T.fmtTime(addMins(t, l)))}</span></button>`).join('')}</div>
+      ${canGame ? `<label class="ssLabel" for="ssBookVs">${canPrac ? 'Practice, or a game?' : 'Who are you playing?'}</label>
+      <select id="ssBookVs" class="ssInput">${vsHtml(m)}</select>
+      <div data-vsother hidden><label class="ssLabel" for="ssBookOpp">Their team’s name</label><input id="ssBookOpp" class="ssInput" maxlength="60" autocomplete="off" placeholder="Ashford"></div>` : ''}
+      <p class="ssLabel" data-len-label ${canPrac ? '' : 'hidden'}>How long?</p>
+      <div class="ssLens" data-lens ${canPrac ? '' : 'hidden'}>${lens.map((l, i) => `<button class="ssLen ${i === lens.length - 1 ? 'ssLenOn' : ''}" data-len="${l}">${esc(lenWords(l))}<span class="ssMuted"> to ${esc(T.fmtTime(addMins(t, l)))}</span></button>`).join('')}</div>
       ${weekly > 1 ? `<label class="ssCheck"><input type="checkbox" data-weekly><span>Every ${esc(DAY_LONG[parse(d).getDay()])} at ${esc(T.fmtTime(t))} while it’s open${forTeam ? '' : ` <span class="ssMuted">(about ${weekly} weeks)</span>`}</span></label>` : ''}
       <label class="ssLabel" for="ssBookNote">Note <span class="ssMuted">(optional)</span></label>
       <input id="ssBookNote" class="ssInput" maxlength="120" placeholder="${s.gamesCount ? 'Bring helmets' : 'Pitchers only, bring helmets'}">
@@ -2449,26 +2481,30 @@
       el.querySelectorAll('[data-len]').forEach(x => x.addEventListener('click', () => { len = Number(x.dataset.len); el.querySelectorAll('[data-len]').forEach(y => y.classList.toggle('ssLenOn', y === x)); }));
       const vsSel = el.querySelector('#ssBookVs');
       if (vsSel) vsSel.addEventListener('change', () => {
-        const play = !!vsSel.value, wkRow = el.querySelector('[data-weekly]');
+        const play = !!vsSel.value || !canPrac, wkRow = el.querySelector('[data-weekly]');
+        el.querySelector('[data-vsother]').hidden = vsSel.value !== VS_OTHER;
         [el.querySelector('[data-len-label]'), el.querySelector('[data-lens]'), wkRow && wkRow.closest('label')].forEach(x => { if (x) x.hidden = play; });
         if (play && wkRow) wkRow.checked = false;
       });
       const teamSel = el.querySelector('#ssBookTeam');
-      if (teamSel) teamSel.addEventListener('change', () => { m = teamSel.value; });
+      if (teamSel) teamSel.addEventListener('change', () => { m = teamSel.value; if (vsSel) { vsSel.innerHTML = vsHtml(m); vsSel.dispatchEvent(new Event('change')); } });
       el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
         if (forTeam && !m) { window.showToast('Pick the team first.', 'info'); return; }
-        if (forTeam) { const c = T.canBook(st, m, key, 'practice', today()); if (!c.ok && !/(practice|time)s? that week/.test(c.why || '')) { window.showToast(c.why || 'That time can’t be booked for them.', 'info'); return; } }
+        const vs = vsSel ? vsSel.value : '', opp = vs === VS_OTHER ? el.querySelector('#ssBookOpp').value.trim() : '';
+        if (!canPrac && !vs) { window.showToast('Pick who the game is against.', 'info'); return; }
+        if (vs === VS_OTHER && !opp) { window.showToast('Type the other team’s name.', 'info'); return; }
+        if (forTeam && !vs) { const c = T.canBook(st, m, key, 'practice', today()); if (!c.ok && !/(practice|time)s? that week/.test(c.why || '')) { window.showToast(c.why || 'That time can’t be booked for them.', 'info'); return; } }
         const note = el.querySelector('#ssBookNote').value.trim();
         const wk = el.querySelector('[data-weekly]');
         if (!forTeam && !(wk && wk.checked) && !(await clashOk([{ date: d, start: t, end: vsSel && vsSel.value ? b.end : addMins(t, len) }]))) return;
-        if (vsSel && vsSel.value) {
-          if (await A.bookGame(view.fieldId, key, m, vsSel.value, note, opts()) !== true) return;
+        if (vs) {
+          if (await A.bookGameVs(view.fieldId, key, m, opp ? { opp } : { oppTeam: vs }, note, opts()) !== true) return;
           close();
         } else if (wk && wk.checked) {
           const fresh = await A.loadField(view.fieldId);
           const plan = T.planImport(fresh, [{ team: m, day: parse(d).getDay(), start: t, kind: 'practice', mins: len, note }], d);
           if (!forTeam && !(await clashOk(plan.filter(p => p.ok).map(p => ({ date: p.key.split('/')[0], start: t, end: addMins(t, len) }))))) return;
-          const res = await A.savePlan(view.fieldId, plan, opts(), 'from LYBS Coaches');
+          const res = await A.savePlan(view.fieldId, plan, opts(), 'from LYBS Team');
           close();
           const skipped = plan.filter(p => !p.ok).length;
           window.showToast(`Booked ${res.saved} ${DAY_LONG[parse(d).getDay()]}${res.saved === 1 ? '' : 's'}.${skipped || res.failed.length ? ` ${skipped + res.failed.length} couldn’t be booked (taken, your weekly limit, or kept for games).` : ''}`, 'info');
@@ -2485,6 +2521,7 @@
   function openMine(key) {
     const slot = T.slotAt(st.slots, key), [d, t] = key.split('/');
     if (!slot) return;
+    if (slot.kind === 'game') { openGameChange({ field: view.fieldId, key }, slot.team); return; }
     const end = slot.mins ? addMins(t, slot.mins) : '';
     const canOffer = !!(A.offerSwap && slot.kind === 'practice' && !slot.locked && d >= today() && (slot.team === me() || (who.isBoard && !me())));
     sheet(`
@@ -2509,6 +2546,120 @@
         if (ok === false) { window.showToast('That didn’t save. Try again.'); return; }
         close(); await reload();
       }));
+    });
+  }
+
+  /* ---------- Changing a game ----------
+     The one place a game's day, time and place change. LYBS Select shows
+     whatever is here, with that team's pitch counts, notes and who's going
+     still on it. at: {field, key} or {away: team, id} (js/field-schedule.js). */
+  async function openGameChange(at, team) {
+    const isAway = !!at.away;
+    let now = null;
+    try { now = await A.gameNow(at); } catch (e) { return; }
+    if (!now) { window.showToast('That game changed a moment ago. Have another look.', 'info'); await reload(); return; }
+    const x = now.slot, whoFor = isAway ? team : x.team, vs = x.oppTeam ? T.teamName(now.state, x.oppTeam) : x.opp || 'TBD';
+    // The league fields this game can go to: ones its team (and the other team, when it's one of ours) is on.
+    const ids = Object.keys(fields).filter(id => fields[id].live && (id === at.field || !me() || id === view.fieldId || (view.teamFields || []).includes(id)));
+    const states = {};
+    try { await Promise.all(ids.map(async id => { const s = id === at.field ? now.state : await A.loadField(id); if (s.teams[whoFor] && (!x.oppTeam || s.teams[x.oppTeam])) states[id] = s; })); } catch (e) { return; }
+    const places = Object.keys(states).sort((a, b) => (a === at.field ? -1 : b === at.field ? 1 : (fields[a].order || 99) - (fields[b].order || 99)));
+    const canElse = !x.oppTeam, g = now.g || {};
+    sheet(`
+      <h2>${esc(`${isAway && g.ha !== 'home' ? 'Away at' : isAway ? 'Game vs' : `${tname(x.team)} vs`} ${vs}`)}</h2>
+      <p class="ssBig">${esc(now.was)}</p>
+      ${x.st ? `<p class="ssTmOff">${esc(offNote(T.offWord(x.st)))}.</p>` : ''}
+      <button class="ssBtn ssWide" data-gc="move">Move it to a new time</button>
+      <div data-gcmove hidden>
+        ${places.length + (canElse ? 1 : 0) > 1 ? `<label class="ssLabel" for="ssMvWhere">Where</label><select id="ssMvWhere" class="ssInput">${places.map(id => `<option value="${esc(id)}">${esc(fields[id].name)}</option>`).join('')}${canElse ? `<option value="${AWAY}" ${isAway ? 'selected' : ''}>Somewhere else</option>` : ''}</select>` : ''}
+        <div data-mvfield><label class="ssLabel" for="ssMvTime">New time</label><select id="ssMvTime" class="ssInput"></select></div>
+        ${canElse ? `<div data-mvelse>${awayFields(g)}</div>` : ''}
+        <button class="ssBtn ssWide" data-gc="save">Move the game</button>
+      </div>
+      ${x.st ? '<button class="ssBtn ssBtnGhost ssWide" data-gc="on">It’s back on at this time</button>' : ''}
+      ${x.st !== 'postponed' ? '<button class="ssBtn ssBtnGhost ssWide" data-gc="postponed">Postponed, no new time yet</button>' : ''}
+      ${x.st !== 'cancelled' ? '<button class="ssBtn ssBtnGhost ssWide" data-gc="cancelled">Cancelled</button>' : ''}
+      <p class="ssMuted ssSmall">Postponed and cancelled games stay on the schedule, crossed out${isAway ? '' : ', and the field stays held'}. Entered by mistake${isAway ? '' : ', or want the field time open again'}? Take it off.</p>
+      <div class="ssSheetBtns"><button class="ssBtn ssBtnDanger" data-gc="drop">Take it off the schedule</button><button class="ssBtn ssBtnGhost" data-close>Close</button></div>`,
+    (el, close) => {
+      const q = k => el.querySelector(k), where = q('#ssMvWhere'), fid = () => (where ? where.value : places[0] || AWAY);
+      const times = () => {
+        const f = fid(), field = f !== AWAY;
+        if (q('[data-mvfield]')) q('[data-mvfield]').hidden = !field;
+        if (q('[data-mvelse]')) q('[data-mvelse]').hidden = field;
+        if (!field) return;
+        const list = A.gameTimes(states[f], now, at, f, opts());
+        q('#ssMvTime').innerHTML = list.length ? `<option value="">Pick a time</option>${list.map(k => `<option value="${esc(k)}">${esc(T.fmtKey(k, states[f].settings))}</option>`).join('')}` : '<option value="">No open game times left</option>';
+      };
+      if (where) where.addEventListener('change', times);
+      times();
+      const finish = async ok => { if (ok === false) return; close(); await reload(); };
+      const act = {
+        move: async () => { q('[data-gcmove]').hidden = false; q('[data-gc="move"]').hidden = true; const f = q('#ssMvWhere, #ssMvTime'); if (f) f.focus(); },
+        save: async () => {
+          let to;
+          if (fid() === AWAY) { to = readAway(el); if (!to.date || !to.t) { window.showToast('Pick the new date and time.', 'info'); return; } if (!(await clashOk([awaySpan(to)], [at.key || at.id], true))) return; }
+          else { const k = q('#ssMvTime').value; if (!k) { window.showToast('Pick the new time.', 'info'); return; } to = { field: fid(), key: k }; }
+          if (to.field === view.fieldId && !(await clashOk([spanOf(to.key, { kind: 'game' })], [at.key || at.id]))) return;
+          await finish(await A.moveGame(at, to, opts(), whoFor));
+        },
+        on: async () => finish(await A.setGameOff(at, '', opts(), whoFor)),
+        postponed: async () => finish(await A.setGameOff(at, 'postponed', opts(), whoFor)),
+        cancelled: async () => finish(await A.setGameOff(at, 'cancelled', opts(), whoFor)),
+        drop: async () => finish(isAway ? await A.dropAwayGame(at.away, at.id) : await A.release(at.field, at.key, opts(), x.team)),
+      };
+      el.querySelectorAll('[data-gc]').forEach(b => b.addEventListener('click', () => busy(b, act[b.dataset.gc])));
+    });
+  }
+  const awayFields = g => `
+      <div class="ssTwo"><div><label class="ssLabel" for="ssAwDate">Date</label><input id="ssAwDate" class="ssInput" type="date" value="${esc(g.date || '')}"></div>
+      <div><label class="ssLabel" for="ssAwTime">Time</label><input id="ssAwTime" class="ssInput" type="time" value="${esc(g.t ? `${g.t.slice(0, 2)}:${g.t.slice(2)}` : '')}"></div></div>
+      <label class="ssLabel" for="ssAwPlace">Place</label><input id="ssAwPlace" class="ssInput" maxlength="100" autocomplete="off" placeholder="Field and town" value="${esc(g.place || '')}">
+      <label class="ssLabel" for="ssAwHa">Home or away</label><select id="ssAwHa" class="ssInput"><option value="away">Away</option><option value="home" ${g.ha === 'home' ? 'selected' : ''}>Home</option></select>`;
+  const readAway = el => { const v = k => (el.querySelector(k) || {}).value || ''; return { date: v('#ssAwDate'), t: T.toHHMM(v('#ssAwTime')), place: v('#ssAwPlace').trim(), ha: v('#ssAwHa') }; };
+  // A game that isn't on a league field: no field time is booked for it.
+  function openAwayForm(id) {
+    const m = gamesTeam(), g = (id && awayGames[id]) || {};
+    if (!m) return;
+    sheet(`<h2>${id ? 'Change the details' : 'Add an away game'}</h2>
+      ${id ? '' : '<p class="ssMuted">No field time is booked for it. A home game goes in from the Field calendar. If your home field isn’t in this app, put the game in here and pick Home.</p>'}
+      <label class="ssLabel" for="ssAwOpp">Who are you playing?</label><input id="ssAwOpp" class="ssInput" maxlength="60" autocomplete="off" placeholder="Ashford" value="${esc(g.opp || '')}">
+      ${awayFields(g)}
+      <label class="ssLabel" for="ssAwNote">Note <span class="ssMuted">(optional)</span></label><input id="ssAwNote" class="ssInput" maxlength="120" autocomplete="off" value="${esc(g.note || '')}">
+      <div class="ssSheetBtns"><button class="ssBtn ssBtnBig" data-do>Save</button><button class="ssBtn ssBtnGhost" data-close>Cancel</button></div>`,
+    (el, close) => el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
+      const rec = Object.assign({ st: g.st }, readAway(el), { opp: el.querySelector('#ssAwOpp').value, note: el.querySelector('#ssAwNote').value });
+      const moved = rec.date !== g.date || rec.t !== g.t; // a new note on a time they said was fine isn't asked about again
+      if (moved && rec.date && rec.t && !rec.st && !(await clashOk([awaySpan(rec)], [id], true))) return;
+      if (await A.saveAwayGame(m, id, rec, opts()) === false) return;
+      close(); await reload();
+    })));
+  }
+  function openAway(id) {
+    const x = awayEvents().find(y => y.id === id), m = gamesTeam(), t = today();
+    if (!x || !m) return;
+    const mine = !!(who.isBoard || (who.isCoach && coachTeams().includes(m))), R = window.Rsvp, key = R ? R.gameKey(id) : '', name = x.date < t ? '' : String(who.name || '').trim();
+    sheet(`<div class="ssEvSheet ssEvGame">
+      <div class="ssSheetTop"><span class="ssKind">Game · ${x.ha === 'home' ? 'Home' : 'Away'}</span><button class="ssX" data-close aria-label="Close">×</button></div>
+      <h2 class="ssEvH">${esc(x.title)}</h2>
+      ${x.off ? `<p class="ssTmOff">${esc(offNote(x.off))}.</p>` : ''}
+      <div class="ssFacts">${fact('when', dayLong(x.date) + (soonWord(x.date, t) ? ` · ${soonWord(x.date, t)}` : ''), T.fmtTime(x.time))}${x.place ? fact('where', x.place, '') : ''}${fact('vs', `Opponent: ${x.opp}`, '')}${x.note ? fact('note', x.note, '') : ''}</div>
+      <div class="ssEvBtns">${x.place ? '<button class="ssBtn" data-aw="dir">Directions</button>' : ''}<button class="ssBtn ssBtnGhost" data-aw="ics">Add to calendar</button></div>
+      ${R ? '<div class="ssEvRsvp" data-ev-rsvp><p class="ssMuted">Loading who’s going…</p></div>' : ''}
+      ${mine ? '<div class="ssEvMore"><button class="ssBtn ssBtnGhost" data-aw="change">Move or cancel</button><button class="ssBtn ssBtnGhost" data-aw="edit">Opponent, place or note</button></div>' : ''}</div>`,
+    (el, close) => {
+      const act = {
+        dir: () => window.open('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(x.place), '_blank', 'noopener'),
+        ics: () => saveIcs(m, [x], `${x.title}.ics`),
+        change: () => { close(); openGameChange({ away: m, id }, m); },
+        edit: () => { close(); openAwayForm(id); },
+      };
+      el.querySelectorAll('[data-aw]').forEach(b => b.addEventListener('click', () => act[b.dataset.aw]()));
+      const box = el.querySelector('[data-ev-rsvp]');
+      if (box) {
+        const paint = () => { if (!document.body.contains(box)) return; box.innerHTML = R.detailHtml(m, key, name, mine, null, null).replace('style="margin-top:16px;"', ''); R.wireDetail(box, m, key, name, null, null, paint); };
+        R.ensureLoaded(m, true).then(paint, () => { box.innerHTML = '<p class="ssMuted">Couldn’t load who’s going. Close and try again.</p>'; });
+      }
     });
   }
 
@@ -2549,6 +2700,7 @@
     }
   }
   async function openTeamEvent(fieldId, key) {
+    if (fieldId === AWAY) { openAway(key); return; }
     if (fieldId !== view.fieldId && !(await goField(fieldId))) return;
     openEvent(key);
   }
@@ -2562,16 +2714,18 @@
     const away = game && ours && x.oppTeam === mt;
     const opp = game ? (away ? tname(x.team) : T.oppName(st, x) || 'Opponent to be set') : '';
     const kind = game ? `Game${ours ? (away ? ' · Away' : ' · Home') : ''}` : 'Practice';
-    const title = game ? (ours ? T.gameLabel(st, x, mt) : `${tname(x.team)} vs ${T.oppName(st, x) || 'TBD'}`) : (ours ? `${tname(mt)} practice` : `${tname(x.team)} practice`);
-    const canChange = !past && ((m && x.team === m && (!game || (st.settings.gamesCount && !x.locked))) || (who.isBoard && !m));
+    const title = game ? (ours ? T.gameLabel(st, x, mt, true) : `${tname(x.team)} vs ${T.oppName(st, x) || 'TBD'}`) : (ours ? `${tname(mt)} practice` : `${tname(x.team)} practice`);
+    // A game can be postponed or moved the morning after it rained out.
+    const canChange = (!past || game) && ((m && x.team === m && (!game || !x.locked)) || (who.isBoard && !m));
     const viewer = String(who.name || '').trim();
     const rsvpOn = !!(team && window.Rsvp);
-    const evKey = rsvpOn ? window.Rsvp.fieldKey(view.fieldId, d, time) : '';
+    const evKey = !rsvpOn ? '' : game ? window.Rsvp.gameKey(T.gameId(view.fieldId, key, slot)) : window.Rsvp.fieldKey(view.fieldId, d, time);
     sheet(`
       <div class="ssEvSheet ${game ? 'ssEvGame' : 'ssEvPractice'}">
       <div class="ssSheetTop"><span class="ssKind">${esc(kind)}</span><button class="ssX" data-close aria-label="Close">×</button></div>
       <h2 class="ssEvH">${esc(title)}</h2>
-      ${offWhy(st, d) ? `<p class="ssTmOff">${esc(offNote(offWhy(st, d)))}.</p>` : ''}
+      ${slotOff(st, x) ? `<p class="ssTmOff">${esc(offNote(slotOff(st, x)))}.</p>` : ''}
+      ${game && ours && m === x.team && x.locked && !who.isBoard ? '<p class="ssMuted">The league set this game. Ask the board to change it.</p>' : ''}
       <div class="ssFacts">
         ${fact('when', dayLong(d) + (soonWord(d, t) ? ` · ${soonWord(d, t)}` : ''), when)}
         ${fact('where', f.name || 'The field', '')}
@@ -2581,7 +2735,7 @@
       <div class="ssEvWhere" data-ev-where>${window.FieldPhotos ? window.FieldPhotos.bannerHtml(f.name || 'The field', '') : ''}</div>
       <div class="ssEvBtns"><button class="ssBtn" data-ev-dir>Directions</button>${team ? '<button class="ssBtn ssBtnGhost" data-ev-ics>Add to calendar</button>' : ''}</div>
       ${rsvpOn ? `<div class="ssEvRsvp" data-ev-rsvp><p class="ssMuted">Loading who’s going…</p></div>` : ''}
-      <div class="ssEvMore">${canChange ? `<button class="ssBtn ssBtnGhost" data-ev-change>${m ? 'Change or cancel' : 'Change'}</button>` : ''}<button class="ssLink" data-ev-day>See this day on the field</button></div>
+      <div class="ssEvMore">${canChange ? `<button class="ssBtn ssBtnGhost" data-ev-change>${game ? 'Move or cancel' : m ? 'Change or cancel' : 'Change'}</button>` : ''}<button class="ssLink" data-ev-day>See this day on the field</button></div>
       </div>`,
     (el, close) => {
       const where = el.querySelector('[data-ev-where]');
@@ -2658,17 +2812,17 @@
   /* ---------- Calendar file ---------- */
   function icsFor(m, only) {
     const t = today();
-    const list = only || (myTeam() === m ? teamEvents(m) : T.flatSlots(st.slots).filter(x => T.involves(x, m))).filter(x => x.date >= t && !x.off);
+    const list = only || (myTeam() === m ? teamEvents(m) : T.flatSlots(st.slots).filter(x => T.involves(x, m))).filter(x => x.date >= t && !x.off && !x.st);
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
     const ev = list.map(x => {
       const fid = x.fieldId || view.fieldId, f = fields[fid], fst = fid === view.fieldId ? st : (otherFields.find(o => o.id === fid) || {}).st || st;
-      const blk = x.kind === 'game' ? T.blocksFor(fst.settings, x.date, true).find(b => b.start === x.time) : null;
+      const blk = x.kind === 'game' && fid !== AWAY ? T.blocksFor(fst.settings, x.date, true).find(b => b.start === x.time) : null;
       const end = x.kind === 'practice' && x.mins ? addMins(x.time, x.mins) : blk ? blk.end : addMins(x.time, 90);
       const d = x.date.replace(/-/g, '');
       return ['BEGIN:VEVENT', `UID:${x.key.replace(/\W/g, '')}-${m}@lybs-practice`, `DTSTAMP:${stamp}`, `DTSTART;TZID=America/New_York:${d}T${x.time}00`, `DTEND;TZID=America/New_York:${d}T${end}00`,
-        `SUMMARY:${(x.kind === 'practice' ? `${tname(m)} practice` : T.gameLabel(fst, x, m)).replace(/[,;]/g, ' ')}`, `LOCATION:${String(f ? f.name : '').replace(/[,;]/g, ' ')}`, 'END:VEVENT'].join('\r\n');
+        `SUMMARY:${(x.kind === 'practice' ? `${tname(m)} practice` : fid === AWAY ? x.title : T.gameLabel(fst, x, m)).replace(/[,;]/g, ' ')}`, `LOCATION:${String(f ? f.name : x.place || '').replace(/[,;]/g, ' ')}`, 'END:VEVENT'].join('\r\n');
     });
-    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LYBS//LYBS Coaches//EN'].concat(ev, ['END:VCALENDAR']).join('\r\n') + '\r\n';
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LYBS//LYBS Team//EN'].concat(ev, ['END:VCALENDAR']).join('\r\n') + '\r\n';
   }
 
   // A page that can't start downloads itself (the test copy) hands the file over.
@@ -2764,6 +2918,7 @@
       if (to === 'month' && tmModeNow() === 'week') { const t = today(), d = T.mondayOf(t) === view.monday ? t : view.monday; view.month = ymOf(d); view.tmDay = ''; }
       view.tmMode = to; try { localStorage.setItem(TM_KEY, to); } catch (e) {} draw(); window.scrollTo(0, 0);
     });
+    on('[data-addgame]', () => openAwayForm(''));
     on('[data-tev]', b => { const [f, k] = b.dataset.tev.split('|'); openTeamEvent(f, k); });
     on('[data-wkmode]', b => {
       const to = b.dataset.wkmode;
@@ -2921,7 +3076,7 @@
     window.showToast(`Your team code is ${fresh}.`, 'info'); await reload();
   }
   async function copyInvite() {
-    const text = `Join ${tname(me())} on LYBS Coaches. Open ${location.origin}${location.pathname}, enter team code ${teamCode}, and sign in with your email.`;
+    const text = `Join ${tname(me())} on LYBS Team. Open ${location.origin}${location.pathname}, enter team code ${teamCode}, and sign in with your email.`;
     try { await navigator.clipboard.writeText(text); window.showToast('Invite copied. Paste it in a text or email.', 'info'); }
     catch (e) { sheet(`<h2>Your invite</h2><textarea class="ssInput" rows="4" readonly>${esc(text)}</textarea><button class="ssBtn ssWide" data-close>Done</button>`, el => { const x = el.querySelector('textarea'); x.focus(); x.select(); }); }
   }
@@ -2961,7 +3116,7 @@
   const live = { srcs: [], key: '', poll: null, timer: null, dirty: false, quietUntil: 0 };
   function livePaths() {
     const m = me();
-    return [T.path.slots(view.fieldId)].concat(m ? [T.path.inbox(m)] : [], who.isBoard ? [T.path.inbox(A.LEAGUE_INBOX)] : []);
+    return [T.path.slots(view.fieldId)].concat(m ? [T.path.inbox(m)] : [], who.isBoard ? [T.path.inbox(A.LEAGUE_INBOX)] : []); // away games come in with the next check, not a stream of their own
   }
   function liveStart() {
     live.quietUntil = Date.now() + 1500;

@@ -187,7 +187,7 @@ const count = size => {
   return { teams: Object.values(by).reduce((a, b) => a + b, 0), byDivision: by, accounts: people.length, coaches: people.filter(a => a.teams[size].length).length };
 };
 const league = {
-  about: 'Pretend league for the LYBS Coaches app shakedown. Every person, email and player is made up. Test copy and local simulations only, never the live database.',
+  about: 'Pretend league for the LYBS Team app shakedown. Every person, email and player is made up. Test copy and local simulations only, never the live database.',
   season: YEAR, sizes: { small: count(S), large: count(L) },
   skills: SKILLS, fields: FIELDS, settings: SETTINGS, settingsSource: SETTINGS_SOURCE, teams, accounts,
 };

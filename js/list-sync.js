@@ -17,7 +17,8 @@
    and saves mine plus whatever others changed since base. Things with an
    id are matched by id, so two coaches can each add a pitcher to the same
    game. If both changed the same field, the save being made now wins.
-   Deleting something here deletes it. Something someone else deleted stays
+   Deleting something here deletes it, unless someone has logged pitches or
+   a score on it since. Something someone else deleted stays
    gone too, unless this save changed it.
 
    window.ListSync.merge(base, mine, theirs) -> the merged value (pure)
@@ -65,7 +66,9 @@
       (theirs || []).forEach((t, i) => {
         if (find(mine, t.id)) return;
         const b = find(base, t.id);
-        if (b) return; // I removed it
+        // I removed it. But pitches or a score someone logged on it since stay:
+        // a pitcher's rest days are counted from them.
+        if (b && ['pitchCounts', 'ourScore', 'oppScore'].every(k => eq(t[k], b[k]) || norm(t[k]) === undefined)) return;
         out.splice(Math.min(i, out.length), 0, t);
       });
       return norm(out);

@@ -45,4 +45,4 @@ Praise the effort and the try, not only the result. Ask your player after each g
 
 ## For the coach to send home
 
-The Coaches app lists these at-home drills with steps and a picture of each one. Drill ids: mjs_home_four_seam, mjs_home_hit_target, mjs_home_soft_toss, mjs_home_sock_mirror, mjs_home_rolls_and_flys, mjs_f_partner_seven, mjs_f_rolls_toss.
+LYBS Team lists these at-home drills with steps and a picture of each one. Drill ids: mjs_home_four_seam, mjs_home_hit_target, mjs_home_soft_toss, mjs_home_sock_mirror, mjs_home_rolls_and_flys, mjs_f_partner_seven, mjs_f_rolls_toss.

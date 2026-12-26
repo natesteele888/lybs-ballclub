@@ -166,7 +166,7 @@
     if (!opts.canEdit) return '';
     return `
       <div class="calAddRow">
-        <button class="btn btnGhost btnTiny" data-add="game">+ Game</button>
+        <button class="btn btnGhost btnTiny" data-add="game">+ Game in LYBS Team</button>
         <button class="btn btnGhost btnTiny" data-add="practice">+ Practice</button>
       </div>`;
   }

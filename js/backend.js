@@ -370,7 +370,7 @@
   // js/cloud-auth.js's firebaseAuthed() header for the one real use
   // (access-control.js's redeemInvites(), a brand-new Google sign-in's
   // own first reads/writes, before window.__activeAuthMode is set).
-  window.dbUpdate = async function (updates, explicitToken) {
+  window.dbUpdate = async function (updates, explicitToken, o) {
     if (isMock()) {
       const db = loadMockDb();
       Object.keys(updates).forEach(path => setAtPath(db, path, updates[path]));
@@ -388,6 +388,7 @@
       Object.keys(updates).forEach(path => { saveCopy(path, updates[path]); noteSeen(path, updates[path]); });
       return updates;
     } catch (e) {
+      if (o && o.quiet) throw e;
       e.told = true;
       window.showToast(refused(e) ? "That didn't save. Someone may have changed it first, or your access changed." : "Couldn't save -- check your connection and try again.");
       if (refused(e)) tellDenied(e.path || '');
@@ -409,12 +410,12 @@
   // One shared list plus the public copies made from it, all or nothing:
   // others' changes come in first (see mergeLatest), then mirrorOf(list)
   // builds the copies from the list as it will be saved.
-  window.dbPutList = async function (path, list, mirrorOf) {
+  window.dbPutList = async function (path, list, mirrorOf, o) {
     if (!isMock()) {
       try { await mergeLatest(path, list); }
-      catch (e) { window.showToast("Couldn't save -- check your connection and try again."); throw e; }
+      catch (e) { if (!(o && o.quiet)) window.showToast("Couldn't save -- check your connection and try again."); throw e; }
     }
-    await window.dbUpdate(Object.assign({ [path]: list }, mirrorOf ? mirrorOf(list) : {}));
+    await window.dbUpdate(Object.assign({ [path]: list }, mirrorOf ? mirrorOf(list) : {}), undefined, o);
     return list;
   };
 

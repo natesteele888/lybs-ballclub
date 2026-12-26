@@ -1,6 +1,6 @@
-# Drill layer (the Coaching tab of the Coaches app)
+# Drill layer (the Coaching tab of LYBS Team)
 
-The Coaches app (`schedule.html`) has a Coaching tab (`js/coaching.js`, `css/coaching.css`):
+LYBS Team (`schedule.html`) has a Coaching tab (`js/coaching.js`, `css/coaching.css`):
 drills by level for baseball and softball, each with a diagram and the source it came from,
 practice plans built from them, a coach guide, home practice sheets for one player, kid quizzes
 and a printable family booklet per division. Coaches switch sections on and off in More > Coaching.

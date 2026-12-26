@@ -68,7 +68,27 @@
     cache[teamId] = window.ListSync.fillInner(lineups, 'slots'); // another coach's may have come in with the save
   }
 
+  // A lineup made for a game day belongs to that game: when the game moves
+  // (in LYBS Team), the lineup's date goes with it. l.game is the game's
+  // id. Only when one game is on that day, so it's never a guess.
+  // Returns whether anything changed.
+  function tieToGames(lineups, games) {
+    let changed = false;
+    lineups.forEach(l => {
+      const g = l.game && games.find(x => (x.sg || x.id) === l.game || x.id === l.game);
+      if (g) { if (g.date && g.date !== l.date) { l.date = g.date; changed = true; } return; }
+      if (l.game || !l.date) return;
+      const that = games.filter(x => x.date === l.date && !x.gone);
+      if (that.length === 1) { l.game = that[0].sg || that[0].id; changed = true; }
+    });
+    return changed;
+  }
+  const gamesOf = teamId => (window.Schedule && window.Schedule.getGames ? window.Schedule.getGames(teamId) : []);
+  // A date picked by hand means another game, or none.
+  function setDate(l, date, teamId) { if (date !== l.date) { l.date = date; delete l.game; } tieToGames([l], gamesOf(teamId)); }
+
   window.LineupBuilder = {
+    _test: { tieToGames, setDate },
     // order: [{playerId, name, ...stats}] -- only roster-matched rows,
     // since a slot can only ever reference a real roster player.
     async createFromOrder(teamId, order) {
@@ -87,6 +107,7 @@
 
     async render(containerEl, teamId) {
       let lineups = await ensureLineups(teamId);
+      if (tieToGames(lineups, gamesOf(teamId))) window.dbPut(window.teamPath(teamId, 'lineups'), lineups, undefined, { quiet: true }).catch(() => {});
       const roster = window.Roster.getPlayers(teamId);
       let view = { mode: 'list' };
       // #luNew below adds the new lineup to `lineups` immediately (so the
@@ -102,12 +123,13 @@
       // behaves for a lineup that has real content or was saved before.
       const unsavedIds = new Set();
 
+      const vs = l => { const g = l.game && gamesOf(teamId).find(x => (x.sg || x.id) === l.game || x.id === l.game); return g ? ` ${g.homeAway === 'Away' ? '@' : 'vs'} ${escapeHtml(g.opponent || 'TBD')}` : ''; };
       function listHtml() {
         const rows = lineups.map(l => `
           <div class="listRow" data-id="${escapeHtml(l.id)}">
             <div class="listRowMain">
               <div class="listRowTitle">${escapeHtml(l.name || 'Untitled lineup')}</div>
-              <div class="listRowSub">${escapeHtml(fmtDay(l.date))} &middot; ${l.slots.length} batter${l.slots.length === 1 ? '' : 's'}</div>
+              <div class="listRowSub">${escapeHtml(fmtDay(l.date))}${vs(l)} &middot; ${l.slots.length} batter${l.slots.length === 1 ? '' : 's'}</div>
             </div>
           </div>`).join('');
         return `
@@ -203,7 +225,7 @@
           containerEl.innerHTML = editHtml(l);
           containerEl.querySelector('#luBack').addEventListener('click', async () => {
             l.name = containerEl.querySelector('#luName').value.trim();
-            l.date = containerEl.querySelector('#luDate').value;
+            setDate(l, containerEl.querySelector('#luDate').value, teamId);
             const hasContent = l.name || l.slots.some(s => s.playerId);
             if (unsavedIds.has(l.id) && !hasContent) {
               // Must update cache[teamId] too, not just this render's local
@@ -223,7 +245,7 @@
             view = { mode: 'list' }; refresh();
           });
           containerEl.querySelector('#luName').addEventListener('change', e => { l.name = e.target.value.trim(); });
-          containerEl.querySelector('#luDate').addEventListener('change', e => { l.date = e.target.value; });
+          containerEl.querySelector('#luDate').addEventListener('change', e => { setDate(l, e.target.value, teamId); });
           const warn = () => { containerEl.querySelector('#luWarn').textContent = lineupWarning(l.slots); };
           containerEl.querySelectorAll('[data-player]').forEach(sel => {
             sel.addEventListener('change', () => {
@@ -260,7 +282,7 @@
           });
           containerEl.querySelector('#luSave').addEventListener('click', async btnEvt => {
             l.name = containerEl.querySelector('#luName').value.trim();
-            l.date = containerEl.querySelector('#luDate').value;
+            setDate(l, containerEl.querySelector('#luDate').value, teamId);
             unsavedIds.delete(l.id);
             await withBusyButton(btnEvt.target, 'Saving...', () => saveLineups(teamId, lineups));
             btnEvt.target.textContent = 'Saved!';

@@ -285,7 +285,7 @@
       const c = row.dataset.fiCode, i = codes.indexOf(c), inv = invs[i] || {}, fan = fans[i];
       const copy = row.querySelector('[data-fi-copy]');
       if (copy) copy.onclick = async () => {
-        const text = `Follow ${opts.teamName || 'our team'} as a fan on the LYBS team app: open ${location.origin}${location.pathname}, sign in with Google, and type the code ${c}.`;
+        const text = `Follow ${opts.teamName || 'our team'} as a fan on LYBS Select: open ${location.origin}${location.pathname}, sign in with Google, and type the code ${c}.`;
         try { await navigator.clipboard.writeText(text); window.showToast('Invite text copied.'); }
         catch (e) { window.openInfoModal ? window.openInfoModal('Invite text', `<p>${esc(text)}</p>`) : window.showToast(text); }
       };

@@ -305,7 +305,7 @@
      cached one of those JSON files keeps serving it forever, even after the
      file changes on disk. Bump this alongside the ?v= bump whenever any
      data/*.json file changes. -->
-<script defer>window.BUILD_V = '20261225j';</script>
+<script defer>window.BUILD_V = '20261226a';</script>
 
 <!-- Theme toggle -- standalone and self-contained since both .topBarThemeBtn
      instances (public view + app shell) need it, independent of sign-in
@@ -367,8 +367,8 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/11.2.0/firebase-auth-compat.min.js"></script>
 <script defer src="js/util.js?v=200"></script>
 <script defer src="js/nav-history.js?v=194"></script>
-<script defer src="js/backend.js?v=214"></script>
-<script defer src="js/list-sync.js?v=1"></script>
+<script defer src="js/backend.js?v=215"></script>
+<script defer src="js/list-sync.js?v=2"></script>
 <script defer src="js/team-registry.js?v=195"></script>
 <script defer src="js/cloud-auth.js?v=209"></script>
 <script defer src="js/google-auth.js?v=213"></script>
@@ -390,27 +390,27 @@
 <script defer src="js/calendar-export.js?v=194"></script>
 <script defer src="js/pitch-count-import.js?v=209"></script>
 <script defer src="js/mac-report.js?v=210"></script>
-<script defer src="js/schedule.js?v=214"></script>
+<script defer src="js/schedule.js?v=216"></script>
 <script defer src="js/practices.js?v=198"></script>
-<script defer src="js/field-schedule.js?v=22"></script>
+<script defer src="js/field-schedule.js?v=23"></script>
 <script defer src="js/field-photos.js?v=3"></script>
 <!-- The family side: RSVP records, Up Next, Team Feed, alerts, team-code join. -->
-<script defer src="js/rsvp.js?v=10"></script>
+<script defer src="js/rsvp.js?v=12"></script>
 <script defer src="js/team-alerts.js?v=5"></script>
 <script defer src="js/team-feed.js?v=3"></script>
-<script defer src="js/up-next.js?v=16"></script>
+<script defer src="js/up-next.js?v=17"></script>
 <script defer src="js/field-directions.js?v=4"></script>
 <script defer src="js/family-gear.js?v=1"></script>
-<script defer src="js/family-join.js?v=4"></script>
-<script defer src="js/fan-view.js?v=4"></script>
-<script defer src="js/calendar-view.js?v=199"></script>
+<script defer src="js/family-join.js?v=5"></script>
+<script defer src="js/fan-view.js?v=5"></script>
+<script defer src="js/calendar-view.js?v=201"></script>
 <script defer src="js/roster.js?v=213"></script>
 <script defer src="js/song-requests.js?v=212"></script>
 <script defer src="js/drill-baserunning.js?v=195"></script>
 <script defer src="js/drill-ath.js?v=195"></script>
 <script defer src="js/drill-pitching.js?v=195"></script>
 <script defer src="js/depth-chart.js?v=195"></script>
-<script defer src="js/lineup-builder.js?v=195"></script>
+<script defer src="js/lineup-builder.js?v=197"></script>
 <script defer src="js/duty.js?v=195"></script>
 <script defer src="js/signup.js?v=195"></script>
 <script defer src="js/equipment.js?v=195"></script>
@@ -426,7 +426,7 @@
 <script defer src="js/gamechanger.js?v=196"></script>
 <script defer src="js/rules.js?v=207"></script>
 <script defer src="js/practice-catalog.js?v=194"></script>
-<script defer src="js/situations.js?v=208"></script>
+<script defer src="js/situations.js?v=209"></script>
 <script defer src="js/standings.js?v=218"></script>
 <!-- The watch link (natesteele888/apps watchlink.js, same github.io site): sends the family calendar to the Steele Family watch app. -->
 <script defer src="https://natesteele888.github.io/apps/watchlink.js"></script>
@@ -1060,9 +1060,8 @@
         window.Schedule.renderList(TEAM_ID, el.querySelector('#scheduleListSlot'), {
           canEdit: canEdit(),
           onOpen: id => { scheduleView = { mode: 'detail', kind: 'game', id }; renderScheduleTab(); },
-          onAdd: () => { scheduleView = { mode: 'edit', kind: 'game', item: {} }; renderScheduleTab(); },
         });
-        // This team's Field Time bookings (home, away, practice), under its own games.
+        // Its practices booked on a field, under its games.
         if (window.FieldSchedule && window.FieldSchedule.renderTeamCard) window.FieldSchedule.renderTeamCard(TEAM_ID, el.querySelector('#fieldTimeSlot'), () => switchTab('fields'));
       } else {
         el.innerHTML = '<div id="scheduleViewToggle"></div><div id="calSlot"></div>';
@@ -1076,7 +1075,7 @@
           canEdit: canEdit(),
           onOpenGame: id => { scheduleView = { mode: 'detail', kind: 'game', id }; renderScheduleTab(); },
           onOpenPractice: id => { scheduleView = { mode: 'detail', kind: 'practice', id }; renderScheduleTab(); },
-          onAddGame: date => { scheduleView = { mode: 'edit', kind: 'game', item: { date } }; renderScheduleTab(); },
+          onAddGame: () => { location.href = 'schedule.html'; }, // games are added in LYBS Team
           onAddPractice: date => { scheduleView = { mode: 'edit', kind: 'practice', item: { type: 'practice', date } }; renderScheduleTab(); },
         });
       }
@@ -1487,7 +1486,7 @@
      paths. -->
 <!-- board-invite.js: a coach link from the Dashboard, handled by access-control.js after a Google sign-in. -->
 <script defer src="js/board-invite.js?v=213"></script>
-<script defer src="js/access-control.js?v=217"></script>
+<script defer src="js/access-control.js?v=218"></script>
 <!-- public-view.js wires up #publicViewLink/#publicViewBack -- needs
      TEAM_REGISTRY, LeagueInfo, Standings, and LeagueEvents to already
      exist, no ordering constraint relative to auth.js/access-control.js

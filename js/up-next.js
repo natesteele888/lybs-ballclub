@@ -67,13 +67,13 @@
     const out = [];
     (src.games || []).forEach(g => {
       if (!g || !g.date || g.date < today) return;
-      if (g.ourScore != null && g.oppScore != null) return;
+      if ((g.ourScore != null && g.oppScore != null) || g.gone) return;
       const mins = toMins(g.gameTime);
       out.push({
-        source: 'game', id: g.id, key: R.gameKey(g.id), date: g.date, mins,
+        source: 'game', id: g.id, key: R.gameKey(g.sg || g.id), date: g.date, mins, fieldId: g.fieldId,
         kindLabel: 'Game', title: `${g.homeAway === 'Away' ? '@' : 'vs'} ${g.opponent || 'TBD'}`, opponent: g.opponent || '', homeAway: g.homeAway === 'Away' ? 'Away' : g.homeAway === 'Home' ? 'Home' : '',
-        place: g.location || '', status: g.status || '', legacy: g.rsvps, legacyDriving: g.driving,
-        arrive: g.arriveTime || '',
+        place: g.location || '', status: g.why && g.status ? 'field closed' : g.status || '', legacy: g.rsvps, legacyDriving: g.driving,
+        arrive: g.arriveTime || '', note: g.coachNote || '',
       });
     });
     (src.practices || []).forEach(p => {

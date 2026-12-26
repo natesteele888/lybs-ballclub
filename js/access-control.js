@@ -360,13 +360,13 @@
 
     forgetLastEntry(); // a live check found nothing to enter with
     // This app only knows the baseball teams in js/team-registry.js. A
-    // T-ball or softball coach's team lives on a field in LYBS Coaches, so
+    // T-ball or softball coach's team lives on a field in LYBS Team, so
     // point them there instead of asking for a team code.
     const elsewhere = await coachesAppTeam(user, token).catch(() => '');
     if (window.__identityResolved) return;
     if (elsewhere) {
       const el = document.getElementById('loginError');
-      if (el) el.innerHTML = `${escapeHtml(elsewhere)} is in the LYBS Coaches app. <a href="schedule.html">Open LYBS Coaches</a> and sign in with this same account.`;
+      if (el) el.innerHTML = `${escapeHtml(elsewhere)} is in the LYBS Team app. <a href="schedule.html">Open LYBS Team</a> and sign in with this same account.`;
       return;
     }
     // A family with no team yet: type the team code and wait for the

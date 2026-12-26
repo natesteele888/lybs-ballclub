@@ -58,4 +58,4 @@ Minors softball is kid pitch all season, so the kids who start windmill pitching
 - **Head start late in the season:** leaving the base when the pitch crosses the plate, catching fly balls, and catching in gear. Those are everyday skills in Minors.
 - Mistakes are part of it. Our team says "next one!" and keeps going.
 
-*Questions? Ask your coach. Coaches' contact info is in the LYBS Coaches app and on the league site.*
+*Questions? Ask your coach. Coaches' contact info is in the LYBS Team app and on the league site.*

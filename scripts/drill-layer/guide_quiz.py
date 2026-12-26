@@ -53,7 +53,7 @@ GUIDE = [
     {'id': 'g_first', 'title': 'First practice checklist', 'icon': '✅', 'points': [
         'Bring: bases, a bucket of balls, cones, tees, helmets, first aid kit, water.',
         'Meet the families for 5 minutes: when practice is, how to reach you, what to bring.',
-        'Ask families to mark Going or Not going on each practice in LYBS Coaches.',
+        'Ask families to mark Going or Not going on each practice in LYBS Team.',
         'Run one of the season plans so you are not building from scratch.',
     ]},
 ]

@@ -305,6 +305,8 @@ assert.ok(fs.existsSync(path.join(__dirname, '../assets/images/badge-96.png')));
   assert.strictEqual(D.facilityFor(info.facilities, 'Marshall Upper').name, 'Marshall Park', 'the Field Time field name finds it too');
   assert.strictEqual(D.facilityFor(info.facilities, 'Fitzgerald Field').name, 'Fitzgerald Field');
   assert.strictEqual(D.facilityFor(info.facilities, 'Made-up Town Park'), null);
+  // Both pins were once two miles off, past the wrong side of town.
+  ['Marshall Park', 'Powell Field'].forEach(n => { const m = D.estimate({ lat: 42.5946, lng: -71.7246 }, fac(n)).mi; assert.ok(m < 1, `${n} is pinned near the middle of town: ${m} mi`); });
   deq(fac('Marshall Park').amenities, ['restrooms', 'snack'], 'Marshall: restrooms and the snack shack, from Facilities');
   deq(fac('Fitzgerald Field').amenities, ['restrooms'], 'Fitzgerald: restrooms, no concession listed');
   deq(fac('McNally Park').amenities, ['restrooms', 'snack', 'seating']);

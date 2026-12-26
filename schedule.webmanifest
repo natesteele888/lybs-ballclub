@@ -1,6 +1,6 @@
 {
-  "name": "LYBS Coaches",
-  "short_name": "LYBS Coaches",
+  "name": "LYBS Team",
+  "short_name": "LYBS Team",
   "description": "Practice times, games and coaching help for LYBS coaches.",
   "id": "./schedule.html",
   "start_url": "./schedule.html",
