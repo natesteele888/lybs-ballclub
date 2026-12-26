@@ -19,7 +19,7 @@ h2 { font-size: 1.35rem; margin-bottom: 10px; }
 .ssLink { background: none; border: 0; color: var(--blue-ink); padding: 8px 4px; cursor: pointer; text-decoration: underline; font-size: .95rem; }
 
 /* Sign in */
-.ssSignIn { max-width: 440px; margin: 0 auto; padding: 36px 20px 40px; text-align: center; }
+.ssSignIn { box-sizing: border-box; width: 100%; min-height: 100vh; min-height: 100dvh; margin: 0; padding: max(36px, env(safe-area-inset-top)) max(20px, calc((100% - 440px) / 2)) 40px; text-align: center; }
 .ssCrest { display: block; margin: 0 auto 12px; }
 .ssSignIn h1 { font-size: 2.3rem; }
 .ssLead { color: var(--muted); margin: 8px 0 24px; }
@@ -695,7 +695,8 @@ button.ssTmSel { background: var(--mine); box-shadow: inset 0 0 0 1.5px var(--ac
 /* The tabs sit at the bottom of the phone on a short page too, not halfway up. */
 #app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
 #app > .ssMain { flex: 1 0 auto; width: 100%; }
-#app > .ssSignIn, #app > .ssLoading { width: 100%; }
+#app > .ssSignIn { flex: 1 0 auto; }
+#app > .ssLoading { width: 100%; }
 #app > .ssTop, #app > .ssTabsBottom { flex: none; }
 /* Nothing long pushes past the edge. */
 .ssSignIn, .ssSheet, .ssCard, .ssTeamName, .ssTeamSub { overflow-wrap: anywhere; }

@@ -1658,7 +1658,7 @@ html, body { height: 100%; }
    itself stays green and brown. css/situations.css keeps its own colors for
    the App Store, which loads that file without this one. */
 #tab-situations .situationsRoot, #tab-situations .situationsRoot * { font-family: var(--ly-font-body); }
-#tab-situations .situationsCond { font-family: var(--ly-font-head); font-weight: 400; letter-spacing: var(--ly-head-space); }
+#tab-situations .situationsCond { font-weight: 700; letter-spacing: 0; }
 #tab-situations .situationsRoot {
   --sit-night: var(--ly-bg); --sit-panel: var(--ly-card); --sit-panel2: var(--ly-sunken); --sit-line: var(--ly-line);
   --sit-chalk: var(--ly-text); --sit-mute: var(--ly-muted); --sit-r: var(--ly-r-box);
