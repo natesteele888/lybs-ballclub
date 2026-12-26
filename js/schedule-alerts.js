@@ -140,6 +140,13 @@
     return rec;
   }
 
+  // Saves a phone that's already on the list field by field, so a test it
+  // asked for (…/test) and hasn't had yet isn't wiped by opening the page.
+  function resave(teamId, key, rec) {
+    const u = {}; Object.keys(rec).forEach(k => { u[`schedPush/${teamId}/${key}/${k}`] = rec[k]; });
+    return window.dbUpdate(u);
+  }
+
   // teamId is a team, or '_league' for the board's phones. p: what a
   // coach asked for (left off for the board and families).
   async function turnOn(teamId, who, p) {
@@ -166,7 +173,7 @@
     if (!key || state(teamId) !== 'on') return { ok: true, saved: false };
     const t = await token();
     if (!t) return { ok: false, why: 'no-token' };
-    await window.dbPut(`schedPush/${teamId}/${key}`, record(t, who, kept));
+    await resave(teamId, key, record(t, who, kept));
     return { ok: true, saved: true };
   }
   // teamId: turn off just that one; left out, every alert on this phone.
@@ -190,10 +197,9 @@
     try { t = await token(); } catch (e) { return; }
     if (!t) return;
     for (const team of ids) {
-      const path = `schedPush/${team}/${map[team]}`;
       const role = typeof who === 'function' ? who(team) : 'coach';
       if (!role) continue;
-      await window.dbPut(path, record(t, role, role === 'coach' && team !== '_league' ? prefs(team) : null)).catch(() => {});
+      await resave(team, map[team], record(t, role, role === 'coach' && team !== '_league' ? prefs(team) : null)).catch(() => {});
     }
   }
 
@@ -206,5 +212,49 @@
     } catch (e) {}
   }
 
-  window.ScheduleAlerts = { state, turnOn, turnOff, setPrefs, prefs, refresh, forget, configured, sample, KINDS, DEFAULT_PREFS, _projectId: projectId, _saved: saved };
+  /* ---------- Do alerts really reach this phone? ----------
+     The banner above is drawn by the page, so it only proves the phone can
+     show one. Nathan's phone (Dec 25) showed it, Google took three real
+     alerts for that phone, and none appeared. So: "Send a test alert" goes
+     the whole way (the league's script, then Google, then this phone), and
+     schedule-sw.js writes down what got here. */
+  const LOG = 'lybs-alert-log', ASKED = 'lybsScheduleAlertTest';
+  // The last alert that got to this phone: {at, ok, why, test}, or null.
+  async function last() {
+    try {
+      const c = await caches.open(LOG), hit = await c.match(new URL('schedule-alerts/last-alert', location.href).href);
+      const v = hit ? await hit.json() : null;
+      return v && typeof v.at === 'number' ? v : null;
+    } catch (e) { return null; }
+  }
+  // Which app this is, in words: alerts belong to the browser (or the
+  // installed copy) they were turned on in, and a phone can have several.
+  function where() {
+    const ua = navigator.userAgent || '';
+    const b = /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /EdgA?\//.test(ua) ? 'Edge' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'this browser';
+    return standalone() ? { app: true, name: b } : { app: false, name: b };
+  }
+  const asked = () => { try { return Number(localStorage.getItem(ASKED)) || 0; } catch (e) { return 0; } };
+  // Asks the league's script for one alert to this phone only.
+  async function test(teamId) {
+    const key = saved()[teamId];
+    if (!key || state(teamId) !== 'on') return { ok: false, why: 'off' };
+    const at = Date.now();
+    try { await window.dbPut(`schedPush/${teamId}/${key}/test`, at); } catch (e) { return { ok: false, why: 'not-saved' }; }
+    try { localStorage.setItem(ASKED, String(at)); } catch (e) {}
+    return { ok: true, at };
+  }
+  // 'none' (no test asked for), 'waiting', 'shown', 'hidden' (it got here
+  // but the phone wouldn't show it) or 'lost' (it never got here).
+  const TEST_WAIT_MS = 12 * 60000; // the script looks every five minutes
+  async function testResult(now) {
+    const a = asked(), l = await last();
+    if (!a) return { st: 'none', last: l };
+    if (l && l.test && l.at >= a - 60000) return { st: l.ok ? 'shown' : 'hidden', at: l.at, why: l.why, last: l };
+    return { st: (now || Date.now()) - a < TEST_WAIT_MS ? 'waiting' : 'lost', at: a, last: l };
+  }
+  // Calls back when an alert lands while the page is open.
+  function onArrival(fn) { if ('serviceWorker' in navigator && navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.lybsAlert) fn(e.data.lybsAlert); }); }
+
+  window.ScheduleAlerts = { state, last, where, test, testResult, onArrival, turnOn, turnOff, setPrefs, prefs, refresh, forget, configured, sample, KINDS, DEFAULT_PREFS, _projectId: projectId, _saved: saved };
 })();

@@ -14,7 +14,7 @@ const env = await initializeTestEnvironment({
   projectId: 'demo-ballclub',
   database: { rules: readFileSync(new URL('../database.rules.json', import.meta.url), 'utf8'), host: '127.0.0.1', port: 9000 },
 });
-const F = 'fitz-softball', A = 'team-a', B = 'team-b', C = 'team-c', OUT = 'team-out';
+const F = 'fitz-softball', A = 'majors-black', B = 'minors-blue', C = 'rookies-blue', OUT = 'rookies-white';
 const R = 'fieldSched';
 const slot = (key) => `${R}/slots/${F}/${key}`;
 const night = (key, team) => `${R}/nights/${key.split('/')[0]}/${team}`;
@@ -44,7 +44,20 @@ const playerGateA = as('gatePA', { email: `player-${A}-gate@lybsballclub.interna
 const anon = env.unauthenticatedContext().database();
 let n = 0; const ok = async (name, p) => { await p; n++; console.log('PASS ', name); };
 
-// reading
+// reading: only people on a team, the board and the team codes. The app
+// writes homeTeam/{uid} itself, and the rules take only a team you're on.
+const stray = as('strayU', { email: 'stray@example.com', email_verified: true });
+await ok('someone signed in but on no team cannot read the schedule', assertFails(get(ref(stray, `${R}/slots/${F}`))));
+await ok('or say they are on one', assertFails(set(ref(stray, 'homeTeam/strayU'), A)));
+await ok('or set someone else’s', assertFails(set(ref(stray, 'homeTeam/coachA'), A)));
+for (const [who, uid, team] of [[coachA, 'coachA', A], [parentA, 'parentA', A], [coachB, 'coachB', B]]) await ok(`${uid} marks their own team`, assertSucceeds(set(ref(who, `homeTeam/${uid}`), team)));
+for (const x of ['slots', 'nights', 'unavail', 'requests', 'log']) {
+  await ok(`${x}: a coach reads it`, assertSucceeds(get(ref(coachA, `${R}/${x}/${F}`))));
+  await ok(`${x}: someone on no team cannot`, assertFails(get(ref(stray, `${R}/${x}/${F}`))));
+}
+await ok('the coach code reads the field', assertSucceeds(get(ref(gateA, `${R}/slots/${F}`))));
+await ok('a code sign-in for a team that isn’t in the league cannot', assertFails(get(ref(as('gateZ', { email: 'coach-zz-made-up-gate@lybsballclub.internal' }), `${R}/slots/${F}`))));
+await ok('the board reads the field', assertSucceeds(get(ref(board, `${R}/slots/${F}`))));
 await ok('a coach reads the field', assertSucceeds(get(ref(coachA, `${R}/slots/${F}`))));
 await ok('a parent reads the field', assertSucceeds(get(ref(parentA, `${R}/slots/${F}`))));
 await ok('signed-out cannot read the field', assertFails(get(ref(anon, `${R}/slots/${F}`))));
@@ -181,6 +194,16 @@ await ok('a coach cannot read the board\'s notes', assertFails(get(ref(coachC, `
 await ok('the board reads them', assertSucceeds(get(ref(board, `${R}/inbox/_league`))));
 await ok('the board can save a phone for its alerts', assertSucceeds(set(ref(board, 'schedPush/_league/boardU_ph1'), { t: 'tok', who: 'coach', at })));
 await ok('a coach cannot sign up for the board\'s alerts', assertFails(set(ref(coachC, 'schedPush/_league/coachC_ph1'), { t: 'tok', who: 'coach', at })));
+
+// "Send a test alert": a time on your own phone's record, nothing else
+const ph = `schedPush/${A}/coachA_ph1`;
+await ok('a test needs a phone that has alerts on', assertFails(set(ref(coachA, `${ph}/test`), at)));
+await ok('coach A saves a phone', assertSucceeds(set(ref(coachA, ph), { t: 'tok', who: 'coach', at })));
+await ok('and asks for a test alert', assertSucceeds(set(ref(coachA, `${ph}/test`), at)));
+await ok('saving the phone again field by field is fine', assertSucceeds(update(ref(coachA), { [`${ph}/t`]: 'tok2', [`${ph}/who`]: 'coach', [`${ph}/at`]: 2, [`${ph}/f`]: { me: true } })));
+await ok('a test is a time, not words', assertFails(set(ref(coachA, `${ph}/test`), 'now')));
+await ok('coach B cannot ask for one to A\'s phone', assertFails(set(ref(coachB, `${ph}/test`), at)));
+await ok('nobody reads the phones', assertFails(get(ref(coachA, ph))));
 
 // messages and the change log
 await ok('coach A reads their own messages', assertSucceeds(get(ref(coachA, `${R}/inbox/${A}`))));

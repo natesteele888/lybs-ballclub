@@ -1785,7 +1785,7 @@ window.window = window;
     const msg = `${teamName(state, team)} booked ${fmtKey(key, state.settings, rec)} (${kind === 'game' ? 'home game vs ' + (oppName(state, rec) || 'TBD') : 'practice'}).`;
     const extra = {};
     extra[path.logItem(fieldId, newId('l'))] = { text: msg, team, k: 'book', at: now };
-    if (opts.isBoard && team !== opts.teamId) extra[path.inboxItem(team, newId('n'))] = { text: `The league booked ${fmtKey(key, state.settings)} for you.`, from: team, field: fieldId, kind: 'board', at: now };
+    if (opts.isBoard && team !== opts.teamId) extra[path.inboxItem(team, newId('n'))] = { text: `The league booked ${fmtKey(key, state.settings, rec)} for you.`, from: team, field: fieldId, kind: 'board', at: now };
     if (rec.oppTeam) extra[path.inboxItem(rec.oppTeam, newId('n'))] = { text: `${teamName(state, team)} booked a home game against you: ${fmtKey(key, state.settings)}.`, from: team, field: fieldId, kind: 'game', at: now };
     // The board hears about every coach booking (Nathan, Dec 16: coordinators get a buzz, no OK needed).
     if (!opts.isBoard) extra[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${msg.slice(0, -1)} on ${fieldName(fieldId)}.`.slice(0, 240), from: team, field: fieldId, kind: 'book', at: now };
@@ -1805,8 +1805,8 @@ window.window = window;
     const u = Object.assign({ [path.slot(fieldId, key)]: rec }, nightUpdates(fieldId, [[key, slot, rec]]));
     u[path.logItem(fieldId, newId('l'))] = { text: `${teamName(state, next.team)} changed ${fmtKey(key, state.settings)} to ${next.kind === 'game' ? 'a home game vs ' + (oppName(state, rec) || 'TBD') : `a ${len}-minute practice`}.`, team: next.team, k: 'change', at: now };
     if (opts.isBoard && next.team !== slot.team) {
-      u[path.inboxItem(slot.team, newId('n'))] = { text: `The league moved ${fmtKey(key, state.settings)} to ${teamName(state, next.team)}.`, from: next.team, field: fieldId, kind: 'board', at: now };
-      u[path.inboxItem(next.team, newId('n'))] = { text: `The league gave you ${fmtKey(key, state.settings)}.`, from: next.team, field: fieldId, kind: 'board', at: now };
+      u[path.inboxItem(slot.team, newId('n'))] = { text: `The league moved ${fmtKey(key, state.settings, slot)} to ${teamName(state, next.team)}.`, from: next.team, field: fieldId, kind: 'board', at: now };
+      u[path.inboxItem(next.team, newId('n'))] = { text: `The league gave you ${fmtKey(key, state.settings, rec)}.`, from: next.team, field: fieldId, kind: 'board', at: now };
     }
     // The visiting team hears when it's added to or dropped from a game.
     const was = slot.kind === 'game' ? slot.oppTeam : '', now2 = rec.kind === 'game' ? rec.oppTeam : '';
@@ -1829,8 +1829,8 @@ window.window = window;
   async function release(key, slot, opts) {
     const fieldId = view.fieldId, state = cache[fieldId], now = nowStamp();
     const u = Object.assign({ [path.slot(fieldId, key)]: null }, nightUpdates(fieldId, [[key, slot, null]]));
-    u[path.logItem(fieldId, newId('l'))] = { text: `${teamName(state, slot.team)} gave up ${fmtKey(key, state.settings)}. It’s open.`, team: slot.team, k: 'open', at: now };
-    if (opts.isBoard && slot.team !== opts.teamId) u[path.inboxItem(slot.team, newId('n'))] = { text: `The league cleared your ${fmtKey(key, state.settings)}.`, from: slot.team, field: fieldId, kind: 'board', at: now };
+    u[path.logItem(fieldId, newId('l'))] = { text: `${teamName(state, slot.team)} gave up ${fmtKey(key, state.settings, slot)}. It’s open.`, team: slot.team, k: 'open', at: now };
+    if (opts.isBoard && slot.team !== opts.teamId) u[path.inboxItem(slot.team, newId('n'))] = { text: `The league cleared your ${fmtKey(key, state.settings, slot)}.`, from: slot.team, field: fieldId, kind: 'board', at: now };
     if (slot.kind === 'game' && slot.oppTeam) u[path.inboxItem(slot.oppTeam, newId('n'))] = { text: `${teamName(state, slot.team)} called off the home game against you on ${fmtKey(key, state.settings)}.`, from: slot.team, field: fieldId, kind: 'game', at: now };
     closeRequests(u, state, fieldId, key, slot, opts, now, 'gave up', ' The time is open now.');
     try { await window.dbUpdate(u); } catch (e) { return false; }
