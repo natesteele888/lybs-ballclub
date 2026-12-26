@@ -5,7 +5,7 @@
    Each answer is its own little record:
      teams/{teamId}/rsvp/{eventKey}/{whoKey} = {a: 'in'|'out'|'ride', n: name, at}
      ('ride' = going, but needs a ride.)
-   eventKey: 'g-{gameId}' (a game; its id in LYBS Coaches), 'p-{practiceId}' (Practices) or
+   eventKey: 'g-{gameId}' (a game; its id in LYBS Team), 'p-{practiceId}' (Practices) or
              'f-{fieldId}_{YYYY-MM-DD}_{HHMM}' (a Field Time booking).
    whoKey:   the name, made safe for a database key.
 
@@ -49,14 +49,14 @@
   const esc = s => window.escapeHtml(s == null ? '' : String(s));
 
   function whoKey(name) { return String(name || '').trim().slice(0, 60).replace(/[.#$\[\]\/]/g, '_') || '_'; }
-  // A game from LYBS Coaches booked before games had ids goes by its first
+  // A game from LYBS Team booked before games had ids goes by its first
   // time and field, the same key a field booking has always had.
   function gameKey(id) { return (/^f-/.test(String(id)) ? '' : 'g-') + String(id).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 70); }
   function practiceKey(id) { return 'p-' + String(id).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 70); }
   function fieldKey(fieldId, date, hhmm) { return ('f-' + fieldId + '_' + date + '_' + hhmm).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80); }
 
   // One game that has gone by two names (typed into LYBS Select, then matched
-  // to the one in LYBS Coaches): answers under the old one count too, and the
+  // to the one in LYBS Team): answers under the old one count too, and the
   // newer name wins. teamId -> {key: old key}
   const olds = {};
   function sameAs(teamId, key, old) {

@@ -724,7 +724,7 @@
   async function sharePlan(p) {
     const link = shareLink(p); const text = planText(p);
     if (navigator.share) {
-      try { await navigator.share({ title: p.title, text: text + '\nOpen it in LYBS Coaching: ' + link }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.share({ title: p.title, text: text + '\nOpen it in LYBS Team: ' + link }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
     }
     openSheet(`<h2>Share this practice</h2>
       <p class="muted small">Copy the link or the text and send it to your coaches yourself. The link carries the whole plan, so it opens the same practice for them.${window.COACHING_TEST_COPY ? ' In this test copy the link points at the app\'s future address, so it only opens once the app is live.' : ''}</p>
@@ -921,7 +921,7 @@
        <p>${esc(b.welcome)}</p>
        <div class="msg">${esc(D.message)}</div>
        <h3>Every player at practice</h3>
-       <ul class="plain"><li>Bring a glove, water, and a hat. Helmets are worn to bat and run the bases.</li><li>Tell your coach when you can't make it. Families can mark Going or Not going in LYBS Coaches.</li><li>Try every drill, and cheer for your teammates.</li></ul>`,
+       <ul class="plain"><li>Bring a glove, water, and a hat. Helmets are worn to bat and run the bases.</li><li>Tell your coach when you can't make it. Families can mark Going or Not going in LYBS Team.</li><li>Try every drill, and cheer for your teammates.</li></ul>`,
       `<h2>What's new at ${esc(lv.label)}</h2>
        <ul class="plain">${lv.unlocks.map(u => `<li>${esc(u)}</li>`).join('')}</ul>
        <h2 style="margin-top:20px">What we're working on</h2>

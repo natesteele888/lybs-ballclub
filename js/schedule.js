@@ -37,19 +37,19 @@
    one exists).
 
    ONE HOME FOR GAMES (Dec 25, 2026). A game's date, time, place, opponent
-   and whether it's on live in LYBS Coaches (js/field-schedule.js,
+   and whether it's on live in LYBS Team (js/field-schedule.js,
    teamGames), and this file shows them from there. What this team keeps
    about a game (pitch counts, scores, notes, recap, game ball) is a record
    here with sg: the game's own id there, so it stays put when the game
    moves. The record also carries a copy of when and where, for no signal,
    the field screens and the public page. On reading, blend() puts the two
    together and says what kind each is:
-     shared: true   from LYBS Coaches
+     shared: true   from LYBS Team
      typed: true    typed in here before games had one home, and not matched
-                    yet. It matches by itself when LYBS Coaches has a game
+                    yet. It matches by itself when LYBS Team has a game
                     the same day against the same team; a coach can also say
                     which one it is (linkGame).
-     gone: true     LYBS Coaches took it off, but this team has pitch counts
+     gone: true     LYBS Team took it off, but this team has pitch counts
                     or a score for it, so it stays.
 
    Exposes:
@@ -65,7 +65,7 @@
   const cache = {}; // teamId -> games[]
   const loadGames = window.ListSync.loader(cache, t => window.teamPath(t, 'schedule'), window.ListSync.cleanList);
 
-  /* ---------- The games from LYBS Coaches ---------- */
+  /* ---------- The games from LYBS Team ---------- */
   const shared = {}; // teamId -> {list, at}: the last good read
   const reading = {};
   const FRESH_MS = window.ListSync.FRESH_MS, SLOW_MS = 2500;
@@ -116,7 +116,7 @@
   // Pitches with no day of their own were thrown the day the game was on.
   const datedPitches = (r, now) => (r.pitchCounts || []).map(pc => (pc && !pc.on && r.date && r.date !== now ? Object.assign({}, pc, { on: r.date }) : pc));
   // Two records for one game (two phones, or one typed here and one from
-  // LYBS Coaches): everything on either one, the first one's word on a tie.
+  // LYBS Team): everything on either one, the first one's word on a tie.
   function joinRecs(recs, now) {
     const out = {};
     recs.forEach(r => Object.keys(r).forEach(k => {
@@ -129,7 +129,7 @@
     if (pitches.length) out.pitchCounts = pitches;
     return out;
   }
-  // The team's records and LYBS Coaches' games as one list, plus the list as
+  // The team's records and LYBS Team's games as one list, plus the list as
   // it should be saved. Pure: recs and list are not changed.
   function blend(recs, list) {
     if (!list) return { games: recs.map(r => Object.assign({}, r, r.sg ? { shared: true } : { typed: true })), save: recs };
@@ -146,7 +146,7 @@
       games.push(Object.assign({}, rec, { shared: true, why: g.why || undefined, fieldId: g.fieldId || undefined, coachNote: g.note || undefined }));
     });
     recs.filter(r => !spoken.has(r)).forEach(r => {
-      if (r.sg && !hasOwn(r)) return; // taken off in LYBS Coaches, and nothing here to keep
+      if (r.sg && !hasOwn(r)) return; // taken off in LYBS Team, and nothing here to keep
       if (r.sg && r.ourScore == null) r = Object.assign({}, r, { status: 'cancelled' });
       save.push(r);
       games.push(Object.assign({}, r, r.sg ? { gone: true } : { typed: true }));
@@ -156,18 +156,18 @@
   // Where a coach adds a game or changes when and where it is.
   const COACHES = 'schedule.html';
   const coachesLink = (label, cls) => `<a class="btn ${cls || 'btnSmall'}" data-coaches href="${COACHES}">${label}</a>`;
-  // For a coach, on a game LYBS Coaches doesn't have: say so, and let them
+  // For a coach, on a game LYBS Team doesn't have: say so, and let them
   // point at the one it is.
   function strayHtml(teamId, game) {
     if (!game.typed && !game.gone) return '';
     const near = d => Math.abs(new Date(d + 'T12:00') - new Date((game.date || todayIso()) + 'T12:00'));
     const picks = window.Schedule.unlinked(teamId).sort((a, b) => near(a.date) - near(b.date)).slice(0, 12);
     return `<div class="gcAddForm" data-stray style="margin-top:12px;">
-        <div class="sectionLabel">${game.gone ? 'Taken off in LYBS Coaches' : 'Not in LYBS Coaches yet'}</div>
-        <div class="helpText">${game.gone ? 'This game isn’t on the schedule there anymore. What your team logged on it is kept here.' : 'This game was typed in here. Add it in LYBS Coaches too, and the two become one, with everything logged here.'}</div>
+        <div class="sectionLabel">${game.gone ? 'Taken off in LYBS Team' : 'Not in LYBS Team yet'}</div>
+        <div class="helpText">${game.gone ? 'This game isn’t on the schedule there anymore. What your team logged on it is kept here.' : 'This game was typed in here. Add it in LYBS Team too, and the two become one, with everything logged here.'}</div>
         ${picks.length ? `<label>Same game as<select id="strayPick"><option value="">Pick the game</option>${picks.map(g => `<option value="${escapeHtml(g.sg)}">${escapeHtml(`${fmtDay(g.date)}, ${fmtTime(g.gameTime)} ${g.homeAway === 'Away' ? '@' : 'vs'} ${g.opponent || 'TBD'}`)}</option>`).join('')}</select></label>
           ` : ''}
-        <div class="detailActions">${picks.length ? '<button class="btn btnSmall" id="strayLink" type="button">Make them one game</button>' : ''}${game.typed ? coachesLink('Add it in LYBS Coaches', 'btnSmall btnGhost') : ''}</div>
+        <div class="detailActions">${picks.length ? '<button class="btn btnSmall" id="strayLink" type="button">Make them one game</button>' : ''}${game.typed ? coachesLink('Add it in LYBS Team', 'btnSmall btnGhost') : ''}</div>
       </div>`;
   }
   function wireStray(containerEl, teamId, game, opts) {
@@ -175,7 +175,7 @@
     if (b) b.addEventListener('click', async () => {
       const pick = containerEl.querySelector('#strayPick').value;
       if (!pick) { window.showToast('Pick the game first.', 'info'); return; }
-      if (!(await window.confirmModal('Make these one game? The day, time and place come from LYBS Coaches, and everything logged here goes with it.'))) return;
+      if (!(await window.confirmModal('Make these one game? The day, time and place come from LYBS Team, and everything logged here goes with it.'))) return;
       await withBusyButton(b, 'Saving...', () => window.Schedule.linkGame(teamId, game.id, pick));
       if (opts.onItemChange) opts.onItemChange();
     });
@@ -195,7 +195,7 @@
     cache[teamId] = list;
   }
   // After a fresh read: the team's copy of when and where catches up with
-  // LYBS Coaches, so the field screens, the public page and a phone with no
+  // LYBS Team, so the field screens, the public page and a phone with no
   // signal have it. Only what changed is written, and only when something did.
   async function catchUp(teamId) {
     const recs = cache[teamId] || [], list = (shared[teamId] || {}).list;
@@ -526,7 +526,7 @@
     getGames(teamId) {
       return blended(teamId).sort((a, b) => (a.date || '').localeCompare(b.date || '') || mins(a.gameTime) - mins(b.gameTime));
     },
-    // Games in LYBS Coaches that no typed-in or left-over record is yet, for
+    // Games in LYBS Team that no typed-in or left-over record is yet, for
     // "Which game is this?".
     unlinked(teamId) {
       const recs = (cache[teamId] || []).filter(r => r.sg && (hasOwn(r) || r.id !== r.sg)).map(r => r.sg);
@@ -546,7 +546,7 @@
     // another coach added in the meantime stay.
     // Nothing on this phone changes until the save worked, so tapping Save
     // again after "couldn't save" can't add the game twice.
-    // A game from LYBS Coaches keeps its day, time, place and opponent from
+    // A game from LYBS Team keeps its day, time, place and opponent from
     // there whatever is passed in.
     async saveGame(teamId, game, was) {
       let list = (cache[teamId] || []).slice();
@@ -599,7 +599,7 @@
         }
         const statusBadge = g.gone ? '<span class="badge badgeTbd">Taken off</span>' : g.why ? `<span class="badge badgeTbd">${escapeHtml(g.why)}</span>` : g.status === 'postponed' ? '<span class="badge badgeTbd">Postponed</span>'
           : g.status === 'cancelled' ? '<span class="badge badgeTbd">Cancelled</span>' : '';
-        const strayBadge = opts.canEdit && g.typed && hasShared ? '<span class="badge badgeTbd">Not in LYBS Coaches</span>' : '';
+        const strayBadge = opts.canEdit && g.typed && hasShared ? '<span class="badge badgeTbd">Not in LYBS Team</span>' : '';
         const tbdBadge = !statusBadge && !strayBadge && g.date < today ? '<span class="badge badgeTbd">?</span>' : '';
         const typeBadge = g.gameType === 'playoff' ? '<span class="badge gameTypeBadge gameTypePlayoff">Playoff</span>'
           : g.gameType === 'championship' ? '<span class="badge gameTypeBadge gameTypeChampionship">Championship</span>' : '';
@@ -611,12 +611,12 @@
           ${statusBadge}${strayBadge}${tbdBadge}
         </div>`;
       }).join('') || (opts.canEdit
-        ? '<div class="emptyState">No games yet. Add them in LYBS Coaches and they show here.</div>'
+        ? '<div class="emptyState">No games yet. Add them in LYBS Team and they show here.</div>'
         : '<div class="emptyState">No games scheduled yet. Check back once your coach adds them.</div>');
       containerEl.innerHTML = `
         <div class="sectionHeader">
           <div><div class="recordLine">Season record: <b>${recStr}</b></div></div>
-          ${opts.canEdit ? coachesLink('Add a game in LYBS Coaches') : ''}
+          ${opts.canEdit ? coachesLink('Add a game in LYBS Team') : ''}
         </div>
         <div class="listBody">${rows}</div>`;
       containerEl.querySelectorAll('.listRow, .gameResultCardWrap').forEach(row => {
@@ -640,7 +640,7 @@
               ${game.gameType === 'championship' ? '<span class="badge gameTypeBadge gameTypeChampionship">Championship</span>' : ''}
             </h3>
             <div class="detailRow">${escapeHtml(game.date ? fmtDay(game.date) : 'No date yet')}${game.gameTime ? ' · ' + escapeHtml(fmtTime(game.gameTime)) : ''}</div>
-            ${game.status === 'postponed' ? `<div class="detailRow" style="color:var(--gold);"><b>${game.why ? escapeHtml(game.why) : 'Postponed'}</b>. The new time shows here once it’s set in LYBS Coaches.</div>` : ''}
+            ${game.status === 'postponed' ? `<div class="detailRow" style="color:var(--gold);"><b>${game.why ? escapeHtml(game.why) : 'Postponed'}</b>. The new time shows here once it’s set in LYBS Team.</div>` : ''}
             ${game.status === 'cancelled' && !game.gone ? '<div class="detailRow" style="color:var(--status-red);"><b>Cancelled</b></div>' : ''}
             ${game.location ? `
             <div class="detailRow">${escapeHtml(game.location)}</div>
@@ -657,7 +657,7 @@
             <div class="sectionLabel" style="margin-top:16px;">Pitching</div>
             <div id="pitchingSlot"></div>
             <div class="detailActions">
-              ${opts.canEdit ? `<button class="btn" id="editBtn">Score and notes</button>${game.shared ? coachesLink('Change time or place in LYBS Coaches', 'btnGhost') : ''}` : ''}
+              ${opts.canEdit ? `<button class="btn" id="editBtn">Score and notes</button>${game.shared ? coachesLink('Change time or place in LYBS Team', 'btnGhost') : ''}` : ''}
               <button class="btn btnGhost" id="icsBtn">Add to calendar</button>
               <button class="btn btnGhost" id="backBtn">Back</button>
             </div>
@@ -687,7 +687,7 @@
           <div class="detailCard">
             <h3>${game.homeAway === 'Away' ? '@' : 'vs'} ${escapeHtml(game.opponent || 'TBD')}</h3>
             <div class="detailRow">${escapeHtml(game.date ? fmtDay(game.date) : 'No date yet')}${game.gameTime ? ' · ' + escapeHtml(fmtTime(game.gameTime)) : ''}${game.location ? ' · ' + escapeHtml(game.location) : ''}</div>
-            <div class="helpText">The day, time, place and opponent are set in LYBS Coaches. <a data-coaches href="${COACHES}">Change them there</a>.</div>
+            <div class="helpText">The day, time, place and opponent are set in LYBS Team. <a data-coaches href="${COACHES}">Change them there</a>.</div>
             <label>Game type
               <select id="fGameType">
                 <option value="regular" ${!game.gameType || game.gameType === 'regular' ? 'selected' : ''}>Regular season</option>

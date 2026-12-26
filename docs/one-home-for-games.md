@@ -1,6 +1,6 @@
 # One home for games
 
-A game is added, moved, postponed, cancelled or taken off in LYBS Coaches
+A game is added, moved, postponed, cancelled or taken off in LYBS Team
 (`schedule.html`), and nowhere else. LYBS Select (`index.html`) shows it from
 there and keeps only what is that team's own.
 
@@ -16,7 +16,7 @@ there and keeps only what is that team's own.
   ids goes by its first field, date and time (`f-{field}_{date}_{time}`, the key
   its answers were always saved under), and that is written on it when it moves.
 - **The copy.** The team's record also carries the date, time, place and
-  opponent. It is rewritten from LYBS Coaches whenever anyone on the team opens
+  opponent. It is rewritten from LYBS Team whenever anyone on the team opens
   LYBS Select (`js/schedule.js`, `catchUp`), and is what a phone with no signal,
   the field screens and the public page read. So the public page is as fresh as
   the last time anyone on the team opened the app.

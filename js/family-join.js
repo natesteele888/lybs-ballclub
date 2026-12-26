@@ -210,7 +210,7 @@
     const copyBtn = el.querySelector('#fcCopy');
     if (copyBtn) copyBtn.onclick = async () => {
       const team = (window.TeamConfig && window.TeamConfig.current() && (window.TeamConfig.current().shortName || window.TeamConfig.current().name)) || 'our team';
-      const text = `Join ${team} on the LYBS team app: open ${location.origin}${location.pathname}, sign in with Google, and type the team code ${code}. I'll let you in.`;
+      const text = `Join ${team} on LYBS Select: open ${location.origin}${location.pathname}, sign in with Google, and type the team code ${code}. I'll let you in.`;
       try { await navigator.clipboard.writeText(text); window.showToast('Invite text copied.'); }
       catch (e) { window.openInfoModal ? window.openInfoModal('Invite text', `<p>${esc(text)}</p>`) : window.showToast(text); }
     };

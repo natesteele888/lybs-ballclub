@@ -69,7 +69,7 @@
   }
 
   // A lineup made for a game day belongs to that game: when the game moves
-  // (in LYBS Coaches), the lineup's date goes with it. l.game is the game's
+  // (in LYBS Team), the lineup's date goes with it. l.game is the game's
   // id. Only when one game is on that day, so it's never a guess.
   // Returns whether anything changed.
   function tieToGames(lineups, games) {

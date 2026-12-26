@@ -1,6 +1,6 @@
 // Run: node tests/coaches-app-pointer.test.js
 // A T-ball or softball coach who signs in to LYBS Select (index.html), which
-// only knows the registry's baseball teams, is pointed to LYBS Coaches, and
+// only knows the registry's baseball teams, is pointed to LYBS Team, and
 // nobody else is. Loads the real js/access-control.js with a made-up store.
 const assert = require('assert');
 const fs = require('fs');
@@ -32,7 +32,7 @@ async function signIn(db, user) {
   const fieldSched = { teams: { 'passios-tball-1': { 'tb-red': { name: 'T-Ball Red' } }, 'marshall-lower': { 'majors-blue': { name: 'Majors Blue' } } } };
   const user = { uid: 'u1', email: 'pat.sample@example.com', name: 'Pat Sample' };
   let r = await signIn({ fieldSched, access: { 'tb-red': { u1: 'coach' } } }, user);
-  assert.ok(/T-Ball Red is in the LYBS Coaches app/.test(r.says) && /schedule\.html/.test(r.says) && !r.entered, r.says);
+  assert.ok(/T-Ball Red is in the LYBS Team app/.test(r.says) && /schedule\.html/.test(r.says) && !r.entered, r.says);
   r = await signIn({ fieldSched, access: {}, invites: { 'pat,sample@example,com': { 'tb-red': { role: 'coach' } } } }, user);
   assert.ok(/T-Ball Red/.test(r.says), 'an invite not opened yet counts too');
   r = await signIn({ fieldSched, access: {} }, user);

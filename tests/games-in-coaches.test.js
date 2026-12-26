@@ -1,5 +1,5 @@
 // Run: NODE_PATH=<node_modules with jsdom> node tests/games-in-coaches.test.js
-// The LYBS Coaches screens for games: add one, add an away one, move,
+// The LYBS Team screens for games: add one, add an away one, move,
 // postpone, cancel, take off. Made-up teams only.
 const assert = require('assert');
 const { openPage, checks } = require('./helpers/schedule-page');
@@ -8,7 +8,7 @@ const game = (d, k, more) => { const f = d.fieldSched, [day, t] = k.split('/'); 
 const wide = p => p.tap('[data-tab="week"]');
 const field = async p => { await wide(p); if (p.q('[data-schside="field"]')) await p.tap('[data-schside="field"]'); };
 
-checks('games in LYBS Coaches', [
+checks('games in LYBS Team', [
   ['a coach adds a home game against a team from somewhere else', async () => {
     const p = await openPage(); await field(p); await p.tap('[data-wkday="2027-05-06"]'); await p.tap('.ssSheet [data-book]');
     assert.match(p.text('.ssSheet'), /Book this time.*Practice, or a game\?/); await p.type('#ssBookVs', '_other');

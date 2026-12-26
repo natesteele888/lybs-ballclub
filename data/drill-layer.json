@@ -5045,7 +5045,7 @@
    "byLevel": {
     "rookies": "Two or three plays only, and no runners.",
     "minors": "Add a runner on first.",
-    "majors": "Add cuts and relays. The Where Do I Go trainer in the Coaches app has these plays drawn out."
+    "majors": "Add cuts and relays. The Where Do I Go trainer in LYBS Select has these plays drawn out."
    },
    "links": [],
    "tags": [],
@@ -5595,7 +5595,7 @@
    "run": [
     "Tell them one fun thing coming next practice.",
     "Remind them of the next practice or game, and to tell the coach if they can't make it.",
-    "Families can mark Going or Not going on the practice in LYBS Coaches."
+    "Families can mark Going or Not going on the practice in LYBS Team."
    ],
    "points": [
     "Make next time something to look forward to."
@@ -34774,7 +34774,7 @@
    "points": [
     "Bring: bases, a bucket of balls, cones, tees, helmets, first aid kit, water.",
     "Meet the families for 5 minutes: when practice is, how to reach you, what to bring.",
-    "Ask families to mark Going or Not going on each practice in LYBS Coaches.",
+    "Ask families to mark Going or Not going on each practice in LYBS Team.",
     "Run one of the season plans so you are not building from scratch."
    ]
   }
@@ -36058,7 +36058,7 @@
      ]
     },
     {
-     "p": "*Questions? Ask your coach. Coaches' contact info is in the LYBS Coaches app and on the league site.*"
+     "p": "*Questions? Ask your coach. Coaches' contact info is in the LYBS Team app and on the league site.*"
     }
    ],
    "softball": [
@@ -36150,7 +36150,7 @@
      ]
     },
     {
-     "p": "*Questions? Ask your coach. Coaches' contact info is in the LYBS Coaches app and on the league site.*"
+     "p": "*Questions? Ask your coach. Coaches' contact info is in the LYBS Team app and on the league site.*"
     }
    ]
   },
@@ -36491,7 +36491,7 @@
      "h2": "For the coach to send home"
     },
     {
-     "p": "The Coaches app lists these at-home drills with steps and a picture of each one. Drill ids: mjb_home_four_seam, mjb_home_same_side, mjb_home_soft_toss, mjb_h_zone_wall, mjb_f_football, mjb_home_towel_wall, mjb_home_secondary."
+     "p": "LYBS Team lists these at-home drills with steps and a picture of each one. Drill ids: mjb_home_four_seam, mjb_home_same_side, mjb_home_soft_toss, mjb_h_zone_wall, mjb_f_football, mjb_home_towel_wall, mjb_home_secondary."
     }
    ],
    "softball": [
@@ -36561,7 +36561,7 @@
      "h2": "For the coach to send home"
     },
     {
-     "p": "The Coaches app lists these at-home drills with steps and a picture of each one. Drill ids: mjs_home_four_seam, mjs_home_hit_target, mjs_home_soft_toss, mjs_home_sock_mirror, mjs_home_rolls_and_flys, mjs_f_partner_seven, mjs_f_rolls_toss."
+     "p": "LYBS Team lists these at-home drills with steps and a picture of each one. Drill ids: mjs_home_four_seam, mjs_home_hit_target, mjs_home_soft_toss, mjs_home_sock_mirror, mjs_home_rolls_and_flys, mjs_f_partner_seven, mjs_f_rolls_toss."
     }
    ]
   }

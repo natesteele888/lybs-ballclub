@@ -8,7 +8,7 @@ const { phone, league, coach, board, at, read, vm, F, T1, T2, SLOTS } = require(
 let n = 0; const ok = async (name, fn) => { await fn(); n++; console.log('ok - ' + name); };
 
 (async () => {
-  await ok('a game added in LYBS Coaches shows once in LYBS Select, for both teams, and on the public page', async () => {
+  await ok('a game added in LYBS Team shows once in LYBS Select, for both teams, and on the public page', async () => {
     const db = league(), c = phone(db, { name: 'c' }), s = phone(db, { name: 's' });
     assert.strictEqual(await c.A.bookGameVs(F, '2027-05-04/1730', T1, { oppTeam: T2 }, 'white jerseys', coach), true);
     const mine = await s.look(), theirs = await s.look(T2);
@@ -96,7 +96,7 @@ let n = 0; const ok = async (name, fn) => { await fn(); n++; console.log('ok - '
     await b.S.saveGame(T1, Object.assign({}, gb, { pitchCounts: [{ id: 'pb', name: 'Gus C', pitches: 22 }] }), gb);
     const l = await a.look(); assert.strictEqual(l.length, 1); assert.deepStrictEqual(l[0].pitchCounts.map(p => p.id).sort(), ['pa', 'pb']);
   });
-  await ok('taken off in LYBS Coaches: it goes, unless pitches were logged on it, even the same minute', async () => {
+  await ok('taken off in LYBS Team: it goes, unless pitches were logged on it, even the same minute', async () => {
     const db = league(), c = phone(db, { name: 'c' }), a = phone(db, { name: 'a' }), b = phone(db, { name: 'b' });
     await c.A.bookGameVs(F, '2027-05-04/1730', T1, { opp: 'Ashford' }, '', coach); await c.A.bookGameVs(F, '2027-05-06/1730', T1, { opp: 'Birch Hill' }, '', coach);
     await a.look(); const [g1, g2] = await b.look();

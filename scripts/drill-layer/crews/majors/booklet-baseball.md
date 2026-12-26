@@ -45,4 +45,4 @@ Praise the effort and the try, not only the result. A good, hard swing that miss
 
 ## For the coach to send home
 
-The Coaches app lists these at-home drills with steps and a picture of each one. Drill ids: mjb_home_four_seam, mjb_home_same_side, mjb_home_soft_toss, mjb_h_zone_wall, mjb_f_football, mjb_home_towel_wall, mjb_home_secondary.
+LYBS Team lists these at-home drills with steps and a picture of each one. Drill ids: mjb_home_four_seam, mjb_home_same_side, mjb_home_soft_toss, mjb_h_zone_wall, mjb_f_football, mjb_home_towel_wall, mjb_home_secondary.
