@@ -191,6 +191,8 @@ html, body { height: 100%; }
   .navCatIcon { display: none; }
 }
 @media (min-width: 761px) and (max-width: 1060px) { #appShell .topBar .whoami, #appShell #topBarSwitchBtn { display: none; } }
+/* A tablet: the team's name keeps its room, the wordmark gives it up */
+@media (min-width: 761px) and (max-width: 900px) { #appShell .topBarBrand img { display: none; } .navCatBar { gap: 0; } .navCatBar .navCatBtn { padding: 0 11px; } .topBarBrand { margin-right: 6px; } }
 
 /* The views inside a section: one row of equal pills (css/lybs-look.css). */
 .tabBar { display: flex; gap: 8px; width: calc(100% - 2 * var(--lybs-side)); max-width: calc(var(--lybs-read) - 2 * var(--lybs-side)); margin: 8px auto 0; }
@@ -286,7 +288,7 @@ html, body { height: 100%; }
    the card's shadow doesn't run into it (Nathan, Dec 3: "no space between
    sections with the shadow showing"). :where() keeps these at zero
    specificity, so any margin a screen sets itself still wins. */
-:where(.detailCard, .feedPost, .feedWaiting, .unCard, .listRow, .emptyState) + :where(.sectionLabel) { margin-top: 22px; }
+:where(.detailCard, .feedPost, .feedWaiting, .listRow, .emptyState) + :where(.sectionLabel) { margin-top: 22px; }
 :where(.detailCard) + :where(.detailCard) { margin-top: 16px; }
 .helpText { font-size: 13.5px; color: var(--text2); line-height: 1.6; margin: 8px 0; }
 .helpText code { background: rgba(var(--overlay-rgb),0.08); padding: 1px 6px; border-radius: 4px; font-size: 11px; }
@@ -1384,35 +1386,6 @@ html, body { height: 100%; }
 .alertCompose input, .alertCompose select, .alertCompose textarea { font-size: 16px; min-height: 44px; }
 .alertKinds { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* ---- Up Next ---- */
-/* Up Next and the family Schedule (js/up-next.js): simple cards like the
-   Schedule list (Nathan, Dec 3: "way too busy"). A tap opens the card in
-   place: a thin photo of the field, the details, Directions, then Going /
-   Not going / Need a Ride with the ride list and seats. */
-.unCard {
-  margin-bottom: 10px; overflow: hidden;
-}
-.unCard { --kind: var(--card-border); border-left: 4px solid var(--kind); }
-/* Games gold, practices blue, the same two colors as the month view. */
-.unGame { --kind: var(--lybs-game); }
-.unPractice { --kind: var(--lybs-fill); }
-.unCard.unNext { border-color: color-mix(in srgb, var(--kind) 60%, var(--card-border)); border-left-color: var(--kind); }
-.unDate {
-  flex: none; width: 44px; padding: 6px 0; border-radius: var(--lybs-r-btn); text-align: center; line-height: 1.05;
-  background: color-mix(in srgb, var(--kind) 16%, transparent); color: var(--text);
-}
-.unDate span { display: block; }
-.unDate b { display: block; font-size: 23px; }
-.unKind { display: block; margin-bottom: 1px; }
-.unCard.unOpen { border-color: color-mix(in srgb, var(--kind) 45%, var(--card-border)); border-left-color: var(--kind); }
-.unHead.listRow {
-  width: 100%; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none;
-  font: inherit; color: inherit; text-align: left; -webkit-tap-highlight-color: transparent;
-}
-.unHead.listRow:hover, .unHead.listRow:active { border: 0; box-shadow: none; transform: none; background: rgba(var(--overlay-rgb), 0.04); }
-.unHead:focus-visible { outline: 2px solid var(--team-primary); outline-offset: -2px; }
-.unHead .listRowTitle, .unHead .listRowSub { display: block; overflow-wrap: anywhere; }
-.unHead .badge { flex: none; white-space: nowrap; }
 /* Field banner (js/field-photos.js): the field's name over its photo, or
    over plain grass until the photo comes. The photo fades into the card
    below it (Nathan, Dec 3: "a light gradient on light mode so it cuts into
@@ -1426,8 +1399,6 @@ html, body { height: 100%; }
 .fieldPhotoBtns { display: flex; gap: 8px; margin: 8px 0 4px; }
 /* Family Schedule: the Practices on/off switch in the List/Month/Week row. */
 .schedRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 4px; }
-.viewSwitch .schedPracticeSwitch { margin-left: 2px; }
-.viewSwitch .schedPracticeSwitch.active, .viewSwitch .schedPracticeSwitch.active:hover { background: var(--lybs-accent-bg); color: var(--lybs-accent); }
 /* Family gear (js/family-gear.js). */
 .gearList, .gearFam { display: grid; gap: 8px; }
 .gearFam { margin-bottom: 12px; }
@@ -1549,15 +1520,6 @@ html, body { height: 100%; }
 
 /* ---- Fans (js/fan-view.js): games, scores and standings, no RSVPs ---- */
 #fanView { min-height: 100vh; }
-.fanGame .unHead { cursor: default; }
-.fanGameFoot { padding: 0 15px 12px; }
-.fanGameFoot .btn, .fanRecap { min-height: 40px; text-decoration: none; display: inline-flex; align-items: center; }
-.fanResult { display: flex; flex-direction: column; gap: 10px; }
-.fanResultTop { display: flex; align-items: center; gap: 12px; }
-.fanResultTop .badge { flex: none; font-size: 14px; }
-.fanResultWho { display: flex; flex-direction: column; min-width: 0; }
-.fanResultWho b { color: var(--text); font-size: 16px; }
-.fanResultWho span { color: var(--text2); font-size: 13px; }
 .fanRecap { align-self: flex-start; }
 .fanLineWrap { overflow-x: auto; }
 .fanLine { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; min-width: 100%; }

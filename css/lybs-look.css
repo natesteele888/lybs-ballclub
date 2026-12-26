@@ -145,7 +145,7 @@ a { color: var(--lybs-accent); }
 /* Headings, and the big numbers */
 h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .loginContent h1, .familyJoinTitle,
 .detailCard h3, .dateSeasonTitle, .homeTeamName, .drillHeroTitle, .drillCardTitle, .appModalTitle,
-.ssWeekCount b, .ssSumBig b, .ssDDate b, .cz .clDay b, .pcStatValue, .gameResultScore, .tonightFinalScore, .dateChipDay, .unDate b,
+.ssWeekCount b, .ssSumBig b, .ssDDate b, .cz .clDay b, .pcStatValue, .gameResultScore, .tonightFinalScore, .dateChipDay,
 .ssWkLabel, .ssWeekLabel, .calHeaderLabel, .fsWeekLabel, .athTimerDisplay, .athBoardTime, .recordLine b, .cz .page .coverTitle h1 {
   font-family: var(--lybs-font-head); font-weight: 400; letter-spacing: .5px; text-transform: uppercase; line-height: 1.1;
 }
@@ -161,7 +161,7 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
   font-family: var(--lybs-font-body); font-size: var(--lybs-t-min); font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--lybs-accent);
 }
 /* Over a column, or a day's name by its date */
-.rosterTable thead th, .standingsTable thead th, .pitchCalendar th, .lineScoreTable th, .ssUse thead th, .pcStatLabel, .pcTierRest, .ageChartLegendItem, .dateChipMonth, .unDate span, .unKind, .calKind,
+.rosterTable thead th, .standingsTable thead th, .pitchCalendar th, .lineScoreTable th, .ssUse thead th, .pcStatLabel, .pcTierRest, .ageChartLegendItem, .dateChipMonth, .calKind,
 .calWeekDayHead, .fsDayName, .fsMonHead span, .fsSetDayName, .ssDDate span, .ssWkDay span, .ssMoDow, .calWeekdays div {
   font-family: var(--lybs-font-body); font-size: var(--lybs-t-min); font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--lybs-ink-3);
 }
@@ -203,7 +203,7 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
 /* Cards and boxes */
 .ssCard, .ssDay, .ssNext, .ssTile, .ssPost, .ssPostCard, .ssSwitchRow, .ssHpRow, .ssWeekCount, .ssWk, .ssMo, .ssDWeek, .ssPanel > section, .ssEv.ssTmRow, .ssLookBtn,
 .cz .card, .cz .drill, .cz .clRow,
-.detailCard, .dateSeasonCard, .drillCard, .listRow, .moreItem, .unCard, .gameResultCard, .tonightGameRow, .tonightMergedCard, .athTimerCard, .pcStatTile, .ruleItem, .teamCheckRow, .lineupSlot, .calWeekDay, .feedPost, .feedWaiting, .familyJoinCard, .alertBanner, .gcAddForm, .fsCal, .fsMon, .rosterTableWrap, .pitchCalendarWrap {
+.detailCard, .dateSeasonCard, .drillCard, .listRow, .moreItem, .gameResultCard, .tonightGameRow, .tonightMergedCard, .athTimerCard, .pcStatTile, .ruleItem, .teamCheckRow, .lineupSlot, .calWeekDay, .feedPost, .feedWaiting, .familyJoinCard, .alertBanner, .gcAddForm, .fsCal, .fsMon, .rosterTableWrap, .pitchCalendarWrap {
   background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-card); box-shadow: var(--lybs-shadow);
 }
 .ssCard, .cz .card, .detailCard, .dateSeasonCard { padding: var(--lybs-pad-card); }
@@ -379,7 +379,7 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
 .evList { background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-card); overflow: hidden; }
 .evList.evGap { margin-top: 12px; }
 .evList.evFirst { margin-top: 2px; }
-.evLabel { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; }
+.evLabel { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; min-height: 36px; }
 .evLabel h2 { margin: 0; padding-top: 2px; font-family: var(--lybs-font-body); font-size: var(--lybs-t-min); font-weight: 700; letter-spacing: 1.4px; line-height: 1.2; text-transform: uppercase; color: var(--lybs-accent); }
 .evLabelBtns { display: flex; gap: 6px; }
 .evRight { font-size: 14px; font-weight: 600; color: var(--lybs-ink-2); white-space: nowrap; }

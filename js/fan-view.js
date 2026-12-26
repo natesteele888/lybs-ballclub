@@ -90,37 +90,28 @@
   /* ---------- the fan page ---------- */
   function teamCfg(teamId) { return (window.TEAM_REGISTRY && window.TEAM_REGISTRY.teams && window.TEAM_REGISTRY.teams[teamId]) || {}; }
   function fmtDay(iso) { const d = new Date(iso + 'T00:00:00'); return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
-  function gameCard(g, big) {
-    const dt = new Date(g.date + 'T00:00:00');
-    const off = g.status === 'cancelled' || g.status === 'postponed';
+  const vsWho = g => `${g.homeAway === 'Away' ? '@' : 'vs'} ${g.opponent || 'TBD'}`;
+  const offWord = g => (g.status === 'cancelled' ? 'Cancelled' : g.status === 'postponed' ? 'Postponed' : '');
+  // The same rows and sheet the team sees (js/event-sheet.js), without who's going.
+  const gameRow = (g, today) => window.EventSheet.row({ date: g.date, today, title: vsWho(g), time: g.gameTime ? window.fmtTime(g.gameTime) : '', game: true, off: offWord(g), months: true, attrs: `data-fan-game="${esc(g.id)}"` });
+  const resultRow = (g, today) => window.EventSheet.result({ date: g.date, today, title: vsWho(g), us: g.ourScore, them: g.oppScore, attrs: `data-fan-game="${esc(g.id)}"` });
+  function openGame(g, today, opts) {
+    const ES = window.EventSheet, off = offWord(g), over = played(g), recap = validRecapUrl(g.recapUrl);
     const dest = g.location ? (window.directionsLink ? window.directionsLink(g.location) : 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(g.location)) : '';
-    return `
-      <div class="unCard unGame fanGame${big ? ' unNext' : ''}${off ? ' unOff' : ''}">
-        <div class="listRow unHead" style="cursor:default;">
-          <span class="unDate" aria-hidden="true"><span>${DAY[dt.getDay()]}</span><b>${dt.getDate()}</b></span>
-          <span class="listRowMain">
-            <span class="unKind">Game${g.homeAway ? ' · ' + esc(g.homeAway) : ''}</span>
-            <span class="listRowTitle">${g.homeAway === 'Away' ? '@' : 'vs'} ${esc(g.opponent || 'TBD')}</span>
-            <span class="listRowSub">${esc(fmtDay(g.date))}${g.gameTime ? ' · ' + esc(window.fmtTime(g.gameTime)) : ''}${g.location ? ' · ' + esc(g.location) : ''}</span>
-          </span>
-          ${off ? `<span class="badge badgeL">${g.status === 'cancelled' ? 'Cancelled' : 'Postponed'}</span>` : ''}
-        </div>
-        ${dest && !off ? `<div class="fanGameFoot">${window.FieldDirections
-          ? `<button type="button" class="btn btnGhost btnSmall" data-fan-dir="${esc(g.id)}">Directions</button>`
-          : `<a class="btn btnGhost btnSmall" href="${esc(dest)}" target="_blank" rel="noopener" data-fan-dir="${esc(g.id)}">Directions</a>`}</div>` : ''}
-      </div>`;
-  }
-  function resultCard(g) {
-    const w = Number(g.ourScore) > Number(g.oppScore), l = Number(g.ourScore) < Number(g.oppScore);
-    return `
-      <div class="detailCard fanResult">
-        <div class="fanResultTop">
-          <span class="badge ${w ? 'badgeW' : l ? 'badgeL' : 'badgeT'}">${w ? 'W' : l ? 'L' : 'T'} ${esc(g.ourScore)}-${esc(g.oppScore)}</span>
-          <span class="fanResultWho"><b>${g.homeAway === 'Away' ? '@' : 'vs'} ${esc(g.opponent || 'TBD')}</b><span>${esc(fmtDay(g.date))}</span></span>
-        </div>
-        ${lineScoreHtml(g.line, g.opponent)}
-        ${validRecapUrl(g.recapUrl) ? `<a class="btn btnGhost btnSmall fanRecap" href="${esc(g.recapUrl)}" target="_blank" rel="noopener" data-fan-recap>GameChanger recap</a>` : ''}
-      </div>`;
+    ES.open({
+      kind: g.homeAway ? `${g.homeAway} game` : 'Game', title: vsWho(g), off: off ? `${off}.` : '',
+      lines: [
+        { icon: 'when', main: `${off ? 'Was ' : ''}${ES.dayLong(g.date, off ? '' : today)}`, sub: g.gameTime ? window.fmtTime(g.gameTime) : over ? '' : 'No time yet' },
+        g.location ? { icon: 'where', main: g.location } : null,
+        over ? { icon: 'vs', main: ES.scoreWords(Number(g.ourScore), Number(g.oppScore)) } : null],
+      extra: over ? lineScoreHtml(g.line, g.opponent) : '',
+      buttons: [dest && !off && !over ? (window.FieldDirections ? '<button type="button" class="evBtn evBtnMain" data-fan-dir>Directions</button>' : `<a class="evBtn evBtnMain" href="${esc(dest)}" target="_blank" rel="noopener">Directions</a>`) : '',
+        recap ? `<a class="evBtn" href="${esc(g.recapUrl)}" target="_blank" rel="noopener" data-fan-recap>GameChanger recap</a>` : ''],
+    }, el => {
+      const dir = el.querySelector('[data-fan-dir]'), rec = el.querySelector('[data-fan-recap]');
+      if (dir) dir.addEventListener('click', () => window.FieldDirections.open({ title: vsWho(g), whenText: `${fmtDay(g.date)}${g.gameTime ? ' · ' + window.fmtTime(g.gameTime) : ''}`, place: g.location, dest }));
+      if (rec && opts.onOpenGc) rec.addEventListener('click', ev => { ev.preventDefault(); opts.onOpenGc(rec.href); });
+    });
   }
   function standingsHtml(st, divisionId) {
     const div = st && st.divisions && st.divisions[divisionId];
@@ -141,28 +132,20 @@
       cfg.macLeagueDivisionId ? window.dbGet('shared/macLeagueStandings').catch(() => null) : null,
     ]);
     const list = Array.isArray(games) ? games : Object.values(games || {});
-    const next = upcoming(list, window.todayIso ? window.todayIso() : new Date().toISOString().slice(0, 10));
-    const done = results(list);
+    const today = window.todayIso ? window.todayIso() : new Date().toISOString().slice(0, 10), ES = window.EventSheet;
+    const next = upcoming(list, today), done = results(list), first = next.find(g => !offWord(g)), rest = next.filter(g => g !== first);
     const name = cfg.shortName || cfg.name || teamId;
     el.innerHTML = `
-      <div class="drillHero">
-        <div class="drillHeroTitle">${esc(name)}</div>
-        <div class="drillHeroSub">You're following the team${fan && fan.pid ? ` as a fan of ${esc(fan.pid)}` : ''}. Games, scores and standings.</div>
-      </div>
-      <div class="sectionLabel">Next game</div>
-      ${next.length ? gameCard(next[0], true) : '<div class="emptyState">No games on the schedule yet.</div>'}
-      ${next.length > 1 ? `<div class="sectionLabel">Coming up</div>${next.slice(1, 9).map(g => gameCard(g)).join('')}` : ''}
-      <div class="sectionLabel">Results</div>
-      ${done.length ? done.slice(0, 6).map(resultCard).join('') : '<div class="emptyState">Scores show here after each game.</div>'}
-      <div class="sectionLabel">Standings</div>
+      ${first ? `<div class="evHeroCard">${ES.hero({ when: `${ES.dayWord(first.date, today)}${first.gameTime ? ', ' + window.fmtTime(first.gameTime) : ''}`, title: vsWho(first), place: first.location || '', attrs: `data-fan-game="${esc(first.id)}"` })}</div>` : ''}
+      <div class="helpText" style="margin:6px 0 0;">You're following ${esc(name)}${fan && fan.pid ? ` as a fan of ${esc(fan.pid)}` : ''}. Games, scores and standings.</div>
+      ${next.length ? '' : '<div class="emptyState">No games on the schedule yet.</div>'}
+      ${rest.length ? ES.label('Coming up') + ES.list(rest.slice(0, 8).map(g => gameRow(g, today))) : ''}
+      ${ES.label('Results')}
+      ${done.length ? ES.list(done.slice(0, 6).map(g => resultRow(g, today))) : '<div class="emptyState">Scores show here after each game.</div>'}
+      ${ES.label('Standings')}
       ${cfg.macLeagueDivisionId ? standingsHtml(st, cfg.macLeagueDivisionId) : '<div class="emptyState">This team isn’t in the MAC League standings.</div>'}
-      ${fan && fan.feed ? '<div class="sectionLabel">Team Feed</div><div id="fanFeedSlot"></div>' : ''}`;
-    if (window.FieldDirections) el.querySelectorAll('[data-fan-dir]').forEach(a => a.addEventListener('click', ev => {
-      ev.preventDefault(); ev.stopPropagation();
-      const g = next.find(x => x.id === a.dataset.fanDir) || {};
-      window.FieldDirections.open({ title: `${g.homeAway === 'Away' ? '@' : 'vs'} ${g.opponent || 'TBD'}`, whenText: `${fmtDay(g.date)}${g.gameTime ? ' · ' + g.gameTime : ''}`, place: g.location });
-    }));
-    if (opts.onOpenGc) el.querySelectorAll('[data-fan-recap]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); opts.onOpenGc(a.href); }));
+      ${fan && fan.feed ? `${ES.label('Team Feed')}<div id="fanFeedSlot"></div>` : ''}`;
+    el.querySelectorAll('[data-fan-game]').forEach(b => b.addEventListener('click', () => { const g = list.find(x => x && String(x.id) === b.dataset.fanGame); if (g) openGame(g, today, opts); }));
     const feed = el.querySelector('#fanFeedSlot');
     if (feed && window.TeamFeed) window.TeamFeed.render(feed, { teamId, readOnly: true });
   }

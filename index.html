@@ -1045,8 +1045,7 @@
         <button class="${scheduleListMode === 'list' ? 'active' : ''}" data-m="list">List</button>
         <button class="${scheduleListMode === 'month' ? 'active' : ''}" data-m="month">Month</button>
         <button class="${scheduleListMode === 'week' ? 'active' : ''}" data-m="week">Week</button>
-        ${familySchedule() ? `<button class="schedPracticeSwitch ${familyShowPractices ? 'active' : ''}" data-practices aria-pressed="${familyShowPractices}">Practices ${familyShowPractices ? 'on' : 'off'}</button>` : ''}
-      </div>${canEdit() && scheduleListMode === 'list' ? '<a class="evPill evPillMain" data-coaches href="schedule.html" aria-label="Add a game in LYBS Team">+ Add game</a>' : ''}</div>`;
+      </div>${familySchedule() ? `<button type="button" class="evPill" data-practices aria-pressed="${familyShowPractices}">Practices ${familyShowPractices ? 'on' : 'off'}</button>` : ''}${canEdit() && scheduleListMode === 'list' ? '<a class="evPill evPillMain" data-coaches href="schedule.html" aria-label="Add a game in LYBS Team">+ Add game</a>' : ''}</div>`;
     const ps = el.querySelector('[data-practices]');
     if (ps) ps.addEventListener('click', () => {
       familyShowPractices = !familyShowPractices;
@@ -1087,8 +1086,11 @@
           mode: scheduleListMode,
           field,
           hidePractices: familySchedule() && !familyShowPractices,
-          // A family taps an event here to answer Going / Not going / Need a Ride, as in the list.
-          dayCards: familySchedule() && window.UpNext && window.UpNext.dayCards ? window.UpNext.dayCards({ teamId: TEAM_ID, name: SESSION.name, showPractices: familyShowPractices }) : undefined,
+          // A tap on an event opens its sheet here too, as in the list.
+          dayCards: window.UpNext && window.UpNext.dayCards ? window.UpNext.dayCards({ teamId: TEAM_ID, name: SESSION.name, isCoach: canEdit(), showPractices: !familySchedule() || familyShowPractices, onSent: () => renderScheduleTab(),
+            onOpenGame: id => { scheduleView = { mode: 'detail', kind: 'game', id }; renderScheduleTab(); },
+            onOpenPractice: id => { scheduleView = { mode: 'detail', kind: 'practice', id }; renderScheduleTab(); },
+            onEditPractice: editPractice, onOpenField: () => switchTab('fields') }) : undefined,
           canEdit: canEdit(),
           onOpenGame: id => { scheduleView = { mode: 'detail', kind: 'game', id }; renderScheduleTab(); },
           onOpenPractice: id => { scheduleView = { mode: 'detail', kind: 'practice', id }; renderScheduleTab(); },
