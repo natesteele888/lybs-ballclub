@@ -355,7 +355,7 @@ html, body { height: 100%; }
    the parent th's nowrap is for the day/date label, not this. */
 .pcGameTag {
   font-size: 11px; font-weight: 700; color: var(--lybs-accent); text-transform: none; letter-spacing: 0; margin-top: 2px;
-  max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: auto; margin-right: auto;
+  max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: auto; margin-right: auto;
 }
 .pitchCalendar td {
   padding: 8px 6px; border-bottom: 1px solid var(--card-border); border-left: 1px solid var(--card-border);
@@ -877,7 +877,7 @@ html, body { height: 100%; }
 .depthPosCard {
   position: absolute; transform: translate(-50%, -50%);
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-  width: 52px; min-height: 38px; padding: 3px 2px; border-radius: var(--lybs-r-sm);
+  width: 56px; min-height: 38px; padding: 3px 1px; border-radius: var(--lybs-r-sm);
   background: rgba(10,14,40,0.9); border: 1.5px solid var(--card-border);
   cursor: pointer; transition: border-color .15s, background .15s; overflow: hidden;
 }
@@ -887,13 +887,13 @@ html, body { height: 100%; }
   font-family: var(--font-label); font-weight: 700; font-size: 9px; letter-spacing: 0.04em;
   color: var(--lybs-silver); text-transform: uppercase; line-height: 1;
 }
-.depthPosStarter { font-family: var(--font-label); font-weight: 700; font-size: 10.5px; color: #fff; line-height: 1.15; margin-top: 1px; }
+.depthPosStarter { font-family: var(--font-label); font-weight: 700; font-size: 10px; color: #fff; line-height: 1.15; margin-top: 1px; }
 .depthPosEmpty { font-size: 10px; color: var(--text3); margin-top: 1px; }
 .depthPosBench { font-size: 8px; color: var(--text2); margin-top: 1px; line-height: 1.15; }
 @media (max-width: 420px) {
-  .depthPosCard { width: 46px; min-height: 40px; padding: 2px 1px; }
+  .depthPosCard { width: 53px; min-height: 40px; padding: 2px 0; }
   .depthPosLabel { font-size: 8px; }
-  .depthPosStarter { font-size: 9.5px; }
+  .depthPosStarter { font-size: 9.2px; letter-spacing: -.01em; }
   .depthPosBench { font-size: 7px; }
   /* 6 fixed 58px buttons don't fit one row under ~400px -- flex-wrap left
      5 on the first row and 1 alone on the second. A 3-column grid reads as
