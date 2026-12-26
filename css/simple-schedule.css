@@ -42,7 +42,7 @@ textarea.ssInput { resize: vertical; }
 .ssTop { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 14px 0; padding-top: max(10px, env(safe-area-inset-top)); }
 .ssPlace { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 1rem; }
 .ssFields, .ssActAs { max-width: 1100px; margin: 8px auto 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: .95rem; }
-.ssActAs select { padding: 6px 10px; min-height: 40px; }
+.ssActAs select { min-height: 40px; }
 .ssChip { padding: 6px 12px; cursor: pointer; }
 .ssChipOn { font-weight: 600; }
 .ssTabs { display: flex; max-width: 1100px; margin: 8px auto 0; }
@@ -54,7 +54,7 @@ textarea.ssInput { resize: vertical; }
 .ssMain { max-width: 1100px; margin: 0 auto; padding: 14px 14px 60px; padding-bottom: max(60px, env(safe-area-inset-bottom)); }
 .ssAlert { display: block; width: 100%; text-align: left; background: var(--ly-wash); color: var(--ly-wash-ink); border: 1.5px solid var(--accent); border-radius: var(--ly-r-box); padding: 12px 14px; font-weight: 600; margin-bottom: 12px; cursor: pointer; }
 .ssWeekNav { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-.ssArrow { width: 48px; height: 48px; border-radius: var(--ly-r-box); border: 1.5px solid var(--line); background: var(--card); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.ssArrow { width: 48px; height: 48px; font-size: 1.6rem; line-height: 1; }
 .ssWeekLabel { flex: 1; text-align: center; font-size: 1.4rem; }
 .ssWeekLabel .ssLink { font-size: .85rem; font-weight: 500; }
 .ssCount { margin: 4px 0 12px; color: var(--muted); text-align: center; font-size: .95rem; }
@@ -218,7 +218,7 @@ textarea.ssInput { resize: vertical; }
 .ssKDOpen::before { background: var(--open-line); }
 .ssKDMine::before { background: var(--blue); }
 .ssKDGame::before { background: var(--game); }
-.ssDStep { width: 40px; height: 40px; flex: none; border-radius: var(--ly-r-btn); border: 1.5px solid var(--line); background: var(--card); font-size: 1.4rem; line-height: 1; cursor: pointer; align-items: center; justify-content: center; color: var(--text); }
+.ssDStep { width: 40px; height: 40px; flex: none; font-size: 1.4rem; line-height: 1; align-items: center; justify-content: center; }
 
 @container ss (max-width: 640px) {
   .ssTop { position: static; background: none; padding: 8px 12px 6px; padding-top: max(8px, env(safe-area-inset-top)); }
@@ -293,7 +293,7 @@ textarea.ssInput { resize: vertical; }
     linear-gradient(135deg, var(--team, var(--blue)) 0%, var(--navy) 100%); }
 .ssCrestRing { width: 104px; height: 104px; margin: -60px auto 0; position: relative; border-radius: 50%; background: var(--card); padding: 6px; box-shadow: 0 0 0 4px var(--team, var(--blue)), 0 6px 18px rgba(9,13,50,.18); display: flex; align-items: center; justify-content: center; }
 .ssCrestRing img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
-.ssTeamName { font-size: 1.75rem; margin: 12px 0 2px; }
+.ssTeamName { font-size: 2.2rem; margin: 12px 0 2px; }
 .ssTeamSub { color: var(--muted); margin: 0 0 12px; font-weight: 500; }
 .ssHeroBtns { display: flex; gap: 10px; justify-content: center; margin-bottom: 12px; }
 .ssPill { padding: 10px 20px; min-height: 42px; cursor: pointer; }
@@ -358,7 +358,7 @@ textarea.ssInput { resize: vertical; }
 @container ss (max-width: 640px) {
   .ssBanner { height: 112px; border-radius: var(--ly-r-card); }
   .ssCrestRing { width: 92px; height: 92px; margin-top: -52px; }
-  .ssTeamName { font-size: 1.5rem; }
+  .ssTeamName { font-size: 1.95rem; }
   .ssPill { padding: 8px 18px; min-height: 38px; }
   .ssEv { padding: 10px 0; }
   .ssEvTitle { font-size: 1rem; }
@@ -376,7 +376,6 @@ textarea.ssInput { resize: vertical; }
    side; their styles are in css/lybs-look.css. ---------- */
 .sectionLabel { margin: 18px 0 8px; }
 .helpText { font-size: .85rem; color: var(--muted); line-height: 1.5; margin: 8px 0; }
-
 
 /* The event sheet itself */
 .ssEvSheet .ssSheetTop { align-items: center; }

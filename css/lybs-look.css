@@ -106,8 +106,8 @@ a { color: var(--ly-ink); }
 /* Headings, and the big numbers */
 h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1, .loginContent h1, .familyJoinTitle,
 .detailCard h3, .dateSeasonTitle, .homeTeamName, .drillHeroTitle, .drillCardTitle, .appModalTitle, .moreHead h2,
-.ssWeekCount b, .ssSumBig b, .ssDDate b, .ssBigCode, .cz .clDay b, .pcStatValue, .gameResultScore, .tonightFinalScore, .dateChipDay, .unDate b,
-.ssWkLabel, .ssWeekLabel, .calHeaderLabel, .fsWeekLabel, .athTimerDisplay, .athBoardTime, .familyCodeBig, .fanCodeBig, .recordLine b, .cz .page .coverTitle h1 {
+.ssWeekCount b, .ssSumBig b, .ssDDate b, .cz .clDay b, .pcStatValue, .gameResultScore, .tonightFinalScore, .dateChipDay, .unDate b,
+.ssWkLabel, .ssWeekLabel, .calHeaderLabel, .fsWeekLabel, .athTimerDisplay, .athBoardTime, .recordLine b, .cz .page .coverTitle h1 {
   font-family: var(--ly-font-head); font-weight: 400; letter-spacing: var(--ly-head-space); text-transform: var(--ly-head-case); line-height: 1.1;
 }
 .ssBrand i { font-style: normal; color: var(--ly-ink); }
@@ -120,6 +120,9 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .gearFamName, .rulesGroupHeader, .calWeekDayHead, .upNextWhen, .fsDayName, .fsMonHead span, .fsSetDayName, .ssDDate span, .ssWkDay span, .ssMoDow, .calWeekdays div, .ssUse thead th {
   font-family: var(--ly-font-body); font-size: var(--ly-cap-size); font-weight: var(--ly-cap-weight); letter-spacing: var(--ly-cap-space); text-transform: uppercase; color: var(--ly-muted);
 }
+
+/* A code to read out or type: letters and numbers that can't be mixed up */
+.ssBigCode, .familyCodeBig, .fanCodeBig { font-family: var(--ly-font-body); font-weight: 800; line-height: 1.1; letter-spacing: .18em; }
 
 /* Buttons */
 .btn, .ssBtn, .cz .btn {
@@ -144,6 +147,9 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .detailCard, .dateSeasonCard, .drillCard, .listRow, .moreItem, .unCard, .gameResultCard, .tonightGameRow, .tonightMergedCard, .athTimerCard, .pcStatTile, .ruleItem, .teamCheckRow, .lineupSlot, .calWeekDay, .feedPost, .feedWaiting, .familyJoinCard, .alertBanner, .gcAddForm, .fsCal, .fsMon, .rosterTableWrap, .pitchCalendarWrap {
   background: var(--ly-card); border: 1px solid var(--ly-edge); border-radius: var(--ly-r-card); box-shadow: var(--ly-shadow);
 }
+
+/* Arrows to the day, week or month before and after */
+.ssArrow, .ssDStep, .calNavBtn { background: var(--ly-card); color: var(--ly-text); border: 1px solid var(--ly-field-edge); border-radius: var(--ly-r-btn); cursor: pointer; }
 
 /* Boxes to type in or pick from */
 .ssInput, .cz .input, .ssFieldSel select, .ssFieldOne, .ssActAs select,
@@ -187,8 +193,8 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .ssBadge, .srBadge, .fsCount { font-family: var(--ly-font-body); font-weight: 700; background: var(--ly-bad-fill); color: #FFFFFF; border-radius: var(--ly-r-pill); }
 
 /* Nothing here yet */
-.ssEmpty, .emptyState, .homeEmptyState, .cz .empty { color: var(--ly-muted); text-align: center; line-height: 1.5; background: none; border: 1px dashed var(--ly-field-edge); border-radius: var(--ly-r-card); padding: 20px 16px; }
-.detailCard .emptyState, .drillCard .emptyState, .ssCard .emptyState, .cz .card .empty { border: 0; padding: 10px 4px; }
+.ssEmpty, .emptyState, .homeEmptyState, .cz .empty { color: var(--ly-muted); text-align: center; line-height: 1.5; background: none; border: 1px dashed var(--ly-field-edge); border-radius: var(--ly-r-card); padding: 20px 16px; margin-bottom: 14px; }
+.detailCard .emptyState, .drillCard .emptyState, .ssCard .emptyState, .cz .card .empty { border: 0; padding: 10px 4px; margin: 0; }
 
 /* Pop-ups */
 .ssSheetBack, .czScrim, .appModalOverlay { background: var(--ly-scrim); }

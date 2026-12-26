@@ -4,6 +4,8 @@
    layout of each screen and what only LYBS Select has. */
 
 html, body { height: 100%; }
+/* The bars at the top are plain, so the blue light starts under them. */
+:root[data-app="select"] body { background: linear-gradient(var(--ly-bg), var(--ly-bg)) 0 0 / 100% 160px no-repeat, radial-gradient(900px 520px at 10% 40px, var(--ly-glow), transparent 70%) no-repeat, radial-gradient(700px 520px at 108% 520px, var(--ly-glow), transparent 70%) no-repeat, var(--ly-bg); }
 .hide { display: none !important; }
 
 /* The faint stripes behind each page went with the Dashboard match. */
@@ -60,7 +62,7 @@ html, body { height: 100%; }
 .loginContent h1 { font-size: 30px; margin: 0 0 4px; }
 .loginContent p.sub { color: var(--text2); font-size: 13px; margin: 0 0 22px; font-family: var(--font-body); line-height: 1.5; }
 .loginContent input {
-  width: 100%; padding: 13px 16px; font-size: 16px; margin-bottom: 12px; text-align: center;
+  width: 100%; font-size: 16px; margin-bottom: 12px; text-align: center;
 }
 
 .loginContent .btn { width: 100%; }
@@ -104,7 +106,7 @@ html, body { height: 100%; }
   #publicViewBack { padding: 8px 10px; }
 }
 #publicTeamSelect {
-  width: 100%; padding: 12px 14px; font-size: 15px; margin-bottom: 12px;
+  width: 100%; font-size: 15px; margin-bottom: 12px;
 }
 
 /* ---- Buttons ---- */
@@ -300,7 +302,7 @@ html, body { height: 100%; }
    mid-string while the buttons beside it held their ground. */
 .sectionHeader { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
 .recordLine { font-size: 13px; color: var(--text2); font-family: var(--font-label); letter-spacing: 0.03em; }
-.recordLine b { color: var(--text); font-size: 16px; }
+.recordLine b { color: var(--text); font-size: 20px; }
 .sectionLabel { margin-bottom: 8px;
 }
 /* Room above a section heading or the next card when a card comes first, so
@@ -382,7 +384,7 @@ html, body { height: 100%; }
 /* ---- Pitch count rules card ---- */
 .pcRulesCard { padding: 14px 16px; margin-bottom: 16px; }
 .pcRulesHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.pcRulesSelect { font-weight: 400; font-size: 16px; text-transform: uppercase; padding: 8px 10px; letter-spacing: 0.01em; cursor: pointer; min-height: 40px;
+.pcRulesSelect { font-weight: 400; font-size: 16px; cursor: pointer; min-height: 40px;
 }
 .pcRulesMaxTile { flex: 0 0 auto; min-width: 60px; padding: 6px 12px; }
 .pcRulesMaxTile .pcStatValue { font-size: 19px; }
@@ -415,7 +417,7 @@ html, body { height: 100%; }
 .detailActions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 .detailCard label { display: block; margin-bottom: 12px; }
 .detailCard input, .detailCard select, .detailCard textarea {
-  width: 100%; margin-top: 5px; padding: 10px 12px; font-size: 14px;
+  width: 100%; margin-top: 5px; font-size: 14px;
 }
 
 .weatherBox { display: flex; align-items: center; gap: 10px; background: rgba(var(--sunken-rgb),0.5); border: 1px solid var(--card-border); border-radius: var(--ly-r-btn); padding: 10px 12px; margin: 12px 0; }
@@ -426,10 +428,10 @@ html, body { height: 100%; }
 .gcFrame { width: 100%; height: 420px; border: 0; border-radius: var(--ly-r-btn); background: #fff; margin: 12px 0; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
 .gcAddForm { padding: 14px; margin-top: 14px; }
 .gcAddForm textarea {
-  width: 100%; font-size: 12px; padding: 10px;
+  width: 100%; font-size: 12px;
 }
 .gcAddForm input {
-  width: 100%; margin-top: 5px; padding: 10px 12px; font-size: 14px;
+  width: 100%; margin-top: 5px; font-size: 14px;
 }
 
 .gcAddForm label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 10px; }
@@ -437,12 +439,11 @@ html, body { height: 100%; }
 /* ---- Rules ---- */
 .rulesSearchBar { display: flex; gap: 8px; margin-bottom: 16px; }
 .rulesSearchBar input {
-  flex: 1; padding: 12px 14px; font-size: 14px;
+  flex: 1; font-size: 14px;
 }
 
 .rulesSearchBar select {
-  flex: 1; padding: 12px 14px; font-size: 14px;
-  text-transform: uppercase; letter-spacing: 0.04em;
+  flex: 1; font-size: 14px;
 }
 
 .rulesCatIcon {
@@ -762,7 +763,7 @@ html, body { height: 100%; }
 
 .drillAddRow { display: flex; gap: 8px; margin-top: 10px; }
 .drillFreeInput {
-  flex: 1; padding: 11px 13px; font-size: 14px;
+  flex: 1; font-size: 14px;
   min-height: 40px; box-sizing: border-box; width: 100%;
 }
 
@@ -927,8 +928,7 @@ html, body { height: 100%; }
   width: 26px; height: 26px; border-radius: 50%; background: rgba(var(--ly-blue-rgb),0.18); color: var(--accent-blue);
   font-family: var(--font-display); font-size: 14px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
 }
-.lineupSlotSelect {
-  padding: 9px 10px; font-size: 13px; min-height: 40px; flex: 1 1 140px; min-width: 0;
+.lineupSlotSelect { font-size: 13px; min-height: 40px; flex: 1 1 140px; min-width: 0;
 }
 .lineupPosSelect { flex: 0 1 80px; }
 
@@ -1000,7 +1000,7 @@ html, body { height: 100%; }
   display: flex; align-items: center; justify-content: space-between;
   position: sticky; top: 0; background: var(--bg-elevated); padding-bottom: 8px; z-index: 1;
 }
-.appModalTitle { font-size: 13px; color: var(--text2); }
+.appModalTitle { font-size: 24px; color: var(--ly-text); }
 
 .appModalClose:hover { color: var(--text); }
 @media (min-width: 640px) {
@@ -1022,16 +1022,16 @@ html, body { height: 100%; }
 /* Calendar view (Schedule tab -> Month/Week, js/calendar-view.js) */
 .calHeader { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 10px; }
 .calHeaderLabel { flex: 1; text-align: center; font-size: 21px; color: var(--text); }
-.calWeekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 4px; }
+.calWeekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; }
 .calWeekdays div { text-align: center; }
-.calGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.calGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .calCell {
   aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   background: var(--card); border: 1px solid var(--card-border); border-radius: var(--ly-r-sm); color: var(--text);
   cursor: pointer; font-family: var(--font-body); padding: 0;
 }
 .calCell:hover { border-color: rgba(var(--ly-blue-rgb),0.4); }
-.calCellEmpty { background: none; border: none; cursor: default; }
+.calCellEmpty { background: none; border: none; box-shadow: none; cursor: default; aspect-ratio: auto; }
 .calCellNum { font-size: 12px; }
 .calCellToday { border-color: var(--ly-ink); box-shadow: inset 0 0 0 1px var(--ly-ink); }
 .calCellSelected { background: rgba(var(--ly-blue-rgb),0.22); border-color: var(--ly-ink); }
@@ -1233,7 +1233,6 @@ html, body { height: 100%; }
 .fsPlanBad { color: var(--status-red); }
 .fsCols { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
 .fsCols th, .fsCols td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--card-border); vertical-align: top; }
-.fsToolbar .btn[aria-pressed="true"] { border-color: var(--lybs-blue); color: var(--text); background: rgba(var(--ly-blue-rgb), 0.18); }
 .fsCount { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; font-size: 11px; line-height: 18px; text-align: center; }
 .fsActAs { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); }
 .fsBanner { border: 1px dashed var(--ly-warn); color: var(--text); background: rgba(var(--ly-warn-rgb), 0.08); border-radius: var(--radius-md); padding: 10px 12px; font-size: 13px; line-height: 1.5; margin-bottom: 10px; }
@@ -1322,7 +1321,7 @@ html, body { height: 100%; }
 .fsInboxTools { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 6px; }
 .fsForm { display: flex; flex-direction: column; gap: 10px; }
 .fsForm label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text2); }
-.fsForm input:not([type="radio"]):not([type="checkbox"]), .fsForm select, .fsSettings input:not([type="checkbox"]):not([type="color"]), .fsSettings select, .fsSettings textarea { min-height: 40px; padding: 8px 10px; font-size: 16px; }
+.fsForm input:not([type="radio"]):not([type="checkbox"]), .fsForm select, .fsSettings input:not([type="checkbox"]):not([type="color"]), .fsSettings select, .fsSettings textarea { min-height: 40px; font-size: 16px; }
 .fsKind { display: flex; gap: 16px; }
 .fsKind label { flex-direction: row; align-items: center; gap: 6px; color: var(--text); font-size: 15px; min-height: 40px; }
 .fsSetRow { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; font-size: 14px; color: var(--text); min-height: 40px; }
@@ -1421,7 +1420,7 @@ html, body { height: 100%; }
   background: color-mix(in srgb, var(--kind) 16%, transparent); color: var(--text);
 }
 .unDate span { display: block; }
-.unDate b { display: block; }
+.unDate b { display: block; font-size: 23px; }
 .unKind { display: block; margin-bottom: 1px; }
 .unCard.unOpen { border-color: color-mix(in srgb, var(--kind) 45%, var(--card-border)); border-left-color: var(--kind); }
 .unHead.listRow {
@@ -1532,14 +1531,14 @@ html, body { height: 100%; }
 }
 .familyJoinCard input { width: 100%; box-sizing: border-box; min-height: 48px; font-size: 16px; margin-top: 8px; }
 .familyJoinCard .btn { width: 100%; min-height: 48px; margin-top: 10px; }
-.familyJoinTitle { color: var(--text); }
+.familyJoinTitle { font-size: 26px; color: var(--text); }
 .familyJoinNote { margin: 8px 0 0; color: var(--text2); font-size: 15px; line-height: 1.45; }
 .familyJoinCode { text-transform: uppercase; letter-spacing: 0.3em; text-align: center; font: 700 22px/1 var(--font-label) !important; }
 .familyJoinError { min-height: 18px; margin-top: 8px; color: var(--status-red); font-size: 14px; }
 .familyJoinRow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .familyJoinRow .btn { flex: 1 1 120px; min-height: 44px; }
 .familyCodeCard { text-align: center; }
-.familyCodeBig { color: var(--text); margin: 4px 0 6px; user-select: all; }
+.familyCodeBig { font-size: 40px; color: var(--text); margin: 4px 0 6px; user-select: all; }
 .familyReqRow { flex-wrap: wrap; gap: 8px; }
 .familyReqPlayer { font-weight: 400; color: var(--text2); font-size: 13px; }
 .familyReqBtns { display: flex; gap: 8px; width: 100%; }
@@ -1612,7 +1611,7 @@ html, body { height: 100%; }
 .fanCheck input { width: 22px; height: 22px; flex: none; accent-color: var(--ly-blue); }
 .fanInviteTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .fanInviteTop b { color: var(--text); font-size: 16px; }
-.fanCodeBig { color: var(--text); margin: 8px 0 2px; user-select: all; }
+.fanCodeBig { font-size: 30px; color: var(--text); margin: 8px 0 2px; user-select: all; }
 .calDayCards { gap: 10px; }
 
 /* Directions pop-up (js/field-directions.js): route map, miles and minutes, field pills */
