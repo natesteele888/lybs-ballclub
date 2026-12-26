@@ -381,7 +381,9 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
 .evList.evFirst { margin-top: 2px; }
 .evLabel { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; min-height: 36px; }
 .evLabel h2 { margin: 0; padding-top: 2px; font-family: var(--lybs-font-body); font-size: var(--lybs-t-min); font-weight: 700; letter-spacing: 1.4px; line-height: 1.2; text-transform: uppercase; color: var(--lybs-accent); }
-.evLabelBtns { display: flex; gap: 6px; }
+.evLabel h2 { flex: 1 1 0; min-width: min-content; }
+.evLabelBtns { display: flex; flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; row-gap: 6px; min-width: 0; max-width: 100%; }
+.evLabelBtns > * + * { margin-left: 6px; }
 .evRight { font-size: 14px; font-weight: 600; color: var(--lybs-ink-2); white-space: nowrap; }
 .evWarn { color: var(--lybs-warn); }
 
@@ -470,9 +472,9 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
 .evLine .evIcon { width: 20px; height: 20px; margin: 1px 0 0 1px; stroke-width: 1.8; color: var(--lybs-ink-3); }
 .evMark { flex: none; width: 21px; display: flex; justify-content: center; }
 .evMark > * { margin: 0 !important; }
-.evLine > div { min-width: 0; }
+.evLine > div { flex: 1 1 0; min-width: 0; }
 .evLine b { display: block; font-size: 15px; font-weight: 600; line-height: 1.3333; overflow-wrap: anywhere; white-space: pre-line; }
-.evLine > div > span { display: block; font-size: 13.5px; line-height: 1.3333; color: var(--lybs-ink-2); }
+.evLine > div > span { display: block; overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.3333; color: var(--lybs-ink-2); }
 .evInline { min-height: 44px; margin: -12px 0; padding: 0; font: 600 15px/1.3333 var(--lybs-font-body); color: var(--lybs-accent); background: none; border: 0; cursor: pointer; }
 .evQuiet { margin: 6px 0 10px; font-size: 14px; color: var(--lybs-ink-2); }
 /* Are you going? */
@@ -492,6 +494,7 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
 .evSmall { position: relative; flex: none; min-height: 34px; padding: 0 12px; font: 600 13px/1.2 var(--lybs-font-body); color: var(--lybs-ink); background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: 17px; cursor: pointer; }
 .evSmallOn { font-weight: 700; color: var(--lybs-accent); background: var(--lybs-accent-bg); border-color: var(--lybs-accent); }
 .evRide { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; min-height: 46px; padding: 5px 0 5px 12px; border-left: 3px solid var(--lybs-warn-line); }
+.evRide > div { min-width: 0; overflow-wrap: anywhere; }
 .evRide b { display: block; font-size: 14px; line-height: 1.2857; }
 .evRide > div > span { display: block; font-size: 13px; line-height: 1.3077; color: var(--lybs-ink-2); }
 .evRideAct, .evSeats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
