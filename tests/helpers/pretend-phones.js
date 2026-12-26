@@ -15,10 +15,14 @@ function phone(db, o) {
   const set = (p, v) => { const ks = p.split('/'), last = ks.pop(), x = ks.reduce((y, k) => (y[k] = y[k] || {}), db); if (v === null) delete x[last]; else x[last] = clone(v); };
   const toasts = [], writes = []; let n = 0;
   class D extends Date { constructor(...a) { if (a.length) super(...a); else super(clock); } static now() { return clock; } }
-  const ctx = vm.createContext({ console, Date: D, URLSearchParams, setTimeout, clearTimeout, localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+  const ctx = vm.createContext({ console, Date: D, URLSearchParams, AbortController, DB_WAIT_MS: 300, setTimeout, clearTimeout, localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     fetch: async (url, r) => {
       r = r || {}; const p = url.replace(/^https:\/\/x\.test\//, '').replace(/\.json.*$/, ''), m = r.method || 'GET', body = r.body && JSON.parse(r.body);
-      if (me.off) throw new ctx.TypeError('Failed to fetch');
+      if (me.off) throw new (vm.runInContext('TypeError', ctx))('Failed to fetch');
+      // me.weak(method): '' answers; 'gone' never arrives; 'lost' lands but its answer doesn't come back; 'hang' waits until the page gives up.
+      const how = me.weak ? me.weak(m, p) : '';
+      if (how === 'gone') throw new (vm.runInContext('TypeError', ctx))('Failed to fetch');
+      if (how === 'hang') return new Promise((ok, no) => r.signal.addEventListener('abort', () => no(new Error('Aborted'))));
       const reply = (s, v) => ({ ok: s < 300, status: s, json: async () => clone(v) });
       if (m === 'GET') return o.refuseRead && o.refuseRead(p) ? reply(401) : reply(200, get(p));
       const u = m === 'PATCH' ? body : { [p]: body };
@@ -26,6 +30,7 @@ function phone(db, o) {
       if (o.refuse && o.refuse(u)) return reply(401);
       if ((r.headers || {})['if-match'] && get(p) != null) return reply(412);
       writes.push(Object.keys(u)); Object.keys(u).forEach(k => set(k, u[k]));
+      if (how === 'lost') throw new (vm.runInContext('TypeError', ctx))('Failed to fetch');
       return reply(200, body);
     } });
   vm.runInContext('window = globalThis', ctx);

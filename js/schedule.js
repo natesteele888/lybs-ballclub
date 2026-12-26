@@ -334,7 +334,7 @@
       renderLogged();
       if (!played) window.PitchSmart.renderOurEligibility(slotTop.querySelector('#pitchOurSlot'), window.Schedule.getGames(teamId), division, game.date, teamId);
     }
-    const entry = (name, pitches) => Object.assign({ id: uid('pc'), name, pitches }, played ? {} : { on: game.date });
+    const entry = (name, pitches, id) => Object.assign({ id: id || uid('pc'), name, pitches }, played ? {} : { on: game.date });
 
     function renderLogged() {
       const logged = game.pitchCounts || [];
@@ -372,7 +372,7 @@
           try { await savePitches(log => log.filter(pc => pc.id !== removedId)); } finally { btn.disabled = false; }
         });
       });
-      const addBtn = slotEl.querySelector('#pcAddBtn');
+      const addBtn = slotEl.querySelector('#pcAddBtn'), nextId = uid('pc'); // the same until this one is saved
       if (addBtn) addBtn.addEventListener('click', async () => {
         const typed = slotEl.querySelector('#pcName').value.trim();
         const count = slotEl.querySelector('#pcPitches').value.trim(), pitches = Number(count);
@@ -386,7 +386,7 @@
         if (already.length && !(await window.confirmModal(`${name} already has ${already.map(pc => pc.pitches).join(' + ')} pitches on this game. Add ${pitches} more?`))) return;
         if (max && pitches > max && !(await window.confirmModal(`${pitches} is over the ${max} a day max for ${division}. Is that number right?`))) return;
         addBtn.disabled = true;
-        try { await savePitches(log => log.concat([entry(name, pitches)])); } finally { addBtn.disabled = false; }
+        try { await savePitches(log => log.filter(pc => pc.id !== nextId).concat([entry(name, pitches, nextId)])); } finally { addBtn.disabled = false; }
       });
       wirePitchCountImport();
       wireMacReport();
@@ -514,7 +514,7 @@
           const picked = rows.filter(r => { const cb = box.querySelector(`input[data-pcimport="${r.i}"]`); return cb && cb.checked; });
           if (!picked.length) { renderLogged(); return; }
           addChecked.disabled = true;
-          try { await savePitches(log => log.concat(picked.map(r => entry(r.name, r.pitches)))); } finally { addChecked.disabled = false; }
+          try { await savePitches(log => log.filter(pc => !picked.some(r => r.id === pc.id)).concat(picked.map(r => entry(r.name, r.pitches, r.id = r.id || uid('pc'))))); } finally { addChecked.disabled = false; }
         });
       });
     }
@@ -694,6 +694,7 @@
         containerEl.querySelector('#backBtn').addEventListener('click', () => opts.onBack && opts.onBack());
       } else {
         const was = JSON.parse(JSON.stringify(game)); // as it is now, before anyone else's change comes in
+        const id = game.id || uid('g'); // one form is one game: Save again after a lost answer can't add a second
         containerEl.innerHTML = `
           <div class="detailCard">
             <h3>${game.homeAway === 'Away' ? '@' : 'vs'} ${escapeHtml(game.opponent || 'TBD')}</h3>
@@ -718,7 +719,7 @@
             <div id="formErr" role="alert" style="color:var(--status-red);font-size:13px;margin-top:8px;"></div>
           </div>`;
         containerEl.querySelector('#saveBtn').addEventListener('click', btnEvt => {
-          const updated = Object.assign({}, game, {
+          const updated = Object.assign({}, game, { id }, {
             gameType: containerEl.querySelector('#fGameType').value,
             notes: containerEl.querySelector('#fNotes').value.trim(),
           });

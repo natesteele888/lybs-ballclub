@@ -1685,40 +1685,58 @@
     if (kind !== 'game') return { oppTeam: '', opp: '' };
     return o.oppTeam ? { oppTeam: o.oppTeam, opp: '' } : { oppTeam: '', opp: o.opp || '' };
   }
+  // Saves a change with something to look up if the answer gets lost on the
+  // way back (js/backend.js, o.check): its own new log line, request or time.
+  const put = (u, how) => {
+    const ks = Object.keys(u), at = part => ks.find(k => k.indexOf(`fieldSched/${part}/`) === 0 && u[k] && u[k].at);
+    return window.dbUpdate(u, undefined, Object.assign({ check: at('log') || at('requests') || at('slots') }, how));
+  };
   // Saves a new booking into an empty block. The database rules refuse a
   // coach's booking over someone else's, but the board may write anywhere,
   // so a board booking a coach beat by a second would wipe the coach's out.
   // For the board (and the league's script, which skips the rules), a practice goes in only if the block is still empty when
   // the write lands (window.dbCreate). A game needs its nights/ entries in
   // the same write, so it gets one more look just before.
-  async function saveNew(fieldId, key, rec, opts) {
+  async function saveNew(fieldId, key, rec, opts, how) {
     // A new game gets its own id. If the database doesn't know that field yet
     // (its rules go live on their own day), the game still books without one.
     if (rec.kind === 'game' && !rec.id) {
       const named = Object.assign({ id: newGameId(key.split('/')[0]) }, rec);
       try { return await writeNew(fieldId, key, named, opts, { quiet: true }); }
-      catch (e) { if (!e || e.taken || (e.status !== 401 && e.status !== 403)) { if (e && !e.taken && !e.told) window.showToast('Couldn’t save -- check your connection and try again.'); throw e; } }
+      catch (e) { if (!e || e.taken || (e.status !== 401 && e.status !== 403)) { if (e && !e.taken && !e.told && !(how && how.quiet)) { e.told = true; window.showToast(e.unsure ? window.DB_MAYBE : 'Couldn’t save -- check your connection and try again.'); } throw e; } }
     }
-    return writeNew(fieldId, key, rec, opts);
+    return writeNew(fieldId, key, rec, opts, how);
   }
   async function writeNew(fieldId, key, rec, opts, how) {
     const taken = () => Object.assign(new Error('That block was just taken.'), { taken: true });
+    let maybe = false; // sent, and no word back
     if ((opts && opts.isBoard) || window.dbWritesAnywhere) {
       if (rec.kind !== 'game' && window.dbCreate) {
         let made = null;
         // Only a browser that can't send the check at all falls through.
-        try { made = await window.dbCreate(path.slot(fieldId, key), rec); } catch (e) { if (!(e instanceof TypeError)) throw e; }
+        try { made = await window.dbCreate(path.slot(fieldId, key), rec); } catch (e) { if (!(e instanceof TypeError)) throw e; maybe = true; }
         if (made) return;
       }
-      if (await window.dbGet(path.slot(fieldId, key))) throw taken();
+      let there = null;
+      try { there = await window.dbGet(path.slot(fieldId, key), undefined, { quiet: true }); }
+      catch (e) { if (how && how.quiet) { e.unsure = maybe; throw e; } e.told = true; window.showToast(maybe ? window.DB_MAYBE : 'Couldn’t save -- check your connection and try again.'); throw e; }
+      if (there && there.at === rec.at && there.team === rec.team) return; // it landed; only the answer was lost
+      if (there) throw taken();
     }
-    await window.dbUpdate(Object.assign({ [path.slot(fieldId, key)]: rec }, nightUpdates(fieldId, [[key, null, rec]])), undefined, how);
+    await put(Object.assign({ [path.slot(fieldId, key)]: rec }, nightUpdates(fieldId, [[key, null, rec]])), how);
   }
   async function book(key, team, kind, o, note, locked, opts, mins) {
     const fieldId = view.fieldId;
     const state = await loadField(fieldId); // fresh read, so a block someone else just took says so
     const vs = oppFields(kind, o || {});
     if (kind === 'game' && !opts.isBoard && !vs.oppTeam && !vs.opp) { window.showToast('Pick the visiting team.'); return false; }
+    // Tapped again after the signal dropped: the first tap did book it.
+    const has = slotAt(state.slots, key);
+    if (has && has.team === team && has.kind === kind && (has.oppTeam || '') === vs.oppTeam && (has.opp || '') === vs.opp) {
+      if (!Object.values(state.log).some(l => l && l.at === has.at)) await tellBooked(fieldId, key, has, state, opts);
+      window.showToast(`${teamName(state, team)} already has this time. It’s booked.`, 'info');
+      return true;
+    }
     const check = canBook(state, team, key, kind, today(), mins, vs.oppTeam);
     // The board can book past the field's limits (a league makeup game), never over a booking
     // or into a night one of the teams already plays (the rules refuse that for everyone).
@@ -1727,6 +1745,7 @@
     const len = kind === 'practice' ? (check.mins || mins || Number(state.settings.practiceMax) || 90) : null;
     const rec = clean({ team, kind, oppTeam: vs.oppTeam, opp: vs.opp, mins: len, note, locked: locked || null, at: now, by: opts.name || '' });
     try { await saveNew(fieldId, key, rec, opts); } catch (e) {
+      if (e && e.told && e instanceof TypeError) return false; // no signal, and they've heard
       // The rules refuse a block that isn't empty, or a team that already plays that night.
       const latest = await loadField(fieldId).catch(() => null);
       const held = latest && slotAt(latest.slots, key);
@@ -1737,16 +1756,20 @@
         return false;
       }
     }
+    await tellBooked(fieldId, key, rec, state, opts);
+    window.showToast(`Booked: ${fmtKey(key, state.settings, rec)}`, 'info');
+    return true;
+  }
+  // The log line, and the notes to the board and the other team.
+  async function tellBooked(fieldId, key, rec, state, opts) {
+    const { team, kind, at: now } = rec, extra = {};
     const msg = `${teamName(state, team)} booked ${fmtKey(key, state.settings, rec)} (${kind === 'game' ? 'home game vs ' + (oppName(state, rec) || 'TBD') : 'practice'}).`;
-    const extra = {};
     extra[path.logItem(fieldId, newId('l'))] = { text: msg, team, k: 'book', at: now };
     if (opts.isBoard && team !== opts.teamId) extra[path.inboxItem(team, newId('n'))] = { text: `The league booked ${fmtKey(key, state.settings, rec)} for you.`, from: team, field: fieldId, kind: 'board', at: now };
     if (rec.oppTeam) extra[path.inboxItem(rec.oppTeam, newId('n'))] = { text: `${teamName(state, team)} booked a home game against you: ${fmtKey(key, state.settings)}.`, from: team, field: fieldId, kind: 'game', at: now };
     // The board hears about every coach booking (Nathan, Dec 16: coordinators get a buzz, no OK needed).
     if (!opts.isBoard) extra[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${msg.slice(0, -1)} on ${fieldName(fieldId)}.`.slice(0, 240), from: team, field: fieldId, kind: 'book', at: now };
-    await window.dbUpdate(extra).catch(() => {});
-    window.showToast(`Booked: ${fmtKey(key, state.settings, rec)}`, 'info');
-    return true;
+    await window.dbUpdate(extra, undefined, { quiet: true }).catch(() => {});
   }
   async function saveOwn(key, slot, next, opts) {
     const fieldId = view.fieldId, state = cache[fieldId], now = nowStamp();
@@ -1767,7 +1790,7 @@
     const was = slot.kind === 'game' ? slot.oppTeam : '', now2 = rec.kind === 'game' ? rec.oppTeam : '';
     if (was && was !== now2) u[path.inboxItem(was, newId('n'))] = { text: `${teamName(state, slot.team)} changed ${fmtKey(key, state.settings)}: you’re no longer playing them then.`, from: slot.team, field: fieldId, kind: 'game', at: now };
     if (now2 && now2 !== was) u[path.inboxItem(now2, newId('n'))] = { text: `${teamName(state, next.team)} booked a home game against you: ${fmtKey(key, state.settings)}.`, from: next.team, field: fieldId, kind: 'game', at: now };
-    try { await window.dbUpdate(u); } catch (e) { window.showToast('That didn’t save. One of the teams may already play that night.'); return false; }
+    try { await put(u); } catch (e) { if (!(e instanceof TypeError)) window.showToast('That didn’t save. One of the teams may already play that night.'); return false; }
   }
   // Any request for this block, or offering it, can't happen now. The
   // other coach hears why, instead of it just going from their list.
@@ -1788,7 +1811,7 @@
     if (opts.isBoard && slot.team !== opts.teamId) u[path.inboxItem(slot.team, newId('n'))] = { text: `The league cleared your ${fmtKey(key, state.settings, slot)}.`, from: slot.team, field: fieldId, kind: 'board', at: now };
     if (slot.kind === 'game' && slot.oppTeam) u[path.inboxItem(slot.oppTeam, newId('n'))] = { text: `${teamName(state, slot.team)} called off the home game against you on ${fmtKey(key, state.settings)}.`, from: slot.team, field: fieldId, kind: 'game', at: now };
     closeRequests(u, state, fieldId, key, slot, opts, now, 'gave up', ' The time is open now.');
-    try { await window.dbUpdate(u); } catch (e) { return false; }
+    try { await put(u); } catch (e) { return false; }
     window.showToast('Block released. Everyone on the field can see it’s open.', 'info');
   }
   /* ---------- Moving, postponing and calling off a game ----------
@@ -1874,7 +1897,7 @@
       if (x.oppTeam) u[path.inboxItem(x.oppTeam, newId('n'))] = { text: `Your game at ${who} moved to ${where}.`.slice(0, 240), from: x.team, field: logField, kind: 'game', at: stamp };
     }
     if (at.field) closeRequests(u, now.state, at.field, at.key, x, opts, stamp, 'moved', '');
-    try { await window.dbUpdate(u); } catch (e) { return false; }
+    try { await put(u); } catch (e) { return false; }
     window.showToast(`Moved to ${where}.`, 'info');
     return true;
   }
@@ -1895,7 +1918,7 @@
       else if (x.team !== opts.teamId) u[path.inboxItem(x.team, newId('n'))] = { text: `The league marked your game ${word}: ${now.was}.`.slice(0, 240), from: x.team, field: at.field, kind: 'board', at: stamp };
       if (x.oppTeam) u[path.inboxItem(x.oppTeam, newId('n'))] = { text: `Your game at ${who} on ${now.was} is ${word}.`.slice(0, 240), from: x.team, field: at.field, kind: 'game', at: stamp };
     }
-    try { await window.dbUpdate(u); } catch (e) { return false; }
+    try { await put(u); } catch (e) { return false; }
     window.showToast(st ? `Marked ${word}.` : 'It’s back on.', 'info');
     return true;
   }
@@ -1915,7 +1938,7 @@
       id = `g${rec.date}-${rec.t}-${rec.opp.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 20)}`;
       if (have[id]) id = newGameId(rec.date); // that game has since moved; this is another one
     }
-    try { await window.dbUpdate({ [path.awayGame(teamId, id)]: rec }); } catch (e) { return false; }
+    try { await window.dbUpdate({ [path.awayGame(teamId, id)]: rec }, undefined, { check: path.awayGame(teamId, id) }); } catch (e) { return false; }
     window.showToast('Saved.', 'info');
     return id;
   }
@@ -1938,7 +1961,7 @@
     const rec = clean(Object.assign({}, slot, { swap: on ? true : null, req: null, at: now }));
     const u = { [path.slot(fieldId, key)]: rec };
     if (on) u[path.logItem(fieldId, newId('l'))] = { text: `${teamName(state, slot.team)} offered ${fmtKey(key, state.settings, slot)} for a swap.`, team: slot.team, k: 'offer', at: now };
-    try { await window.dbUpdate(u); } catch (e) { return false; }
+    try { await put(u); } catch (e) { return false; }
     return true;
   }
   async function ask(key, slot, me, give, note, opts, why) {
@@ -1961,7 +1984,7 @@
     };
     // The board hears about it too, just so they know.
     if (!opts.isBoard) u[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${teamName(state, me)} asked ${teamName(state, slot.team)} ${give ? 'to swap' : 'for'} ${fmtKey(key, state.settings)} on ${fieldName(fieldId)}.`.slice(0, 240), from: me, field: fieldId, kind: 'ask', at: now };
-    try { await window.dbUpdate(u); } catch (e) { return false; }
+    try { await put(u); } catch (e) { return false; }
     window.showToast(`Sent to ${teamName(state, slot.team)}.`, 'info');
   }
   // The asked coach's yes moves the times right away; the board just hears
@@ -1999,7 +2022,7 @@
       const said = Object.keys(res.updates).filter(k => k.indexOf('/log/') >= 0).map(k => res.updates[k].text)[0] || '';
       res.updates[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${said.slice(0, -1)} on ${fieldName(fieldId)}.`.slice(0, 240), from: req.to, field: fieldId, kind: 'swap', at: now };
     }
-    try { await window.dbUpdate(res.updates); } catch (e) { return; }
+    try { await put(res.updates); } catch (e) { return; }
     window.showToast('Done. Both teams can see the change.', 'info');
     done();
   }
@@ -2010,7 +2033,7 @@
     const u = { [path.request(fieldId, rid) + '/st']: 'declined', [path.request(fieldId, rid) + '/answeredAt']: now };
     u[path.inboxItem(req.from, newId('n'))] = { text, from: req.to, field: fieldId, kind: 'answer', at: now };
     u[path.inboxItem(req.to, newId('n'))] = { text, from: req.to, field: fieldId, kind: 'answer', at: now };
-    try { await window.dbUpdate(u); } catch (e) { return; }
+    try { await put(u); } catch (e) { return; }
     done();
   }
   async function answer(rid, st, opts, done) {
@@ -2020,7 +2043,7 @@
     if (st === 'declined') u[path.inboxItem(req.from, newId('n'))] = { text: `${teamName(state, req.to)} is keeping ${fmtKey(req.want, state.settings)}.`, from: req.to, field: fieldId, kind: 'answer', at: now };
     // Its alert may still be on their phone, so they hear there's nothing to answer.
     if (st === 'cancelled' && reqOpen(req)) u[path.inboxItem(req.to, newId('n'))] = { text: `${teamName(state, req.from)} took back their request for ${fmtKey(req.want, state.settings)}. Nothing to answer.`, from: req.from, field: fieldId, kind: 'answer', at: now };
-    try { await window.dbUpdate(u); } catch (e) { return; }
+    try { await put(u); } catch (e) { return; }
     done();
   }
 
@@ -2234,7 +2257,7 @@
   // skipped. Nights off in the plan save too. {saved, failed}
   async function savePlan(fieldId, plan, opts, source) {
     const state = await loadField(fieldId), now = nowStamp();
-    let saved = 0; const failed = [];
+    let saved = 0, lost = false; const failed = [];
     const offs = {};
     plan.filter(p => p.ok && p.off).forEach(p => {
       const u = offs[p.row.team] = offs[p.row.team] || JSON.parse(JSON.stringify((state.unavail || {})[p.row.team] || {}));
@@ -2244,7 +2267,9 @@
     for (const team of Object.keys(offs)) { try { await window.dbPut(path.unavail(team), offs[team]); } catch (e) { failed.push(`${teamName(state, team)} nights off`); } }
     for (const p of plan.filter(x => x.ok && !x.off)) {
       const rec = Object.assign({}, p.rec, { at: now, by: (opts && opts.name) || '' });
-      try { await saveNew(fieldId, p.key, rec, opts); saved++; p.saved = true; } catch (e) { failed.push(p.text); p.saved = false; }
+      // Once the signal is gone the rest would each wait it out too: stop there.
+      if (lost) { failed.push(p.text); p.saved = false; continue; }
+      try { await saveNew(fieldId, p.key, rec, opts, { quiet: true }); saved++; p.saved = true; } catch (e) { failed.push(p.text); p.saved = false; lost = e instanceof TypeError; }
     }
     if (saved) {
       const teams = Array.from(new Set(plan.filter(p => p.saved).map(p => p.rec.team)));
@@ -2258,9 +2283,9 @@
         if (!board) u[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${teamName(state, t)} booked ${what}, starting ${fmtKey(first, state.settings)} on ${fieldName(fieldId)}${source ? ' ' + source : ''}.`.slice(0, 240), from: t, field: fieldId, kind: 'book', at: now };
         else if (t !== opts.teamId) u[path.inboxItem(t, newId('n'))] = { text: `The league booked ${what} for you on ${fieldName(fieldId)}, starting ${fmtKey(first, state.settings)}.`.slice(0, 240), from: t, field: fieldId, kind: 'board', at: now };
       });
-      await window.dbUpdate(u).catch(() => {});
+      await window.dbUpdate(u, undefined, { quiet: true }).catch(() => {});
     }
-    return { saved, failed };
+    return { saved, failed, lost };
   }
   // A short note from one team's coach to another team's (or every team
   // on the field when to is '*'), into their Messages. The rules let a
@@ -2290,7 +2315,7 @@
     const u = {};
     targets.forEach(t => { u[path.inboxItem(t, newId('n'))] = { text: `${who}: ${String(text).trim()}`.slice(0, 240), from: from || t, field: fieldId, kind: 'note', at: now }; });
     if (from && to !== from) u[path.inboxItem(from, newId('n'))] = { text: `You to ${toName}: ${String(text).trim()}`.slice(0, 240), from, field: fieldId, kind: 'sent', at: now, read: true };
-    try { await window.dbUpdate(u); } catch (e) { return false; }
+    try { await put(u, from ? { check: Object.keys(u).pop() } : {}); } catch (e) { return false; }
     return true;
   }
   // The page can be minutes old: `team` is who held the time on the screen

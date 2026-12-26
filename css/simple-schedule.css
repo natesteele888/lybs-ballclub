@@ -1029,5 +1029,11 @@ body:has(#app.ssDesk) .ssSheet { max-width: 560px; }
 }
 
 /* Date and time side by side (Add a game somewhere else). */
-.ssTwo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* One under the other on the smallest phones, where half a row cuts the date off. */
+.ssTwo { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); column-gap: 10px; }
 .ssTwo > div { min-width: 0; }
+
+/* A postponed or cancelled game reads as off wherever it's listed. */
+.ssEvStruck { text-decoration: line-through; }
+.ssUpText .ssTmOff { color: var(--danger); }
+@container ss (max-width: 340px) { .ssEvTop, .ssWkNav.ssTmHead { flex-wrap: wrap; } }

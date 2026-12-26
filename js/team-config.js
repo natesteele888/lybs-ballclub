@@ -15,7 +15,7 @@
      a neutral placeholder before load() resolves)
    ============================================================ */
 (function () {
-  let current = { name: 'LYBS Ballclub', shortName: 'Team', sport: 'Baseball', colors: { primary: '#0a2f5c', secondary: '#c8102e' } };
+  let current = { name: 'LYBS Select', shortName: 'Team', sport: 'Baseball', colors: { primary: '#0a2f5c', secondary: '#c8102e' } };
 
   window.TeamConfig = {
     // Side-effect-free: same fetch + TEAM_REGISTRY fallback merge load()

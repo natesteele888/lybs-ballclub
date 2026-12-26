@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" type="image/png" sizes="192x192" href="/apps/icons/ballclub-192.png">
-<link rel="apple-touch-icon" href="/apps/icons/ballclub-512.png">
+<!-- This repo's own icons: /apps/icons/ only exists on natesteele888.github.io, not at lybs-ballclub.web.app. -->
+<link rel="icon" type="image/png" sizes="192x192" href="assets/images/icon-192.png">
+<link rel="apple-touch-icon" href="assets/images/icon-192.png">
 <meta name="theme-color" content="#090D32" id="themeColorMeta">
 <title>Lunenburg Blue Knights — Select</title>
 <!-- Applies a saved light-mode choice before the stylesheet below even
@@ -305,7 +306,7 @@
      cached one of those JSON files keeps serving it forever, even after the
      file changes on disk. Bump this alongside the ?v= bump whenever any
      data/*.json file changes. -->
-<script defer>window.BUILD_V = '20261226e';</script>
+<script defer>window.BUILD_V = '20261226g';</script>
 
 <!-- Theme toggle -- standalone and self-contained since both .topBarThemeBtn
      instances (public view + app shell) need it, independent of sign-in
@@ -367,12 +368,12 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/firebase/11.2.0/firebase-auth-compat.min.js"></script>
 <script defer src="js/util.js?v=200"></script>
 <script defer src="js/nav-history.js?v=194"></script>
-<script defer src="js/backend.js?v=216"></script>
+<script defer src="js/backend.js?v=217"></script>
 <script defer src="js/list-sync.js?v=3"></script>
 <script defer src="js/team-registry.js?v=195"></script>
 <script defer src="js/cloud-auth.js?v=209"></script>
 <script defer src="js/google-auth.js?v=213"></script>
-<script defer src="js/team-config.js?v=194"></script>
+<script defer src="js/team-config.js?v=195"></script>
 <script defer src="js/identity.js?v=194"></script>
 <script defer src="js/weather.js?v=195"></script>
 <script defer src="js/club-logos.js?v=208"></script>
@@ -392,20 +393,20 @@
 <script defer src="js/mac-report.js?v=210"></script>
 <script defer src="js/schedule.js?v=217"></script>
 <script defer src="js/practices.js?v=199"></script>
-<script defer src="js/field-schedule.js?v=25"></script>
+<script defer src="js/field-schedule.js?v=26"></script>
 <script defer src="js/field-photos.js?v=3"></script>
 <!-- The family side: RSVP records, Up Next, Team Feed, alerts, team-code join. -->
 <script defer src="js/rsvp.js?v=13"></script>
 <script defer src="js/team-alerts.js?v=5"></script>
 <script defer src="js/team-feed.js?v=3"></script>
 <script defer src="js/up-next.js?v=18"></script>
-<script defer src="js/field-directions.js?v=4"></script>
+<script defer src="js/field-directions.js?v=5"></script>
 <script defer src="js/family-gear.js?v=1"></script>
 <script defer src="js/family-join.js?v=5"></script>
 <script defer src="js/fan-view.js?v=5"></script>
 <script defer src="js/calendar-view.js?v=202"></script>
 <script defer src="js/roster.js?v=213"></script>
-<script defer src="js/song-requests.js?v=212"></script>
+<script defer src="js/song-requests.js?v=213"></script>
 <script defer src="js/drill-baserunning.js?v=195"></script>
 <script defer src="js/drill-ath.js?v=195"></script>
 <script defer src="js/drill-pitching.js?v=195"></script>
@@ -1485,7 +1486,7 @@
      same role (driving entry into the app) for their respective sign-in
      paths. -->
 <!-- board-invite.js: a coach link from the Dashboard, handled by access-control.js after a Google sign-in. -->
-<script defer src="js/board-invite.js?v=213"></script>
+<script defer src="js/board-invite.js?v=214"></script>
 <script defer src="js/access-control.js?v=218"></script>
 <!-- public-view.js wires up #publicViewLink/#publicViewBack -- needs
      TEAM_REGISTRY, LeagueInfo, Standings, and LeagueEvents to already

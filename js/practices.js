@@ -311,6 +311,7 @@
         containerEl.querySelector('#backBtn').addEventListener('click', () => opts.onBack && opts.onBack());
       } else {
         const was = JSON.parse(JSON.stringify(item));
+        const id = item.id || uid('p'); // one form is one practice: Save again after a lost answer can't add a second
         containerEl.innerHTML = `
           <div class="detailCard">
             ${item.onField ? `
@@ -336,7 +337,7 @@
             <div id="formErr" role="alert" style="color:var(--status-red);font-size:13px;margin-top:8px;"></div>
           </div>`;
         containerEl.querySelector('#saveBtn').addEventListener('click', btnEvt => {
-          const updated = Object.assign({}, item, item.onField ? {} : {
+          const updated = Object.assign({}, item, { id }, item.onField ? {} : {
             type: containerEl.querySelector('#fType').value,
             date: containerEl.querySelector('#fDate').value,
             time: containerEl.querySelector('#fTime').value || (timeForInput(item.time) ? '' : item.time || ''),
