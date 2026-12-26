@@ -255,7 +255,7 @@ function alertTab(d) { return ALERT_TABS.includes(d && d.url) ? d.url : '#walkup
 self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : '' }; }
-  const title = String(d.title || 'LYBS Ballclub').slice(0, 80);
+  const title = String(d.title || 'LYBS Select').slice(0, 80);
   const urgent = d.urgent === true;
   event.waitUntil(self.registration.showNotification(title, {
     body: String(d.body || '').slice(0, 200),

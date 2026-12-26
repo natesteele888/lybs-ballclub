@@ -1036,4 +1036,4 @@ body:has(#app.ssDesk) .ssSheet { max-width: 560px; }
 /* A postponed or cancelled game reads as off wherever it's listed. */
 .ssEvStruck { text-decoration: line-through; }
 .ssUpText .ssTmOff { color: var(--danger); }
-@container ss (max-width: 340px) { .ssEvTop { flex-wrap: wrap; } }
+@container ss (max-width: 340px) { .ssEvTop, .ssWkNav.ssTmHead { flex-wrap: wrap; } }

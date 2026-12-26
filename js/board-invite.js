@@ -94,7 +94,7 @@
       const teams = (window.TEAM_REGISTRY && window.TEAM_REGISTRY.teams) || {};
       const teamId = matchTeam(teams, req);
       if (!teamId) {
-        say(`${req.team} isn't a Ballclub team yet, so there's no team to add this coach to.`);
+        say(`${req.team} isn't an LYBS Select team yet, so there's no team to add this coach to.`);
         return 'no-team';
       }
       // Only an access admin (accessAdmins/, Nathan Dec 17) can add a coach;
@@ -105,7 +105,7 @@
         return 'not-board';
       }
       const name = teams[teamId].shortName || teams[teamId].name || teamId;
-      const yes = await ask(`Give ${req.email} coach access to ${name} in Ballclub? It takes effect the next time they sign in with Google.`);
+      const yes = await ask(`Give ${req.email} coach access to ${name} in LYBS Select? It takes effect the next time they sign in with Google.`);
       if (!yes) return 'cancelled';
       const key = emailKey(req.email);
       const invite = {
