@@ -2626,8 +2626,9 @@
         if (q('[data-mvfield]')) q('[data-mvfield]').hidden = !field;
         if (q('[data-mvelse]')) q('[data-mvelse]').hidden = field;
         if (!field) return;
-        const list = A.gameTimes(states[f], now, at, f, opts());
-        q('#ssMvTime').innerHTML = list.length ? `<option value="">Pick a time</option>${list.map(k => `<option value="${esc(k)}">${esc(T.fmtKey(k, states[f].settings))}</option>`).join('')}` : '<option value="">No open game times left</option>';
+        const list = A.gameTimes(states[f], now, at, f, opts()), cap = Number(states[f].settings.homeGames) || 0;
+        const none = cap && f !== at.field && T.gameCount(states[f].slots, whoFor) >= cap ? `All ${cap} home games here are booked` : 'No open game times left';
+        q('#ssMvTime').innerHTML = list.length ? `<option value="">Pick a time</option>${list.map(k => `<option value="${esc(k)}">${esc(T.fmtKey(k, states[f].settings))}</option>`).join('')}` : `<option value="">${none}</option>`;
       };
       if (where) where.addEventListener('change', times);
       times();

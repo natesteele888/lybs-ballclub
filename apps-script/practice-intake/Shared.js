@@ -1916,7 +1916,8 @@ window.window = window;
     const x = now.slot, slots = JSON.parse(JSON.stringify(state.slots || {})), [d, t] = toKey.split('/');
     if (at.field === toField) { const [d0, t0] = at.key.split('/'); if (slots[d0]) delete slots[d0][t0]; }
     if (at.field === toField && at.key === toKey) return 'That’s when it is now.';
-    const st = Object.assign({}, state, { slots });
+    // It's one of the team's home games here already, so how many it has doesn't matter.
+    const st = Object.assign({}, state, { slots }, at.field === toField ? { settings: Object.assign({}, state.settings, { homeGames: 0 }) } : null);
     if (x.oppTeam && !state.teams[x.oppTeam]) return 'The other team isn’t on that field.';
     const c = canBook(st, x.team, toKey, 'game', today(), 0, x.oppTeam);
     if (c.ok) return '';
