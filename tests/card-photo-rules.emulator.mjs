@@ -12,7 +12,7 @@ const env = await initializeTestEnvironment({
   projectId: 'demo-ballclub',
   database: { rules: readFileSync(new URL('../database.rules.json', import.meta.url), 'utf8'), host: '127.0.0.1', port: 9000 },
 });
-const T = 'team-sample', OTHER = 'team-other';
+const T = 'majors-black', OTHER = 'minors-blue';
 const photo = { type: 'image/jpeg', data: 'data:image/jpeg;base64,AAAA', at: '2026-11-16T12:00:00Z', w: 600, h: 840 };
 await env.withSecurityRulesDisabled(async c => {
   const db = c.database();

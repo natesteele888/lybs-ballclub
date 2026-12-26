@@ -8,13 +8,6 @@ const path = require('path');
 const ROOT = path.join(__dirname, '../..');
 const clone = v => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
 const load = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'database.rules.json'), 'utf8').replace(/^\s*\/\/.*$/gm, '')).rules;
-// The rules with what docs/one-home-for-games.md asks for added in.
-function withGames(rules) {
-  const doc = fs.readFileSync(path.join(ROOT, 'docs/one-home-for-games.md'), 'utf8'), r = clone(rules);
-  const part = name => JSON.parse(doc.match(new RegExp('```json ' + name + '\\n([\\s\\S]*?)```'))[1]);
-  Object.assign(r.fieldSched, part('fieldSched')); Object.assign(r.fieldSched.slots.$fieldId.$date.$time, part('slots'));
-  return r;
-}
 class Snap {
   constructor(tree, keys) { this.tree = tree; this.keys = keys; }
   get raw() { return this.keys.reduce((x, k) => (x === null || typeof x !== 'object' || x[k] === undefined ? null : x[k]), this.tree); }
@@ -69,4 +62,4 @@ function checker(rules) {
 const gateCoach = team => ({ uid: 'gate-' + team, provider: 'password', token: { email: `coach-${team}-gate@lybsballclub.internal` } });
 const gatePlayer = team => ({ uid: 'fam-' + team, provider: 'password', token: { email: `player-${team}-gate@lybsballclub.internal` } });
 const boardUser = { uid: 'board-1', provider: 'google.com', token: { email: 'board@example.com', email_verified: true } }; // needs boardMembers/board-1: true in the tree
-module.exports = { load, withGames, checker, gateCoach, gatePlayer, boardUser };
+module.exports = { load, checker, gateCoach, gatePlayer, boardUser };

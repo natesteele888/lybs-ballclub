@@ -31,10 +31,8 @@ there and keeps only what is that team's own.
 
 ## The database rules this needs
 
-Not live, and not in `database.rules.json` yet. They only add: nothing that
-saves today stops saving, so **they go live before the app does**. Until then a
-new game still books (without its id), and moving, postponing or adding an away
-game says it didn't save.
+Live since Dec 25, and in `database.rules.json`, which is the copy to go by.
+They only added: nothing that saved before stopped saving.
 
 Inside `fieldSched/slots/$fieldId/$date/$time`, beside `swap`:
 

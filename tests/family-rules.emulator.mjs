@@ -16,7 +16,7 @@ const env = await initializeTestEnvironment({
   projectId: 'demo-ballclub',
   database: { rules: readFileSync(new URL('../database.rules.json', import.meta.url), 'utf8'), host: '127.0.0.1', port: 9000 },
 });
-const A = 'team-a', B = 'team-b';
+const A = 'majors-black', B = 'minors-blue';
 const CODE = 'K7PQ3M', CODE_B = 'H4WX9N';
 await env.withSecurityRulesDisabled(async c => {
   const db = c.database();

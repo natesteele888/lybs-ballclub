@@ -76,5 +76,9 @@ let n = 0; const ok = async (name, fn) => { await fn(); n++; console.log('ok - '
     const b = phone(league()); await b.A.savePlan(F, plan, { isBoard: true, name: 'B' }, 'from the page');
     assert.match(Object.values(b.get('fieldSched/inbox/reds'))[0].text, /^The league booked 2 practices for you/); assert(!b.get('fieldSched/inbox/_league'));
   });
+  await ok('the team is told the practice’s own end time, not the whole open block’s', async () => {
+    const c = phone(league()); await c.A.book(F, K, 'reds', 60, '', { isBoard: true, name: 'B' });
+    const note = Object.values(c.get('fieldSched/inbox/reds'))[0].text; assert.match(note, /^The league booked Tue Apr 6, 5:30 PM.6:30 PM for you\.$/);
+  });
   console.log(`booking-races: ${n} checks passed`);
 })().catch(e => { console.error('FAILED', e); process.exit(1); });
