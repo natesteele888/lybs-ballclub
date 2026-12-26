@@ -223,6 +223,25 @@
     return `${window.FIREBASE_DB_URL}/${path}.json`;
   }
 
+  // One bar of signal can leave a call waiting for minutes with the button
+  // stuck on "Saving…". After this long it counts as no signal, the same
+  // TypeError fetch() gives when the network fails. A write that timed out may
+  // still land, so callers look before they say it didn't (js/field-schedule.js).
+  const WAIT_MS = 20000;
+  async function dbFetch(url, init) {
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), window.DB_WAIT_MS || WAIT_MS) : null;
+    try {
+      const res = await fetch(url, ctl ? Object.assign({ signal: ctl.signal }, init) : init);
+      if (init || !res.ok) return res;
+      const data = await res.json(); // the answer itself can stall too
+      return { ok: true, status: res.status, json: async () => data };
+    } catch (e) {
+      if (ctl && ctl.signal.aborted) throw new TypeError('No answer in time');
+      throw e;
+    } finally { if (timer) clearTimeout(timer); }
+  }
+
   // Both below surface a network/HTTP failure with window.showToast (see
   // js/util.js) before rethrowing -- a tap on a dead sideline connection
   // used to just silently do nothing (withBusyButton's own `finally`
@@ -247,7 +266,7 @@
     try {
       // A path that's empty online (null) stays empty offline, not an error.
       const json = JSON.stringify(value === undefined ? null : value);
-      if (json.length <= COPY_MAX_CHARS) localStorage.setItem(COPY_PREFIX + path, json);
+      if (json.length <= COPY_MAX_CHARS) { localStorage.setItem(COPY_PREFIX + path, json); localStorage.setItem(`${COPY_PREFIX}at:${path}`, String(Date.now())); }
     } catch (e) {} // storage full or blocked: just go without a copy
   }
   function readCopy(path) {
@@ -257,6 +276,10 @@
       return json === null ? undefined : JSON.parse(json);
     } catch (e) { return undefined; }
   }
+  // When the last read of a path was answered by the copy on this phone, the
+  // time that copy was saved (1 if not known); 0 when it came from the database.
+  const fromCopy = {};
+  window.dbCopyFrom = path => fromCopy[path] || 0;
   window.clearOfflineCopies = function () {
     try {
       Object.keys(localStorage).filter(k => k.startsWith(COPY_PREFIX)).forEach(k => localStorage.removeItem(k));
@@ -274,7 +297,7 @@
   // the caller's own array or object, updated in place so the screen has it too.
   async function mergeLatest(path, value, explicitToken) {
     if (!window.ListSync || !window.ListSync.SHARED_LIST.test(path) || !value || typeof value !== 'object') return;
-    const res = await fetch(await window.firebaseAuthed(restUrl(path), explicitToken));
+    const res = await dbFetch(await window.firebaseAuthed(restUrl(path), explicitToken));
     if (!res.ok) return; // can't read it: save as asked, the rules decide
     const theirs = await res.json(), base = seen[path] === undefined ? null : JSON.parse(seen[path]);
     if (window.ListSync.eq(theirs, base)) return;
@@ -302,10 +325,11 @@
     }
     try {
       const url = await window.firebaseAuthed(restUrl(path), explicitToken);
-      const res = await fetch(url);
+      const res = await dbFetch(url);
       if (!res.ok) throw httpError(`dbGet ${path}`, res.status);
       const data = await res.json();
       saveCopy(path, data);
+      delete fromCopy[path];
       noteSeen(path, data);
       return data === undefined ? null : data;
     } catch (e) {
@@ -316,6 +340,7 @@
       const noNetwork = e instanceof TypeError || (e && e.code === 'auth/network-request-failed');
       const copy = noNetwork ? readCopy(path) : undefined;
       if (copy !== undefined) {
+        try { fromCopy[path] = Number(localStorage.getItem(`${COPY_PREFIX}at:${path}`)) || 1; } catch (x) { fromCopy[path] = 1; }
         if (Date.now() - copyToastAt > 30000) {
           copyToastAt = Date.now();
           window.showToast('No signal -- showing the last saved copy.');
@@ -344,7 +369,7 @@
     try {
       await mergeLatest(path, value, explicitToken);
       const url = await window.firebaseAuthed(restUrl(path), explicitToken);
-      const res = await fetch(url, {
+      const res = await dbFetch(url, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(value),
@@ -370,7 +395,24 @@
   // js/cloud-auth.js's firebaseAuthed() header for the one real use
   // (access-control.js's redeemInvites(), a brand-new Google sign-in's
   // own first reads/writes, before window.__activeAuthMode is set).
+  // o.check: one of the paths in `updates`, new and readable (a log line, the
+  // booking itself). When the answer gets lost on a weak signal, it's looked
+  // up to learn whether the save landed, so nobody hears "couldn't save" about
+  // a booking they have. When that can't be read either, they hear it may have.
+  const MAYBE = window.DB_MAYBE = 'The signal dropped before we heard back. It may have saved, so check the schedule once you have signal.';
+  async function landed(check, value, token) {
+    try {
+      // Straight from the database: dbGet could answer from this phone's copy, and
+      // would mark a list as seen that the screen doesn't have yet.
+      const res = await dbFetch(await window.firebaseAuthed(restUrl(check), token));
+      if (!res.ok) return null;
+      const got = await res.json();
+      if (value && !Array.isArray(value) && value.at) return !!got && got.at === value.at; // (an array has its own at())
+      return window.ListSync ? window.ListSync.eq(got, value) : JSON.stringify(got) === JSON.stringify(value);
+    } catch (e) { return null; }
+  }
   window.dbUpdate = async function (updates, explicitToken, o) {
+    const saved = () => { Object.keys(updates).forEach(path => { saveCopy(path, updates[path]); noteSeen(path, updates[path]); }); return updates; };
     if (isMock()) {
       const db = loadMockDb();
       Object.keys(updates).forEach(path => setAtPath(db, path, updates[path]));
@@ -379,18 +421,23 @@
     }
     try {
       const url = await window.firebaseAuthed(restUrl(''), explicitToken);
-      const res = await fetch(url, {
+      const res = await dbFetch(url, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updates),
       });
       if (!res.ok) throw httpError('dbUpdate', res.status);
-      Object.keys(updates).forEach(path => { saveCopy(path, updates[path]); noteSeen(path, updates[path]); });
-      return updates;
+      return saved();
     } catch (e) {
+      let unsure = false;
+      if (o && o.check && e instanceof TypeError) {
+        const there = await landed(o.check, updates[o.check], explicitToken);
+        if (there) return saved();
+        unsure = e.unsure = there === null;
+      }
       if (o && o.quiet) throw e;
       e.told = true;
-      window.showToast(refused(e) ? "That didn't save. Someone may have changed it first, or your access changed." : "Couldn't save -- check your connection and try again.");
+      window.showToast(refused(e) ? "That didn't save. Someone may have changed it first, or your access changed." : unsure ? MAYBE : "Couldn't save -- check your connection and try again.");
       if (refused(e)) tellDenied(e.path || '');
       throw e;
     }
@@ -415,7 +462,7 @@
       try { await mergeLatest(path, list); }
       catch (e) { if (!(o && o.quiet)) window.showToast("Couldn't save -- check your connection and try again."); throw e; }
     }
-    await window.dbUpdate(Object.assign({ [path]: list }, mirrorOf ? mirrorOf(list) : {}), undefined, o);
+    await window.dbUpdate(Object.assign({ [path]: list }, mirrorOf ? mirrorOf(list) : {}), undefined, Object.assign({ check: path }, o));
     return list;
   };
 
@@ -431,7 +478,7 @@
       return true;
     }
     const url = await window.firebaseAuthed(restUrl(path));
-    const res = await fetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'if-match': 'null_etag' }, body: JSON.stringify(value) });
+    const res = await dbFetch(url, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'if-match': 'null_etag' }, body: JSON.stringify(value) });
     if (res.status === 412) return false;
     if (!res.ok) throw httpError(`dbCreate ${path}`, res.status);
     return true;

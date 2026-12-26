@@ -72,6 +72,7 @@
             <div class="listRowTitle">${escapeHtml(TYPE_LABEL[p.type] || 'Practice')}</div>
             <div class="listRowSub">${escapeHtml(fmtDate(p.date))}${p.time ? ' · ' + escapeHtml(fmtTime(p.time)) : ''}${p.location ? ' · ' + escapeHtml(p.location) : ''}</div>
           </div>
+          ${p.status === 'cancelled' ? '<span class="badge badgeTbd">Cancelled</span>' : p.status ? '<span class="badge badgeTbd">Field closed</span>' : ''}
         </div>`;
     }).join('') || '<div class="emptyState">No games or practices scheduled yet.</div>';
 

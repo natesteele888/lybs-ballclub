@@ -55,19 +55,27 @@
   function practiceKey(id) { return 'p-' + String(id).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 70); }
   function fieldKey(fieldId, date, hhmm) { return ('f-' + fieldId + '_' + date + '_' + hhmm).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80); }
 
-  // One game that has gone by two names (typed into LYBS Select, then matched
-  // to the one in LYBS Team): answers under the old one count too, and the
-  // newer name wins. teamId -> {key: old key}
+  // One game or practice that has gone by two names (typed into LYBS Select,
+  // then matched to the one in LYBS Team): answers under the old one count too,
+  // and each person's latest answer wins. teamId -> {key: [old keys]}
   const olds = {};
   function sameAs(teamId, key, old) {
     if (key === old) return;
-    (olds[teamId] = olds[teamId] || {})[key] = old;
+    const t = olds[teamId] = olds[teamId] || {}, was = t[key] = t[key] || [];
+    if (!was.includes(old)) was.push(old);
     foldIn(teamId, key, old);
   }
   function foldIn(teamId, key, old) {
-    [cache, rides, drivers].forEach(s => { const t = s[teamId]; if (t && t[old]) t[key] = Object.assign({}, t[old], t[key]); });
+    const later = (a, b) => (b && (!a || (b.at || 0) >= (a.at || 0)) ? b : a);
+    [cache, rides, drivers].forEach(s => {
+      const t = s[teamId];
+      if (!t || !t[old]) return;
+      const out = Object.assign({}, t[old]);
+      Object.keys(t[key] || {}).forEach(who => { out[who] = later(out[who], t[key][who]); });
+      t[key] = out;
+    });
   }
-  const oldKey = (teamId, key) => (olds[teamId] || {})[key];
+  const oldKeys = (teamId, key) => (olds[teamId] || {})[key] || [];
 
   const OK = a => a === 'in' || a === 'out' || a === 'ride';
   // Old answers on the item plus new records; a new record wins for the same name.
@@ -93,7 +101,7 @@
     cache[teamId] = r || {};
     rides[teamId] = d || {};
     drivers[teamId] = v || {};
-    Object.keys(olds[teamId] || {}).forEach(k => foldIn(teamId, k, olds[teamId][k]));
+    Object.keys(olds[teamId] || {}).forEach(k => olds[teamId][k].forEach(old => foldIn(teamId, k, old)));
     return cache[teamId];
   }
   const cleanSeats = n => Math.max(1, Math.min(4, Math.round(Number(n) || 0)));
@@ -132,13 +140,13 @@
     const k = whoKey(name), u = {};
     const rec = seats ? { n: String(name).trim().slice(0, 60), seats: cleanSeats(seats), at: Date.now() } : null;
     u[`teams/${teamId}/drivers/${eventKey}/${k}`] = rec;
-    const was = oldKey(teamId, eventKey);
-    if (!rec && was) u[`teams/${teamId}/drivers/${was}/${k}`] = null;
+    const olds = oldKeys(teamId, eventKey);
+    if (!rec) olds.forEach(was => { u[`teams/${teamId}/drivers/${was}/${k}`] = null; });
     const mineRides = seats ? [] : Object.keys((rides[teamId] || {})[eventKey] || {}).filter(rk => rides[teamId][eventKey][rk].by === String(name).trim());
-    mineRides.forEach(rk => { u[`teams/${teamId}/rides/${eventKey}/${rk}`] = null; if (was) u[`teams/${teamId}/rides/${was}/${rk}`] = null; });
+    mineRides.forEach(rk => { u[`teams/${teamId}/rides/${eventKey}/${rk}`] = null; olds.forEach(was => { u[`teams/${teamId}/rides/${was}/${rk}`] = null; }); });
     await window.dbUpdate(u);
-    setCache(drivers, teamId, eventKey, k, rec);
-    mineRides.forEach(rk => setCache(rides, teamId, eventKey, rk, null));
+    [eventKey].concat(rec ? [] : olds).forEach(e => setCache(drivers, teamId, e, k, rec));
+    mineRides.forEach(rk => [eventKey].concat(olds).forEach(e => setCache(rides, teamId, e, rk, null)));
   }
   // The ride record for someone who asked for one, or null.
   function rideFor(teamId, eventKey, name) { return ((rides[teamId] || {})[eventKey] || {})[whoKey(name)] || null; }
@@ -154,13 +162,10 @@
   }
   async function putRide(teamId, eventKey, rider, rec) {
     const k = whoKey(rider);
-    const was = oldKey(teamId, eventKey);
-    if (!rec && was) await window.dbUpdate({ [`teams/${teamId}/rides/${eventKey}/${k}`]: null, [`teams/${teamId}/rides/${was}/${k}`]: null });
+    const olds = oldKeys(teamId, eventKey);
+    if (!rec && olds.length) await window.dbUpdate(Object.fromEntries([eventKey].concat(olds).map(e => [`teams/${teamId}/rides/${e}/${k}`, null])));
     else await window.dbPut(`teams/${teamId}/rides/${eventKey}/${k}`, rec);
-    rides[teamId] = rides[teamId] || {};
-    const ev = Object.assign({}, rides[teamId][eventKey]);
-    if (rec) ev[k] = rec; else delete ev[k];
-    rides[teamId][eventKey] = ev;
+    [eventKey].concat(rec ? [] : olds).forEach(e => setCache(rides, teamId, e, k, rec));
   }
   // Offer a seat to someone who asked. Uses one of the driver's seats;
   // a family that wasn't driving yet becomes a driver with 1 seat.
@@ -192,12 +197,10 @@
     if (others.length || !mine || Number(mine.seats) !== 1) return dropRide(teamId, eventKey, rider);
     const u = {};
     u[`teams/${teamId}/rides/${eventKey}/${whoKey(rider)}`] = null;
-    const was = oldKey(teamId, eventKey);
-    if (was) { u[`teams/${teamId}/rides/${was}/${whoKey(rider)}`] = null; u[`teams/${teamId}/drivers/${was}/${whoKey(by)}`] = null; }
+    oldKeys(teamId, eventKey).forEach(was => { u[`teams/${teamId}/rides/${was}/${whoKey(rider)}`] = null; u[`teams/${teamId}/drivers/${was}/${whoKey(by)}`] = null; });
     u[`teams/${teamId}/drivers/${eventKey}/${whoKey(by)}`] = null;
     await window.dbUpdate(u);
-    setCache(rides, teamId, eventKey, whoKey(rider), null);
-    setCache(drivers, teamId, eventKey, whoKey(by), null);
+    [eventKey].concat(oldKeys(teamId, eventKey)).forEach(e => { setCache(rides, teamId, e, whoKey(rider), null); setCache(drivers, teamId, e, whoKey(by), null); });
   }
   function answers(teamId, eventKey, legacy) { return merge(legacy, (cache[teamId] || {})[eventKey]); }
 

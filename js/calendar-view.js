@@ -87,7 +87,7 @@
           <div class="listRowTitle">${escapeHtml(TYPE_LABEL[p.type] || 'Practice')}</div>
           <div class="listRowSub">${escapeHtml(fmtTime(p.time))}${p.location ? ' &middot; ' + escapeHtml(p.location) : ''}</div>
         </div>
-        <span class="badge calBadgePractice">Practice</span>
+        <span class="badge ${p.status ? 'badgeL' : 'calBadgePractice'}">${p.status === 'cancelled' ? 'Cancelled' : p.status ? 'Field closed' : 'Practice'}</span>
       </div>`;
   }
   // A Field Time booking: shown, not opened (its sheet is the coaches').
@@ -117,7 +117,7 @@
   }
   function cellTagsHtml(entries) {
     const shown = entries.slice(0, 2).map(e =>
-      `<span class="calTag ${isGameKind(e.kind) ? 'calTagGame' : 'calTagPractice'}${e.item && (e.item.closed || e.item.status === 'cancelled' || e.item.status === 'postponed') ? ' calTagOff' : ''}">${escapeHtml(tagText(e))}</span>`);
+      `<span class="calTag ${isGameKind(e.kind) ? 'calTagGame' : 'calTagPractice'}${e.item && (e.item.closed || e.item.status) ? ' calTagOff' : ''}">${escapeHtml(tagText(e))}</span>`);
     if (entries.length > 2) shown.push(`<span class="calTagMore">+${entries.length - 2}</span>`);
     return shown.join('');
   }

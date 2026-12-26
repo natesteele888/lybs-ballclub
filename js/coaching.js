@@ -70,7 +70,10 @@
   const quizFor = id => (D.quiz[id] || []).filter(q => !q.sport || q.sport === sport());
   const bookletFor = id => { const b = D.booklet[id] || {}; return sport() === 'softball' && b.softball ? Object.assign({}, b, b.softball) : b; };
   const level = () => lvls().find(l => l.id === S.level) || lvls()[0];
-  const skill = id => D.skills.find(s => s.id === id);
+  // Skill names are the Dashboard's, word for word; softball pitches from the circle.
+  // With no sport given (a post that goes to both), the words cover both: "mound or circle".
+  const skillIn = (k, sp) => { if (!k || !/\bmound\b/.test(k.label + ' ' + k.look) || sp === 'baseball') return k; const w = sp === 'softball' ? 'circle' : 'mound or circle'; return Object.assign({}, k, { label: k.label.replace(/\bmound\b/g, w), look: k.look.replace(/\bmound\b/g, w) }); };
+  const skill = id => skillIn(D.skills.find(s => s.id === id), sport());
   const drill = id => D.drills.find(d => d.id === id);
   const domain = key => D.domains.find(d => d.key === key) || { key: 'every', label: '' };
   const tier = id => D.tiers.find(t => t.id === id);
@@ -1070,7 +1073,10 @@
     mount, loadData, hasShared: () => !!pendingShared,
     levelFor: division => { const v = String(division || '').toLowerCase(); return /\b(tee|t)-?ball\b|\b6u\b/.test(v) ? 'tball' : /rookie|\b8u\b/.test(v) ? 'rookies' : /minor|\b10u\b/.test(v) ? 'minors' : /major|\b12u\b|\b14u\b|\b16u\b|junior|senior/.test(v) ? 'majors' : ''; },
     drillsForSkill: (skillId, lvId, sp) => { if (!D) return []; const was = S.sport; if (sp) S.sport = sp; const out = drillsFor(skillId, lvId || level().id).map(d => ({ id: d.id, title: d.title })); S.sport = was; return out; },
-    skills: () => (D ? D.skills.map(s => ({ id: s.id, label: s.label })) : []),
+    // sp: 'baseball' or 'softball' for one reader; leave it out for words that serve both sports.
+    skills: sp => (D ? D.skills.map(s => ({ id: s.id, label: skillIn(s, sp).label })) : []),
+    // Every way a skill's name has been written, so a headline saved from an old default can be told apart from one the board typed.
+    skillNames: id => { const k = D && D.skills.find(s => s.id === id); return k ? [undefined, 'baseball', 'softball'].map(sp => skillIn(k, sp).label) : []; },
     drillTitle: id => { const d = D && drill(id); return d ? d.title : ''; },
     showFamilySheet: (h, onDone) => { if (D) showFamilySheet(h, onDone); },
     buildPlan: o => buildPlan(o), encodePlan: p => encodePlan(p), decodePlan: x => decodePlan(x), data: () => D,

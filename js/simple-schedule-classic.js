@@ -1351,7 +1351,7 @@
         if (rec && rec.pin) place.dest = `${rec.pin.lat},${rec.pin.lng}`;
         if (!document.body.contains(where)) return;
         if (window.FieldPhotos) where.innerHTML = window.FieldPhotos.bannerHtml(f.name || (fac && fac.name) || 'The field', place.address || '');
-        if (FD) where.insertAdjacentHTML('beforeend', FD.pillsHtml(FD.haveFor(fac, rec), fac && fac.diamonds).replace('helpText fdNoInfo', 'helpText fdNoInfo ssEvNoInfo'));
+        if (FD) where.insertAdjacentHTML('beforeend', FD.pillsHtml(FD.haveFor(fac, rec), FD.diamondsAt(fac, f.name)).replace('helpText fdNoInfo', 'helpText fdNoInfo ssEvNoInfo'));
         const k = window.FieldPhotos ? window.FieldPhotos.pick(photos, view.fieldId, fac) : '';
         if (k) window.FieldPhotos.apply(where.querySelector('.fieldBanner'), photos[k]);
         const fl = el.querySelectorAll('.ssFact')[1];

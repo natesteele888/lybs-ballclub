@@ -79,9 +79,9 @@
     (src.practices || []).forEach(p => {
       if (!p || !p.date || p.date < today) return;
       out.push({
-        source: 'practice', id: p.id, key: R.practiceKey(p.id), date: p.date, mins: toMins(p.time),
+        source: 'practice', id: p.id, key: p.onField ? R.fieldKey(p.fieldId, p.date, p.t) : R.practiceKey(p.id), date: p.date, mins: toMins(p.time), fieldId: p.fieldId,
         kindLabel: PRACTICE_LABEL[p.type] || 'Practice', title: PRACTICE_LABEL[p.type] || 'Practice',
-        place: p.location || '', status: p.status || '', legacy: p.rsvps,
+        place: p.location || '', status: p.status || '', legacy: p.rsvps, note: p.coachNote || '',
       });
     });
     (src.field || []).forEach(f => {
@@ -244,12 +244,13 @@
     return { photos: photos || {}, fields: fields || {}, teamFields: Object.keys(fsTeams || {}).filter(f => fsTeams[f] && fsTeams[f][t]), facilities };
   }
   async function loadSources(t) {
+    const P = window.Practices, once = P && P.onField; // js/practices.js: a practice typed in and booked shows once
     const [games, practices, field] = await Promise.all([
       window.Schedule ? window.Schedule.ensureLoaded(t).catch(() => []) : [],
       window.Practices ? window.Practices.ensureLoaded(t).catch(() => []) : [],
-      window.FieldSchedule ? window.FieldSchedule.teamBookings(t, '') : [],
+      window.FieldSchedule && !once ? window.FieldSchedule.teamBookings(t, '') : [],
     ]);
-    return { games: games || [], practices: practices || [], field: field || [] };
+    return { games: games || [], practices: practices || [], field: (once ? P.onField(t) : field) || [] };
   }
 
   // The family Schedule tab: everything for the team, by month.

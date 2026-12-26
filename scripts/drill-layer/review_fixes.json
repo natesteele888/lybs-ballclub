@@ -139,7 +139,37 @@
  "mi_both_controlled_fungo": {
   "adapted": "Written for softball; it works the same in baseball."
  },
- "mi_both_force_home": {
-  "adapted": "Written for softball; the force at home works the same in baseball."
+ "mi_sb_catch_block_fake": {
+  "adapted": "The source page calls it a baseball drill; the catch, block and fake work the same in softball."
+ },
+ "f2_charge_cone": {
+  "replace": [
+   [
+    "a coach beside the mound with balls",
+    "a coach beside the pitcher's spot with balls"
+   ]
+  ]
+ },
+ "h2_yes_no": {
+  "replace": [
+   [
+    "coach stands on the mound.",
+    "coach stands where the pitcher pitches."
+   ]
+  ],
+  "diagramLabel": [
+   [
+    "Mound",
+    "Pitch"
+   ]
+  ]
+ },
+ "h2_hoop": {
+  "diagramLabel": [
+   [
+    "Mound",
+    "Pitch"
+   ]
+  ]
  }
 }

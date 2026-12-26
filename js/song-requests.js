@@ -431,7 +431,7 @@
   function standalone() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
   function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   function pushHint() {
-    if (isIos() && !standalone()) return 'On iPhone, alerts work once Ballclub is on your Home Screen: tap Share, then Add to Home Screen, and open it from there.';
+    if (isIos() && !standalone()) return 'On iPhone, alerts work once LYBS Select is on your Home Screen: tap Share, then Add to Home Screen, and open it from there.';
     return 'This browser can\'t show alerts. The answer shows on the Roster tab.';
   }
   function b64urlToBytes(s) {
@@ -447,7 +447,7 @@
     if (!pushSupported()) { window.showToast(pushHint()); return false; }
     try {
       const perm = await Notification.requestPermission();
-      if (perm !== 'granted') { window.showToast('Alerts are off for Ballclub in this browser\'s settings.'); return false; }
+      if (perm !== 'granted') { window.showToast('Alerts are off for LYBS Select in this browser\'s settings.'); return false; }
       const reg = await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
       if (!sub) {

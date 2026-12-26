@@ -242,7 +242,7 @@
           <div class="listRowTitle">${escapeHtml(TYPE_LABEL[item.type] || 'Practice')}</div>
           <div class="listRowSub">${escapeHtml(fmtTime(item.time))}${item.location ? ' &middot; ' + escapeHtml(item.location) : ''}</div>
         </div>
-        <span class="badge badgeTbd">Practice</span>
+        <span class="badge badgeTbd">${item.status === 'cancelled' ? 'Cancelled' : item.status ? 'Field closed' : 'Practice'}</span>
       </div>`;
   }
 
@@ -267,7 +267,9 @@
 
       const today = todayStr();
       const games = window.Schedule.getGames(teamId);
-      const practices = window.Practices.getItems(teamId);
+      // Typed in, and booked on a field, each once (js/practices.js).
+      const practices = window.Practices.getItems(teamId).concat(window.Practices.onField(teamId)
+        .map(f => ({ type: 'practice', date: f.date, time: `${f.t.slice(0, 2)}:${f.t.slice(2)}`, location: f.field, status: f.closed ? 'field closed' : undefined })));
 
       // ---- 1. Today ----
       const todayGames = games.filter(g => g.date === today).map(g => ({ kind: 'game', item: g }));

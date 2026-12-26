@@ -108,6 +108,12 @@
     AMENITIES.forEach(a => { const v = rec && typeof rec[a.k] === 'boolean' ? rec[a.k] : base.has(a.k); if (v) out[a.k] = true; });
     return out;
   }
+  // One of a park's fields shows its own diamond only: Marshall Park Baseball
+  // isn't its softball diamond, nor the one on another street.
+  function diamondsAt(fac, name) {
+    const sport = (String(name || '').match(/softball|baseball/i) || [''])[0].toLowerCase(), all = (fac && fac.diamonds) || [];
+    return sport ? all.filter(d => d.toLowerCase().includes(sport) && !/\(\d+ /.test(d)) : all;
+  }
   function pillsHtml(have, diamonds) {
     have = have || {};
     const on = AMENITIES.filter(a => have[a.k] === true);
@@ -179,7 +185,7 @@
         <div class="fdSum" data-fd-sum>${status}</div>
         <a class="btn fdOpen" href="${esc(mapsHref)}" target="_blank" rel="noopener" data-fd-maps>Open in Maps</a>
         <div class="sectionLabel">At the field</div>
-        ${pillsHtml(haveFor(fac, rec), fac && fac.diamonds)}`;
+        ${pillsHtml(haveFor(fac, rec), diamondsAt(fac, name))}`;
       if (photoKey) window.FieldPhotos.apply(body.querySelector('.fdView .fieldBanner'), photos[photoKey]);
     }
     if (!field) { draw('<span class="fdMuted">Tap Open in Maps for the drive.</span>'); return true; }
@@ -238,7 +244,7 @@
   }
 
   window.FieldDirections = {
-    open, settingHtml, wireSetting, mountSetting, pillsHtml, haveFor, facilityFor, AMENITIES,
+    open, settingHtml, wireSetting, mountSetting, pillsHtml, diamondsAt, haveFor, facilityFor, AMENITIES,
     _test: { parsePin, milesBetween, estimate, fmtMiles, fmtMins, frame, fieldFor, facilityFor, haveFor, pillsHtml },
   };
 })();

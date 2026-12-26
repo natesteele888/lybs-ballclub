@@ -34,4 +34,10 @@ checks('one-name-and-sign-in', [
     // LYBS Select keeps its own name.
     assert.strictEqual(JSON.parse(read('manifest.json')).short_name, 'LYBS Select');
   }],
+  ['no one sees the old name Ballclub', async () => {
+    for (const f of ['sw.js', 'js/song-requests.js', 'js/board-invite.js', 'js/team-config.js']) {
+      const said = read(f).replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter(l => /[^-/\w.]Ballclub\b/.test(l) && !/^\s*(\/\/|\*|\/\*)/.test(l) && /['"`][^'"`]*Ballclub/.test(l));
+      assert.deepStrictEqual(said, [], `${f} still says Ballclub`);
+    }
+  }],
 ]);

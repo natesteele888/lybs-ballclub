@@ -1053,7 +1053,7 @@
     const up = (m ? teamEvents(m) : eventsFor('').sort((a, b) => a.key.localeCompare(b.key))).filter(e => e.date >= t).slice(0, 5);
     const line = e => {
       const d = parse(e.date);
-      return `<li><button class="${e.kind === 'game' ? 'ssUpG' : 'ssUpP'}" ${evAct(e)}><span class="ssUpDate"><small>${DAY_SHORT[d.getDay()]}</small><b>${d.getDate()}</b></span><span class="ssUpText"><b>${esc(e.kind === 'game' && !m ? `${short(e.team)} v ${e.oppTeam ? short(e.oppTeam) : e.opp || 'TBD'}` : evTitle(e, m))}</b><small>${MONTHS[d.getMonth()]} ${d.getDate()} · ${esc(T.fmtTime(e.time))}</small></span></button></li>`;
+      return `<li><button class="${e.kind === 'game' ? 'ssUpG' : 'ssUpP'}" ${evAct(e)}><span class="ssUpDate"><small>${DAY_SHORT[d.getDay()]}</small><b>${d.getDate()}</b></span><span class="ssUpText"><b class="${e.off ? 'ssEvStruck' : ''}">${esc(e.kind === 'game' && !m ? `${short(e.team)} v ${e.oppTeam ? short(e.oppTeam) : e.opp || 'TBD'}` : evTitle(e, m))}</b><small>${MONTHS[d.getMonth()]} ${d.getDate()} · ${esc(T.fmtTime(e.time))}</small>${e.off ? `<small class="ssTmOff">${esc(offNote(e.off))}</small>` : ''}</span></button></li>`;
     };
     return `<section class="ssSum"><h3>${esc(label)}${m ? ` · ${esc(tname(m))}` : ''}</h3>${head}${opens}</section>
       ${waiting ? `<button class="ssSumAsk" data-tab="chat"><b>${waiting}</b> ${waiting === 1 ? 'request needs' : 'requests need'} you <span aria-hidden="true">›</span></button>` : ''}
@@ -1160,7 +1160,7 @@
     if (!mine.length) return '';
     const kid = String(famLink.player || 'your player').trim().split(/\s+/)[0];
     const seen = id => { try { return !!localStorage.getItem('lybsHpSeen:' + id); } catch (e) { return true; } };
-    const sk = id => skillLabel(id);
+    const sk = id => skillLabel(id, coachSport());
     return `<div class="ssSecHead"><h2>Home practice for ${esc(kid)}</h2></div>
       <div class="ssEvList">${mine.slice(0, 5).map(r => { const done = !!r.done; return `<button class="ssHpRow" data-hpopen="${esc(r.id)}">
         <span><b>${esc(sk(r.skill))}</b><span class="ssMuted ssSmall">${(r.drills || []).length} drill${(r.drills || []).length === 1 ? '' : 's'} · ${esc(r.by || 'Coach')} · ${esc(ago(r.at))}</span></span>
@@ -1284,7 +1284,7 @@
     const dt = parse(x.date);
     return `<button class="ssEv ssTmRow ${x.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'} ${x.date < t ? 'ssEvPast' : ''}" ${tevAct(x)}>
       ${dated ? `<span class="ssEvDate"><span>${DAY_SHORT[dt.getDay()]}</span><b>${dt.getDate()}</b>${x.date === t ? '<em>Today</em>' : ''}</span>` : ''}
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(x.title)}</b><span class="ssEvTime">${esc(x.end ? range(x.time, x.end) : T.fmtTime(x.time))}</span></span>
+      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle ${x.off ? 'ssEvStruck' : ''}">${esc(x.title)}</b><span class="ssEvTime ${x.off ? 'ssEvStruck' : ''}">${esc(x.end ? range(x.time, x.end) : T.fmtTime(x.time))}</span></span>
         <span class="ssEvPlace">${esc(placeOf(x))}${x.note ? ` · ${esc(x.note)}` : ''}</span>${x.off ? `<span class="ssTmOff">${esc(offNote(x.off))}</span>` : ''}</span></button>`;
   }
   function teamMonthHtml(m) {
@@ -1625,7 +1625,7 @@
     const place = placeOf(x);
     return `<button class="ssEv ${x.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'} ${x.date < t ? 'ssEvPast' : ''}" ${evAct(x)}>
       <span class="ssEvDate"><span>${DAY_SHORT[dt.getDay()]}</span><b>${dt.getDate()}</b>${soon ? '<em>Today</em>' : ''}</span>
-      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(evTitle(x, team))}</b><span class="ssEvTime">${esc(x.end ? range(x.time, x.end) : T.fmtTime(x.time))}</span></span>
+      <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle ${x.off ? 'ssEvStruck' : ''}">${esc(evTitle(x, team))}</b><span class="ssEvTime ${x.off ? 'ssEvStruck' : ''}">${esc(x.end ? range(x.time, x.end) : T.fmtTime(x.time))}</span></span>
         <span class="ssEvPlace">${esc(place)}${x.note && team ? ` · ${esc(x.note)}` : ''}</span>${x.off ? `<span class="ssTmOff">${esc(offNote(x.off))}</span>` : ''}</span></button>`;
   }
   function eventsHtml() {
@@ -1698,7 +1698,7 @@
       const dt = parse(next.date), when = soonWord(next.date, t);
       return `<button class="ssNext ${next.kind === 'game' ? 'ssEvGame' : 'ssEvPractice'}" ${evAct(next)}>
         <span class="ssEvDate"><span>${MONTHS[dt.getMonth()]}</span><b>${dt.getDate()}</b><em>${esc(when || DAY_SHORT[dt.getDay()])}</em></span>
-        <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle">${esc(evTitle(next, mt))}</b><span class="ssEvTime">${esc(next.end ? range(next.time, next.end) : T.fmtTime(next.time))}</span></span>
+        <span class="ssEvBody"><span class="ssEvTop"><b class="ssEvTitle ${next.off ? 'ssEvStruck' : ''}">${esc(evTitle(next, mt))}</b><span class="ssEvTime ${next.off ? 'ssEvStruck' : ''}">${esc(next.end ? range(next.time, next.end) : T.fmtTime(next.time))}</span></span>
           <span class="ssEvPlace">${esc(placeOf(next) || f.name || '')}</span>${next.off ? `<span class="ssTmOff">${esc(offNote(next.off))}</span>` : ''}${next.note && mt ? `<span class="ssEvNote">${esc(next.note)}</span>` : ''}</span></button>`;
     })() : `<div class="ssEmpty">${m ? 'Nothing booked yet.<br><button class="ssBtn" data-tab="week" data-side="field">Book a practice time</button>' : 'Nothing on the calendar yet.'}</div>`;
     return `
@@ -1880,7 +1880,12 @@
     const mt = myTeam(), l = focusList();
     return l.find(f => !mt || !f.to || !f.to.length || f.to.includes(mt)) || null;
   }
-  const skillLabel = id => { const s = window.LYBSCoaching ? window.LYBSCoaching.skills().find(x => x.id === id) : null; return s ? s.label : id; };
+  // sp: the reader's sport. Left out, the words serve both sports (the board's own pages).
+  const skillLabel = (id, sp) => { const s = window.LYBSCoaching ? window.LYBSCoaching.skills(sp).find(x => x.id === id) : null; return s ? s.label : id; };
+  // A focus with no headline of its own takes the skill's name in each reader's sport. Older posts saved
+  // that name as their headline, so a headline that only repeats it counts as none.
+  const focusTitle = (f, sp) => { const own = (f.title || '').trim(); return own && !(window.LYBSCoaching && window.LYBSCoaching.skillNames(f.skill).includes(own)) ? own : skillLabel(f.skill, sp); };
+  const teamSport = t => /softball/i.test(`${t.division || ''} ${t.name || ''} ${t.program || ''} ${((fields[(t.fields || [])[0]] || {}).sport) || ''}`) ? 'softball' : 'baseball';
   function focusCardHtml() {
     if (czPrefs().focus === false || !czReady || who.isFamily) return '';
     const f = myFocus(); if (!f) return '';
@@ -1889,7 +1894,7 @@
     markFocusRead(f);
     return `<div class="ssSecHead ssFocusHead"><h2>Coaching</h2>${coachOn() ? '<button class="ssLink" data-tab="coach">Open Coaching</button>' : ''}</div>
     <section class="ssCard ssFocus"><div class="ssMuted ssSmall">This week’s focus · ${esc(f.by || 'League')} · ${esc(ago(f.at))}</div>
-      <h2>${esc(f.title || skillLabel(f.skill))}</h2>
+      <h2>${esc(focusTitle(f, coachSport()))}</h2>
       ${f.text ? `<p>${esc(f.text)}</p>` : ''}
       ${drills.length && coachOn() ? `<div class="ssChipRow">${drills.map(d => `<button class="ssChipBtn" data-focusdrill="${esc(d.id)}">${esc(d.title)}</button>`).join('')}</div>` : ''}
     </section>`;
@@ -1933,7 +1938,7 @@
     ${list.length ? `<section class="ssCard"><h2>Posted</h2>${list.map(f => {
       const reads = Object.values((focusReads || {})[f.id] || {}), readTeams = new Set(reads.map(r => r.teamId).filter(Boolean));
       const notYet = (f.to || []).filter(t => !readTeams.has(t)).map(t => bmTeam(t).name);
-      return `<div class="ssFocusRow"><b>${esc(f.title || skillLabel(f.skill))}</b><div class="ssMuted ssSmall">${esc(ago(f.at))} · ${esc(f.toLabel || '')}</div>
+      return `<div class="ssFocusRow"><b>${esc(focusTitle(f))}</b><div class="ssMuted ssSmall">${esc(ago(f.at))} · ${esc(f.toLabel || '')}</div>
         ${seeReads ? `<details><summary>Opened by ${reads.length}${f.to && f.to.length ? ` · ${readTeams.size} of ${f.to.length} teams` : ''}</summary>
           ${reads.length ? `<ul class="ssReadList">${reads.sort((a, b) => (a.at || 0) - (b.at || 0)).map(r => `<li>${esc(r.name)}${r.team ? ` · ${esc(r.team)}` : ''} <span class="ssMuted">${esc(ago(r.at))}</span></li>`).join('')}</ul>` : '<p class="ssMuted ssSmall">Nobody has opened it yet.</p>'}
           ${notYet.length ? `<p class="ssMuted ssSmall"><b>Not opened yet:</b> ${esc(notYet.join(', '))}</p>` : ''}</details>` : ''}
@@ -2235,7 +2240,7 @@
       const i = app.querySelector(`[data-cmin="${cssEsc(id)}"]`), text = String(i ? i.value : '').trim().slice(0, 300);
       if (!text) return;
       const now = Date.now(), cid = now.toString(36) + Math.random().toString(36).slice(2, 6), rec = { n: myName(), text, at: now, uid: who.uid || 'coach' };
-      try { await window.dbPut(`${base}/comments/${id}/${cid}`, rec); } catch (e) { window.showToast('That didn’t send. Try again.'); return; }
+      try { await window.dbPut(`${base}/comments/${id}/${cid}`, rec); } catch (e) { return; }
       feed.comments[id] = Object.assign({}, feed.comments[id], { [cid]: rec });
       draw();
     };
@@ -2544,6 +2549,7 @@
           if (!forTeam && !(await clashOk(plan.filter(p => p.ok).map(p => ({ date: p.key.split('/')[0], start: t, end: addMins(t, len) }))))) return;
           const res = await A.savePlan(view.fieldId, plan, opts(), 'from LYBS Team');
           close();
+          if (res.lost) { window.showToast(`The signal dropped partway. ${res.saved ? `Booked ${res.saved} so far` : 'None are booked for sure'}, so check the schedule once you have signal and book the rest.`); await reload(); return; }
           const skipped = plan.filter(p => !p.ok).length;
           window.showToast(`Booked ${res.saved} ${DAY_LONG[parse(d).getDay()]}${res.saved === 1 ? '' : 's'}.${skipped || res.failed.length ? ` ${skipped + res.failed.length} couldn’t be booked (taken, your weekly limit, or kept for games).` : ''}`, 'info');
         } else {
@@ -2575,13 +2581,13 @@
       const off = el.querySelector('[data-offer]');
       if (off) off.addEventListener('click', e => busy(e.target, async () => {
         const ok = await A.offerSwap(view.fieldId, key, off.dataset.offer === '1', opts(), slot.team);
-        if (ok === false) { window.showToast('That didn’t save. Try again.'); return; }
+        if (ok === false) return; // js/backend.js said why
         if (ok !== 'changed') window.showToast(off.dataset.offer === '1' ? 'Offered. Coaches on the field can ask to swap.' : 'Not offered for a swap anymore.', 'info');
         close(); await reload();
       }));
       el.querySelector('[data-do]').addEventListener('click', e => busy(e.target, async () => {
         const ok = await A.release(view.fieldId, key, opts(), slot.team);
-        if (ok === false) { window.showToast('That didn’t save. Try again.'); return; }
+        if (ok === false) return; // js/backend.js said why
         close(); await reload();
       }));
     });
@@ -2788,7 +2794,7 @@
         if (rec && rec.pin) place.dest = `${rec.pin.lat},${rec.pin.lng}`;
         if (!document.body.contains(where)) return;
         if (window.FieldPhotos) where.innerHTML = window.FieldPhotos.bannerHtml(f.name || (fac && fac.name) || 'The field', place.address || '');
-        if (FD) where.insertAdjacentHTML('beforeend', FD.pillsHtml(FD.haveFor(fac, rec), fac && fac.diamonds).replace('helpText fdNoInfo', 'helpText fdNoInfo ssEvNoInfo'));
+        if (FD) where.insertAdjacentHTML('beforeend', FD.pillsHtml(FD.haveFor(fac, rec), FD.diamondsAt(fac, f.name)).replace('helpText fdNoInfo', 'helpText fdNoInfo ssEvNoInfo'));
         const k = window.FieldPhotos ? window.FieldPhotos.pick(photos, view.fieldId, fac) : '';
         if (k) window.FieldPhotos.apply(where.querySelector('.fieldBanner'), photos[k]);
         const fl = el.querySelectorAll('.ssFact')[1];
@@ -2842,7 +2848,7 @@
         if (!(await clashOk([spanOf(key, slot)], [give]))) return;
         const ok = await A.ask(view.fieldId, key, m, give, el.querySelector('#ssWhy').value.trim(), opts(), 'other', slot.team);
         if (ok === 'no') return; // said why; the pop-up stays so they can offer another time
-        if (ok === false) { window.showToast('That didn’t send. Try again.'); return; }
+        if (ok === false) return;
         close(); await reload();
       }));
     });
@@ -2911,11 +2917,12 @@
       const o = bmFind(view.fcTo || 'all'); const to = o ? o[2] : [];
       if (!view.fcSkill) { window.showToast('Pick a focus first.'); return; }
       if (!to.length) { window.showToast('Pick who it goes to.'); return; }
-      const fid = window.uid('f'), now = Date.now(), title = (view.fcTitle || '').trim() || skillLabel(view.fcSkill), text = (view.fcText || '').trim();
+      const fid = window.uid('f'), now = Date.now(), own = (view.fcTitle || '').trim().slice(0, 80), text = (view.fcText || '').trim();
       const u = {};
-      u[`${FOCUS}/${fid}`] = { skill: view.fcSkill, title: title.slice(0, 80), text: text.slice(0, 240), to, toLabel: o[1], by: who.name || 'League', at: now };
+      // No headline typed: save none, so each coach sees the skill's name in their own sport.
+      u[`${FOCUS}/${fid}`] = { skill: view.fcSkill, title: own, text: text.slice(0, 240), to, toLabel: o[1], by: who.name || 'League', at: now };
       // A note in each team's inbox is what buzzes coaches' phones.
-      to.forEach(id => { u[T.path.inboxItem(id, window.uid('n'))] = { text: `Coaching focus: ${title}${text ? '. ' + text : ''}`.slice(0, 240), from: A.LEAGUE_INBOX, field: bmTeam(id).fields[0] || view.fieldId, kind: 'board', at: now }; });
+      to.forEach(id => { const title = own || skillLabel(view.fcSkill, teamSport(bmTeam(id))); u[T.path.inboxItem(id, window.uid('n'))] = { text: `Coaching focus: ${title}${text ? '. ' + text : ''}`.slice(0, 240), from: A.LEAGUE_INBOX, field: bmTeam(id).fields[0] || view.fieldId, kind: 'board', at: now }; });
       try { await window.dbUpdate(u); } catch (e) { window.showToast('That didn\u2019t post. Try again.'); return; }
       window.showToast(`Posted to ${to.length} team${to.length === 1 ? '' : 's'}.`, 'info');
       view.fcTitle = ''; view.fcText = ''; focusReads = null;
@@ -2994,7 +3001,7 @@
     on('[data-passon]', b => busy(b, async () => {
       const r = (st.requests || {})[b.dataset.passon], m = me(); if (!r || !m) return;
       const ok = await A.sendNote(view.fieldId, m, A.LEAGUE_INBOX, passText(r), opts());
-      if (!ok) { window.showToast('That didn’t send. Try again.'); return; }
+      if (!ok) return; // js/backend.js said why
       window.showToast(`Passed to ${coordName().replace(/^The/, 'the')}.`, 'info'); await reload();
     }));
     on('[data-accept]', b => busy(b, async () => {
@@ -3035,7 +3042,7 @@
       const now = Date.now(), u = {};
       to.forEach(id => { u[T.path.inboxItem(id, window.uid('n'))] = { text: `League board: ${text}`.slice(0, 240), from: A.LEAGUE_INBOX, field: bmTeam(id).fields[0] || view.fieldId, kind: 'board', at: now }; });
       u[T.path.inboxItem(A.LEAGUE_INBOX, window.uid('n'))] = { text: `To ${bmLabel(to)}: ${text}`.slice(0, 240), from: A.LEAGUE_INBOX, field: view.fieldId, kind: 'sent', at: now, read: true };
-      try { await window.dbUpdate(u); } catch (e) { window.showToast('That didn’t send. Try again.'); return; }
+      try { await window.dbUpdate(u); } catch (e) { return; }
       window.showToast(`Sent to ${to.length} team${to.length === 1 ? '' : 's'}.`, 'info');
       view.bmText = ''; view.bmPick = [];
       await reload();
@@ -3044,7 +3051,7 @@
       const text = app.querySelector('#ssNote').value.trim(), to = app.querySelector('#ssTo').value;
       if (!text) { window.showToast('Type a message first.'); return; }
       const ok = await A.sendNote(view.fieldId, me(), to, text, opts());
-      if (!ok) { window.showToast('That didn’t send. Try again.'); return; }
+      if (!ok) return; // js/backend.js said why
       window.showToast(to === '*' ? 'Sent to every coach on the field.' : to === A.LEAGUE_INBOX ? `Sent to ${coordName().replace(/^The/, 'the')}.` : `Sent to ${tname(to)}.`, 'info');
       await reload();
     }));
