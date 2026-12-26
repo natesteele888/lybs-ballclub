@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600.8" height="463.99999999999994" viewBox="0 0 2760 800"><style><![CDATA[@font-face{font-family:'DM Sans';font-weight:100 550;src:local('Liberation Sans'),local('Arial');size-adjust:104%}
+<svg xmlns="http://www.w3.org/2000/svg" width="1624.0800000000002" height="858.94" viewBox="0 0 2424 1282"><style><![CDATA[@font-face{font-family:'DM Sans';font-weight:100 550;src:local('Liberation Sans'),local('Arial');size-adjust:104%}
 @font-face{font-family:'DM Sans';font-weight:551 1000;src:local('Liberation Sans Bold'),local('Arial Bold');size-adjust:102.5%}
 @font-face{font-family:'Bebas Neue';src:local('Liberation Sans Narrow Bold'),local('Liberation Sans Bold'),local('Arial Bold');size-adjust:66%}
 
@@ -86,8 +86,8 @@ a { color: var(--ly-ink); }
 
 h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1, .loginContent h1, .familyJoinTitle,
 .detailCard h3, .dateSeasonTitle, .homeTeamName, .drillHeroTitle, .drillCardTitle, .appModalTitle, .moreHead h2,
-.ssWeekCount b, .ssSumBig b, .ssDDate b, .ssBigCode, .cz .clDay b, .pcStatValue, .gameResultScore, .tonightFinalScore, .dateChipDay, .unDate b,
-.ssWkLabel, .ssWeekLabel, .calHeaderLabel, .fsWeekLabel, .athTimerDisplay, .athBoardTime, .familyCodeBig, .fanCodeBig, .recordLine b, .cz .page .coverTitle h1 {
+.ssWeekCount b, .ssSumBig b, .ssDDate b, .cz .clDay b, .pcStatValue, .gameResultScore, .tonightFinalScore, .dateChipDay, .unDate b,
+.ssWkLabel, .ssWeekLabel, .calHeaderLabel, .fsWeekLabel, .athTimerDisplay, .athBoardTime, .recordLine b, .cz .page .coverTitle h1 {
   font-family: var(--ly-font-head); font-weight: 400; letter-spacing: var(--ly-head-space); text-transform: var(--ly-head-case); line-height: 1.1;
 }
 .ssBrand i { font-style: normal; color: var(--ly-ink); }
@@ -100,6 +100,9 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .gearFamName, .rulesGroupHeader, .calWeekDayHead, .upNextWhen, .fsDayName, .fsMonHead span, .fsSetDayName, .ssDDate span, .ssWkDay span, .ssMoDow, .calWeekdays div, .ssUse thead th {
   font-family: var(--ly-font-body); font-size: var(--ly-cap-size); font-weight: var(--ly-cap-weight); letter-spacing: var(--ly-cap-space); text-transform: uppercase; color: var(--ly-muted);
 }
+
+
+.ssBigCode, .familyCodeBig, .fanCodeBig { font-family: var(--ly-font-body); font-weight: 800; line-height: 1.1; letter-spacing: .18em; }
 
 
 .btn, .ssBtn, .cz .btn {
@@ -124,6 +127,9 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .detailCard, .dateSeasonCard, .drillCard, .listRow, .moreItem, .unCard, .gameResultCard, .tonightGameRow, .tonightMergedCard, .athTimerCard, .pcStatTile, .ruleItem, .teamCheckRow, .lineupSlot, .calWeekDay, .feedPost, .feedWaiting, .familyJoinCard, .alertBanner, .gcAddForm, .fsCal, .fsMon, .rosterTableWrap, .pitchCalendarWrap {
   background: var(--ly-card); border: 1px solid var(--ly-edge); border-radius: var(--ly-r-card); box-shadow: var(--ly-shadow);
 }
+
+
+.ssArrow, .ssDStep, .calNavBtn { background: var(--ly-card); color: var(--ly-text); border: 1px solid var(--ly-field-edge); border-radius: var(--ly-r-btn); cursor: pointer; }
 
 
 .ssInput, .cz .input, .ssFieldSel select, .ssFieldOne, .ssActAs select,
@@ -167,13 +173,13 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .ssBadge, .srBadge, .fsCount { font-family: var(--ly-font-body); font-weight: 700; background: var(--ly-bad-fill); color: #FFFFFF; border-radius: var(--ly-r-pill); }
 
 
-.ssEmpty, .emptyState, .homeEmptyState, .cz .empty { color: var(--ly-muted); text-align: center; line-height: 1.5; background: none; border: 1px dashed var(--ly-field-edge); border-radius: var(--ly-r-card); padding: 20px 16px; }
-.detailCard .emptyState, .drillCard .emptyState, .ssCard .emptyState, .cz .card .empty { border: 0; padding: 10px 4px; }
+.ssEmpty, .emptyState, .homeEmptyState, .cz .empty { color: var(--ly-muted); text-align: center; line-height: 1.5; background: none; border: 1px dashed var(--ly-field-edge); border-radius: var(--ly-r-card); padding: 20px 16px; margin-bottom: 14px; }
+.detailCard .emptyState, .drillCard .emptyState, .ssCard .emptyState, .cz .card .empty { border: 0; padding: 10px 4px; margin: 0; }
 
 
 .ssSheetBack, .czScrim, .appModalOverlay { background: var(--ly-scrim); }
 .ssSheet, .czScrim .sheet, .appModalSheet { background: var(--ly-raise); color: var(--ly-text); border: 0; border-radius: var(--ly-r-sheet) var(--ly-r-sheet) 0 0; box-shadow: 0 -6px 30px rgba(3, 6, 20, .28); }
-@media all { .ssSheet, .czScrim .sheet, .appModalSheet { border-radius: var(--ly-r-sheet); } }
+@media not all { .ssSheet, .czScrim .sheet, .appModalSheet { border-radius: var(--ly-r-sheet); } }
 .ssX, .czScrim .sheet .close, .appModalClose { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; min-width: 38px; min-height: 38px; padding: 0; border: 0; border-radius: 50%; background: var(--ly-sunken); color: var(--ly-text); font-size: 1.3rem; line-height: 1; cursor: pointer; }
 
 
@@ -281,6 +287,8 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 
 
 
+
+.vp[data-app="select"] body { background: linear-gradient(var(--ly-bg), var(--ly-bg)) 0 0 / 100% 160px no-repeat, radial-gradient(900px 520px at 10% 40px, var(--ly-glow), transparent 70%) no-repeat, radial-gradient(700px 520px at 108% 520px, var(--ly-glow), transparent 70%) no-repeat, var(--ly-bg); }
 .hide { display: none !important; }
 
 
@@ -329,7 +337,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .loginContent h1 { font-size: 30px; margin: 0 0 4px; }
 .loginContent p.sub { color: var(--text2); font-size: 13px; margin: 0 0 22px; font-family: var(--font-body); line-height: 1.5; }
 .loginContent input {
-  width: 100%; padding: 13px 16px; font-size: 16px; margin-bottom: 12px; text-align: center;
+  width: 100%; font-size: 16px; margin-bottom: 12px; text-align: center;
 }
 
 .loginContent .btn { width: 100%; }
@@ -356,17 +364,17 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .reportLink:hover { color: var(--text); }
 
 
-#publicView { min-height: 768.0px; }
+#publicView { min-height: 1250.0px; }
 .publicViewBody { padding: 14px; max-width: 640px; margin: 0 auto; }
 
-@media not all {
+@media all {
   #publicView .topBar { padding: 10px 12px; gap: 8px; }
   #publicView .topBarBrand { flex: 0 1 auto; gap: 8px; }
   #publicView .topBarActions { gap: 8px; flex: 0 0 auto; }
   #publicViewBack { padding: 8px 10px; }
 }
 #publicTeamSelect {
-  width: 100%; padding: 12px 14px; font-size: 15px; margin-bottom: 12px;
+  width: 100%; font-size: 15px; margin-bottom: 12px;
 }
 
 
@@ -384,7 +392,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .calNavBtn { min-height: 40px; min-width: 40px; display: inline-flex; align-items: center; justify-content: center; }
 
 
-#appShell { display: none; min-height: 768.0px; flex-direction: column; position: relative; z-index: 1; }
+#appShell { display: none; min-height: 1250.0px; flex-direction: column; position: relative; z-index: 1; }
 #appShell.show { display: flex; }
 .topBar {
   background: var(--ly-bg);
@@ -416,7 +424,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 }
 .topBar .whoami {
   font-size: 13px; color: var(--text2); white-space: nowrap; flex: 1 1 auto; min-width: 0;
-  overflow: hidden; text-overflow: ellipsis; max-width: 546.4px; cursor: pointer; padding: 8px 2px; margin: -8px -2px;
+  overflow: hidden; text-overflow: ellipsis; max-width: 156.0px; cursor: pointer; padding: 8px 2px; margin: -8px -2px;
 }
 .topBar .whoami:active { color: var(--text); }
 
@@ -518,7 +526,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 
 .sectionHeader { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
 .recordLine { font-size: 13px; color: var(--text2); font-family: var(--font-label); letter-spacing: 0.03em; }
-.recordLine b { color: var(--text); font-size: 16px; }
+.recordLine b { color: var(--text); font-size: 20px; }
 .sectionLabel { margin-bottom: 8px;
 }
 
@@ -589,7 +597,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 
 .pcRulesCard { padding: 14px 16px; margin-bottom: 16px; }
 .pcRulesHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.pcRulesSelect { font-weight: 400; font-size: 16px; text-transform: uppercase; padding: 8px 10px; letter-spacing: 0.01em; cursor: pointer; min-height: 40px;
+.pcRulesSelect { font-weight: 400; font-size: 16px; cursor: pointer; min-height: 40px;
 }
 .pcRulesMaxTile { flex: 0 0 auto; min-width: 60px; padding: 6px 12px; }
 .pcRulesMaxTile .pcStatValue { font-size: 19px; }
@@ -617,7 +625,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .detailActions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 .detailCard label { display: block; margin-bottom: 12px; }
 .detailCard input, .detailCard select, .detailCard textarea {
-  width: 100%; margin-top: 5px; padding: 10px 12px; font-size: 14px;
+  width: 100%; margin-top: 5px; font-size: 14px;
 }
 
 .weatherBox { display: flex; align-items: center; gap: 10px; background: rgba(var(--sunken-rgb),0.5); border: 1px solid var(--card-border); border-radius: var(--ly-r-btn); padding: 10px 12px; margin: 12px 0; }
@@ -628,10 +636,10 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .gcFrame { width: 100%; height: 420px; border: 0; border-radius: var(--ly-r-btn); background: #fff; margin: 12px 0; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
 .gcAddForm { padding: 14px; margin-top: 14px; }
 .gcAddForm textarea {
-  width: 100%; font-size: 12px; padding: 10px;
+  width: 100%; font-size: 12px;
 }
 .gcAddForm input {
-  width: 100%; margin-top: 5px; padding: 10px 12px; font-size: 14px;
+  width: 100%; margin-top: 5px; font-size: 14px;
 }
 
 .gcAddForm label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 10px; }
@@ -639,12 +647,11 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 
 .rulesSearchBar { display: flex; gap: 8px; margin-bottom: 16px; }
 .rulesSearchBar input {
-  flex: 1; padding: 12px 14px; font-size: 14px;
+  flex: 1; font-size: 14px;
 }
 
 .rulesSearchBar select {
-  flex: 1; padding: 12px 14px; font-size: 14px;
-  text-transform: uppercase; letter-spacing: 0.04em;
+  flex: 1; font-size: 14px;
 }
 
 .rulesCatIcon {
@@ -704,7 +711,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .last5Table td:first-child { white-space: nowrap; }
 
 
-@media not all {
+@media all {
   .standingsTable { font-size: 11px; }
   .standingsTable thead th { padding: 6px 4px; font-size: 9.5px; letter-spacing: 0.04em; }
   .standingsTable td { padding: 6px 4px; }
@@ -900,7 +907,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 
 .drillAddRow { display: flex; gap: 8px; margin-top: 10px; }
 .drillFreeInput {
-  flex: 1; padding: 11px 13px; font-size: 14px;
+  flex: 1; font-size: 14px;
   min-height: 40px; box-sizing: border-box; width: 100%;
 }
 
@@ -926,7 +933,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
   transition: transform 0.25s cubic-bezier(.175,.885,.32,1.275), opacity 0.3s; opacity: 0;
 }
 .athBanner.show { transform: translate(-50%,-50%) scale(1); opacity: 1; }
-.athBannerTitle { font-family: var(--font-display); font-size: clamp(26px,95.6px,44px); color: #9DB0FF; line-height: 1; }
+.athBannerTitle { font-family: var(--font-display); font-size: clamp(26px,27.3px,44px); color: #9DB0FF; line-height: 1; }
 .athBannerSub { font-size: 13px; color: #fff; margin-top: 6px; font-weight: 700; }
 .athPillRow { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
 .athPill { padding: 5px 11px; font-size: 11px; }
@@ -1033,7 +1040,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .depthPosStarter { font-family: var(--font-label); font-weight: 700; font-size: 10.5px; color: #fff; line-height: 1.15; margin-top: 1px; }
 .depthPosEmpty { font-size: 10px; color: var(--text3); margin-top: 1px; }
 .depthPosBench { font-size: 8px; color: var(--text2); margin-top: 1px; line-height: 1.15; }
-@media not all {
+@media all {
   .depthPosCard { width: 46px; min-height: 40px; padding: 2px 1px; }
   .depthPosLabel { font-size: 8px; }
   .depthPosStarter { font-size: 9.5px; }
@@ -1052,8 +1059,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
   width: 26px; height: 26px; border-radius: 50%; background: rgba(var(--ly-blue-rgb),0.18); color: var(--accent-blue);
   font-family: var(--font-display); font-size: 14px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
 }
-.lineupSlotSelect {
-  padding: 9px 10px; font-size: 13px; min-height: 40px; flex: 1 1 140px; min-width: 0;
+.lineupSlotSelect { font-size: 13px; min-height: 40px; flex: 1 1 140px; min-width: 0;
 }
 .lineupPosSelect { flex: 0 1 80px; }
 
@@ -1085,13 +1091,13 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 
 .archiveTeamHeader { cursor: pointer; margin-bottom: 2px; }
 
-@media all {
+@media not all {
   .tabPanel { padding: 28px 24px 60px; }
   .loginCrest { width: 180px; }
 }
 
 
-@media not all {
+@media all {
   .gameResultLogo, .gameResultLogoFallback { width: 32px; height: 32px; }
   .gameResultLogoFallback { font-size: 14px; }
   .gameResultCenter { gap: 4px; padding: 0 2px; }
@@ -1108,17 +1114,17 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 }
 .appModalOverlay.hide { display: none; }
 .appModalSheet {
-  width: 100%; max-width: 560px; max-height: 706.6px; overflow-y: auto;
+  width: 100%; max-width: 560px; max-height: 1150.0px; overflow-y: auto;
   padding: 16px 16px 28px;
 }
 .appModalHeader {
   display: flex; align-items: center; justify-content: space-between;
   position: sticky; top: 0; background: var(--bg-elevated); padding-bottom: 8px; z-index: 1;
 }
-.appModalTitle { font-size: 13px; color: var(--text2); }
+.appModalTitle { font-size: 24px; color: var(--ly-text); }
 
 .appModalClose:hover { color: var(--text); }
-@media all {
+@media not all {
   .appModalOverlay { align-items: center; }
   .appModalSheet { border-radius: var(--ly-r-card); }
 }
@@ -1132,16 +1138,16 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 
 .calHeader { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0 10px; }
 .calHeaderLabel { flex: 1; text-align: center; font-size: 21px; color: var(--text); }
-.calWeekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 4px; }
+.calWeekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; }
 .calWeekdays div { text-align: center; }
-.calGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.calGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .calCell {
   aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   background: var(--card); border: 1px solid var(--card-border); border-radius: var(--ly-r-sm); color: var(--text);
   cursor: pointer; font-family: var(--font-body); padding: 0;
 }
 .calCell:hover { border-color: rgba(var(--ly-blue-rgb),0.4); }
-.calCellEmpty { background: none; border: none; cursor: default; }
+.calCellEmpty { background: none; border: none; box-shadow: none; cursor: default; aspect-ratio: auto; }
 .calCellNum { font-size: 12px; }
 .calCellToday { border-color: var(--ly-ink); box-shadow: inset 0 0 0 1px var(--ly-ink); }
 .calCellSelected { background: rgba(var(--ly-blue-rgb),0.22); border-color: var(--ly-ink); }
@@ -1186,7 +1192,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .calWeekDay { padding: 12px; }
 .calWeekDayToday { border-left: 3px solid var(--ly-ink); }
 .calWeekDayHead { margin-bottom: 8px; }
-@media not all {
+@media all {
   .calCellNum { font-size: 11px; }
   .calHeaderLabel { font-size: 19px; }
   
@@ -1196,7 +1202,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 
 .errorToast {
   position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-  padding: 12px 18px; font-size: 13px; z-index: 1000; max-width: 1229.4px; text-align: center;
+  padding: 12px 18px; font-size: 13px; z-index: 1000; max-width: 351.0px; text-align: center;
   animation: toastIn .2s ease;
 }
 @keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
@@ -1314,7 +1320,6 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .fsPlanBad { color: var(--status-red); }
 .fsCols { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
 .fsCols th, .fsCols td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--card-border); vertical-align: top; }
-.fsToolbar .btn[aria-pressed="true"] { border-color: var(--lybs-blue); color: var(--text); background: rgba(var(--ly-blue-rgb), 0.18); }
 .fsCount { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; font-size: 11px; line-height: 18px; text-align: center; }
 .fsActAs { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); }
 .fsBanner { border: 1px dashed var(--ly-warn); color: var(--text); background: rgba(var(--ly-warn-rgb), 0.08); border-radius: var(--radius-md); padding: 10px 12px; font-size: 13px; line-height: 1.5; margin-bottom: 10px; }
@@ -1350,7 +1355,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .fsCalKey { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
 .fsTag { display: inline-block; padding: 1px 6px; font-size: 11px; }
 
-@media all {
+@media not all {
   .fsCalGrid { grid-template-columns: 52px repeat(7, minmax(0, 1fr)); }
   .fsShort { display: none; }
   .fsFull { display: inline; }
@@ -1401,7 +1406,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .fsInboxTools { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 6px; }
 .fsForm { display: flex; flex-direction: column; gap: 10px; }
 .fsForm label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text2); }
-.fsForm input:not([type="radio"]):not([type="checkbox"]), .fsForm select, .fsSettings input:not([type="checkbox"]):not([type="color"]), .fsSettings select, .fsSettings textarea { min-height: 40px; padding: 8px 10px; font-size: 16px; }
+.fsForm input:not([type="radio"]):not([type="checkbox"]), .fsForm select, .fsSettings input:not([type="checkbox"]):not([type="color"]), .fsSettings select, .fsSettings textarea { min-height: 40px; font-size: 16px; }
 .fsKind { display: flex; gap: 16px; }
 .fsKind label { flex-direction: row; align-items: center; gap: 6px; color: var(--text); font-size: 15px; min-height: 40px; }
 .fsSetRow { display: flex !important; flex-direction: row !important; align-items: center; gap: 8px; font-size: 14px; color: var(--text); min-height: 40px; }
@@ -1418,7 +1423,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .fsTeamRow input { min-width: 0; }
 .fsTeamRow input[type="color"] { width: 44px; height: 40px; padding: 2px; border-radius: var(--radius-sm); border: 1px solid var(--card-border); background: none; }
 .fsFoot { margin-top: 14px; }
-@media not all {
+@media all {
   .fsSetDay { grid-template-columns: 1fr; }
   .fsTeamRow { grid-template-columns: 1fr 1fr 44px 36px; }
   .fsTeamRow [data-t="division"] { display: none; }
@@ -1490,7 +1495,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
   background: color-mix(in srgb, var(--kind) 16%, transparent); color: var(--text);
 }
 .unDate span { display: block; }
-.unDate b { display: block; }
+.unDate b { display: block; font-size: 23px; }
 .unKind { display: block; margin-bottom: 1px; }
 .unCard.unOpen { border-color: color-mix(in srgb, var(--kind) 45%, var(--card-border)); border-left-color: var(--kind); }
 .unHead.listRow {
@@ -1571,7 +1576,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
   margin-bottom: 12px; overflow: hidden;
 }
 .feedPhoto { background: rgba(var(--sunken-rgb), 0.5); min-height: 120px; }
-.feedPhoto img { display: block; width: 100%; height: auto; max-height: 537.6px; object-fit: contain; }
+.feedPhoto img { display: block; width: 100%; height: auto; max-height: 875.0px; object-fit: contain; }
 .feedPhotoWait { padding: 48px 12px; text-align: center; color: var(--text3); font-size: 13px; }
 .feedText { margin: 0; padding: 12px 14px 0; font-size: 16px; line-height: 1.45; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .feedMeta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; padding: 10px 14px 12px; font-size: 13px; color: var(--text2); }
@@ -1595,19 +1600,19 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 }
 .familyJoinCard input { width: 100%; box-sizing: border-box; min-height: 48px; font-size: 16px; margin-top: 8px; }
 .familyJoinCard .btn { width: 100%; min-height: 48px; margin-top: 10px; }
-.familyJoinTitle { color: var(--text); }
+.familyJoinTitle { font-size: 26px; color: var(--text); }
 .familyJoinNote { margin: 8px 0 0; color: var(--text2); font-size: 15px; line-height: 1.45; }
 .familyJoinCode { text-transform: uppercase; letter-spacing: 0.3em; text-align: center; font: 700 22px/1 var(--font-label) !important; }
 .familyJoinError { min-height: 18px; margin-top: 8px; color: var(--status-red); font-size: 14px; }
 .familyJoinRow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .familyJoinRow .btn { flex: 1 1 120px; min-height: 44px; }
 .familyCodeCard { text-align: center; }
-.familyCodeBig { color: var(--text); margin: 4px 0 6px; user-select: all; }
+.familyCodeBig { font-size: 40px; color: var(--text); margin: 4px 0 6px; user-select: all; }
 .familyReqRow { flex-wrap: wrap; gap: 8px; }
 .familyReqPlayer { font-weight: 400; color: var(--text2); font-size: 13px; }
 .familyReqBtns { display: flex; gap: 8px; width: 100%; }
 .familyReqBtns .btn { flex: 1; min-height: 44px; }
-@media all {
+@media not all {
   .familyReqBtns { width: auto; }
   .familyReqBtns .btn { flex: none; }
 }
@@ -1616,7 +1621,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 
 .fsPhoneOnly { display: block; }
 .fsWideOnly { display: none; }
-@media all {
+@media not all {
   .fsPhoneOnly { display: none; }
   .fsWideOnly { display: block; }
 }
@@ -1645,13 +1650,13 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .fsTeamRow [data-t="cbCode"] { grid-row: 2; grid-column: 3 / -1; }
 .fsTeamRow { padding-bottom: 6px; border-bottom: 1px solid var(--card-border); }
 .fsDlRow { flex-wrap: wrap; gap: 6px; }
-@media not all {
+@media all {
   .fsTeamRow [data-t="gcName"] { grid-column: 1 / 2; }
   .fsTeamRow [data-t="cbCode"] { grid-column: 2 / -1; }
 }
 
 
-#fanView { min-height: 768.0px; }
+#fanView { min-height: 1250.0px; }
 .fanGame .unHead { cursor: default; }
 .fanGameFoot { padding: 0 15px 12px; }
 .fanGameFoot .btn, .fanRecap { min-height: 40px; text-decoration: none; display: inline-flex; align-items: center; }
@@ -1675,7 +1680,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .fanCheck input { width: 22px; height: 22px; flex: none; accent-color: var(--ly-blue); }
 .fanInviteTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .fanInviteTop b { color: var(--text); font-size: 16px; }
-.fanCodeBig { color: var(--text); margin: 8px 0 2px; user-select: all; }
+.fanCodeBig { font-size: 30px; color: var(--text); margin: 8px 0 2px; user-select: all; }
 .calDayCards { gap: 10px; }
 
 
@@ -1690,7 +1695,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 
 .moreFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--card-border); }
 .moreFoot .helpText { margin: 0; flex: 1 1 140px; overflow-wrap: anywhere; }
-@media not all {
+@media all {
   #appShell .topBar { padding: 10px 12px; gap: 8px; }
   #appShell .topBarLogo { height: 30px; }
   #appShell .topBarBrand { gap: 8px; }
@@ -1725,7 +1730,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 #tab-situations .sitJob .sitCue { color: var(--ly-text); }
 
 
-@media all {
+@media not all {
   .topBar, .tabBar { --barH: 66px; }
   .topBar, .tabBar { padding-left: max(24px, calc((100% - 1100px) / 2)); padding-right: max(24px, calc((100% - 1100px) / 2)); }
   .navCatBar { margin-left: max(24px, calc((100% - 1100px) / 2)); margin-right: max(24px, calc((100% - 1100px) / 2)); }
@@ -1884,7 +1889,7 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 .sitStart[hidden] { display: none; }
 .sitPosChip { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; }
 .sitPosChip small { font-size: 12px; opacity: .75; font-weight: 500; letter-spacing: 0; }
-]]></style><rect width="2760" height="800" fill="#999"/><text x="4" y="13" font-size="12" font-family="sans-serif">s:coach-full/tab-home:light</text><foreignObject x="0" y="18" width="1366" height="768"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-app="select" data-theme="light" style="width:1366px;height:768px;overflow:hidden;position:relative;transform:translateZ(0)"><div class="steelTexture"/>
+]]></style><rect width="2424" height="1282" fill="#999"/><text x="4" y="13" font-size="12" font-family="sans-serif">s:coach-full/sched-month:light</text><foreignObject x="0" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-app="select" data-theme="light" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div class="steelTexture"/>
 
 
 <div id="loginScreen" class="hide">
@@ -1981,356 +1986,172 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
     </div>
   </div>
   
-  <div class="navCatBar" id="navCatBar"><button class="navCatBtn " data-cat="schedule">Schedule</button><button class="navCatBtn " data-cat="team">Team</button><button class="navCatBtn active" data-cat="more">More</button></div>
-  <div class="tabBar" id="tabBar" style=""><button class="tabBtn" data-tab="more">‹ More</button><button class="tabBtn active" data-tab="home">Home</button></div>
+  <div class="navCatBar" id="navCatBar"><button class="navCatBtn active" data-cat="schedule">Schedule</button><button class="navCatBtn " data-cat="team">Team</button><button class="navCatBtn " data-cat="more">More</button></div>
+  <div class="tabBar" id="tabBar" style=""><button class="tabBtn " data-tab="fields">Master Schedule</button><button class="tabBtn active" data-tab="schedule">Games</button><button class="tabBtn " data-tab="practices">Practices</button></div>
 
-  <div class="tabPanel active" id="tab-home">
-        <div class="detailCard homeTeamCard">
-          <div class="homeTeamHeaderRow">
-            <img class="homeTeamLogo" src="assets/images/lybs-icon.png" alt=""/>
-            <div class="homeTeamInfo">
-              <div class="homeTeamName">Lunenburg Majors Blue</div>
-            </div>
+  
+  
+  
+  
+  <div class="tabPanel active" id="tab-schedule"><div id="scheduleViewToggle">
+      <div class="leagueSectionTabs">
+        <button class="tabBtn " data-m="list">List</button>
+        <button class="tabBtn active" data-m="month">Month</button>
+        <button class="tabBtn " data-m="week">Week</button>
+        
+      </div></div><div id="calSlot">
+          <div class="calHeader">
+            <button class="btn btnGhost btnSmall calNavBtn" id="calPrev" aria-label="Previous month">←</button>
+            <div class="calHeaderLabel">May 2027</div>
+            <button class="btn btnGhost btnSmall calNavBtn" id="calNext" aria-label="Next month">→</button>
           </div>
-          <div class="pcStatRow" style="margin:12px 0 0;"><div class="pcStatTile"><div class="pcStatValue">1-0</div><div class="pcStatLabel">League Record</div></div><div class="pcStatTile"><div class="pcStatValue">11th</div><div class="pcStatLabel">of 11 · Majors</div></div><div class="pcStatTile"><div class="pcStatValue">22</div><div class="pcStatLabel">Games Left</div></div></div>
-          <div class="teamSponsor" id="homeSponsorSlot" hidden=""/>
-          <a class="btn btnSmall btnWrap" style="width:100%;margin-top:4px;" href="https://www.macleague.org/team/999" target="_blank" rel="noopener">Team page &amp; coach contact on macleague.org</a>
-        </div>
-
-        
-          
-      <div class="sectionHeaderRow">
-        <span class="sectionIconChip" style="background:color-mix(in srgb, var(--accent-pink) 13%, transparent);color:var(--accent-pink);">🏆</span>
-        <div class="sectionLabel">Majors Standings</div>
-      </div>
-          <div class="standingsTableWrap">
-            <table class="standingsTable">
-              <thead><tr><th class="numCell">#</th><th>Team</th><th class="numCell">W-L</th><th class="numCell">PCT</th></tr></thead>
-              <tbody>
-      <tr class="">
-        <td class="numCell">1</td>
-        <td><div class="standingsTeamCell standingsTeamLink" data-team-nav="Maynard Stow 1" data-team-division="33696" tabindex="0" role="button"><img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/51759426-fd01-4c28-95af-23c26415a541.png" alt="Maynard Stow" title="Maynard Stow" class="clubBadge" style="width:22px;height:22px;" loading="lazy"/>Maynard Stow 1</div></td>
-        <td class="numCell">1-0</td>
-        <td class="numCell">1.000</td>
-      </tr>
-      <tr class="">
-        <td class="numCell">2</td>
-        <td><div class="standingsTeamCell standingsTeamLink" data-team-nav="Townsend Ashby" data-team-division="33696" tabindex="0" role="button"><img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/9e00aa35-1cb5-41af-b4a1-557375355d73.png" alt="Townsend Ashby" title="Townsend Ashby" class="clubBadge" style="width:22px;height:22px;" loading="lazy"/>Townsend Ashby</div></td>
-        <td class="numCell">1-0</td>
-        <td class="numCell">1.000</td>
-      </tr>
-      <tr class="">
-        <td class="numCell">3</td>
-        <td><div class="standingsTeamCell standingsTeamLink" data-team-nav="Groton Dunstable" data-team-division="33696" tabindex="0" role="button"><img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/2f0f11a8-3307-43fa-ae35-628cce5149b1.png" alt="Groton Dunstable" title="Groton Dunstable" class="clubBadge" style="width:22px;height:22px;" loading="lazy"/>Groton Dunstable</div></td>
-        <td class="numCell">2-2</td>
-        <td class="numCell">.500</td>
-      </tr>
-      <tr class="">
-        <td class="numCell">4</td>
-        <td><div class="standingsTeamCell standingsTeamLink" data-team-nav="Bolton Green" data-team-division="33696" tabindex="0" role="button"><img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/ffaababe-7a9d-4b4e-abb6-01695a966b8a.png" alt="Bolton" title="Bolton" class="clubBadge" style="width:22px;height:22px;" loading="lazy"/>Bolton Green</div></td>
-        <td class="numCell">0-1</td>
-        <td class="numCell">.000</td>
-      </tr>
-      <tr class="">
-        <td class="numCell">5</td>
-        <td><div class="standingsTeamCell standingsTeamLink" data-team-nav="Westford 1" data-team-division="33696" tabindex="0" role="button"><img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/435f10a2-0e14-4c7b-8f5a-f935ddd6e323.png" alt="Westford" title="Westford" class="clubBadge" style="width:22px;height:22px;" loading="lazy"/>Westford 1</div></td>
-        <td class="numCell">0-1</td>
-        <td class="numCell">.000</td>
-      </tr>
-      <tr class="">
-        <td class="numCell">6</td>
-        <td><div class="standingsTeamCell standingsTeamLink" data-team-nav="Bolton Blue" data-team-division="33696" tabindex="0" role="button"><img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/ffaababe-7a9d-4b4e-abb6-01695a966b8a.png" alt="Bolton" title="Bolton" class="clubBadge" style="width:22px;height:22px;" loading="lazy"/>Bolton Blue</div></td>
-        <td class="numCell">0-0</td>
-        <td class="numCell">.000</td>
-      </tr>
-      <tr class="">
-        <td class="numCell">7</td>
-        <td><div class="standingsTeamCell standingsTeamLink" data-team-nav="Littleton" data-team-division="33696" tabindex="0" role="button"><img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/6876cb70-dead-4170-a2e0-32dfa98b61f7.png" alt="Littleton" title="Littleton" class="clubBadge" style="width:22px;height:22px;" loading="lazy"/>Littleton</div></td>
-        <td class="numCell">0-0</td>
-        <td class="numCell">.000</td>
-      </tr>
-      <tr class="">
-        <td class="numCell">8</td>
-        <td><div class="standingsTeamCell standingsTeamLink" data-team-nav="Maynard Stow 2" data-team-division="33696" tabindex="0" role="button"><img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/51759426-fd01-4c28-95af-23c26415a541.png" alt="Maynard Stow" title="Maynard Stow" class="clubBadge" style="width:22px;height:22px;" loading="lazy"/>Maynard Stow 2</div></td>
-        <td class="numCell">0-0</td>
-        <td class="numCell">.000</td>
-      </tr>
-      <tr class="">
-        <td class="numCell">9</td>
-        <td><div class="standingsTeamCell standingsTeamLink" data-team-nav="Pepperell" data-team-division="33696" tabindex="0" role="button"><img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/e3ba6727-5eef-4ee1-8c78-125eb2799600.png" alt="Pepperell" title="Pepperell" class="clubBadge" style="width:22px;height:22px;" loading="lazy"/>Pepperell</div></td>
-        <td class="numCell">0-0</td>
-        <td class="numCell">.000</td>
-      </tr>
-      <tr class="">
-        <td class="numCell">10</td>
-        <td><div class="standingsTeamCell standingsTeamLink" data-team-nav="Westford 2" data-team-division="33696" tabindex="0" role="button"><img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/435f10a2-0e14-4c7b-8f5a-f935ddd6e323.png" alt="Westford" title="Westford" class="clubBadge" style="width:22px;height:22px;" loading="lazy"/>Westford 2</div></td>
-        <td class="numCell">0-0</td>
-        <td class="numCell">.000</td>
-      </tr>
-      <tr class="standingsUsRow">
-        <td class="numCell">11</td>
-        <td><div class="standingsTeamCell"><img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/61fc8fa9-3691-486e-95de-f0ebc2fdafc6.png" alt="Lunenburg" title="Lunenburg" class="clubBadge" style="width:22px;height:22px;" loading="lazy"/>Lunenburg Blue</div></td>
-        <td class="numCell">1-0</td>
-        <td class="numCell">1.000</td>
-      </tr></tbody>
-            </table>
-          </div>
-          <button class="btn btnSmall btnGhost" id="homeViewStandings" style="width:100%;margin-top:8px;">View full standings</button>
-
-        
-          
-      <div class="sectionHeaderRow">
-        <span class="sectionIconChip" style="background:color-mix(in srgb, var(--lybs-blue-bright) 13%, transparent);color:var(--lybs-blue-bright);">🏟️</span>
-        <div class="sectionLabel">League Tonight</div>
-      </div>
-          <div class="helpText">Every MAC League game today, any division.</div>
-          <div class="homeTicker" id="homeTickerTonight">
-      <div class="tonightMergedCard " data-game-nav="1" data-game-id="x1" data-game-division="33696" tabindex="0" role="button" title="Game preview">
-        <div class="tonightMergedTop">
-          <span class="tonightMergedTime">5:45 PM</span>
-        </div>
-        
-        <div class="tonightMergedTeam ">
-          <div class="tonightTeam tonightTeamLink" data-team-nav="Lunenburg Blue" data-team-division="33696" tabindex="0" role="button" title="See 12u Lunenburg Blue's team page"><span class="tonightTeamName">Lunenburg Blue</span><span class="tonightTeamRecord">1-0</span></div>
-          
-        </div>
-        
-        <div class="tonightMergedTeam ">
-          <div class="tonightTeam tonightTeamLink" data-team-nav="Groton Dunstable" data-team-division="33696" tabindex="0" role="button" title="See 12u Groton Dunstable's team page"><span class="tonightTeamName">Groton Dunstable</span><span class="tonightTeamRecord">2-2</span></div>
-          
-        </div>
-        <div class="tonightGameLocation"><strong class="tonightDivisionLabel">Majors</strong> · Marshall Park Lower Baseball Field, Lunenburg</div>
-        <button class="btn btnGhost btnSmall tonightWatchBtn" data-watch="1">Watch live on GameChanger →</button>
-      </div>
-      <div class="tonightMergedCard tonightMergedCardFinal" data-game-nav="1" data-game-id="x2" data-game-division="33696" tabindex="0" role="button" title="Game preview">
-        <div class="tonightMergedTop">
-          <span class="tonightFinalTag">Final</span>
-        </div>
-        
-        <div class="tonightMergedTeam tonightMergedTeamFinal">
-          <div class="tonightTeam tonightTeamLink" data-team-nav="Bolton Green" data-team-division="33696" tabindex="0" role="button" title="See 12u Bolton Green's team page"><span class="tonightTeamName">Bolton Green</span></div>
-          <span class="tonightFinalScore">10</span>
-        </div>
-        
-        <div class="tonightMergedTeam tonightMergedTeamFinal">
-          <div class="tonightTeam tonightTeamLink" data-team-nav="Westford 1" data-team-division="33696" tabindex="0" role="button" title="See 12u Westford 1's team page"><span class="tonightTeamName">Westford 1</span></div>
-          <span class="tonightFinalScore tonightFinalScoreLoss">9</span>
-        </div>
-        <div class="tonightGameLocation"><strong class="tonightDivisionLabel">Majors</strong> · Bolton</div>
-        
-      </div></div>
-
-        
-          
-      <div class="sectionHeaderRow">
-        <span class="sectionIconChip" style="background:color-mix(in srgb, var(--gold) 13%, transparent);color:var(--gold);">📣</span>
-        <div class="sectionLabel">Announcements</div>
-      </div>
-          <div id="homeAnnSlot">
-          <div class="listBody">
-            <div class="listRow" style="cursor:default;align-items:flex-start;">
-              <div class="listRowMain">
-                <div class="listRowTitle" style="font-weight:500;">Practice moved to 6 pm on the upper field, bring water and both jerseys, and please be ten minutes early so we can start on time.</div>
-                <div class="listRowSub">Maximiliana O’Shaughnessy-Whitcombe · just now</div>
-              </div>
+          <div class="calWeekdays"><div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div></div>
+          <div class="calGrid"><div class="calCell calCellEmpty"/><div class="calCell calCellEmpty"/><div class="calCell calCellEmpty"/><div class="calCell calCellEmpty"/><div class="calCell calCellEmpty"/><div class="calCell calCellEmpty"/>
+            <button class="calCell calCellPractice  " data-date="2027-05-01">
+              <span class="calCellNum">1</span>
+              <span class="calTags"><span class="calTag calTagPractice">Practice</span></span>
+            </button>
+            <button class="calCell calCellGame  " data-date="2027-05-02">
+              <span class="calCellNum">2</span>
+              <span class="calTags"><span class="calTag calTagGame">@ Westford</span></span>
+            </button>
+            <button class="calCell   " data-date="2027-05-03">
+              <span class="calCellNum">3</span>
               
-                <div style="display:flex;gap:6px;flex:0 0 auto;">
-                  <button class="btn btnTiny btnGhost" data-edit="n0" title="Edit">✎</button>
-                  <button class="btn btnTiny" data-del="n0" title="Remove">×</button>
-                </div>
-            </div>
-            <div class="listRow" style="cursor:default;align-items:flex-start;">
-              <div class="listRowMain">
-                <div class="listRowTitle" style="font-weight:500;">Practice moved to 6 pm on the upper field, bring water and both jerseys, and please be ten minutes early so we can start on time.</div>
-                <div class="listRowSub">Maximiliana O’Shaughnessy-Whitcombe · May 17</div>
-              </div>
+            </button>
+            <button class="calCell calCellGame  " data-date="2027-05-04">
+              <span class="calCellNum">4</span>
+              <span class="calTags"><span class="calTag calTagGame">vs Groton</span></span>
+            </button>
+            <button class="calCell calCellPractice  " data-date="2027-05-05">
+              <span class="calCellNum">5</span>
+              <span class="calTags"><span class="calTag calTagPractice">Practice</span></span>
+            </button>
+            <button class="calCell calCellGame  " data-date="2027-05-06">
+              <span class="calCellNum">6</span>
+              <span class="calTags"><span class="calTag calTagGame">@ St.</span></span>
+            </button>
+            <button class="calCell   " data-date="2027-05-07">
+              <span class="calCellNum">7</span>
               
-                <div style="display:flex;gap:6px;flex:0 0 auto;">
-                  <button class="btn btnTiny btnGhost" data-edit="n1" title="Edit">✎</button>
-                  <button class="btn btnTiny" data-del="n1" title="Remove">×</button>
-                </div>
-            </div>
-            <div class="listRow" style="cursor:default;align-items:flex-start;">
-              <div class="listRowMain">
-                <div class="listRowTitle" style="font-weight:500;">Practice moved to 6 pm on the upper field, bring water and both jerseys, and please be ten minutes early so we can start on time.</div>
-                <div class="listRowSub">Maximiliana O’Shaughnessy-Whitcombe · May 16</div>
-              </div>
+            </button>
+            <button class="calCell calCellGame  " data-date="2027-05-08">
+              <span class="calCellNum">8</span>
+              <span class="calTags"><span class="calTag calTagGame">vs Littleton</span></span>
+            </button>
+            <button class="calCell calCellPractice  " data-date="2027-05-09">
+              <span class="calCellNum">9</span>
+              <span class="calTags"><span class="calTag calTagPractice">Practice</span></span>
+            </button>
+            <button class="calCell calCellGame  " data-date="2027-05-10">
+              <span class="calCellNum">10</span>
+              <span class="calTags"><span class="calTag calTagGame">@ Westford</span></span>
+            </button>
+            <button class="calCell   " data-date="2027-05-11">
+              <span class="calCellNum">11</span>
               
-                <div style="display:flex;gap:6px;flex:0 0 auto;">
-                  <button class="btn btnTiny btnGhost" data-edit="n2" title="Edit">✎</button>
-                  <button class="btn btnTiny" data-del="n2" title="Remove">×</button>
-                </div>
-            </div></div>
-          
-            <div class="calAddRow" style="margin-top:10px;">
-              <input class="drillFreeInput" id="annText" placeholder="Practice moved to 6pm, bring water..." data-shown="Practice moved to 6pm, bring water..."/>
-              <button class="btn btnSmall" id="annAdd">Post</button>
-            </div></div>
-
-        
-
-        
-
-        
-      <div class="sectionHeaderRow">
-        <span class="sectionIconChip" style="background:color-mix(in srgb, var(--status-red) 13%, transparent);color:var(--status-red);">📅</span>
-        <div class="sectionLabel">Today</div>
-      </div>
-        <div class="listBody">
-        <div class="listRow" style="cursor:default;">
-          <div class="standingsTeamLink" style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;" data-team-nav="Westford 2" tabindex="0" role="button" title="See Westford 2's team page">
-            <img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/435f10a2-0e14-4c7b-8f5a-f935ddd6e323.png" alt="Westford" title="Westford" class="clubBadge" style="width:28px;height:28px;" loading="lazy"/>
-            <div class="listRowMain">
-              <div class="listRowTitle">@ Westford 2</div>
-              <div class="listRowSub">5:30 PM · Marshall Park Lower Baseball Field, 1 Reservoir Road, Lunenburg</div>
-            </div>
-          </div>
-          <span class="badge badgeTbd">Game</span>
-        </div></div>
-        <div class="helpText" style="color:var(--gold);margin-top:6px;">⚠ Nobody has: Pitching Machine and extension cord</div>
-
-        
-          
-      <div class="sectionHeaderRow">
-        <span class="sectionIconChip" style="background:color-mix(in srgb, var(--accent-cyan) 13%, transparent);color:var(--accent-cyan);">🌀</span>
-        <div class="sectionLabel">Who Can Pitch Today</div>
-      </div>
-          <div id="homePitchSlot">
-      
-      <div class="sectionLabel" style="color:var(--status-red);">Unavailable (2)</div>
-           <div class="listBody">
-      <div class="listRow" style="cursor:default;">
+            </button>
+            <button class="calCell calCellGame  " data-date="2027-05-12">
+              <span class="calCellNum">12</span>
+              <span class="calTags"><span class="calTag calTagGame">vs Groton</span></span>
+            </button>
+            <button class="calCell calCellPractice  " data-date="2027-05-13">
+              <span class="calCellNum">13</span>
+              <span class="calTags"><span class="calTag calTagPractice">Practice</span></span>
+            </button>
+            <button class="calCell calCellGame  " data-date="2027-05-14">
+              <span class="calCellNum">14</span>
+              <span class="calTags"><span class="calTag calTagGame">@ St.</span></span>
+            </button>
+            <button class="calCell   " data-date="2027-05-15">
+              <span class="calCellNum">15</span>
+              
+            </button>
+            <button class="calCell calCellGame  " data-date="2027-05-16">
+              <span class="calCellNum">16</span>
+              <span class="calTags"><span class="calTag calTagGame">vs Littleton</span></span>
+            </button>
+            <button class="calCell calCellPractice  " data-date="2027-05-17">
+              <span class="calCellNum">17</span>
+              <span class="calTags"><span class="calTag calTagPractice">Practice</span></span>
+            </button>
+            <button class="calCell calCellGame calCellToday calCellSelected" data-date="2027-05-18">
+              <span class="calCellNum">18</span>
+              <span class="calTags"><span class="calTag calTagGame">@ Westford</span></span>
+            </button>
+            <button class="calCell   " data-date="2027-05-19">
+              <span class="calCellNum">19</span>
+              
+            </button>
+            <button class="calCell calCellGame  " data-date="2027-05-20">
+              <span class="calCellNum">20</span>
+              <span class="calTags"><span class="calTag calTagGame calTagOff">vs Groton</span></span>
+            </button>
+            <button class="calCell calCellPractice  " data-date="2027-05-21">
+              <span class="calCellNum">21</span>
+              <span class="calTags"><span class="calTag calTagPractice">Practice</span></span>
+            </button>
+            <button class="calCell calCellGame  " data-date="2027-05-22">
+              <span class="calCellNum">22</span>
+              <span class="calTags"><span class="calTag calTagGame">@ St.</span></span>
+            </button>
+            <button class="calCell   " data-date="2027-05-23">
+              <span class="calCellNum">23</span>
+              
+            </button>
+            <button class="calCell calCellGame  " data-date="2027-05-24">
+              <span class="calCellNum">24</span>
+              <span class="calTags"><span class="calTag calTagGame calTagOff">vs Littleton</span></span>
+            </button>
+            <button class="calCell calCellPractice  " data-date="2027-05-25">
+              <span class="calCellNum">25</span>
+              <span class="calTags"><span class="calTag calTagPractice">Practice</span></span>
+            </button>
+            <button class="calCell calCellGame  " data-date="2027-05-26">
+              <span class="calCellNum">26</span>
+              <span class="calTags"><span class="calTag calTagGame">@ Westford</span></span>
+            </button>
+            <button class="calCell   " data-date="2027-05-27">
+              <span class="calCellNum">27</span>
+              
+            </button>
+            <button class="calCell calCellGame  " data-date="2027-05-28">
+              <span class="calCellNum">28</span>
+              <span class="calTags"><span class="calTag calTagGame">vs Groton</span></span>
+            </button>
+            <button class="calCell calCellPractice  " data-date="2027-05-29">
+              <span class="calCellNum">29</span>
+              <span class="calTags"><span class="calTag calTagPractice">Practice</span></span>
+            </button>
+            <button class="calCell calCellGame  " data-date="2027-05-30">
+              <span class="calCellNum">30</span>
+              <span class="calTags"><span class="calTag calTagGame">@ St.</span></span>
+            </button>
+            <button class="calCell   " data-date="2027-05-31">
+              <span class="calCellNum">31</span>
+              
+            </button></div>
+          <div class="calLegend"><span><i class="calKey calKeyGame"/>Game</span><span><i class="calKey calKeyPractice"/>Practice</span><span><i class="calDot calDotLeague"/>MAC League</span></div>
+          <div class="calDayPanel" data-date="2027-05-18">
+            
+              <div class="sectionLabel">Tuesday, May 18</div>
+              <div class="listBody" data-cal-day="2027-05-18">
+      <div class="listRow calRowGame" data-kind="game" data-id="g11">
         <div class="listRowMain">
-          <div class="listRowTitle"><span class="pcPitcherRank">#1</span> Bartholomew-Alexander V</div>
-          <div class="listRowSub">Last pitched Sun, May 16 (60 pitches)</div>
+          <div class="calKind">Game</div>
+          <div class="listRowTitle"><img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/435f10a2-0e14-4c7b-8f5a-f935ddd6e323.png" alt="Westford" title="Westford" class="clubBadge" style="width:18px;height:18px;" loading="lazy"/>@ Westford 2</div>
+          <div class="listRowSub">5:30 PM · Marshall Park Lower Baseball Field, 1 Reservoir Road, Lunenburg</div>
         </div>
-        <span class="badge badgeL">Out until Thu, May 20</span>
-      </div>
-      <div class="listRow" style="cursor:default;">
-        <div class="listRowMain">
-          <div class="listRowTitle"><span class="pcPitcherRank">#2</span> Maximiliana O’Shaughnessy</div>
-          <div class="listRowSub">Last pitched Sun, May 16 (45 pitches)</div>
-        </div>
-        <span class="badge badgeL">Out until Wed, May 19</span>
+        <span class="badge calBadgeGame">Away</span>
       </div></div>
-      <div class="sectionLabel" style="margin-top:14px;">Eligible (3)</div>
-           <div class="listBody">
-      <div class="listRow" style="cursor:default;">
-        <div class="listRowMain">
-          <div class="listRowTitle"><span class="pcPitcherRank">#3</span> Jo</div>
-          <div class="listRowSub">Last pitched Mon, May 10 (48 pitches)</div>
-        </div>
-        <span class="badge badgeW">Eligible</span>
+              
+      <div class="calAddRow">
+        <button class="btn btnGhost btnTiny" data-add="game">+ Game in LYBS Team</button>
+        <button class="btn btnGhost btnTiny" data-add="practice">+ Practice</button>
       </div>
-      <div class="listRow" style="cursor:default;">
-        <div class="listRowMain">
-          <div class="listRowTitle"><span class="pcPitcherRank">#4</span> Christopher-James W</div>
-          <div class="listRowSub">Last pitched Wed, May 12 (52 pitches)</div>
-        </div>
-        <span class="badge badgeW">Eligible</span>
-      </div>
-      <div class="listRow" style="cursor:default;">
-        <div class="listRowMain">
-          <div class="listRowTitle"><span class="pcPitcherRank">#5</span> Ada A</div>
-          <div class="listRowSub">Last pitched Fri, May 14 (56 pitches)</div>
-        </div>
-        <span class="badge badgeW">Eligible</span>
-      </div></div></div>
-
-        
-      <div class="sectionHeaderRow">
-        <span class="sectionIconChip" style="background:color-mix(in srgb, var(--lybs-blue-bright) 13%, transparent);color:var(--lybs-blue-bright);">📊</span>
-        <div class="sectionLabel">Full Scoreboard</div>
-      </div>
-        <div id="homeLeagueSlot">
-        <div class="detailCard" style="margin-bottom:16px;">
-          <div class="sectionLabel" style="margin:0;">Tonight in the League</div>
-          <div class="helpText" style="margin:2px 0 0;">Tuesday, May 18, 2027</div>
-          
-          <div class="sectionLabel" style="margin-top:4px;">Majors</div>
-          <div class="tonightMergedList">
-      <div class="tonightMergedCard " data-game-nav="1" data-game-id="x1" data-game-division="33696" tabindex="0" role="button" title="Game preview">
-        <div class="tonightMergedTop">
-          <span class="tonightMergedTime">5:45 PM</span>
-        </div>
-        
-        <div class="tonightMergedTeam ">
-          <div class="tonightTeam tonightTeamLink" data-team-nav="Lunenburg Blue" data-team-division="33696" tabindex="0" role="button" title="See 12u Lunenburg Blue's team page"><span class="tonightTeamName">Lunenburg Blue</span><span class="tonightTeamRecord">1-0</span></div>
-          
-        </div>
-        
-        <div class="tonightMergedTeam ">
-          <div class="tonightTeam tonightTeamLink" data-team-nav="Groton Dunstable" data-team-division="33696" tabindex="0" role="button" title="See 12u Groton Dunstable's team page"><span class="tonightTeamName">Groton Dunstable</span><span class="tonightTeamRecord">2-2</span></div>
-          
-        </div>
-        <div class="tonightGameLocation"><strong class="tonightDivisionLabel">Majors</strong> · Marshall Park Lower Baseball Field, Lunenburg</div>
-        <button class="btn btnGhost btnSmall tonightWatchBtn" data-watch="1">Watch live on GameChanger →</button>
-      </div>
-      <div class="tonightMergedCard tonightMergedCardFinal" data-game-nav="1" data-game-id="x2" data-game-division="33696" tabindex="0" role="button" title="Game preview">
-        <div class="tonightMergedTop">
-          <span class="tonightFinalTag">Final</span>
-        </div>
-        
-        <div class="tonightMergedTeam tonightMergedTeamFinal">
-          <div class="tonightTeam tonightTeamLink" data-team-nav="Bolton Green" data-team-division="33696" tabindex="0" role="button" title="See 12u Bolton Green's team page"><span class="tonightTeamName">Bolton Green</span></div>
-          <span class="tonightFinalScore">10</span>
-        </div>
-        
-        <div class="tonightMergedTeam tonightMergedTeamFinal">
-          <div class="tonightTeam tonightTeamLink" data-team-nav="Westford 1" data-team-division="33696" tabindex="0" role="button" title="See 12u Westford 1's team page"><span class="tonightTeamName">Westford 1</span></div>
-          <span class="tonightFinalScore tonightFinalScoreLoss">9</span>
-        </div>
-        <div class="tonightGameLocation"><strong class="tonightDivisionLabel">Majors</strong> · Bolton</div>
-        
-      </div></div>
-        </div></div>
-
-        
-      <div class="sectionHeaderRow">
-        <span class="sectionIconChip" style="background:color-mix(in srgb, var(--lybs-silver) 13%, transparent);color:var(--lybs-silver);">⏭️</span>
-        <div class="sectionLabel">Upcoming</div>
-      </div>
-        <div class="listBody">
-              <div class="listRow" style="cursor:default;">
-                <div class="listRowMain">
-                  <div class="listRowTitle">vs Groton Dunstable Poison Apples</div>
-                  <div class="listRowSub">Thu, May 20 · 5:30 PM</div>
-                </div>
-                <span class="badge badgeTbd">Postponed</span>
-              </div>
-              <div class="listRow" style="cursor:default;">
-                <div class="listRowMain">
-                  <div class="listRowTitle">Practice</div>
-                  <div class="listRowSub">Fri, May 21 · 6:00 PM</div>
-                </div>
-                
-              </div>
-              <div class="listRow" style="cursor:default;">
-                <div class="listRowMain">
-                  <div class="listRowTitle">@ St. Mary's &amp; Co</div>
-                  <div class="listRowSub">Sat, May 22 · 5:30 PM</div>
-                </div>
-                
-              </div>
-              <div class="listRow" style="cursor:default;">
-                <div class="listRowMain">
-                  <div class="listRowTitle">vs Littleton</div>
-                  <div class="listRowSub">Mon, May 24 · 5:30 PM</div>
-                </div>
-                <span class="badge badgeTbd">Cancelled</span>
-              </div>
-              <div class="listRow" style="cursor:default;">
-                <div class="listRowMain">
-                  <div class="listRowTitle">Batting Cage</div>
-                  <div class="listRowSub">Tue, May 25 · 6:00 PM</div>
-                </div>
-                
-              </div></div>
-        </div>
-  
-  
-  
-  
+              
+            
+          </div></div></div>
   
   
   
@@ -2513,7 +2334,329 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
 
 
 
-</div></foreignObject><text x="1384" y="13" font-size="12" font-family="sans-serif">s:coach-full/tab-upnext:light</text><foreignObject x="1380" y="18" width="1366" height="768"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-app="select" data-theme="light" style="width:1366px;height:768px;overflow:hidden;position:relative;transform:translateZ(0)"><div class="steelTexture"/>
+</div></foreignObject><text x="408" y="13" font-size="12" font-family="sans-serif">s:coach-full/tab-fields:light</text><foreignObject x="404" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-app="select" data-theme="light" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div class="steelTexture"/>
+
+
+<div id="loginScreen" class="hide">
+  <img class="loginCrest loginCrestOpen" src="assets/images/lybs-icon.png" alt="Lunenburg Blue Knights"/>
+  <div class="loginEyebrow">Lunenburg Youth Baseball &amp; Softball</div>
+  <div class="loginContent">
+    <h1 data-team-name="">Lunenburg Majors Blue</h1>
+    <p class="sub">Enter your team or coach code</p>
+    <input id="loginCode" type="password" placeholder="Access code" autocomplete="off" data-shown="Access code"/>
+    <button class="btn" id="loginBtn">Enter</button>
+    <div id="loginError"/>
+    <div class="loginDivider"><span>or</span></div>
+    
+    <p class="sub familyJoinHint">New family? Sign in with Google, then type the team code from your coach.</p>
+    <button class="btn btnGoogle" id="googleSignInBtn">
+      <svg width="16" height="16" viewbox="0 0 48 48" aria-hidden="true">
+        <path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-2.7-.4-4H24v7.3h12.1c-.2 1.8-1.6 4.6-4.5 6.5l6.9 5.4c4.1-3.8 6.6-9.4 6.6-15.2z"/>
+        <path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.9-5.4c-1.9 1.3-4.4 2.1-7.6 2.1-5.8 0-10.7-3.8-12.5-9.1l-7.1 5.5C8.1 41 15.4 46 24 46z"/>
+        <path fill="#FBBC05" d="M11.5 28.3c-.5-1.4-.7-2.8-.7-4.3s.3-3 .7-4.3l-7.1-5.5C2.9 17.1 2 20.4 2 24s.9 6.9 2.4 9.8l7.1-5.5z"/>
+        <path fill="#EA4335" d="M24 10.6c4.1 0 6.9 1.8 8.5 3.3l6.1-6C34.9 4.5 29.9 2 24 2 15.4 2 8.1 7 4.4 14.2l7.1 5.5c1.8-5.3 6.7-9.1 12.5-9.1z"/>
+      </svg>
+      Sign in with Google
+    </button>
+    <div id="googleSignInError"/>
+    
+    <div id="familyJoinSlot"/>
+    <a id="publicViewLink" class="loginPublicLink" href="#">View public info (standings, schedule, league info) — no sign-in needed</a>
+    <button type="button" class="reportLink" onclick="window.nateHealth&amp;&amp;nateHealth.report()">Something wrong? Send a report</button>
+  </div>
+</div>
+
+
+<div id="identityScreen" class="hide">
+  <img class="loginCrest" src="assets/images/lybs-icon.png" alt="" style="width:110px;"/>
+  <div class="loginContent">
+    <h1>Who's this?</h1>
+    <p class="sub">First time on this device -- this is the name others will see on RSVPs, sign-ups, and more. This device will remember it next time.</p>
+    <input id="identityName" placeholder="Your name" autocomplete="off" data-shown="Maximiliana O’Shaughnessy"/>
+    <button class="btn" id="identityBtn">Continue</button>
+    <div id="identityError"/>
+  </div>
+</div>
+
+
+
+<div id="teamPickerScreen" class="hide">
+  <img class="loginCrest" src="assets/images/lybs-icon.png" alt="" style="width:110px;"/>
+  <div class="loginContent">
+    <h1>Which team?</h1>
+    <p class="sub">You're on more than one team. Pick the one to open. You can switch any time with the team button at the top.</p>
+    <div id="teamPickerList"/>
+    <button class="btn btnGhost" id="teamPickerCancelBtn" style="margin-top:10px;">Cancel</button>
+  </div>
+</div>
+
+
+<div id="publicView" class="hide">
+  <div class="topBar">
+    <div class="topBarBrand">
+      <img class="topBarLogo" src="assets/images/lybs-wordmark.png" alt="LYBS"/>
+      <h1>Public Info</h1>
+    </div>
+    <div class="topBarActions">
+      <button class="topBarThemeBtn" title="Switch to light mode" aria-label="Switch to light mode">🌙</button>
+      <button class="btn btnGhost btnSmall" id="publicViewBack">← Back to login</button>
+    </div>
+  </div>
+  <div class="publicViewBody">
+    <select id="publicTeamSelect" data-shown=""><option></option></select>
+    <div class="leagueSectionTabs" id="publicNavBar"/>
+    <div id="publicViewContent"/>
+    <button type="button" class="reportLink" onclick="window.nateHealth&amp;&amp;nateHealth.report()">Something wrong? Send a report</button>
+  </div>
+</div>
+
+
+<div id="appShell" class="show">
+  <div class="topBar">
+    <div class="topBarBrand">
+      <img class="topBarLogo" src="assets/images/lybs-wordmark.png" alt="LYBS"/>
+      <h1 data-team-short="">Majors Blue</h1>
+    </div>
+    <div class="topBarActions">
+      <button class="topBarThemeBtn" title="Switch to light mode" aria-label="Switch to light mode">🌙</button>
+      
+      <button class="topBarShareBtn hide" id="topBarTeamSwitchBtn" title="Switch to a different team" aria-label="Switch team"><span id="topBarTeamSwitchName">Majors Blue</span> <span aria-hidden="true">⇄</span></button>
+      
+      <a class="topBarSwitchBtn hide" id="topBarSwitchBtn" href="https://lybs-dashboard.web.app/" target="_blank" rel="noopener" title="Switch to the League Dashboard">Dashboard</a>
+      
+      <button class="topBarShareBtn" id="topBarShareBtn" title="Share to Social">Share</button>
+      
+      <button class="topBarThemeBtn topBarBellBtn" id="topBarBellBtn" type="button" aria-pressed="false" aria-label="Phone alerts off: tap to turn on" title="Phone alerts off: tap to turn on"><svg viewbox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 21.2a1.8 1.8 0 0 0 1.75-1.4h-3.5A1.8 1.8 0 0 0 12 21.2zM18 16v-5a6 6 0 0 0-4.6-5.84V4.2a1.4 1.4 0 0 0-2.8 0v.96A6 6 0 0 0 6 11v5l-1.8 1.8v.4h15.6v-.4z"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 3l16 18"/></svg></button>
+      <div class="whoami" id="whoamiLabel" title="Tap to log out of this device">Maximiliana O’Shaughnessy · Coach</div>
+    </div>
+  </div>
+  
+  <div class="navCatBar" id="navCatBar"><button class="navCatBtn active" data-cat="schedule">Schedule</button><button class="navCatBtn " data-cat="team">Team</button><button class="navCatBtn " data-cat="more">More</button></div>
+  <div class="tabBar" id="tabBar"><button class="tabBtn active" data-tab="fields">Master Schedule</button><button class="tabBtn " data-tab="schedule">Games</button><button class="tabBtn " data-tab="practices">Practices</button></div>
+
+  
+  
+  
+  
+  
+  
+  <div class="tabPanel active" id="tab-fields">
+      <div class="fsHead">
+        <div class="fsFieldRow"><button class="fsChip fsChipOn" data-field="fitz-softball">Fitzgerald Park Softball</button></div>
+        
+        
+        
+        <div class="fsToolbar">
+          
+          <button class="btn btnSmall btnGhost" data-panel="week" aria-pressed="true">Week</button>
+          <button class="btn btnSmall btnGhost" data-panel="mine">All bookings</button>
+          
+          
+          <button class="btn btnSmall btnGhost" data-panel="log">What changed</button>
+          
+          
+          
+        </div>
+        <div class="fsLegendRow"><span class="helpText">No teams on this field yet. The board adds them.</span></div>
+      </div>
+      <div class="fsWeekNav">
+        <button class="calNavBtn" data-week="-1" aria-label="Previous week">‹</button>
+        <div class="fsWeekLabel">Week of Mon May 17</div>
+        <button class="calNavBtn" data-week="1" aria-label="Next week">›</button>
+      </div>
+      
+      <div class="helpText fsCap">Coaches of the teams on this field can book here. Everyone else can see who has the field.</div>
+      <div class="fsWideOnly"><div class="fsCal"><div class="fsCalGrid"><div class="fsCalTime fsCalCorner"/><div class="fsCalHead    "><div class="fsDayName">Mon</div><div class="fsDayNum">17</div><span class="fsWx" data-wx="2027-05-17"/></div><div class="fsCalHead fsToday   "><div class="fsDayName">Tue</div><div class="fsDayNum">18</div><span class="fsWx" data-wx="2027-05-18"/></div><div class="fsCalHead    "><div class="fsDayName">Wed</div><div class="fsDayNum">19</div><span class="fsWx" data-wx="2027-05-19"/></div><div class="fsCalHead    "><div class="fsDayName">Thu</div><div class="fsDayNum">20</div><span class="fsWx" data-wx="2027-05-20"/></div><div class="fsCalHead    "><div class="fsDayName">Fri</div><div class="fsDayNum">21</div><span class="fsWx" data-wx="2027-05-21"/></div><div class="fsCalHead    "><div class="fsDayName">Sat</div><div class="fsDayNum">22</div><span class="fsWx" data-wx="2027-05-22"/></div><div class="fsCalHead    "><div class="fsDayName">Sun</div><div class="fsDayNum">23</div><span class="fsWx" data-wx="2027-05-23"/></div><div class="fsCalTime">9a</div><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell"><button class="fsBlock fsOpen " data-key="2027-05-22/0900" aria-label="Sat May 22 9:00 AM–10:30 AM: Open · practice"><span class="fsShort">Open</span><span class="fsFull">Open · practice</span><span class="fsFull fsTime">9:00 AM–10:30 AM</span></button></div><div class="fsCalCell fsCalNone"/><div class="fsCalTime">10:30a</div><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell"><button class="fsBlock fsOpen " data-key="2027-05-22/1030" aria-label="Sat May 22 10:30 AM–12:00 PM: Open · practice"><span class="fsShort">Open</span><span class="fsFull">Open · practice</span><span class="fsFull fsTime">10:30 AM–12:00 PM</span></button></div><div class="fsCalCell fsCalNone"/><div class="fsCalTime">12p</div><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell"><button class="fsBlock fsOpen " data-key="2027-05-22/1200" aria-label="Sat May 22 12:00 PM–1:30 PM: Open · practice"><span class="fsShort">Open</span><span class="fsFull">Open · practice</span><span class="fsFull fsTime">12:00 PM–1:30 PM</span></button></div><div class="fsCalCell fsCalNone"/><div class="fsCalTime">1p</div><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell"><button class="fsBlock fsOpen " data-key="2027-05-23/1300" aria-label="Sun May 23 1:00 PM–2:30 PM: Open · practice"><span class="fsShort">Open</span><span class="fsFull">Open · practice</span><span class="fsFull fsTime">1:00 PM–2:30 PM</span></button></div><div class="fsCalTime">2:30p</div><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/><div class="fsCalCell"><button class="fsBlock fsOpen " data-key="2027-05-23/1430" aria-label="Sun May 23 2:30 PM–4:00 PM: Open · practice"><span class="fsShort">Open</span><span class="fsFull">Open · practice</span><span class="fsFull fsTime">2:30 PM–4:00 PM</span></button></div><div class="fsCalTime">5:30p</div><div class="fsCalCell"><button class="fsBlock fsOpen " data-key="2027-05-17/1730" disabled="" aria-label="Mon May 17 5:30 PM–7:30 PM: Open">—<span class="fsFull fsTime">5:30 PM–7:30 PM</span></button></div><div class="fsCalCell"><button class="fsBlock fsOpen " data-key="2027-05-18/1730" aria-label="Tue May 18 5:30 PM–7:30 PM: Open"><span class="fsShort">Open</span><span class="fsFull">Open</span><span class="fsFull fsTime">5:30 PM–7:30 PM</span></button></div><div class="fsCalCell"><button class="fsBlock fsOpen " data-key="2027-05-19/1730" aria-label="Wed May 19 5:30 PM–7:30 PM: Open"><span class="fsShort">Open</span><span class="fsFull">Open</span><span class="fsFull fsTime">5:30 PM–7:30 PM</span></button></div><div class="fsCalCell"><button class="fsBlock fsOpen " data-key="2027-05-20/1730" aria-label="Thu May 20 5:30 PM–7:30 PM: Open"><span class="fsShort">Open</span><span class="fsFull">Open</span><span class="fsFull fsTime">5:30 PM–7:30 PM</span></button></div><div class="fsCalCell"><button class="fsBlock fsOpen " data-key="2027-05-21/1730" aria-label="Fri May 21 5:30 PM–7:30 PM: Open"><span class="fsShort">Open</span><span class="fsFull">Open</span><span class="fsFull fsTime">5:30 PM–7:30 PM</span></button></div><div class="fsCalCell fsCalNone"/><div class="fsCalCell fsCalNone"/></div></div>
+      </div>
+      <div class="fsPhoneOnly"><div class="fsWeekNav">
+        <button class="calNavBtn" data-fmonth="-1" aria-label="Previous month">‹</button>
+        <div class="fsWeekLabel">May 2027</div>
+        <button class="calNavBtn" data-fmonth="1" aria-label="Next month">›</button>
+      </div>
+      <div class="fsMon fsFm"><div class="fsMonHead"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="fsMonGrid"><button class="fsMonDay fsFmDay fsMonOut    " data-fday="2027-04-26" aria-label="Mon Apr 26: no field time"><span class="fsMonNum">26<span class="fsWx" data-wx="2027-04-26"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay fsMonOut    " data-fday="2027-04-27" aria-label="Tue Apr 27: no field time"><span class="fsMonNum">27<span class="fsWx" data-wx="2027-04-27"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay fsMonOut    " data-fday="2027-04-28" aria-label="Wed Apr 28: no field time"><span class="fsMonNum">28<span class="fsWx" data-wx="2027-04-28"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay fsMonOut    " data-fday="2027-04-29" aria-label="Thu Apr 29: no field time"><span class="fsMonNum">29<span class="fsWx" data-wx="2027-04-29"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay fsMonOut    " data-fday="2027-04-30" aria-label="Fri Apr 30: no field time"><span class="fsMonNum">30<span class="fsWx" data-wx="2027-04-30"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-01" aria-label="Sat May 1: no field time"><span class="fsMonNum">1<span class="fsWx" data-wx="2027-05-01"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:0.0%;height:14.3%"/><span class="fsFmBar fsFmOpen" style="top:14.3%;height:14.3%"/><span class="fsFmBar fsFmOpen" style="top:28.6%;height:14.3%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-02" aria-label="Sun May 2: no field time"><span class="fsMonNum">2<span class="fsWx" data-wx="2027-05-02"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:38.1%;height:14.3%"/><span class="fsFmBar fsFmOpen" style="top:52.4%;height:14.3%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-03" aria-label="Mon May 3: no field time"><span class="fsMonNum">3<span class="fsWx" data-wx="2027-05-03"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-04" aria-label="Tue May 4: no field time"><span class="fsMonNum">4<span class="fsWx" data-wx="2027-05-04"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-05" aria-label="Wed May 5: no field time"><span class="fsMonNum">5<span class="fsWx" data-wx="2027-05-05"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-06" aria-label="Thu May 6: no field time"><span class="fsMonNum">6<span class="fsWx" data-wx="2027-05-06"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-07" aria-label="Fri May 7: no field time"><span class="fsMonNum">7<span class="fsWx" data-wx="2027-05-07"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-08" aria-label="Sat May 8: no field time"><span class="fsMonNum">8<span class="fsWx" data-wx="2027-05-08"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:0.0%;height:14.3%"/><span class="fsFmBar fsFmOpen" style="top:14.3%;height:14.3%"/><span class="fsFmBar fsFmOpen" style="top:28.6%;height:14.3%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-09" aria-label="Sun May 9: no field time"><span class="fsMonNum">9<span class="fsWx" data-wx="2027-05-09"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:38.1%;height:14.3%"/><span class="fsFmBar fsFmOpen" style="top:52.4%;height:14.3%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-10" aria-label="Mon May 10: no field time"><span class="fsMonNum">10<span class="fsWx" data-wx="2027-05-10"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-11" aria-label="Tue May 11: no field time"><span class="fsMonNum">11<span class="fsWx" data-wx="2027-05-11"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-12" aria-label="Wed May 12: no field time"><span class="fsMonNum">12<span class="fsWx" data-wx="2027-05-12"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-13" aria-label="Thu May 13: no field time"><span class="fsMonNum">13<span class="fsWx" data-wx="2027-05-13"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-14" aria-label="Fri May 14: no field time"><span class="fsMonNum">14<span class="fsWx" data-wx="2027-05-14"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-15" aria-label="Sat May 15: no field time"><span class="fsMonNum">15<span class="fsWx" data-wx="2027-05-15"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:0.0%;height:14.3%"/><span class="fsFmBar fsFmOpen" style="top:14.3%;height:14.3%"/><span class="fsFmBar fsFmOpen" style="top:28.6%;height:14.3%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-16" aria-label="Sun May 16: no field time"><span class="fsMonNum">16<span class="fsWx" data-wx="2027-05-16"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:38.1%;height:14.3%"/><span class="fsFmBar fsFmOpen" style="top:52.4%;height:14.3%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-17" aria-label="Mon May 17: no field time"><span class="fsMonNum">17<span class="fsWx" data-wx="2027-05-17"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay  fsToday   " data-fday="2027-05-18" aria-label="Tue May 18: 1 open"><span class="fsMonNum">18<span class="fsWx" data-wx="2027-05-18"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-19" aria-label="Wed May 19: 1 open"><span class="fsMonNum">19<span class="fsWx" data-wx="2027-05-19"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-20" aria-label="Thu May 20: 1 open"><span class="fsMonNum">20<span class="fsWx" data-wx="2027-05-20"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-21" aria-label="Fri May 21: 1 open"><span class="fsMonNum">21<span class="fsWx" data-wx="2027-05-21"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-22" aria-label="Sat May 22: 3 open"><span class="fsMonNum">22<span class="fsWx" data-wx="2027-05-22"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:0.0%;height:14.3%"/><span class="fsFmBar fsFmOpen" style="top:14.3%;height:14.3%"/><span class="fsFmBar fsFmOpen" style="top:28.6%;height:14.3%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-23" aria-label="Sun May 23: 2 open"><span class="fsMonNum">23<span class="fsWx" data-wx="2027-05-23"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:38.1%;height:14.3%"/><span class="fsFmBar fsFmOpen" style="top:52.4%;height:14.3%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-24" aria-label="Mon May 24: 1 open"><span class="fsMonNum">24<span class="fsWx" data-wx="2027-05-24"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-25" aria-label="Tue May 25: 1 open"><span class="fsMonNum">25<span class="fsWx" data-wx="2027-05-25"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-26" aria-label="Wed May 26: 1 open"><span class="fsMonNum">26<span class="fsWx" data-wx="2027-05-26"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-27" aria-label="Thu May 27: 1 open"><span class="fsMonNum">27<span class="fsWx" data-wx="2027-05-27"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-28" aria-label="Fri May 28: 1 open"><span class="fsMonNum">28<span class="fsWx" data-wx="2027-05-28"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-29" aria-label="Sat May 29: 3 open"><span class="fsMonNum">29<span class="fsWx" data-wx="2027-05-29"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:0.0%;height:14.3%"/><span class="fsFmBar fsFmOpen" style="top:14.3%;height:14.3%"/><span class="fsFmBar fsFmOpen" style="top:28.6%;height:14.3%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-30" aria-label="Sun May 30: 2 open"><span class="fsMonNum">30<span class="fsWx" data-wx="2027-05-30"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:38.1%;height:14.3%"/><span class="fsFmBar fsFmOpen" style="top:52.4%;height:14.3%"/></span></button><button class="fsMonDay fsFmDay     " data-fday="2027-05-31" aria-label="Mon May 31: 1 open"><span class="fsMonNum">31<span class="fsWx" data-wx="2027-05-31"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay fsMonOut    " data-fday="2027-06-01" aria-label="Tue Jun 1: 1 open"><span class="fsMonNum">1<span class="fsWx" data-wx="2027-06-01"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay fsMonOut    " data-fday="2027-06-02" aria-label="Wed Jun 2: 1 open"><span class="fsMonNum">2<span class="fsWx" data-wx="2027-06-02"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay fsMonOut    " data-fday="2027-06-03" aria-label="Thu Jun 3: 1 open"><span class="fsMonNum">3<span class="fsWx" data-wx="2027-06-03"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay fsMonOut    " data-fday="2027-06-04" aria-label="Fri Jun 4: 1 open"><span class="fsMonNum">4<span class="fsWx" data-wx="2027-06-04"/></span><span class="fsFmBars"><span class="fsFmBar fsFmOpen" style="top:81.0%;height:19.0%"/></span></button><button class="fsMonDay fsFmDay fsMonOut    fsFmOff" data-fday="2027-06-05" aria-label="Sat Jun 5: outside the season"><span class="fsMonNum">5<span class="fsWx" data-wx="2027-06-05"/></span><span class="fsFmBars"/></button><button class="fsMonDay fsFmDay fsMonOut    fsFmOff" data-fday="2027-06-06" aria-label="Sun Jun 6: outside the season"><span class="fsMonNum">6<span class="fsWx" data-wx="2027-06-06"/></span><span class="fsFmBars"/></button></div></div>
+      <div class="fsCalKey helpText"><div><span class="fsFmKeyBar"/> booked, in the team’s color, earlier times higher · <span class="fsFmKeyBar fsFmOpen"/> open · <span class="fsLikely">•</span> a team can’t do that night, so it’s more likely open</div></div>
+      <p class="helpText">Tap a day to see who has the field.</p></div><p class="helpText fsFoot">Coming to Field Time later: Marshall Park Softball, Marshall Park Baseball, McNally Park, Fitzgerald Park Baseball, TC Passios Field 1, TC Passios Field 2.</p></div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <button type="button" class="reportLink" onclick="window.nateHealth&amp;&amp;nateHealth.report()">Something wrong? Send a report</button>
+</div>
+
+
+<div class="appModalOverlay hide" id="shareModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalHeader">
+      <div class="appModalTitle">Share to Social</div>
+      <button class="appModalClose" id="shareModalClose" aria-label="Close">×</button>
+    </div>
+    <div class="appModalBody" id="shareModalBody"/>
+  </div>
+</div>
+
+
+<div class="appModalOverlay hide" id="infoModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalHeader">
+      <div class="appModalTitle" id="infoModalTitle"/>
+      <button class="appModalClose" id="infoModalClose" aria-label="Close">×</button>
+    </div>
+    <div class="appModalBody" id="infoModalBody"/>
+  </div>
+</div>
+
+
+<div class="appModalOverlay hide" id="mapModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalHeader">
+      <div class="appModalTitle" id="mapModalTitle"/>
+      <button class="appModalClose" id="mapModalClose" aria-label="Close">×</button>
+    </div>
+    <div class="appModalBody">
+      
+      <a class="btn" id="mapModalOpenBtn" href="#" target="_blank" rel="noopener" style="display:block; text-align:center; margin-top:12px;">Open in Maps</a>
+    </div>
+  </div>
+</div>
+
+
+<div class="appModalOverlay hide" id="confirmModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalBody appConfirmBody" id="confirmModalBody"/>
+    <div class="appConfirmActions">
+      <button class="btn btnGhost" id="confirmModalCancel">Cancel</button>
+      <button class="btn btnDanger" id="confirmModalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="appModalOverlay hide" id="promptModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalBody appConfirmBody" id="promptModalBody"/>
+    <input class="drillFreeInput" id="promptModalInput" style="width:100%; margin-bottom:16px;" data-shown=""/>
+    <div class="appConfirmActions">
+      <button class="btn btnGhost" id="promptModalCancel">Cancel</button>
+      <button class="btn" id="promptModalOk">OK</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</div></foreignObject><text x="812" y="13" font-size="12" font-family="sans-serif">s:coach-full/upnext-open:light</text><foreignObject x="808" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-app="select" data-theme="light" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div class="steelTexture"/>
 
 
 <div id="loginScreen" class="hide">
@@ -2611,7 +2754,460 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
   </div>
   
   <div class="navCatBar" id="navCatBar"><button class="navCatBtn " data-cat="schedule">Schedule</button><button class="navCatBtn active" data-cat="team">Team</button><button class="navCatBtn " data-cat="more">More</button></div>
-  <div class="tabBar" id="tabBar"><button class="tabBtn active" data-tab="upnext">Up Next</button><button class="tabBtn " data-tab="roster">Roster</button><button class="tabBtn " data-tab="feed">Team Feed</button></div>
+  <div class="tabBar" id="tabBar" style=""><button class="tabBtn active" data-tab="upnext">Up Next</button><button class="tabBtn " data-tab="roster">Roster</button><button class="tabBtn " data-tab="feed">Team Feed</button></div>
+
+  
+  <div class="tabPanel active" id="tab-upnext">
+        
+        
+          <div class="upNextCoachBar">
+            <button class="btn" type="button" data-un-tell="">Tell the team</button>
+            
+            
+            
+          </div>
+        <div class="sectionLabel">Next up</div>
+        
+        <div class="unCard unGame unNext unOpen" data-un-card="g-g11">
+          <button type="button" class="listRow unHead" data-un-toggle="" aria-expanded="true" aria-label="Game @ Westford 2, Today, Tue May 18, 5:30 PM">
+            <span class="unDate" aria-hidden="true"><span>Tue</span><b>18</b></span>
+            <span class="listRowMain">
+              <span class="unKind">Game · Away</span>
+              <span class="listRowTitle"><img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/435f10a2-0e14-4c7b-8f5a-f935ddd6e323.png" alt="Westford" title="Westford" class="clubBadge" style="width:18px;height:18px;" loading="lazy"/>@ Westford 2</span>
+              <span class="listRowSub">Today, 5:30 PM · Marshall Park Lower Baseball Field, 1 Reservoir Road, Lunenburg</span>
+            </span>
+            <span class="badge badgeT">3 need a ride</span>
+            <span class="unChev" aria-hidden="true"/>
+          </button>
+          <div class="unBody">
+            <div class="fieldBanner unBanner" data-un-banner="" role="img" aria-label="Marshall Park">
+      <span class="fieldBannerName"><b>Marshall Park</b><span>Lunenburg</span></span></div>
+            <div class="unDetails">
+              <div class="unRow"><span>Game</span><b>@ Westford 2</b></div>
+              <div class="unRow"><span>Home/Away</span><b>Away game</b></div>
+              <div class="unRow"><span>When</span><b>Today, Tue May 18, 5:30 PM</b></div>
+              <div class="unRow"><span>Where</span><b>Marshall Park Lower Baseball Field, 1 Reservoir Road, Lunenburg</b></div>
+              
+              
+              
+            </div>
+            <div class="unActions">
+              <button type="button" class="btn btnGhost btnSmall" data-un-dir="">Directions</button>
+              <button type="button" class="btn btnGhost btnSmall" data-un-page="game|g11">Game page</button>
+              
+            </div>
+            
+      <div class="rsvpChips" data-rsvp-ev="g-g11" data-rsvp-title="Game @ Westford 2, Today, Tue May 18, 5:30 PM">
+        <div class="rsvpBtns"><button type="button" class="rsvpChip " data-rsvp-a="in" aria-pressed="false" title="Going"><span class="rsvpIcon" aria-hidden="true">✓</span>Going</button><button type="button" class="rsvpChip " data-rsvp-a="out" aria-pressed="false" title="Not going"><span class="rsvpIcon" aria-hidden="true">✕</span>Not going</button><button type="button" class="rsvpChip " data-rsvp-a="ride" aria-pressed="false" title="Need a Ride"><span class="rsvpIcon" aria-hidden="true"><svg viewbox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11a2 2 0 0 1 2 2v4a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-4a2 2 0 0 1 2-2zm2.1 0h9.8l-1.1-3.4a.8.8 0 0 0-.8-.6H9a.8.8 0 0 0-.8.6zM7 15.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg></span>Need a Ride</button></div>
+        <button type="button" class="rsvpCount" data-rsvp-list="" aria-label="See who is going">6 going · 3 out <span class="rsvpRideBadge ">3 need a ride</span></button>
+      </div>
+      <div class="rsvpInline" data-rsvp-inline="g-g11"><div class="rsvpList" data-rsvp-key="majors-blue|g-g11">
+      <div class="rsvpSumRow"><button type="button" class="rsvpSum" data-rsvp-more="" aria-expanded="false"><span class="rsvpSumIn">6 going</span><span class="rsvpSumDot" aria-hidden="true"> · </span><span class="rsvpSumOut">3 not going</span><span class="rsvpSumDot" aria-hidden="true"> · </span><span class="rsvpSumRide">3 need rides</span><span class="rsvpSumCaret" aria-hidden="true">▾</span></button></div>
+      <div class="rsvpListSec rsvpListRide"><div class="rsvpListHead">Need a ride <span>3</span></div><div class="rsvpListNames"><div class="rsvpRideRow"><div><b>Family Dash B</b><div class="rsvpRideSt">Still needs a ride</div></div></div><div class="rsvpRideRow"><div><b>Family Jo</b><div class="rsvpRideSt">Still needs a ride</div></div></div><div class="rsvpRideRow"><div><b>Family Milo E</b><div class="rsvpRideSt">Still needs a ride</div></div></div></div></div>
+      <div class="rsvpMore" data-rsvp-names="" hidden=""><div class="rsvpListSec rsvpListIn"><div class="rsvpListHead">Going <span>3</span></div><div class="rsvpListNames">Family Bartholomew-Alexander V, Family Christopher-James W, Family Gus C</div></div><div class="rsvpListSec rsvpListOut"><div class="rsvpListHead">Not going <span>3</span></div><div class="rsvpListNames">Family Ada A, Family Joss D, Family Maximiliana O’Shaughnessy</div></div></div></div></div>
+          </div>
+        </div>
+        <div class="sectionLabel">Coming up</div>
+        <div class="unCard unGame unOff" data-un-card="g-g12">
+          <button type="button" class="listRow unHead" data-un-toggle="" aria-expanded="false" aria-label="Game vs Groton Dunstable Poison Apples, Thu May 20, 5:30 PM">
+            <span class="unDate" aria-hidden="true"><span>Thu</span><b>20</b></span>
+            <span class="listRowMain">
+              <span class="unKind">Game · Home</span>
+              <span class="listRowTitle"><img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/2f0f11a8-3307-43fa-ae35-628cce5149b1.png" alt="Groton Dunstable" title="Groton Dunstable" class="clubBadge" style="width:18px;height:18px;" loading="lazy"/>vs Groton Dunstable Poison Apples</span>
+              <span class="listRowSub">5:30 PM · Marshall Park Lower Baseball Field, 1 Reservoir Road, Lunenburg</span>
+            </span>
+            <span class="badge badgeL">Postponed</span>
+            <span class="unChev" aria-hidden="true"/>
+          </button>
+          
+        </div>
+        <div class="unCard unPractice" data-un-card="p-p6">
+          <button type="button" class="listRow unHead" data-un-toggle="" aria-expanded="false" aria-label="Practice, Fri May 21, 6:00 PM">
+            <span class="unDate" aria-hidden="true"><span>Fri</span><b>21</b></span>
+            <span class="listRowMain">
+              <span class="unKind">Practice</span>
+              <span class="listRowTitle">Team practice</span>
+              <span class="listRowSub">6:00 PM · Fitzgerald Park Softball Field</span>
+            </span>
+            <span class="badge badgeTbd">0 going</span>
+            <span class="unChev" aria-hidden="true"/>
+          </button>
+          
+        </div>
+        <div class="unCard unGame" data-un-card="g-g13">
+          <button type="button" class="listRow unHead" data-un-toggle="" aria-expanded="false" aria-label="Game @ St. Mary's &amp; Co, Sat May 22, 5:30 PM">
+            <span class="unDate" aria-hidden="true"><span>Sat</span><b>22</b></span>
+            <span class="listRowMain">
+              <span class="unKind">Game · Away</span>
+              <span class="listRowTitle">@ St. Mary's &amp; Co</span>
+              <span class="listRowSub">5:30 PM · Marshall Park Lower Baseball Field, 1 Reservoir Road, Lunenburg</span>
+            </span>
+            <span class="badge badgeTbd">0 going</span>
+            <span class="unChev" aria-hidden="true"/>
+          </button>
+          
+        </div>
+        <div class="unCard unGame unOff" data-un-card="g-g14">
+          <button type="button" class="listRow unHead" data-un-toggle="" aria-expanded="false" aria-label="Game vs Littleton, Mon May 24, 5:30 PM">
+            <span class="unDate" aria-hidden="true"><span>Mon</span><b>24</b></span>
+            <span class="listRowMain">
+              <span class="unKind">Game · Home</span>
+              <span class="listRowTitle"><img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/6876cb70-dead-4170-a2e0-32dfa98b61f7.png" alt="Littleton" title="Littleton" class="clubBadge" style="width:18px;height:18px;" loading="lazy"/>vs Littleton</span>
+              <span class="listRowSub">5:30 PM · Marshall Park Lower Baseball Field, 1 Reservoir Road, Lunenburg</span>
+            </span>
+            <span class="badge badgeL">Cancelled</span>
+            <span class="unChev" aria-hidden="true"/>
+          </button>
+          
+        </div>
+        <div class="unCard unPractice" data-un-card="p-p7">
+          <button type="button" class="listRow unHead" data-un-toggle="" aria-expanded="false" aria-label="Batting Cage, Tue May 25, 6:00 PM">
+            <span class="unDate" aria-hidden="true"><span>Tue</span><b>25</b></span>
+            <span class="listRowMain">
+              <span class="unKind">Practice</span>
+              <span class="listRowTitle">Batting Cage</span>
+              <span class="listRowSub">6:00 PM · Fitzgerald Park Softball Field</span>
+            </span>
+            <span class="badge badgeTbd">0 going</span>
+            <span class="unChev" aria-hidden="true"/>
+          </button>
+          
+        </div>
+        <div class="unCard unGame" data-un-card="g-g15">
+          <button type="button" class="listRow unHead" data-un-toggle="" aria-expanded="false" aria-label="Game @ Westford 2, Wed May 26, 5:30 PM">
+            <span class="unDate" aria-hidden="true"><span>Wed</span><b>26</b></span>
+            <span class="listRowMain">
+              <span class="unKind">Game · Away</span>
+              <span class="listRowTitle"><img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/435f10a2-0e14-4c7b-8f5a-f935ddd6e323.png" alt="Westford" title="Westford" class="clubBadge" style="width:18px;height:18px;" loading="lazy"/>@ Westford 2</span>
+              <span class="listRowSub">5:30 PM · Marshall Park Lower Baseball Field, 1 Reservoir Road, Lunenburg</span>
+            </span>
+            <span class="badge badgeTbd">0 going</span>
+            <span class="unChev" aria-hidden="true"/>
+          </button>
+          
+        </div>
+        <div class="unCard unGame" data-un-card="g-g16">
+          <button type="button" class="listRow unHead" data-un-toggle="" aria-expanded="false" aria-label="Game vs Groton Dunstable Poison Apples, Fri May 28, 5:30 PM">
+            <span class="unDate" aria-hidden="true"><span>Fri</span><b>28</b></span>
+            <span class="listRowMain">
+              <span class="unKind">Game · Home</span>
+              <span class="listRowTitle"><img src="https://crossbar.s3.amazonaws.com/organizations/585/uploads/2f0f11a8-3307-43fa-ae35-628cce5149b1.png" alt="Groton Dunstable" title="Groton Dunstable" class="clubBadge" style="width:18px;height:18px;" loading="lazy"/>vs Groton Dunstable Poison Apples</span>
+              <span class="listRowSub">5:30 PM · Marshall Park Lower Baseball Field, 1 Reservoir Road, Lunenburg</span>
+            </span>
+            <span class="badge badgeTbd">0 going</span>
+            <span class="unChev" aria-hidden="true"/>
+          </button>
+          
+        </div>
+        <div class="unCard unPractice" data-un-card="p-p8">
+          <button type="button" class="listRow unHead" data-un-toggle="" aria-expanded="false" aria-label="Film / Walkthrough, Sat May 29, 6:00 PM">
+            <span class="unDate" aria-hidden="true"><span>Sat</span><b>29</b></span>
+            <span class="listRowMain">
+              <span class="unKind">Practice</span>
+              <span class="listRowTitle">Film / Walkthrough</span>
+              <span class="listRowSub">6:00 PM · Fitzgerald Park Softball Field</span>
+            </span>
+            <span class="badge badgeTbd">0 going</span>
+            <span class="unChev" aria-hidden="true"/>
+          </button>
+          
+        </div>
+          <button class="btn btnGhost" type="button" data-un-more="" style="width:100%;">Show all 28</button>
+        <button class="btn btnGhost" type="button" data-un-cal="" style="width:100%;margin-top:10px;">Add the schedule to my phone's calendar</button>
+        
+        
+        
+        
+        <div class="sectionLabel">Standings · Majors</div>
+        <div class="detailCard upNextStand" role="button" tabindex="0" data-un-stand="">
+          <div class="upNextStandRow"><span>1. 12u Maynard Stow 1</span><span>1-0</span></div><div class="upNextStandRow"><span>2. 12u Townsend Ashby</span><span>1-0</span></div><div class="upNextStandRow"><span>3. 12u Groton Dunstable</span><span>2-2</span></div><div class="upNextStandRow"><span>4. 12u Bolton Green</span><span>0-1</span></div><div class="upNextStandRow"><span>5. 12u Westford 1</span><span>0-1</span></div><div class="upNextStandRow"><span>6. 12u Bolton Blue</span><span>0-0</span></div>
+          <div class="helpText" style="margin:6px 0 0;">From the MAC League site, May 18, 4:00 PM. Tap for the full table.</div>
+        </div>
+        </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <button type="button" class="reportLink" onclick="window.nateHealth&amp;&amp;nateHealth.report()">Something wrong? Send a report</button>
+</div>
+
+
+<div class="appModalOverlay hide" id="shareModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalHeader">
+      <div class="appModalTitle">Share to Social</div>
+      <button class="appModalClose" id="shareModalClose" aria-label="Close">×</button>
+    </div>
+    <div class="appModalBody" id="shareModalBody"/>
+  </div>
+</div>
+
+
+<div class="appModalOverlay hide" id="infoModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalHeader">
+      <div class="appModalTitle" id="infoModalTitle">Tell the team</div>
+      <button class="appModalClose" id="infoModalClose" aria-label="Close">×</button>
+    </div>
+    <div class="appModalBody" id="infoModalBody"/>
+  </div>
+</div>
+
+
+<div class="appModalOverlay hide" id="mapModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalHeader">
+      <div class="appModalTitle" id="mapModalTitle"/>
+      <button class="appModalClose" id="mapModalClose" aria-label="Close">×</button>
+    </div>
+    <div class="appModalBody">
+      
+      <a class="btn" id="mapModalOpenBtn" href="#" target="_blank" rel="noopener" style="display:block; text-align:center; margin-top:12px;">Open in Maps</a>
+    </div>
+  </div>
+</div>
+
+
+<div class="appModalOverlay hide" id="confirmModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalBody appConfirmBody" id="confirmModalBody"/>
+    <div class="appConfirmActions">
+      <button class="btn btnGhost" id="confirmModalCancel">Cancel</button>
+      <button class="btn btnDanger" id="confirmModalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="appModalOverlay hide" id="promptModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalBody appConfirmBody" id="promptModalBody"/>
+    <input class="drillFreeInput" id="promptModalInput" style="width:100%; margin-bottom:16px;" data-shown=""/>
+    <div class="appConfirmActions">
+      <button class="btn btnGhost" id="promptModalCancel">Cancel</button>
+      <button class="btn" id="promptModalOk">OK</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</div></foreignObject><text x="1216" y="13" font-size="12" font-family="sans-serif">s:coach-full/tell-team</text><foreignObject x="1212" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-app="select" data-theme="dark" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div class="steelTexture"/>
+
+
+<div id="loginScreen" class="hide">
+  <img class="loginCrest loginCrestOpen" src="assets/images/lybs-icon.png" alt="Lunenburg Blue Knights"/>
+  <div class="loginEyebrow">Lunenburg Youth Baseball &amp; Softball</div>
+  <div class="loginContent">
+    <h1 data-team-name="">Lunenburg Majors Blue</h1>
+    <p class="sub">Enter your team or coach code</p>
+    <input id="loginCode" type="password" placeholder="Access code" autocomplete="off" data-shown="Access code"/>
+    <button class="btn" id="loginBtn">Enter</button>
+    <div id="loginError"/>
+    <div class="loginDivider"><span>or</span></div>
+    
+    <p class="sub familyJoinHint">New family? Sign in with Google, then type the team code from your coach.</p>
+    <button class="btn btnGoogle" id="googleSignInBtn">
+      <svg width="16" height="16" viewbox="0 0 48 48" aria-hidden="true">
+        <path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-2.7-.4-4H24v7.3h12.1c-.2 1.8-1.6 4.6-4.5 6.5l6.9 5.4c4.1-3.8 6.6-9.4 6.6-15.2z"/>
+        <path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.9-5.4c-1.9 1.3-4.4 2.1-7.6 2.1-5.8 0-10.7-3.8-12.5-9.1l-7.1 5.5C8.1 41 15.4 46 24 46z"/>
+        <path fill="#FBBC05" d="M11.5 28.3c-.5-1.4-.7-2.8-.7-4.3s.3-3 .7-4.3l-7.1-5.5C2.9 17.1 2 20.4 2 24s.9 6.9 2.4 9.8l7.1-5.5z"/>
+        <path fill="#EA4335" d="M24 10.6c4.1 0 6.9 1.8 8.5 3.3l6.1-6C34.9 4.5 29.9 2 24 2 15.4 2 8.1 7 4.4 14.2l7.1 5.5c1.8-5.3 6.7-9.1 12.5-9.1z"/>
+      </svg>
+      Sign in with Google
+    </button>
+    <div id="googleSignInError"/>
+    
+    <div id="familyJoinSlot"/>
+    <a id="publicViewLink" class="loginPublicLink" href="#">View public info (standings, schedule, league info) — no sign-in needed</a>
+    <button type="button" class="reportLink" onclick="window.nateHealth&amp;&amp;nateHealth.report()">Something wrong? Send a report</button>
+  </div>
+</div>
+
+
+<div id="identityScreen" class="hide">
+  <img class="loginCrest" src="assets/images/lybs-icon.png" alt="" style="width:110px;"/>
+  <div class="loginContent">
+    <h1>Who's this?</h1>
+    <p class="sub">First time on this device -- this is the name others will see on RSVPs, sign-ups, and more. This device will remember it next time.</p>
+    <input id="identityName" placeholder="Your name" autocomplete="off" data-shown="Maximiliana O’Shaughnessy"/>
+    <button class="btn" id="identityBtn">Continue</button>
+    <div id="identityError"/>
+  </div>
+</div>
+
+
+
+<div id="teamPickerScreen" class="hide">
+  <img class="loginCrest" src="assets/images/lybs-icon.png" alt="" style="width:110px;"/>
+  <div class="loginContent">
+    <h1>Which team?</h1>
+    <p class="sub">You're on more than one team. Pick the one to open. You can switch any time with the team button at the top.</p>
+    <div id="teamPickerList"/>
+    <button class="btn btnGhost" id="teamPickerCancelBtn" style="margin-top:10px;">Cancel</button>
+  </div>
+</div>
+
+
+<div id="publicView" class="hide">
+  <div class="topBar">
+    <div class="topBarBrand">
+      <img class="topBarLogo" src="assets/images/lybs-wordmark.png" alt="LYBS"/>
+      <h1>Public Info</h1>
+    </div>
+    <div class="topBarActions">
+      <button class="topBarThemeBtn" title="Switch to light mode" aria-label="Switch to light mode">🌙</button>
+      <button class="btn btnGhost btnSmall" id="publicViewBack">← Back to login</button>
+    </div>
+  </div>
+  <div class="publicViewBody">
+    <select id="publicTeamSelect" data-shown=""><option></option></select>
+    <div class="leagueSectionTabs" id="publicNavBar"/>
+    <div id="publicViewContent"/>
+    <button type="button" class="reportLink" onclick="window.nateHealth&amp;&amp;nateHealth.report()">Something wrong? Send a report</button>
+  </div>
+</div>
+
+
+<div id="appShell" class="show">
+  <div class="topBar">
+    <div class="topBarBrand">
+      <img class="topBarLogo" src="assets/images/lybs-wordmark.png" alt="LYBS"/>
+      <h1 data-team-short="">Majors Blue</h1>
+    </div>
+    <div class="topBarActions">
+      <button class="topBarThemeBtn" title="Switch to light mode" aria-label="Switch to light mode">🌙</button>
+      
+      <button class="topBarShareBtn hide" id="topBarTeamSwitchBtn" title="Switch to a different team" aria-label="Switch team"><span id="topBarTeamSwitchName">Majors Blue</span> <span aria-hidden="true">⇄</span></button>
+      
+      <a class="topBarSwitchBtn hide" id="topBarSwitchBtn" href="https://lybs-dashboard.web.app/" target="_blank" rel="noopener" title="Switch to the League Dashboard">Dashboard</a>
+      
+      <button class="topBarShareBtn" id="topBarShareBtn" title="Share to Social">Share</button>
+      
+      <button class="topBarThemeBtn topBarBellBtn" id="topBarBellBtn" type="button" aria-pressed="false" aria-label="Phone alerts off: tap to turn on" title="Phone alerts off: tap to turn on"><svg viewbox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 21.2a1.8 1.8 0 0 0 1.75-1.4h-3.5A1.8 1.8 0 0 0 12 21.2zM18 16v-5a6 6 0 0 0-4.6-5.84V4.2a1.4 1.4 0 0 0-2.8 0v.96A6 6 0 0 0 6 11v5l-1.8 1.8v.4h15.6v-.4z"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 3l16 18"/></svg></button>
+      <div class="whoami" id="whoamiLabel" title="Tap to log out of this device">Maximiliana O’Shaughnessy · Coach</div>
+    </div>
+  </div>
+  
+  <div class="navCatBar" id="navCatBar"><button class="navCatBtn " data-cat="schedule">Schedule</button><button class="navCatBtn active" data-cat="team">Team</button><button class="navCatBtn " data-cat="more">More</button></div>
+  <div class="tabBar" id="tabBar" style=""><button class="tabBtn active" data-tab="upnext">Up Next</button><button class="tabBtn " data-tab="roster">Roster</button><button class="tabBtn " data-tab="feed">Team Feed</button></div>
 
   
   <div class="tabPanel active" id="tab-upnext">
@@ -2755,6 +3351,605 @@ h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .ssBrand b, .topBar h1,
           <div class="helpText" style="margin:6px 0 0;">From the MAC League site, May 18, 4:00 PM. Tap for the full table.</div>
         </div>
         </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <button type="button" class="reportLink" onclick="window.nateHealth&amp;&amp;nateHealth.report()">Something wrong? Send a report</button>
+</div>
+
+
+<div class="appModalOverlay hide" id="shareModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalHeader">
+      <div class="appModalTitle">Share to Social</div>
+      <button class="appModalClose" id="shareModalClose" aria-label="Close">×</button>
+    </div>
+    <div class="appModalBody" id="shareModalBody"/>
+  </div>
+</div>
+
+
+<div class="appModalOverlay" id="infoModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalHeader">
+      <div class="appModalTitle" id="infoModalTitle">Tell the team</div>
+      <button class="appModalClose" id="infoModalClose" aria-label="Close">×</button>
+    </div>
+    <div class="appModalBody" id="infoModalBody">
+      <div class="alertCompose">
+        <div class="alertKinds" role="group" aria-label="What kind of alert">
+          <button type="button" class="rsvpChip rsvpChipOn" data-ak="cancel">Cancelled</button><button type="button" class="rsvpChip" data-ak="weather">Weather</button><button type="button" class="rsvpChip" data-ak="change">Change</button><button type="button" class="rsvpChip" data-ak="note">Team news</button>
+        </div>
+        
+          <label>About
+            <select id="acEvent" data-shown="Not about one event"><option>Not about one event</option></select></label>
+        
+        <label>Title<input id="acTitle" maxlength="80" data-shown="Cancelled" value="Cancelled"/></label>
+        <label>Message<textarea id="acText" maxlength="240" rows="3" data-shown=""/></label>
+        <p class="helpText" id="acHelp">Goes to every family and coach on this team with alerts on, and shows at the top of Up Next for two days.</p>
+        <button class="btn" id="acSend" type="button" style="width:100%;">Tell the team</button>
+      </div></div>
+  </div>
+</div>
+
+
+<div class="appModalOverlay hide" id="mapModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalHeader">
+      <div class="appModalTitle" id="mapModalTitle"/>
+      <button class="appModalClose" id="mapModalClose" aria-label="Close">×</button>
+    </div>
+    <div class="appModalBody">
+      
+      <a class="btn" id="mapModalOpenBtn" href="#" target="_blank" rel="noopener" style="display:block; text-align:center; margin-top:12px;">Open in Maps</a>
+    </div>
+  </div>
+</div>
+
+
+<div class="appModalOverlay hide" id="confirmModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalBody appConfirmBody" id="confirmModalBody"/>
+    <div class="appConfirmActions">
+      <button class="btn btnGhost" id="confirmModalCancel">Cancel</button>
+      <button class="btn btnDanger" id="confirmModalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="appModalOverlay hide" id="promptModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalBody appConfirmBody" id="promptModalBody"/>
+    <input class="drillFreeInput" id="promptModalInput" style="width:100%; margin-bottom:16px;" data-shown=""/>
+    <div class="appConfirmActions">
+      <button class="btn btnGhost" id="promptModalCancel">Cancel</button>
+      <button class="btn" id="promptModalOk">OK</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</div></foreignObject><text x="1620" y="13" font-size="12" font-family="sans-serif">s:coach-full/tab-lineups</text><foreignObject x="1616" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-app="select" data-theme="dark" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div class="steelTexture"/>
+
+
+<div id="loginScreen" class="hide">
+  <img class="loginCrest loginCrestOpen" src="assets/images/lybs-icon.png" alt="Lunenburg Blue Knights"/>
+  <div class="loginEyebrow">Lunenburg Youth Baseball &amp; Softball</div>
+  <div class="loginContent">
+    <h1 data-team-name="">Lunenburg Majors Blue</h1>
+    <p class="sub">Enter your team or coach code</p>
+    <input id="loginCode" type="password" placeholder="Access code" autocomplete="off" data-shown="Access code"/>
+    <button class="btn" id="loginBtn">Enter</button>
+    <div id="loginError"/>
+    <div class="loginDivider"><span>or</span></div>
+    
+    <p class="sub familyJoinHint">New family? Sign in with Google, then type the team code from your coach.</p>
+    <button class="btn btnGoogle" id="googleSignInBtn">
+      <svg width="16" height="16" viewbox="0 0 48 48" aria-hidden="true">
+        <path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-2.7-.4-4H24v7.3h12.1c-.2 1.8-1.6 4.6-4.5 6.5l6.9 5.4c4.1-3.8 6.6-9.4 6.6-15.2z"/>
+        <path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.9-5.4c-1.9 1.3-4.4 2.1-7.6 2.1-5.8 0-10.7-3.8-12.5-9.1l-7.1 5.5C8.1 41 15.4 46 24 46z"/>
+        <path fill="#FBBC05" d="M11.5 28.3c-.5-1.4-.7-2.8-.7-4.3s.3-3 .7-4.3l-7.1-5.5C2.9 17.1 2 20.4 2 24s.9 6.9 2.4 9.8l7.1-5.5z"/>
+        <path fill="#EA4335" d="M24 10.6c4.1 0 6.9 1.8 8.5 3.3l6.1-6C34.9 4.5 29.9 2 24 2 15.4 2 8.1 7 4.4 14.2l7.1 5.5c1.8-5.3 6.7-9.1 12.5-9.1z"/>
+      </svg>
+      Sign in with Google
+    </button>
+    <div id="googleSignInError"/>
+    
+    <div id="familyJoinSlot"/>
+    <a id="publicViewLink" class="loginPublicLink" href="#">View public info (standings, schedule, league info) — no sign-in needed</a>
+    <button type="button" class="reportLink" onclick="window.nateHealth&amp;&amp;nateHealth.report()">Something wrong? Send a report</button>
+  </div>
+</div>
+
+
+<div id="identityScreen" class="hide">
+  <img class="loginCrest" src="assets/images/lybs-icon.png" alt="" style="width:110px;"/>
+  <div class="loginContent">
+    <h1>Who's this?</h1>
+    <p class="sub">First time on this device -- this is the name others will see on RSVPs, sign-ups, and more. This device will remember it next time.</p>
+    <input id="identityName" placeholder="Your name" autocomplete="off" data-shown="Maximiliana O’Shaughnessy"/>
+    <button class="btn" id="identityBtn">Continue</button>
+    <div id="identityError"/>
+  </div>
+</div>
+
+
+
+<div id="teamPickerScreen" class="hide">
+  <img class="loginCrest" src="assets/images/lybs-icon.png" alt="" style="width:110px;"/>
+  <div class="loginContent">
+    <h1>Which team?</h1>
+    <p class="sub">You're on more than one team. Pick the one to open. You can switch any time with the team button at the top.</p>
+    <div id="teamPickerList"/>
+    <button class="btn btnGhost" id="teamPickerCancelBtn" style="margin-top:10px;">Cancel</button>
+  </div>
+</div>
+
+
+<div id="publicView" class="hide">
+  <div class="topBar">
+    <div class="topBarBrand">
+      <img class="topBarLogo" src="assets/images/lybs-wordmark.png" alt="LYBS"/>
+      <h1>Public Info</h1>
+    </div>
+    <div class="topBarActions">
+      <button class="topBarThemeBtn" title="Switch to light mode" aria-label="Switch to light mode">🌙</button>
+      <button class="btn btnGhost btnSmall" id="publicViewBack">← Back to login</button>
+    </div>
+  </div>
+  <div class="publicViewBody">
+    <select id="publicTeamSelect" data-shown=""><option></option></select>
+    <div class="leagueSectionTabs" id="publicNavBar"/>
+    <div id="publicViewContent"/>
+    <button type="button" class="reportLink" onclick="window.nateHealth&amp;&amp;nateHealth.report()">Something wrong? Send a report</button>
+  </div>
+</div>
+
+
+<div id="appShell" class="show">
+  <div class="topBar">
+    <div class="topBarBrand">
+      <img class="topBarLogo" src="assets/images/lybs-wordmark.png" alt="LYBS"/>
+      <h1 data-team-short="">Majors Blue</h1>
+    </div>
+    <div class="topBarActions">
+      <button class="topBarThemeBtn" title="Switch to light mode" aria-label="Switch to light mode">🌙</button>
+      
+      <button class="topBarShareBtn hide" id="topBarTeamSwitchBtn" title="Switch to a different team" aria-label="Switch team"><span id="topBarTeamSwitchName">Majors Blue</span> <span aria-hidden="true">⇄</span></button>
+      
+      <a class="topBarSwitchBtn hide" id="topBarSwitchBtn" href="https://lybs-dashboard.web.app/" target="_blank" rel="noopener" title="Switch to the League Dashboard">Dashboard</a>
+      
+      <button class="topBarShareBtn" id="topBarShareBtn" title="Share to Social">Share</button>
+      
+      <button class="topBarThemeBtn topBarBellBtn" id="topBarBellBtn" type="button" aria-pressed="false" aria-label="Phone alerts off: tap to turn on" title="Phone alerts off: tap to turn on"><svg viewbox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 21.2a1.8 1.8 0 0 0 1.75-1.4h-3.5A1.8 1.8 0 0 0 12 21.2zM18 16v-5a6 6 0 0 0-4.6-5.84V4.2a1.4 1.4 0 0 0-2.8 0v.96A6 6 0 0 0 6 11v5l-1.8 1.8v.4h15.6v-.4z"/><path stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 3l16 18"/></svg></button>
+      <div class="whoami" id="whoamiLabel" title="Tap to log out of this device">Maximiliana O’Shaughnessy · Coach</div>
+    </div>
+  </div>
+  
+  <div class="navCatBar" id="navCatBar"><button class="navCatBtn " data-cat="schedule">Schedule</button><button class="navCatBtn " data-cat="team">Team</button><button class="navCatBtn active" data-cat="more">More</button></div>
+  <div class="tabBar" id="tabBar" style=""><button class="tabBtn" data-tab="more">‹ More</button><button class="tabBtn active" data-tab="lineups">Lineups</button></div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <div class="tabPanel active" id="tab-lineups">
+          <div class="drillHero">
+            <div class="drillHeroTitle">Lineups</div>
+            <div class="drillHeroSub">Batting order &amp; defensive positions, saved per game.</div>
+          </div>
+          <button class="btn" id="luNew" style="width:100%;margin-bottom:14px;">+ New lineup</button>
+          <div class="listBody">
+          <div class="listRow" data-id="l1">
+            <div class="listRowMain">
+              <div class="listRowTitle">vs Groton Dunstable Poison Apples, championship</div>
+              <div class="listRowSub">Tue, May 18 @ Westford 2 · 12 batters</div>
+            </div>
+          </div></div></div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <button type="button" class="reportLink" onclick="window.nateHealth&amp;&amp;nateHealth.report()">Something wrong? Send a report</button>
+</div>
+
+
+<div class="appModalOverlay hide" id="shareModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalHeader">
+      <div class="appModalTitle">Share to Social</div>
+      <button class="appModalClose" id="shareModalClose" aria-label="Close">×</button>
+    </div>
+    <div class="appModalBody" id="shareModalBody"/>
+  </div>
+</div>
+
+
+<div class="appModalOverlay hide" id="infoModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalHeader">
+      <div class="appModalTitle" id="infoModalTitle"/>
+      <button class="appModalClose" id="infoModalClose" aria-label="Close">×</button>
+    </div>
+    <div class="appModalBody" id="infoModalBody"/>
+  </div>
+</div>
+
+
+<div class="appModalOverlay hide" id="mapModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalHeader">
+      <div class="appModalTitle" id="mapModalTitle"/>
+      <button class="appModalClose" id="mapModalClose" aria-label="Close">×</button>
+    </div>
+    <div class="appModalBody">
+      
+      <a class="btn" id="mapModalOpenBtn" href="#" target="_blank" rel="noopener" style="display:block; text-align:center; margin-top:12px;">Open in Maps</a>
+    </div>
+  </div>
+</div>
+
+
+<div class="appModalOverlay hide" id="confirmModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalBody appConfirmBody" id="confirmModalBody"/>
+    <div class="appConfirmActions">
+      <button class="btn btnGhost" id="confirmModalCancel">Cancel</button>
+      <button class="btn btnDanger" id="confirmModalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="appModalOverlay hide" id="promptModalOverlay" role="dialog" aria-modal="true">
+  <div class="appModalSheet">
+    <div class="appModalBody appConfirmBody" id="promptModalBody"/>
+    <input class="drillFreeInput" id="promptModalInput" style="width:100%; margin-bottom:16px;" data-shown=""/>
+    <div class="appConfirmActions">
+      <button class="btn btnGhost" id="promptModalCancel">Cancel</button>
+      <button class="btn" id="promptModalOk">OK</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</div></foreignObject><text x="2024" y="13" font-size="12" font-family="sans-serif">s:signedout-empty/00-login</text><foreignObject x="2020" y="18" width="390" height="1250"><div xmlns="http://www.w3.org/1999/xhtml" class="vp" data-app="select" data-theme="dark" style="width:390px;height:1250px;overflow:hidden;position:relative;transform:translateZ(0)"><div class="steelTexture"/>
+
+
+<div id="loginScreen">
+  <img class="loginCrest loginCrestOpen" src="assets/images/lybs-icon.png" alt="Lunenburg Blue Knights"/>
+  <div class="loginEyebrow">Lunenburg Youth Baseball &amp; Softball</div>
+  <div class="loginContent">
+    <h1 data-team-name="">Select</h1>
+    <p class="sub">Enter your team or coach code</p>
+    <input id="loginCode" type="password" placeholder="Access code" autocomplete="off" data-shown="Access code"/>
+    <button class="btn" id="loginBtn">Enter</button>
+    <div id="loginError"/>
+    <div class="loginDivider"><span>or</span></div>
+    
+    <p class="sub familyJoinHint">New family? Sign in with Google, then type the team code from your coach.</p>
+    <button class="btn btnGoogle" id="googleSignInBtn">
+      <svg width="16" height="16" viewbox="0 0 48 48" aria-hidden="true">
+        <path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-2.7-.4-4H24v7.3h12.1c-.2 1.8-1.6 4.6-4.5 6.5l6.9 5.4c4.1-3.8 6.6-9.4 6.6-15.2z"/>
+        <path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.9-5.4c-1.9 1.3-4.4 2.1-7.6 2.1-5.8 0-10.7-3.8-12.5-9.1l-7.1 5.5C8.1 41 15.4 46 24 46z"/>
+        <path fill="#FBBC05" d="M11.5 28.3c-.5-1.4-.7-2.8-.7-4.3s.3-3 .7-4.3l-7.1-5.5C2.9 17.1 2 20.4 2 24s.9 6.9 2.4 9.8l7.1-5.5z"/>
+        <path fill="#EA4335" d="M24 10.6c4.1 0 6.9 1.8 8.5 3.3l6.1-6C34.9 4.5 29.9 2 24 2 15.4 2 8.1 7 4.4 14.2l7.1 5.5c1.8-5.3 6.7-9.1 12.5-9.1z"/>
+      </svg>
+      Sign in with Google
+    </button>
+    <div id="googleSignInError"/>
+    
+    <div id="familyJoinSlot"/>
+    <a id="publicViewLink" class="loginPublicLink" href="#">View public info (standings, schedule, league info) — no sign-in needed</a>
+    <button type="button" class="reportLink" onclick="window.nateHealth&amp;&amp;nateHealth.report()">Something wrong? Send a report</button>
+  </div>
+</div>
+
+
+<div id="identityScreen" class="hide">
+  <img class="loginCrest" src="assets/images/lybs-icon.png" alt="" style="width:110px;"/>
+  <div class="loginContent">
+    <h1>Who's this?</h1>
+    <p class="sub">First time on this device -- this is the name others will see on RSVPs, sign-ups, and more. This device will remember it next time.</p>
+    <input id="identityName" placeholder="Your name" autocomplete="off" data-shown="Your name"/>
+    <button class="btn" id="identityBtn">Continue</button>
+    <div id="identityError"/>
+  </div>
+</div>
+
+
+
+<div id="teamPickerScreen" class="hide">
+  <img class="loginCrest" src="assets/images/lybs-icon.png" alt="" style="width:110px;"/>
+  <div class="loginContent">
+    <h1>Which team?</h1>
+    <p class="sub">You're on more than one team. Pick the one to open. You can switch any time with the team button at the top.</p>
+    <div id="teamPickerList"/>
+    <button class="btn btnGhost" id="teamPickerCancelBtn" style="margin-top:10px;">Cancel</button>
+  </div>
+</div>
+
+
+<div id="publicView" class="hide">
+  <div class="topBar">
+    <div class="topBarBrand">
+      <img class="topBarLogo" src="assets/images/lybs-wordmark.png" alt="LYBS"/>
+      <h1>Public Info</h1>
+    </div>
+    <div class="topBarActions">
+      <button class="topBarThemeBtn" title="Switch to light mode" aria-label="Switch to light mode">🌙</button>
+      <button class="btn btnGhost btnSmall" id="publicViewBack">← Back to login</button>
+    </div>
+  </div>
+  <div class="publicViewBody">
+    <select id="publicTeamSelect" data-shown=""><option></option></select>
+    <div class="leagueSectionTabs" id="publicNavBar"/>
+    <div id="publicViewContent"/>
+    <button type="button" class="reportLink" onclick="window.nateHealth&amp;&amp;nateHealth.report()">Something wrong? Send a report</button>
+  </div>
+</div>
+
+
+<div id="appShell">
+  <div class="topBar">
+    <div class="topBarBrand">
+      <img class="topBarLogo" src="assets/images/lybs-wordmark.png" alt="LYBS"/>
+      <h1 data-team-short="">Select</h1>
+    </div>
+    <div class="topBarActions">
+      <button class="topBarThemeBtn" title="Switch to light mode" aria-label="Switch to light mode">🌙</button>
+      
+      <button class="topBarShareBtn hide" id="topBarTeamSwitchBtn" title="Switch to a different team" aria-label="Switch team"><span id="topBarTeamSwitchName">Switch team</span> <span aria-hidden="true">⇄</span></button>
+      
+      <a class="topBarSwitchBtn hide" id="topBarSwitchBtn" href="https://lybs-dashboard.web.app/" target="_blank" rel="noopener" title="Switch to the League Dashboard">Dashboard</a>
+      
+      <button class="topBarShareBtn hide" id="topBarShareBtn" title="Share to Social">Share</button>
+      
+      <button class="topBarThemeBtn topBarBellBtn hide" id="topBarBellBtn" type="button" aria-pressed="false" aria-label="Switch to light mode" title="Switch to light mode">🌙</button>
+      <div class="whoami" id="whoamiLabel"/>
+    </div>
+  </div>
+  
+  <div class="navCatBar" id="navCatBar"/>
+  <div class="tabBar" id="tabBar"/>
+
+  <div class="tabPanel active" id="tab-home"/>
+  
   
   
   
