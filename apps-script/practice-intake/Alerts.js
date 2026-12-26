@@ -64,6 +64,7 @@ async function sendAlerts_() {
 
   const subs = (await window.dbGet('schedPush')) || {};
   await dropGone_(subs);
+  await sendTests_(subs);
   const teamIds = Object.keys(subs).filter(t => subs[t] && Object.keys(subs[t]).length);
   if (!teamIds.length) { props.setProperty('ALERTS_SINCE', String(until)); return { sent: 0 }; }
 
@@ -99,19 +100,22 @@ async function sendAlerts_() {
   const told = {}, own = {};
   teamIds.forEach(t => Object.keys(subs[t]).forEach(key => { const k = (subs[t][key] || {}).t; if (k) (own[k] = own[k] || {})[t] = true; }));
   const order = { coach: 0, family: 1, field: 2 };
-  let sent = 0;
+  let sent = 0, tried = 0;
   for (const b of batches.slice().sort((x, y) => order[x.who] - order[y.who])) {
     const list = subs[b.team] || {};
     for (const key of Object.keys(list)) {
       const rec = list[key], heard = rec && rec.t ? (told[rec.t] = told[rec.t] || {}) : null;
       const msg = heard ? alertFor_(b, rec, heard, own[rec.t]) : null;
       if (!msg) continue;
-      let r = 'failed';
+      let r = 'failed'; tried++;
       try { r = fcmSend_(rec.t, { title: msg.title, body: msg.body, tag: msg.tag, link }); } catch (e) { console.warn('Alert not sent: ' + e); }
       if (r === 'gone') await window.dbPut(`schedPush/${b.team}/${key}`, null).catch(() => {});
       else if (r === 'ok') { sent++; (msg.said || []).forEach(x => { heard[x.at] = (heard[x.at] || '') + '\n' + x.text; }); }
     }
   }
+  // Shows in the script's run log, so a quiet phone can be traced: did a run
+  // find anything, and did Google take it? Counts only, never who or what.
+  if (tried) console.log(`Alerts: ${tried} to send, Google took ${sent}.`);
   return { sent };
 }
 
@@ -127,6 +131,28 @@ async function dropGone_(subs) {
     delete subs[t][key];
     await window.dbPut(`schedPush/${t}/${key}`, null).catch(() => {});
   }
+}
+
+// "Send a test alert" on the Phone alerts card: {test: when} on that phone's
+// record. One alert to that phone alone, by the same road as every other one.
+// Taken off before it's sent, so a run that dies never repeats it.
+const TEST_OLD_MS = 30 * 60000;
+async function sendTests_(subs) {
+  let tried = 0, sent = 0;
+  for (const t of Object.keys(subs)) for (const key of Object.keys(subs[t] || {})) {
+    const rec = subs[t][key];
+    if (!rec || !rec.t || typeof rec.test !== 'number') continue;
+    const fresh = Date.now() - rec.test < TEST_OLD_MS;
+    delete rec.test;
+    try { await window.dbPut(`schedPush/${t}/${key}/test`, null); } catch (e) { continue; }
+    if (!fresh) continue;
+    tried++;
+    let r = 'failed';
+    try { r = fcmSend_(rec.t, { title: 'Test alert', body: 'This one came the whole way. Alerts reach this phone.', tag: 'lybs-test', test: '1', link: prop_('SCHEDULE_LINK') }); } catch (e) { console.warn('Test not sent: ' + e); }
+    if (r === 'ok') sent++;
+    else if (r === 'gone') { delete subs[t][key]; await window.dbPut(`schedPush/${t}/${key}`, null).catch(() => {}); }
+  }
+  if (tried) console.log(`Test alerts: ${tried} asked for, Google took ${sent}.`);
 }
 
 // Which kind of field change a log entry is. Entries written before Dec 22
@@ -191,9 +217,12 @@ function alertBatches_(data, teamIds, since, until) {
 }
 
 // One alert to one phone. 'ok', 'gone' (drop this phone) or 'failed'.
+// High urgency, because Android can hold a normal one back while the phone
+// is asleep, and each of these is something a coach should see now. 'ok'
+// means Google took it, not that the phone showed it.
 function fcmSend_(token, msg) {
   const url = `https://fcm.googleapis.com/v1/projects/${projectId_()}/messages:send`;
-  const body = { message: { token, data: { title: msg.title, body: msg.body, tag: msg.tag, link: msg.link || '' }, webpush: { headers: { TTL: '86400', Urgency: 'normal' } } } };
+  const body = { message: { token, data: Object.assign({ title: msg.title, body: msg.body, tag: msg.tag, link: msg.link || '' }, msg.test ? { test: msg.test } : {}), webpush: { headers: { TTL: '86400', Urgency: 'high' } } } };
   const r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, payload: JSON.stringify(body), muteHttpExceptions: true });
   const code = r.getResponseCode();
   if (code >= 200 && code < 300) return 'ok';
