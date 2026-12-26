@@ -37,8 +37,8 @@ checks('games in LYBS Team', [
     await p.type('#ssAwOpp', 'Ashford'); await p.tap('.ssSheet [data-do]'); assert.match(p.toasts.pop(), /Pick a date and a time/);
     await p.type('#ssAwDate', '2027-05-08'); await p.type('#ssAwTime', '10:00'); await p.type('#ssAwPlace', 'Ashford Common'); await p.tap('.ssSheet [data-do]'); await p.wait(80);
     const id = Object.keys(away(p))[0]; assert.deepStrictEqual([away(p)[id].opp, away(p)[id].t, away(p)[id].ha], ['Ashford', '1000', 'away']); assert.deepStrictEqual(slots(p), {});
-    assert.match(p.text('.ssMain'), /Away at Ashford.*10:00 AM.*Ashford Common/);
-    await p.tap('[data-tev^="_away"]'); assert.match(p.text('.ssSheet'), /Game · Away.*Away at Ashford/); await p.tap('[data-aw="change"]'); await p.wait(60);
+    assert.match(p.text('.ssMain'), /@ Ashford.*10:00 AM/);
+    await p.tap('[data-tev^="_away"]'); assert.match(p.text('.ssSheet'), /Away game.*@ Ashford.*10:00 AM.*Ashford Common/); await p.tap('[data-aw="change"]'); await p.wait(60);
     await p.tap('[data-gc="move"]'); await p.type('#ssAwDate', '2027-05-15'); await p.tap('[data-gc="save"]'); await p.wait(80); assert.strictEqual(away(p)[id].date, '2027-05-15');
     await p.tap('[data-tev^="_away"]'); await p.tap('[data-aw="change"]'); await p.wait(60); await p.tap('[data-gc="cancelled"]'); await p.wait(80); assert.strictEqual(away(p)[id].st, 'cancelled'); assert.match(p.text('.ssMain'), /Cancelled/);
     await p.tap('[data-tev^="_away"]'); await p.tap('[data-aw="change"]'); await p.wait(60); await p.tap('[data-gc="drop"]'); await p.wait(80); assert.deepStrictEqual(away(p), {});
@@ -47,8 +47,8 @@ checks('games in LYBS Team', [
   ['a rained-out game: postponed the morning after, then moved to an open time, same id', async () => {
     const p = await openPage({ now: '2027-05-05T08:00:00-04:00', db: d => { game(d, '2027-05-04/1730', { id: 'gx' }); game(d, '2027-05-11/1730', { id: 'gy' }); } });
     await wide(p); await p.tap('[data-tmmode="list"]'); await p.tap('[data-evpast="1"]'); await p.tap('[data-tev]'); await p.tap('[data-ev-change]'); await p.wait(60);
-    await p.tap('[data-gc="postponed"]'); await p.wait(80); assert.strictEqual(slots(p)['2027-05-04']['1730'].st, 'postponed'); assert.match(p.text('.ssMain'), /Postponed\. No new time yet/);
-    await p.tap('[data-tev]'); await p.tap('[data-ev-change]'); await p.wait(60); await p.tap('[data-gc="move"]');
+    await p.tap('[data-gc="postponed"]'); await p.wait(80); assert.strictEqual(slots(p)['2027-05-04']['1730'].st, 'postponed'); assert.match(p.text('.ssMain .evOff'), /Postponed/);
+    await p.tap('[data-tev]'); assert.match(p.text('.ssSheet'), /Postponed\. No new time yet/); await p.tap('[data-ev-change]'); await p.wait(60); await p.tap('[data-gc="move"]');
     const times = [...p.q('#ssMvTime').options].map(o => o.value); assert.ok(times.includes('2027-05-12/1730') && !times.includes('2027-05-11/1730') && !times.some(k => k.startsWith('2027-05-08')), times.join());
     await p.type('#ssMvTime', '2027-05-12/1730'); await p.tap('[data-gc="save"]'); await p.wait(80);
     const m = slots(p)['2027-05-12']['1730']; assert.deepStrictEqual([m.id, m.oppTeam, m.st], ['gx', 'team-b', undefined]); assert.ok(!(slots(p)['2027-05-04'] || {})['1730']);
@@ -63,14 +63,14 @@ checks('games in LYBS Team', [
   }],
   ['the visiting coach sees the game but can’t change it; neither can the home coach once the league locks it', async () => {
     let p = await openPage({ who: 'other', db: d => game(d, '2027-05-06/1730') }); await wide(p); await p.tap('[data-tmmode="list"]'); await p.tap('[data-tev]');
-    assert.match(p.text('.ssSheet'), /Away at 10U Red/); assert.ok(!p.q('[data-ev-change]')); p.close();
+    assert.match(p.text('.ssSheet'), /Away game.*@ 10U Red/); assert.ok(!p.q('[data-ev-change]')); p.close();
     p = await openPage({ db: d => game(d, '2027-05-06/1730', { locked: true }) }); await wide(p); await p.tap('[data-tmmode="list"]'); await p.tap('[data-tev]');
     assert.match(p.text('.ssSheet'), /The league set this game/); assert.ok(!p.q('[data-ev-change]')); p.close();
   }],
   ['a team that isn’t on any field can still put its games in', async () => {
     const p = await openPage({ db: d => { delete d.fieldSched.teams[F]['team-a']; } }); assert.match(p.text('.ssMain'), /isn’t on a field in the app yet.*No games yet/);
     await p.tap('[data-addgame]'); await p.type('#ssAwOpp', 'Ashford'); await p.type('#ssAwDate', '2027-05-08'); await p.type('#ssAwTime', '10:00'); await p.type('#ssAwHa', 'home'); await p.tap('.ssSheet [data-do]'); await p.wait(80);
-    assert.match(p.text('.ssMain'), /Game vs Ashford/); await p.tap('[data-tev]'); assert.match(p.text('.ssSheet'), /Move or cancel/); assert.deepStrictEqual(p.errors, []); p.close();
+    assert.match(p.text('.evHero'), /vs Ashford/); await p.tap('[data-tev]'); assert.match(p.text('.ssSheet'), /Move or cancel/); assert.deepStrictEqual(p.errors, []); p.close();
   }],
   ['postponed and cancelled games stay out of the GameChanger files and don’t use up home games', async () => {
     const p = await openPage({ who: 'board', db: d => game(d, '2027-05-06/1730', { st: 'cancelled' }) }), T = p.w.FieldSchedule._test, st = await p.w.FieldSchedule.api.loadField(F);

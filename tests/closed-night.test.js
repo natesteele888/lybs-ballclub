@@ -8,16 +8,16 @@ const db = d => {
   d.fieldSched.slots['fitz-softball'] = { '2027-05-05': { 1730: { team: 'team-a', kind: 'practice', mins: 90 } }, '2027-05-07': { 1730: { team: 'team-a', kind: 'game', oppTeam: 'team-b' } } };
 };
 checks('closed-night', [
-  ['Home says so on what’s up next, and only there', async () => {
+  ['Home crosses it out, shows the next thing still on at the top, and the sheet says why', async () => {
     const p = await openPage({ db });
-    assert.match(p.text('.ssNext'), /Field closed, so this is off/);
-    assert.ok(!/Field closed/.test(p.text('.ssLater')));
-    await p.tap('.ssNext');
+    assert.match(p.text('.evHero'), /May 7|Fri|Friday/); assert.ok(!/Field closed/.test(p.text('.evHero')));
+    assert.strictEqual(p.qa('.ssMain .evOff').length, 1); assert.match(p.text('.ssMain .evOff'), /Practice.*Field closed/);
+    await p.tap('.ssMain .evOff');
     assert.match(p.text('.ssSheet'), /Field closed, so this is off/);
     p.close();
   }],
   ['the board’s Home says so too', async () => {
     const p = await openPage({ db, who: 'board' });
-    assert.match(p.text('.ssNext'), /Field closed, so this is off/);
+    assert.match(p.text('.ssMain .evOff'), /Field closed/); await p.tap('.ssMain .evOff'); assert.match(p.text('.ssSheet'), /Field closed, so this is off/);
   }],
 ]);

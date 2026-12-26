@@ -38,15 +38,11 @@ textarea.ssInput { resize: vertical; }
 .ssCheck input { width: 22px; height: 22px; margin-top: 1px; flex: none; }
 
 /* Header */
-.ssTop { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 14px 0; padding-top: max(10px, env(safe-area-inset-top)); }
 .ssPlace { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 1rem; }
 .ssFields, .ssActAs { max-width: 1100px; margin: 8px auto 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: .95rem; }
 .ssActAs select { min-height: 40px; }
 .ssChip { padding: 6px 12px; cursor: pointer; }
 .ssChipOn { font-weight: 600; }
-.ssTabs { display: flex; max-width: 1100px; margin: 8px auto 0; }
-.ssTab { flex: 1; background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 4px; font-weight: 600; color: var(--muted); cursor: pointer; min-height: 48px; }
-.ssTabOn { color: var(--blue-ink); border-bottom-color: var(--blue); }
 .ssBadge { display: inline-block; font-size: .78rem; min-width: 20px; padding: 1px 6px; margin-left: 4px; }
 
 /* Main */
@@ -179,10 +175,6 @@ textarea.ssInput { resize: vertical; }
 .ssBigCode { font-size: 2.2rem; text-align: center; padding: 10px; border: 2px dashed var(--blue); border-radius: var(--lybs-r-card); margin: 4px 0 10px; color: var(--blue-ink); }
 .ssBtnRow { display: flex; gap: 8px; flex-wrap: wrap; }
 .ssBtnRow .ssBtn { flex: 1; }
-.ssLiveDot { display: inline-flex; align-items: center; gap: 4px; font-size: .72rem; color: var(--open-ink); font-weight: 700; }
-.ssLiveDot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--open-line); animation: ssPulse 2s ease-in-out infinite; }
-@keyframes ssPulse { 50% { opacity: .35; } }
-@media (prefers-reduced-motion: reduce) { .ssLiveDot::before { animation: none; } }
 
 /* Phone layout. The page sizes itself by the width of #app (a container),
    not the window, so a phone-sized frame shows it too. On a phone: one day
@@ -190,7 +182,7 @@ textarea.ssInput { resize: vertical; }
    back the whole grid), arrows and a swipe for the next day, and the
    sections in a bar along the bottom where a thumb reaches. */
 #app { container-type: inline-size; container-name: ss; }
-.ssStrip, .ssSeg, .ssTabsBottom, .ssDStep, .ssKeyStrip, .ssTabIcon { display: none; }
+.ssStrip, .ssSeg, .ssDStep, .ssKeyStrip { display: none; }
 .ssDayName { flex: 1; min-width: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .ssSeg { margin: 0 auto 10px; }
 .ssSeg button { padding: 6px 18px; }
@@ -216,15 +208,6 @@ textarea.ssInput { resize: vertical; }
 .ssDStep { width: 40px; height: 40px; flex: none; font-size: 1.4rem; line-height: 1; align-items: center; justify-content: center; }
 
 @container ss (max-width: 640px) {
-  .ssTop { position: static; background: none; padding: 8px 12px 6px; padding-top: max(8px, env(safe-area-inset-top)); }
-  .ssTopBare { display: none; }
-  .ssTabsTop { display: none; }
-  .ssTabsBottom { display: flex; position: sticky; bottom: 0; z-index: 6; margin: 0; max-width: none; background: var(--card); border-top: 1px solid var(--lybs-line-soft); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -2px 10px rgba(9,13,50,.06); }
-  .ssTabsBottom .ssTab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-bottom: 0; border-top: 3px solid transparent; padding: 6px 2px 8px; min-height: 58px; font-size: 11.5px; }
-  .ssTabsBottom .ssTabOn { border-top-color: var(--blue); border-bottom-color: transparent; }
-  .ssTabsBottom .ssTabIcon { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .ssTabLabel { white-space: nowrap; }
-  .ssTabsBottom .ssBadge { font-size: 11px; min-width: 17px; padding: 0 5px; }
   .ssMain { padding: 12px 12px 20px; padding-top: max(12px, env(safe-area-inset-top)); }
   .ssSeg { display: flex; }
   .ssModeDay .ssStrip { display: grid; }
@@ -238,7 +221,6 @@ textarea.ssInput { resize: vertical; }
   .ssUse tbody th { position: sticky; left: 0; background: var(--card); z-index: 1; }
   /* Tighter on a phone: smaller type, padding and buttons, so a day's
      times and the cards fit without feeling oversized. */
-  .ssTop, .ssMain, .ssTabsBottom { font-size: 15px; }
   h2 { margin-bottom: 8px; }
   .ssCard { margin-bottom: 10px; }
   .ssDay { border-radius: var(--lybs-r-box); }
@@ -259,8 +241,6 @@ textarea.ssInput { resize: vertical; }
   .ssReq { padding: 9px 0; }
   .ssMsg { padding: 8px 2px; }
   .ssLabel { margin: 10px 0 5px; }
-  .ssTabsBottom .ssTab { min-height: 50px; padding: 5px 2px 6px; font-size: 11.5px; }
-  .ssTabsBottom .ssTabIcon { width: 21px; height: 21px; }
   .ssUse table { font-size: 12.5px; }
 }
 
@@ -268,65 +248,14 @@ textarea.ssInput { resize: vertical; }
    A team page like the team apps families already know: a banner with the
    crest, the team's name, the roster, what's up next. Practices carry a
    blue bar and games a navy one, everywhere. */
-.ssMain-home, .ssMain-events, .ssMain-chat, .ssMain-more { max-width: 720px; }
-.ssSecHead { display: flex; align-items: baseline; justify-content: space-between; margin: 26px 2px 8px; }
-.ssSecHead h2 { margin: 0; letter-spacing: .5px; }
-.ssSecHead .ssLink { text-decoration: none; font-weight: 600; }
 
 .ssEmpty .ssBtn { margin-top: 10px; }
 
-/* Hero */
-.ssHero { position: relative; text-align: center; margin: -2px 0 4px; }
-.ssBanner { height: 132px; border-radius: var(--lybs-r-card); background:
-    radial-gradient(120% 90% at 50% 120%, rgba(255,255,255,.22) 0 38%, transparent 39%),
-    repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 18px, transparent 18px 36px),
-    linear-gradient(135deg, var(--team, var(--blue)) 0%, var(--navy) 100%); }
-.ssCrestRing { width: 104px; height: 104px; margin: -60px auto 0; position: relative; border-radius: 50%; background: var(--card); padding: 6px; box-shadow: 0 0 0 4px var(--team, var(--blue)), 0 6px 18px rgba(9,13,50,.18); display: flex; align-items: center; justify-content: center; }
-.ssCrestRing img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
-.ssTeamName { margin: 12px 0 2px; }
-.ssTeamSub { color: var(--muted); margin: 0 0 12px; font-weight: 500; }
-.ssHeroBtns { display: flex; gap: 10px; justify-content: center; margin-bottom: 12px; }
-.ssPill { padding: 10px 20px; min-height: 42px; cursor: pointer; }
-.ssPillOn { box-shadow: none; }
-.ssPillN { display: inline-block; font-size: .78rem; background: rgba(0,0,0,.08); border-radius: var(--lybs-r-pill); padding: 0 7px; margin-left: 3px; }
-.ssPillOn .ssPillN { background: rgba(255,255,255,.25); }
 .ssPills { display: flex; gap: 8px; margin: 4px 0 12px; }
-.ssPeople { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--lybs-line-soft); border-bottom: 1px solid var(--lybs-line-soft); padding: 10px 2px; cursor: pointer; }
-.ssFaces { display: flex; flex: none; }
-.ssFaces i, .ssFace { width: 36px; height: 36px; border-radius: 50%; background: var(--mine); color: var(--blue-ink); font-style: normal; font-weight: 800; font-size: .85rem; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--card); }
-.ssFaces i + i { margin-left: -10px; }
-.ssPeopleText { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
-.ssPeopleText span { color: var(--muted); font-size: .9rem; }
-.ssChev { font-size: 1.5rem; color: var(--muted); }
-
-/* Quick actions */
-.ssChipRow { display: flex; gap: 8px; overflow-x: auto; padding: 12px 2px 4px; margin: 0 -2px; scrollbar-width: none; }
-.ssChipRow::-webkit-scrollbar { display: none; }
-.ssChipBtn { flex: none; padding: 9px 16px; min-height: 40px; cursor: pointer; white-space: nowrap; }
-.ssChipBtnOn { box-shadow: none; }
-.ssChipRow + .ssCard, .ssChipRow + .ssAlert { margin-top: 10px; }
 
 /* Event rows: date, colored bar, what, where, when */
-.ssEvList { display: grid; gap: 0; }
 .ssMonth { margin: 26px 2px 8px; }
 .ssMonth:first-child { margin-top: 4px; }
-.ssEv, .ssNext { display: flex; align-items: stretch; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--lybs-line-soft); padding: 12px 2px; cursor: pointer; color: inherit; }
-.ssEvDate { flex: none; width: 3em; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
-.ssEvDate span { font-size: .8rem; color: var(--muted); font-weight: 600; }
-.ssEvDate b { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
-.ssEvDate em { font-style: normal; font-size: 11px; font-weight: 800; color: var(--blue-ink); text-transform: uppercase; letter-spacing: .03em; }
-.ssEvBody { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding-left: 12px; border-left: 4px solid var(--blue); }
-.ssEvGame .ssEvBody { border-left-color: var(--game); }
-.ssEvTop { display: flex; align-items: baseline; gap: 8px; justify-content: space-between; }
-.ssEvTitle { font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; }
-.ssEvTime { flex: none; font-size: .88rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
-.ssEvPlace { color: var(--muted); font-size: .9rem; }
-.ssEvNote { font-size: .88rem; }
-.ssEvPast { opacity: .6; }
-.ssNext { padding: 16px 14px; }
-.ssNext .ssEvDate b { font-size: 1.6rem; }
-.ssNext .ssEvTitle { font-size: 1.2rem; }
-.ssLater { margin-top: 4px; }
 .ssPost { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: left; padding: 12px 14px; cursor: pointer; color: inherit; }
 
 /* "All teams" switch */
@@ -345,17 +274,6 @@ textarea.ssInput { resize: vertical; }
 .ssInvite .ssBigCode { font-size: 1.8rem; margin: 8px 0; }
 .ssRosterRow { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--lybs-line-soft); }
 
-@container ss (max-width: 640px) {
-  .ssBanner { height: 112px; border-radius: var(--lybs-r-card); }
-  .ssCrestRing { width: 92px; height: 92px; margin-top: -52px; }
-  .ssPill { padding: 8px 18px; min-height: 38px; }
-  .ssEv { padding: 10px 0; }
-  .ssEvTitle { font-size: 1rem; }
-  .ssEvTime { font-size: .82rem; }
-  .ssNext { padding: 13px 12px; }
-  .ssNext .ssEvTitle { font-size: 1.08rem; }
-  .ssTabsBottom .ssTab { font-size: 11px; }
-}
 
 /* ---------- Event page (Nathan, Dec 9: "when I click on the event, I
    expect to see the event info, the location ... say yes or no, I'm
@@ -366,25 +284,6 @@ textarea.ssInput { resize: vertical; }
 .sectionLabel { margin: 18px 0 8px; }
 .helpText { font-size: .85rem; color: var(--muted); line-height: 1.5; margin: 8px 0; }
 
-/* The event sheet itself */
-.ssEvSheet .ssSheetTop { align-items: center; }
-.ssKind { display: inline-flex; align-items: center; gap: 6px; }
-.ssEvSheet.ssEvGame .ssKind { background: var(--game-wash); color: var(--game); }
-.ssEvH { font-size: 1.7rem; margin: 10px 0 12px; }
-.ssFacts { display: grid; gap: 10px; margin-bottom: 14px; }
-.ssFact { display: flex; gap: 12px; align-items: flex-start; }
-.ssFact svg { width: 22px; height: 22px; flex: none; margin-top: 2px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ssFact div { display: grid; gap: 1px; min-width: 0; }
-.ssFact span { color: var(--muted); font-size: .92rem; }
-.ssEvWhere { border-radius: var(--lybs-r-card); overflow: hidden; border: 1px solid var(--line); }
-.ssEvWhere .fieldBanner { height: 120px; }
-.ssEvWhere .fdPills, .ssEvWhere .fdDiamonds { padding: 0 12px; }
-.ssEvWhere .fdPills { margin: 10px 0 2px; }
-.ssEvWhere .fdDiamonds { margin-bottom: 10px; }
-.ssEvBtns { display: flex; gap: 8px; margin: 12px 0 4px; }
-.ssEvBtns .ssBtn { flex: 1; }
-.ssEvRsvp .rsvpInline { background: var(--card); }
-.ssEvMore { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--lybs-line-soft); }
 
 /* Not available: marked out with stripes (Nathan, Dec 9) */
 .ssCellX { background: transparent !important; border: 1px dashed var(--line) !important; color: var(--muted) !important; opacity: .6; box-shadow: none !important; }
@@ -436,23 +335,13 @@ textarea.ssInput { resize: vertical; }
 
 /* More: a tile for each setting, each opening its own page */
 .ssPageH { margin: 4px 0 12px; }
-.ssBento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.ssTile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; min-height: 112px; padding: 14px; cursor: pointer; }
-.ssTile svg { width: 28px; height: 28px; fill: none; stroke: var(--blue-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-bottom: auto; }
-.ssTile b { font-size: 1rem; }
-.ssTile span { color: var(--muted); font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-.ssTileHot { border-color: var(--lybs-fill); box-shadow: inset 0 0 0 1px var(--lybs-fill); }
-.ssBack { background: none; border: 0; color: var(--blue-ink); font-weight: 600; font-size: 1rem; padding: 8px 0; margin-bottom: 6px; cursor: pointer; min-height: 44px; }
+.ssBack { background: none; border: 0; color: var(--blue-ink); font-weight: 600; font-size: 15px; padding: 4px 8px 4px 0; margin: -4px 0 4px; cursor: pointer; min-height: 44px; }
 @container ss (min-width: 640px) { .ssBento { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* ---------- Light or dark switch ---------- */
-.ssThemeBtn { position: absolute; top: 10px; right: 10px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(9,13,50,.35); color: #fff; display: grid; place-items: center; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.ssThemeIcon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ssThemeIcon path[d^="M20"] { fill: currentColor; stroke: none; }
-.ssThemeIcon path[fill] { fill: currentColor; stroke: none; }
 .ssLookBtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .ssLookBtn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px; color: var(--text); font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer; }
-.ssLookBtn .ssThemeIcon { width: 26px; height: 26px; }
+.ssLookBtn svg { width: 26px; height: 26px; }
 .ssLookOn { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue) inset; }
 
 /* Post stats line and folded comments */
@@ -471,7 +360,6 @@ textarea.ssInput { resize: vertical; }
 /* The field picker: one dropdown, not a wall of chips (Nathan, Dec 15). */
 .ssFieldSel { display: block; max-width: 1100px; margin: 0 auto 8px; position: relative; }
 .ssFieldSel select { width: 100%; appearance: none; -webkit-appearance: none; font: inherit; font-weight: 600; padding-right: 34px; cursor: pointer; }
-.ssFieldSel::after { content: ''; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
 .ssSr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* How many open spots (Nathan, Dec 15). */
@@ -538,14 +426,10 @@ button.ssMoCell:active { background: var(--bg); }
 #app.ssFill .ssMo { grid-template-rows: auto repeat(var(--weeks, 5), minmax(64px, 1fr)); align-content: stretch; }
 #app.ssFill .ssWk { display: flex; flex-direction: column; }
 #app.ssFill .ssWkRow { flex: 1; }
-#app.ssFill > .ssTabsBottom { margin-top: auto; }
 
 /* The header card is in css/lybs-look.css. */
 .ssInstall .ssBrandMark img { width: 38px; height: 38px; object-fit: contain; }
-.ssBrand ~ .ssTop { padding-top: 10px; }
 @container ss (max-width: 640px) {
-  .ssBrand ~ .ssTop { padding-top: 8px; }
-  .ssBrand ~ .ssMain { padding-top: 12px; }
 }
 
 /* Save to your phone: a bar at the bottom, above the phone's tabs. */
@@ -592,37 +476,15 @@ button.ssMoCell:active { background: var(--bg); }
 .ssSwapTag { display: inline-block; }
 .ssWkSwap { border-style: solid; }
 /* Coach of two teams, or a board member who coaches: which hat */
-.ssHatSel select { font-size: 15px; }
 
 /* Team and field dropdowns side by side in the header (Nathan, Dec 22:
    "the drop down toggle, just like ... the fields"). */
-.ssPicks { display: flex; gap: 8px; max-width: 1100px; margin: 0 auto 8px; }
-.ssPicks .ssFieldSel { flex: 1 1 0; min-width: 0; margin: 0; }
-.ssPicks .ssFieldSel select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
-.ssPicks2 .ssFieldSel select { font-size: 15px; padding-left: 12px; padding-right: 32px; }
-.ssPicks2 .ssFieldSel::after { right: 13px; }
-.ssFieldOne { font-weight: 600; font-size: 15px; padding: 10px 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ssFieldOne::after { display: none; }
 @container ss (max-width: 360px) {
-  .ssPicks2 .ssFieldSel select, .ssPicks2 .ssFieldOne { font-size: 14px; padding: 9px 26px 9px 10px; }
-  .ssPicks2 .ssFieldSel::after { right: 10px; width: 7px; height: 7px; }
 }
 /* Home page, coaches-only. */
-.ssHeroNote { color: var(--muted); font-size: .9rem; margin: -6px 0 12px; }
-.ssWeekCount { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; margin: 4px 0 14px; cursor: pointer; color: var(--text); font: inherit; }
-.ssWeekCount b { color: var(--blue-ink); flex: none; }
-.ssWeekCount span:not(.ssChev) { flex: 1; font-size: .95rem; }
 
 /* Coaching focus (the league's focus for the week) on Home, and the board's
    list of who opened it (More > Coaching focus). */
-.ssFocusHead { margin-top: 22px; }
-.ssFocus { background: var(--mine); border: 0; }
-.ssFocus h2 { margin: 4px 0 6px; }
-.ssFocus p { margin: 0 0 8px; }
-.ssFocusRow { border-top: 1px solid var(--lybs-line-soft); padding: 10px 0; }
-.ssFocusRow:first-of-type { border-top: 0; }
-.ssFocusRow details { margin-top: 6px; }
-.ssFocusRow summary { cursor: pointer; font-weight: 600; color: var(--blue-ink); }
 .ssReadList { margin: 6px 0; padding-left: 18px; }
 .ssReadList li { margin: 3px 0; }
 .ssMain-coach { padding-bottom: 90px; }
@@ -635,39 +497,17 @@ button.ssMoCell:active { background: var(--bg); }
 
 /* Schedule: My team | Field, the team's own calendar, and the Team page
    (Nathan, Dec 23, from the first app's calendar). */
-.ssSides { display: flex; max-width: 640px; width: 100%; margin: 0 auto 8px; border-bottom: 1px solid var(--lybs-line-soft); }
-.ssSide { flex: 1; min-height: 44px; margin-bottom: -1px; }
 
 .ssMain-week .ssTmNav { justify-content: space-between; }
-.ssTmMo { gap: 2px; padding: 8px 4px; align-items: stretch; }
-.ssMoCell.ssTmCell { min-height: 56px; padding: 5px 0 4px; }
-.ssTmCell .ssMoBars { padding: 0 1px; }
-.ssTmCell .ssMoBar { padding: 2px; }
-.ssTmCell .ssMoBar { font-size: 10px; }
-.ssTmCell .ssMoBar b { font-size: 10px; }
-button.ssTmSel { background: var(--mine); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .ssTmStruck { text-decoration: line-through; opacity: .6; }
-.ssTmDay { max-width: 640px; margin: 12px auto 0; }
-.ssTmDay h2 { margin: 0 2px 8px; letter-spacing: .5px; }
-.ssTmDay .ssMuted { margin: 0 2px 10px; }
-.ssTmDay .ssBtn { margin-top: 10px; }
-.ssTmList { display: grid; gap: 8px; max-width: 640px; margin: 0 auto; }
-.ssTmList + .ssBtn { display: block; max-width: 640px; margin: 14px auto 0; }
-.ssEv.ssTmRow { border-left: 5px solid var(--accent); padding: 10px 12px; }
-.ssEv.ssTmRow.ssEvGame { border-left-color: var(--game); }
-.ssTmRow .ssEvBody { border-left: 0; padding-left: 0; }
-.ssTmOff { display: block; font-size: .85rem; font-weight: 700; color: var(--danger); }
 .ssTmChip { font-size: 14px; }
 .ssTeamWhere { margin: -4px 0 6px; }
 .ssTeamRoster .ssRosterRow:first-child { border-top: 0; }
 .ssTeamRoster .ssRosterRow b { flex: 1; min-width: 0; }
-.ssMain-team > .ssBtn { margin-top: 10px; }
 /* Room for the dates between the arrows, down to a 360px phone. */
 .ssMain-week .ssWkNav { width: 100%; box-sizing: border-box; }
 .ssWkNav.ssTmHead { gap: 6px; }
 .ssWkNav.ssTmHead .ssArrow { width: 36px; flex: none; }
-.ssTmSeg button { padding: 6px 8px; }
-.ssTmMo .ssMoOut { min-height: 0; }
 @container ss (max-width: 379px) { .ssWkNav.ssTmHead .ssWkLabel { font-size: 18px; } .ssTmSeg button { padding: 6px 7px; } }
 
 /* ---------- Layout check (Dec 25): fixes found looking at every screen in a
@@ -677,7 +517,7 @@ button.ssTmSel { background: var(--mine); box-shadow: inset 0 0 0 1.5px var(--ac
 #app > .ssMain { flex: 1 0 auto; width: 100%; }
 #app > .ssSignIn { flex: 1 0 auto; }
 #app > .ssLoading { width: 100%; }
-#app > .ssTop, #app > .ssTabsBottom { flex: none; }
+#app > .ssTabsBottom { flex: none; margin-top: auto; }
 /* Nothing long pushes past the edge. */
 .ssSignIn, .ssSheet, .ssCard, .ssTeamName, .ssTeamSub { overflow-wrap: anywhere; }
 
@@ -699,26 +539,12 @@ body:has(> .ssSheetBack), body:has(> .czScrim) { overflow: hidden; }
 @container ss (max-width: 640px) { .ssWkLabel .ssLink { display: block; margin: 0 auto; padding: 3px 10px; } }
 .ssWkChip, .ssWkOpen { min-height: 34px; }
 @container ss (max-width: 379px) { .ssWkNav { gap: 5px; } .ssWkNav .ssWkLabel { font-size: 18px; } .ssWkNav .ssArrow { width: 36px; } .ssWkSeg button { padding: 6px 7px; } .ssMoMore { font-size: 10px; padding-left: 0; white-space: nowrap; } }
-/* Two dropdowns: the field gets the room its name needs. */
-.ssPicks2 .ssHatSel { flex: 1 1 0; min-width: 32%; }
-.ssPicks2 .ssFieldSel:not(.ssHatSel) { flex: 0 1 auto; max-width: 66%; }
-/* Quick buttons and tile words wrap instead of being cut off. */
-.ssChipRow { flex-wrap: wrap; overflow: visible; }
-.ssTile span { white-space: normal; line-height: 1.3; }
-.ssEvDate em { text-align: center; line-height: 1.1; font-size: .6rem; letter-spacing: 0; }
-.ssSecHead { gap: 12px; }
-.ssSecHead .ssLink { flex: none; }
 .ssMoPast .ssMoBars { opacity: .75; }
-@container ss (max-width: 640px) { .ssChipRow { gap: 6px; } .ssChipBtn { padding: 8px 13px; } }
 /* A link that looks like a button keeps a button's shape. */
 a.ssBtn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
-/* Team page: one width for the roster and the next date. */
-.ssMain-team { max-width: 720px; }
-.ssMain-team .ssTmList { max-width: none; }
 /* Second look (Dec 25), after the crews' work came together. */
 /* A link, an email or a name is read left to right, not spaced out like a code. */
 .ssSignIn .ssInput[type="email"], .ssSignIn .ssInput[type="url"], .ssSignIn #ssName { text-align: left; font-size: 1rem; letter-spacing: 0; }
-.ssEvBtns { flex-wrap: wrap; }
 .fdNoInfo { padding: 0 12px 10px; }
 .fdDiamonds + .fdNoInfo { display: none; }
 /* The two-places warning: one line per time, room for the words. */
@@ -729,21 +555,13 @@ a.ssBtn { display: inline-flex; align-items: center; justify-content: center; te
 
 /* ---------- On a computer (Nathan, Dec 16) ----------
    Only when #app has .ssDesk (the page adds it at 1024px and wider), so
-   phones never see any of this. Left: team and field, tabs, what the
-   colors mean. Middle: the week as one row per day, top to bottom, every
+   phones never see any of this. The sections are pills in the header.
+   The page: the week as one row per day, top to bottom, every
    time a card with its button; or the month as big boxes. Right: the
    picked day in a month, how the week stands, open times, what's next. */
-.ssDeskGrid { flex: 1; display: grid; grid-template-columns: 224px minmax(0, 1fr) 264px; gap: 20px; width: 100%; max-width: var(--lybs-wide); margin: 0 auto; padding: 10px var(--lybs-side) 36px; align-items: start; }
-.ssDeskGrid.ssDeskNoPanel { grid-template-columns: 224px minmax(0, 1fr); }
-.ssSide, .ssPanel { position: sticky; top: 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; max-height: calc(100vh - 44px); overflow-y: auto; scrollbar-width: thin; }
-.ssSide > *, .ssPanel > * { flex: none; }
-.ssSide .ssPicks { flex-direction: column; margin: 0; width: 100%; }
-.ssSide .ssPicks .ssFieldSel, .ssSide .ssPicks2 .ssFieldSel { flex: none; max-width: none; min-width: 0; width: 100%; }
-.ssSide .ssFieldOne { white-space: normal; }
-.ssTabsSide { flex-direction: column; margin: 0; max-width: none; }
-.ssTabsSide .ssTab { flex: none; display: flex; align-items: center; justify-content: flex-start; gap: 12px; text-align: left; padding: 10px 12px; min-height: 44px; }
+.ssDeskGrid { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; width: 100%; max-width: var(--lybs-wide); margin: 0 auto; padding: 10px var(--lybs-side) 36px; align-items: start; }
+.ssDeskGrid.ssDeskNoPanel { grid-template-columns: minmax(0, 1fr); }
 
-.ssTabsSide .ssTabIcon { display: block; flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ssDKey { display: flex; flex-direction: column; gap: 8px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
 .ssDKey span { display: flex; align-items: center; gap: 10px; }
 .ssDKey i { width: 16px; height: 16px; border-radius: 5px; flex: none; }
@@ -753,10 +571,9 @@ a.ssBtn { display: inline-flex; align-items: center; justify-content: center; te
 .ssDKeyO { background: var(--open); border: 1.5px dashed var(--open-line); }
 
 #app.ssDesk .ssMain { max-width: none; margin: 0; padding: 0; font-size: 15px; min-width: 0; }
-#app.ssDesk .ssMain-home, #app.ssDesk .ssMain-team, #app.ssDesk .ssMain-chat, #app.ssDesk .ssMain-more { max-width: 860px; }
-#app.ssDesk .ssMain-coach { max-width: 1100px; }
-#app.ssDesk .ssMain-week .ssWkNav, #app.ssDesk .ssMain-week .ssMo, #app.ssDesk .ssMain-week .ssTmList { max-width: none; }
-#app.ssDesk .ssTmList + .ssBtn { max-width: none; }
+#app.ssDesk .ssDeskNoPanel .ssMain { width: 100%; max-width: 860px; margin: 0 auto; }
+#app.ssDesk .ssDeskNoPanel .ssMain-coach { max-width: 1100px; }
+#app.ssDesk .ssMain-week .ssWkNav, #app.ssDesk .ssMain-week .ssMo { max-width: none; }
 #app.ssDesk .ssSides { max-width: 360px; margin: 0 0 14px; }
 #app.ssDesk .ssWkNav { margin: 0 0 14px; gap: 10px; }
 #app.ssDesk .ssWkNav .ssWkLabel { text-align: left; order: -1; flex: 1; }
@@ -785,8 +602,6 @@ a.ssBtn { display: inline-flex; align-items: center; justify-content: center; te
 .ssDCards .ssRow .ssBtn { margin-top: auto; min-height: var(--lybs-h-small); }
 .ssDCards .ssRow:has(.ssBtn) .ssWhat { margin-bottom: 8px; }
 .ssDCards .ssRowOpen { border: 1.5px dashed var(--open-line); }
-.ssDCards .ssEv.ssTmRow { margin: 0; }
-.ssDCards .ssTmRow .ssEvTop { flex-direction: column; align-items: flex-start; gap: 2px; }
 
 /* The month: big boxes with up to four times each. */
 #app.ssDesk .ssMo { gap: 6px; padding: 10px; align-content: stretch; }
@@ -802,6 +617,9 @@ a.ssBtn { display: inline-flex; align-items: center; justify-content: center; te
 #app.ssDesk .ssMoSel, #app.ssDesk .ssTmSel { border-color: var(--accent); background: var(--mine); box-shadow: inset 0 0 0 1px var(--accent); }
 
 /* The right side. */
+.ssPanel { position: sticky; top: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; max-height: calc(100vh - 36px); overflow-y: auto; scrollbar-width: thin; }
+.ssPanel > * { flex: none; }
+.ssPanel .evLabel { min-height: 30px; }
 .ssPanel > section { padding: 14px 16px; }
 .ssPanel h3 { margin: 0 0 10px; overflow-wrap: anywhere; }
 .ssSumBig { margin: 0 0 8px; font-size: 15px; }
@@ -841,7 +659,6 @@ a.ssBtn { display: inline-flex; align-items: center; justify-content: center; te
 .ssPanel .ssWhat { grid-column: 1; font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
 .ssPanel .ssRow .ssBtn { grid-column: 2; grid-row: 1 / span 2; align-self: center; min-height: 36px; padding: 6px 10px; font-size: 13px; }
 .ssPanel .ssRow .ssBtn[data-ask] { white-space: normal; max-width: 88px; line-height: 1.2; }
-.ssPanel .ssTmRow .ssEvTop { flex-direction: column; align-items: flex-start; gap: 2px; }
 
 body:has(#app.ssDesk) .ssInstall { display: none; }
 
@@ -853,12 +670,9 @@ body:has(#app.ssDesk) .ssInstall { display: none; }
   #app.ssDesk .ssMoBar b { margin-right: 3px; }
 }
 @media (max-width: 1240px) {
-  .ssDeskGrid { grid-template-columns: 200px minmax(0, 1fr) 252px; gap: 18px; padding-bottom: 30px; }
-  .ssDeskGrid.ssDeskNoPanel { grid-template-columns: 200px minmax(0, 1fr); }
-  .ssSide, .ssPanel { top: 18px; max-height: calc(100vh - 36px); }
+  .ssDeskGrid { grid-template-columns: minmax(0, 1fr) 256px; gap: 18px; padding-bottom: 30px; }
   .ssDCards { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
   .ssDRow { grid-template-columns: 76px minmax(0, 1fr); }
-  .ssTabsSide .ssTab { gap: 9px; padding: 10px; }
   #app.ssDesk .ssMoBar b { display: block; margin: 0; }
 }
 
@@ -870,4 +684,89 @@ body:has(#app.ssDesk) .ssInstall { display: none; }
 /* A postponed or cancelled game reads as off wherever it's listed. */
 .ssEvStruck { text-decoration: line-through; }
 .ssUpText .ssTmOff { color: var(--danger); }
-@container ss (max-width: 340px) { .ssEvTop, .ssWkNav.ssTmHead { flex-wrap: wrap; } }
+@container ss (max-width: 340px) { .ssWkNav.ssTmHead { flex-wrap: wrap; } }
+
+/* ---------- The look Nathan picked (Dec 26) ----------
+   What is this page's own: the header's team name and field pick, the
+   sections along the bottom of a phone (pills in the header on a wide
+   screen), the month's line of controls and the day under it. The rows and
+   the event sheet are block 5 of css/lybs-look.css. */
+.ssBrandName { position: relative; display: flex; align-items: center; flex: 1 1 0; min-width: 0; min-height: 46px; }
+.ssBrand .ssTeamName { margin: 0; min-width: 0; padding-top: 2px; font-size: var(--lybs-t-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A long name takes two smaller lines instead of being cut off */
+.ssBrand .ssLongName { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; font-size: 17px; line-height: 18px; }
+@media (min-width: 761px) { .ssBrand .ssLongName { font-size: 22px; line-height: 23px; } }
+.ssLiveDot { flex: none; width: 8px; height: 8px; margin: 0 8px; border-radius: 50%; background: #3DDC84; }
+.ssHeadBtns { display: flex; flex: none; gap: 8px; align-items: center; min-height: 46px; }
+.ssBrand .evHero { flex: 1 0 100%; padding-left: 4px; padding-right: 4px; }
+/* More than one team, or the board and a team: the name is the picker */
+.ssHatSel { position: relative; display: block; flex: 0 1 auto; min-width: 0; }
+.ssHatSel select { display: block; width: 100%; min-height: 44px; margin: 0; padding: 2px 24px 0 0; font-family: var(--lybs-font-head); font-size: var(--lybs-t-head); line-height: 1.1; letter-spacing: .6px; color: #FFFFFF; background: none; border: 0; border-radius: 6px; appearance: none; -webkit-appearance: none; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; cursor: pointer; }
+.ssHatSel select option { font-family: var(--lybs-font-body); font-size: 16px; letter-spacing: 0; color: #141A2B; background: #FFFFFF; }
+.ssHatSel::after, .ssFieldSel:not(.ssFieldOne)::after { content: ''; position: absolute; right: 5px; top: 50%; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.ssPicks { margin: 0 0 8px; }
+.ssPicks .ssFieldSel { max-width: none; margin: 0; color: var(--lybs-ink); }
+.ssPicks .ssFieldSel::after { right: 16px; }
+.ssPicks .ssFieldSel select { min-height: 40px; padding: 6px 34px 6px 14px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+.ssPicks .ssFieldOne { min-height: 0; padding: 2px 4px; font-size: 14px; font-weight: 600; color: var(--lybs-ink-2); background: none; border: 0; }
+
+/* The sections */
+.ssTabs { display: flex; }
+.ssTab { position: relative; font-family: var(--lybs-font-body); cursor: pointer; }
+.ssTabsBottom { position: sticky; bottom: 0; z-index: 6; background: var(--lybs-card); border-top: 1px solid var(--lybs-line); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.ssTabsBottom .ssTab { flex: 1 1 0; min-width: 0; height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0 2px; font-size: 11px; font-weight: 600; line-height: 14px; color: var(--lybs-ink-3); background: none; border: 0; }
+.ssTabsBottom .ssTabOn { font-weight: 700; color: var(--lybs-accent); }
+.ssTabsBottom .ssTab:focus-visible { outline-offset: -4px; }
+.ssTabIcon { width: 22px; height: 22px; }
+.ssTabLabel { white-space: nowrap; }
+.ssTab .ssBadge { min-width: 17px; margin: 0; padding: 0 5px; font-size: 11px; line-height: 17px; text-align: center; }
+.ssTabsBottom .ssBadge { position: absolute; top: 5px; left: calc(50% + 5px); }
+.ssTabsTop { display: none; }
+@media (min-width: 761px) {
+  .ssTabsBottom { display: none; }
+  .ssTabsTop { display: flex; flex: 0 1 auto; gap: 6px; margin: 0 14px; }
+  .ssTabsTop .ssTab { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 15px; font-size: 14px; font-weight: 600; white-space: nowrap; color: #D5DDF0; background: none; border: 0; border-radius: 19px; }
+  .ssTabsTop .ssTab:hover { background: var(--lybs-head-btn-hover); }
+  .ssTabsTop .ssTabOn, .ssTabsTop .ssTabOn:hover { font-weight: 700; color: #FFFFFF; background: var(--lybs-fill); }
+  .ssTabsTop .ssTabIcon { display: none; }
+  .ssBrandName { min-height: 56px; }
+}
+@media (min-width: 761px) and (max-width: 900px) { .ssTabsTop { gap: 0; margin: 0 6px; } .ssTabsTop .ssTab { padding: 0 11px; } }
+/* Typing with the keyboard up: the bar makes room */
+@media (max-width: 760px) and (max-height: 480px) { #app:has(input:focus, textarea:focus, select:focus) .ssTabsBottom { display: none; } }
+
+/* A page's own padding: the first row sits close under the header */
+.ssMain { padding: 10px var(--lybs-side) 28px; }
+.ssMain-events, .ssMain-home, .ssMain-team, .ssMain-chat, .ssMain-more { max-width: 720px; }
+#app.ssFill .ssMain { padding-bottom: 12px; }
+.ssMain > .evLabel:first-child { margin-top: -4px; }
+.ssMain .evLabel .ssLink { padding: 10px 2px; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.ssMain .evLabel .ssEvHint { flex: 1 1 0; min-width: 0; margin: 0; }
+.ssRowEnd { display: flex; justify-content: flex-end; margin-top: 12px; }
+
+/* My team | Field */
+.ssSides { display: flex; gap: 8px; margin: 0 0 8px; }
+.ssSides .ssSide { cursor: pointer; }
+
+/* The month: arrows, its name and Month, Week or List in one line */
+.ssTmNav { gap: 8px; margin: 0 0 8px; }
+.ssTmNav .ssWkLabel { margin: 0; }
+#app:not(.ssDesk) .ssWkNav .ssArrow { width: 36px; height: 36px; font-size: 20px; border-radius: 50%; }
+.ssTmMo { gap: 0 2px; padding: 6px 5px 4px; align-items: stretch; }
+.ssTmMo .ssMoOut { min-height: 0; }
+.ssMoCell.ssTmCell { min-height: 45px; gap: 2px; padding: 5px 0 3px; }
+.ssMoCell.ssTmCell.ssMoSlim { min-height: 30px; }
+.ssTmCell .ssMoBars { padding: 0 1px; }
+#app:not(.ssDesk) .ssTmCell .ssMoBar { padding: 2px 0; font-size: 11px; text-align: center; text-overflow: clip; border-radius: 5px; }
+#app:not(.ssDesk) .ssTmCell .ssMoBar b { font-size: 11px; font-weight: 600; }
+button.ssTmSel { background: var(--mine); }
+.ssDayHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 50px; }
+.ssDayHead h2 { margin: 0; padding-top: 2px; font-size: var(--lybs-t-section); letter-spacing: .5px; }
+.ssTmDay .ssMuted { margin: 0 2px 10px; }
+
+/* Requests: Team feed or Coaches */
+.ssPills { margin: 0 0 12px; }
+.ssPill { min-height: 38px; padding: 6px 16px; font-size: 14px; cursor: pointer; }
+.ssPillN { display: inline-block; margin-left: 4px; padding: 0 7px; font-size: 12px; border-radius: var(--lybs-r-pill); background: rgba(var(--lybs-over-rgb), .08); }
+.ssPillOn .ssPillN { background: rgba(255, 255, 255, .25); }
+.ssFace { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px; border-radius: 50%; font-size: .85rem; font-weight: 800; font-style: normal; color: var(--lybs-accent); background: var(--lybs-accent-bg); }

@@ -8,10 +8,10 @@ const db = d => { d.fieldSched.slots['fitz-softball'] = { '2027-05-06': { 1730: 
 checks('games-that-are-off', [
   ['Home and the list cross them out and say why; a practice stays plain', async () => {
     const p = await openPage({ db });
-    const struck = () => p.qa('.ssMain .ssEvTitle.ssEvStruck').map(x => x.textContent.trim());
-    assert.deepStrictEqual(struck(), ['Game vs Ashford', 'Away at Shirley']);
+    const struck = () => p.qa('.ssMain .evOff .evTitle').map(x => x.textContent.trim());
+    assert.deepStrictEqual(struck(), ['vs Ashford', '@ Shirley']);
     await p.tap('.ssTabsBottom [data-tab="week"]'); await p.tap('[data-tmmode="list"]');
-    assert.deepStrictEqual(struck(), ['Game vs Ashford', 'Away at Shirley']);
+    assert.deepStrictEqual(struck(), ['vs Ashford', '@ Shirley']);
     assert.match(p.text('.ssMain'), /Postponed/); assert.match(p.text('.ssMain'), /Cancelled/);
     assert.deepStrictEqual(p.errors, []); p.close();
   }],

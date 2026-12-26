@@ -382,8 +382,70 @@
       <div class="rsvpInline" data-rsvp-inline="${esc(eventKey)}">${listHtml(teamId, eventKey, legacy, viewerName, legacyDriving)}</div>`;
   }
 
+  /* ---------- The event sheet's part (js/event-sheet.js) ----------
+     "Are you going?" with its three buttons, then one row for each group,
+     names shown: going, not going, needs a ride, driving. The same answers,
+     rides and seats as the lists above, laid out for the sheet. name: ''
+     shows the rows without the buttons (a day that's past, or nobody known). */
+  function sheetHtml(teamId, eventKey, viewerName, legacy, legacyDriving) {
+    const m = answers(teamId, eventKey, legacy), c = counts(m), me = viewerName ? String(viewerName).trim() : '', mine = me ? m[me] || m[viewerName] : null;
+    const going = c.inN.filter(n => c.rideN.indexOf(n) < 0), dl = driversOf(teamId, eventKey, legacyDriving);
+    const myDrive = dl.find(d => d.n === me) || null, driving = myDrive && !myDrive.legacy, canDrive = me && mine === 'in';
+    const pick = (a, label) => `<button type="button" class="evPick${mine === a ? ' evPick-' + a : ''}" data-rsvp-a="${a}" aria-pressed="${mine === a}">${label}</button>`;
+    const small = (attr, label, main, off) => `<button type="button" class="evSmall${main ? ' evSmallOn' : ''}" ${attr}${off ? ' disabled' : ''}>${label}</button>`;
+    const row = (n, word, text, btn) => `<div class="evWhoRow"><b>${n ? n + ' ' : ''}${word}</b><span>${text}</span>${btn || ''}</div>`;
+    const start = canDrive && !driving ? small(`data-seats="${myDrive ? myDrive.seats : 1}" data-drive-start`, 'I can drive') : '';
+    // One line for each rider somebody can do something about, or whose ride is on its way.
+    const rider = n => {
+      const r = rideFor(teamId, eventKey, n), own = me && n === me, by = r && me && r.by === me;
+      let st = '', act = '';
+      if (r && r.ok) { st = `Ride set with ${esc(r.by)}`; if (own || by) act = small(`data-ride-drop="${esc(n)}"`, own ? 'Cancel ride' : 'Can’t drive now'); }
+      else if (r && r.by) {
+        st = own ? `${esc(r.by)} can drive` : `${esc(r.by)} offered, waiting on the family`;
+        if (own) act = small(`data-ride-ok="${esc(n)}"`, 'Yes, thanks', true) + small(`data-ride-drop="${esc(n)}"`, 'No thanks');
+        else if (by) act = small(`data-ride-drop="${esc(n)}"`, 'Take it back');
+      } else if (driving && !own) { st = 'Still needs a ride'; act = myDrive.full ? small(`data-ride-offer="${esc(n)}"`, 'You’re full', false, true) : small(`data-ride-offer="${esc(n)}"`, 'I can drive', true); }
+      return st ? `<div class="evRide"><div><b>${esc(n)}</b><span>${st}</span></div>${act ? `<div class="evRideAct">${act}</div>` : ''}</div>` : '';
+    };
+    const driver = d => {
+      const riders = Object.values((rides[teamId] || {})[eventKey] || {}).filter(x => x && x.by === d.n).map(x => esc(x.n) + (x.ok ? '' : ' (asked)'));
+      return `${esc(d.n)}, ${d.open === null ? '4+ seats' : d.full ? 'full' : seatWord(d.open) + ' open'}${riders.length ? `, driving ${riders.join(', ')}` : ''}`;
+    };
+    const used = myDrive ? myDrive.used : 0;
+    const seat = (s, label) => small(`data-seats="${s}"`, label, driving && myDrive.seats === s, !!(s && s < used));
+    const rows = [
+      going.length ? row(going.length, 'going', going.map(esc).join(', ')) : '',
+      c.outN.length ? row(c.outN.length, 'not going', c.outN.map(esc).join(', ')) : '',
+      c.rideN.length ? row(c.rideN.length, c.rideN.length === 1 ? 'needs a ride' : 'need rides', c.rideN.map(esc).join(', '), start) + c.rideN.map(rider).join('') : '',
+      dl.length || (start && !c.rideN.length) ? row(dl.length || '', dl.length ? 'driving' : 'Driving', dl.length ? dl.map(driver).join('<br>') : 'Nobody yet', c.rideN.length ? '' : start) : '',
+      driving ? `<div class="evSeats"><span>Your open seats</span>${seat(1, '1')}${seat(2, '2')}${seat(3, '3')}${seat(4, '4+')}${seat(0, 'Not driving')}</div>` : '',
+    ].join('');
+    return `<h3 class="evAsk">${me ? 'Are you going?' : 'Who’s going'}</h3>
+      ${me ? `<div class="evPicks" role="group" aria-label="Are you going?">${pick('in', 'Going')}${pick('out', 'Not going')}${pick('ride', 'Need a ride')}</div>` : ''}
+      ${rows || '<p class="evQuiet">No answers yet</p>'}`;
+  }
+  // box: where sheetHtml went. onDone: after any answer, so the rows behind catch up.
+  function wireSheet(box, teamId, eventKey, viewerName, legacy, legacyDriving, onDone) {
+    const paint = () => { if (!box.isConnected) return; box.innerHTML = sheetHtml(teamId, eventKey, viewerName, legacy, legacyDriving); wire(); };
+    const wire = () => {
+      const on = (attr, fn) => box.querySelectorAll(`[${attr}]`).forEach(b => b.addEventListener('click', async () => {
+        const beside = [...box.querySelectorAll('button')].filter(x => !x.disabled);
+        beside.forEach(x => { x.disabled = true; });
+        try { await fn(b.getAttribute(attr)); } catch (e) { beside.forEach(x => { x.disabled = false; }); return; }
+        paint();
+        if (onDone) onDone();
+      }));
+      on('data-rsvp-a', a => set(teamId, eventKey, viewerName, a));
+      on('data-ride-offer', n => offerRide(teamId, eventKey, n, viewerName, legacyDriving));
+      on('data-ride-ok', n => confirmRide(teamId, eventKey, n));
+      on('data-ride-drop', n => takeBack(teamId, eventKey, n, viewerName));
+      on('data-seats', s => setSeats(teamId, eventKey, viewerName, Number(s) || null));
+    };
+    paint();
+  }
+
   window.Rsvp = {
-    detailHtml, wireDetail, summary, panelHtml,
+    detailHtml, wireDetail, summary, panelHtml, sheetHtml, wireSheet,
     sameAs, ensureLoaded, answers, set, chipHtml, listHtml, wireList, wireChips, gameKey, practiceKey, fieldKey,
     rideFor, offerRide, confirmRide, dropRide, takeBack, setSeats, driversOf,
     _test: { whoKey, merge, counts, rideState, driverState, openSeats, seatsLine, summary, gameKey, practiceKey, fieldKey },

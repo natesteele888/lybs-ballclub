@@ -2287,16 +2287,6 @@
   // team is on now, so a missing booking there really was taken off. Throws
   // when it can't read, so a bad signal never looks like "taken off".
   const teamPractices = teamId => teamId ? readTeam(teamId).then(x => ({ list: x.practices, fields: x.fields })) : Promise.resolve({ list: [], fields: [] });
-  // The card under a team's Schedule list. Draws nothing without bookings.
-  // only: draw just these (the Practices tab leaves out the ones in its list).
-  async function renderTeamCard(teamId, el, onOpen, only) {
-    if (!el) return;
-    const list = only ? only.filter(x => x.date >= today()) : await teamBookings(teamId, today());
-    if (!list.length) { el.innerHTML = ''; return; }
-    el.innerHTML = `<div class="sectionLabel" style="margin-top:16px;">Practices on the field</div><div class="detailCard">${list.slice(0, 30).map(x => `<div class="listRow"${onOpen ? ' role="button" tabindex="0" data-ft-open' : ''}><div class="listRowMain"><div class="listRowTitle">${esc(x.what)}</div><div class="listRowSub">${esc(x.when)} · ${esc(x.field)}</div></div></div>`).join('')}</div>${list.length > 30 ? `<p class="helpText">And ${list.length - 30} more on Field Time.</p>` : ''}`;
-    if (onOpen) el.querySelectorAll('[data-ft-open]').forEach(r => r.addEventListener('click', onOpen));
-  }
-
   /* ---------- The same writes, for other pages ----------
      The simple Practice Schedule page (schedule.html, js/simple-schedule.js)
      and the email/spreadsheet intake (js/schedule-intake.js) book through
@@ -2405,7 +2395,7 @@
 
   window.FieldSchedule = {
     api,
-    render, unreadCount, teamGames, teamBookings, teamPractices, renderTeamCard, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, FIELD_SETTINGS, GC_COLUMNS,
+    render, unreadCount, teamGames, teamBookings, teamPractices, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, FIELD_SETTINGS, GC_COLUMNS,
     _test: { otherGames, otherGamesCsv, exportTeams, offWord, teamName, gameId, newGameId, firstDay, oneEach, moveWhy, awayAt, weekUse, withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, reqOpen, swapOver, closingTakes, closingNotes, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();

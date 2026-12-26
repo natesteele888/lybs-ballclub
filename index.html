@@ -26,8 +26,8 @@
 <script src="https://natesteele888.github.io/apps/health.js" defer></script>
 <!-- The one set of colors, type, buttons and cards LYBS Team uses too. -->
 <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/lybs-look.css?v=3">
-<link rel="stylesheet" href="css/styles.css?v=247">
+<link rel="stylesheet" href="css/lybs-look.css?v=4">
+<link rel="stylesheet" href="css/styles.css?v=248">
 <!-- Situations Trainer's own scoped "Sandlot" design system -- deliberately
      separate from styles.css, see css/situations.css's own header comment. -->
 <link rel="stylesheet" href="css/situations.css?v=195">
@@ -109,7 +109,7 @@
       <h1>Public Info</h1>
     </div>
     <div class="topBarActions">
-      <button class="topBarThemeBtn" title="Switch to light mode" aria-label="Switch to light mode">🌙</button>
+      <button class="topBarThemeBtn" data-theme-btn title="Switch to light mode" aria-label="Switch to light mode"></button>
       <button class="btn btnGhost btnSmall" id="publicViewBack">&larr; Back to login</button>
     </div>
   </div>
@@ -127,9 +127,6 @@
     <div class="topBarBrand">
       <img class="topBarLogo" src="assets/images/lybs-wordmark.png" alt="LYBS">
       <h1 data-team-short>Select</h1>
-    </div>
-    <div class="topBarActions">
-      <button class="topBarThemeBtn" title="Switch to light mode" aria-label="Switch to light mode">🌙</button>
       <!-- Only for a Google-signed-in account with more than one real
            team grant (a parent with kids on more than one team) --
            toggled by onIdentityReady below, same MY_TEAMS list that
@@ -138,8 +135,16 @@
            switchTeam()) rather than requiring a full sign-out/back-in
            -- logging out would also sign out of Google entirely (see
            js/auth.js's logOutOfApp()), which would mean a fresh OAuth
-           round-trip just to look at a different kid's team. -->
-      <button class="topBarShareBtn hide" id="topBarTeamSwitchBtn" title="Switch to a different team" aria-label="Switch team"><span id="topBarTeamSwitchName">Switch team</span> <span aria-hidden="true">&#8644;</span></button>
+           round-trip just to look at a different kid's team. It names the
+           open team, so it stands where the title is. -->
+      <button class="topBarTeamBtn hide" id="topBarTeamSwitchBtn" title="Switch to a different team"><span id="topBarTeamSwitchName">Switch team</span> <span aria-hidden="true">&#8644;</span><span class="srOnly">, switch team</span></button>
+    </div>
+    <!-- The app's sections (Nathan, Dec 26, the picked look): a bar at the
+         bottom of a phone, pills in this header on a computer. Filled by
+         renderNav() below; the views inside a section are in #tabBar. -->
+    <nav class="navCatBar" id="navCatBar" aria-label="Sections"></nav>
+    <div class="topBarActions">
+      <div class="whoami" id="whoamiLabel"></div>
       <!-- Board-only -- toggled by onIdentityReady below, same IS_BOARD
            flag that gates BOARD_ONLY_TABS. A real cross-origin link (to
            lybs-reporting, the league's registration/admin dashboard), not
@@ -152,19 +157,16 @@
       <!-- Coach-only -- toggled by onIdentityReady below. Opens
            js/social-submit.js in the modal sheet at the bottom of body,
            not a nav tab: a one-off action, not a place to browse to. -->
-      <button class="topBarShareBtn hide" id="topBarShareBtn" title="Share to Social">Share</button>
+      <button class="topBarThemeBtn topBarShareBtn hide" id="topBarShareBtn" type="button" title="Share to Social" aria-label="Share to Social"><svg class="evIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v7.500h14V12"/></svg></button>
       <!-- Phone alerts on/off for the open team (js/team-alerts.js wireBell). -->
       <button class="topBarThemeBtn topBarBellBtn hide" id="topBarBellBtn" type="button" aria-pressed="false" aria-label="Phone alerts"></button>
-      <div class="whoami" id="whoamiLabel"></div>
+      <button class="topBarThemeBtn" data-theme-btn type="button" title="Switch to light mode" aria-label="Switch to light mode"></button>
     </div>
+    <!-- Up Next puts the next event here (js/up-next.js); empty elsewhere. -->
+    <div class="topBarNext" id="topBarNext"></div>
   </div>
-  <!-- Mega-menu nav: a category bar (populated/wired by renderNav() below)
-       above a sub-tab row scoped to whichever category is active -- both
-       are plain horizontal, drag/swipe-scrollable rows at every width (no
-       mobile dropdown: a category always opens on its first tab, and a
-       stacked/hidden sub-row would bury the 2nd+ options behind a tap).
-       Content is entirely JS-driven -- see NAV_CATEGORIES/TAB_LABELS below. -->
-  <div class="navCatBar" id="navCatBar"></div>
+  <!-- The views inside the open section, one row of pills: Games, Practices
+       and Fields under Schedule. Not there when a section has only one. -->
   <div class="tabBar" id="tabBar"></div>
 
   <div class="tabPanel active" id="tab-home"></div>
@@ -297,7 +299,7 @@
      cached one of those JSON files keeps serving it forever, even after the
      file changes on disk. Bump this alongside the ?v= bump whenever any
      data/*.json file changes. -->
-<script defer>window.BUILD_V = '20261226m';</script>
+<script defer>window.BUILD_V = '20261226n';</script>
 
 <!-- Theme toggle -- standalone and self-contained since both .topBarThemeBtn
      instances (public view + app shell) need it, independent of sign-in
@@ -311,9 +313,12 @@
     try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; }
     catch (e) { return 'dark'; }
   }
+  // The picture is what a tap gives you, the same as in LYBS Team.
+  var ICON_MOON = '<svg class="evIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 6.8 6.8 0 0 0 20 14.5z"/></svg>';
+  var ICON_SUN = '<svg class="evIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/></svg>';
   function applyToButtons(theme) {
-    document.querySelectorAll('.topBarThemeBtn').forEach(function (btn) {
-      btn.textContent = theme === 'light' ? '☀️' : '🌙';
+    document.querySelectorAll('[data-theme-btn]').forEach(function (btn) {
+      btn.innerHTML = theme === 'light' ? ICON_MOON : ICON_SUN;
       var label = theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
       btn.setAttribute('aria-label', label);
       btn.title = label;
@@ -328,7 +333,7 @@
     applyToButtons(theme);
   }
   applyToButtons(current());
-  document.querySelectorAll('.topBarThemeBtn').forEach(function (btn) {
+  document.querySelectorAll('[data-theme-btn]').forEach(function (btn) {
     btn.addEventListener('click', function () { setTheme(current() === 'light' ? 'dark' : 'light'); });
   });
 })();
@@ -382,15 +387,16 @@
 <script defer src="js/calendar-export.js?v=194"></script>
 <script defer src="js/pitch-count-import.js?v=209"></script>
 <script defer src="js/mac-report.js?v=210"></script>
-<script defer src="js/schedule.js?v=217"></script>
-<script defer src="js/practices.js?v=199"></script>
-<script defer src="js/field-schedule.js?v=27"></script>
+<script defer src="js/schedule.js?v=218"></script>
+<script defer src="js/practices.js?v=200"></script>
+<script defer src="js/field-schedule.js?v=28"></script>
 <script defer src="js/field-photos.js?v=3"></script>
 <!-- The family side: RSVP records, Up Next, Team Feed, alerts, team-code join. -->
-<script defer src="js/rsvp.js?v=13"></script>
-<script defer src="js/team-alerts.js?v=5"></script>
+<script defer src="js/rsvp.js?v=14"></script>
+<script defer src="js/team-alerts.js?v=6"></script>
 <script defer src="js/team-feed.js?v=3"></script>
-<script defer src="js/up-next.js?v=18"></script>
+<script defer src="js/event-sheet.js?v=1"></script>
+<script defer src="js/up-next.js?v=19"></script>
 <script defer src="js/field-directions.js?v=5"></script>
 <script defer src="js/family-gear.js?v=1"></script>
 <script defer src="js/family-join.js?v=5"></script>
@@ -524,31 +530,32 @@
     { id: 'board', label: 'Board', tabs: ['leagueEvents', 'dataAdmin'] },
   ];
   // The simple nav (Nathan, Dec 6: coaches shouldn't open the app to "so
-  // many different tabs" that they feel overwhelmed; the schedule is the
-  // thing, on "a master schedule where people can see it"). Up front:
-  // a coach or the board gets Schedule (the field's master schedule,
-  // their games and practices) and Team (Up Next, Roster, Team Feed);
-  // a family gets Up Next, Schedule and Team Feed. Everything else the
-  // role could already see sits under More, one tap away, so nothing is
-  // gone and features can move up front over time. SIMPLE_NAV = false
-  // puts the old category bar back exactly as it was.
+  // many different tabs" that they feel overwhelmed), as he picked it on
+  // Dec 26: the sections in a bar along the bottom, Up Next first, and one
+  // row of pills for the views inside one. A coach or the board gets Up
+  // Next, Schedule (Games, Practices and Fields, the master schedule),
+  // Roster and Feed; a family gets Up Next, Schedule and Feed. Everything
+  // else the role could already see sits under More, one tap away.
+  // SIMPLE_NAV = false puts every category up front.
   const SIMPLE_NAV = true;
   const SIMPLE_COACH = [
-    { id: 'schedule', label: 'Schedule', tabs: ['fields', 'schedule', 'practices'] },
-    { id: 'team', label: 'Team', tabs: ['upnext', 'roster', 'feed'] },
+    { id: 'upnext', label: 'Up Next', icon: 'list', tabs: ['upnext'] },
+    { id: 'schedule', label: 'Schedule', icon: 'cal', tabs: ['schedule', 'practices', 'fields'] },
+    { id: 'roster', label: 'Roster', icon: 'people', tabs: ['roster'] },
+    { id: 'feed', label: 'Feed', icon: 'feed', tabs: ['feed'] },
   ];
   const SIMPLE_FAMILY = [
-    { id: 'upnext', label: 'Up Next', tabs: ['upnext'] },
-    { id: 'schedule', label: 'Schedule', tabs: ['schedule'] },
-    { id: 'feed', label: 'Team Feed', tabs: ['feed'] },
+    { id: 'upnext', label: 'Up Next', icon: 'list', tabs: ['upnext'] },
+    { id: 'schedule', label: 'Schedule', icon: 'cal', tabs: ['schedule'] },
+    { id: 'feed', label: 'Feed', icon: 'feed', tabs: ['feed'] },
   ];
-  const SIMPLE_LABELS = { fields: 'Master Schedule', schedule: 'Games' };
+  const SIMPLE_LABELS = { fields: 'Fields', schedule: 'Games' };
   function navCats() {
     if (!SIMPLE_NAV) return NAV_CATEGORIES;
     const front = (canEdit() || IS_BOARD) ? SIMPLE_COACH : SIMPLE_FAMILY;
     const frontTabs = new Set(front.reduce((a, c) => a.concat(c.tabs), []));
     const rest = NAV_CATEGORIES.reduce((a, c) => a.concat(c.tabs), []).filter(t => !frontTabs.has(t));
-    return front.concat([{ id: 'more', label: 'More', tabs: ['more'].concat(rest) }]);
+    return front.concat([{ id: 'more', label: 'More', icon: 'more', tabs: ['more'].concat(rest) }]);
   }
   function tabLabel(t) { return (SIMPLE_NAV && (canEdit() || IS_BOARD) && SIMPLE_LABELS[t]) || TAB_LABELS[t]; }
   const TAB_LABELS = {
@@ -661,18 +668,23 @@
   function visibleCategories() {
     return navCats().filter(c => visibleTabsFor(c).length > 0);
   }
+  const lastView = {}; // section -> the view last open in it
   function renderNav(activeTabName) {
     activeCategory = categoryFor(activeTabName);
+    if (!NOT_REAL_NAV_TABS.has(activeTabName)) lastView[activeCategory] = activeTabName;
     const visibleCats = visibleCategories();
     if (!visibleCats.some(c => c.id === activeCategory)) activeCategory = visibleCats[0].id;
     navCatBar.innerHTML = visibleCats.map(c =>
-      `<button class="navCatBtn ${c.id === activeCategory ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>`
+      `<button type="button" class="navCatBtn ${c.id === activeCategory ? 'active' : ''}" data-cat="${c.id}"${c.id === activeCategory ? ' aria-current="page"' : ''}>${window.EventSheet.icon(c.icon || 'list', 'navCatIcon')}<span>${c.label}</span></button>`
     ).join('');
     scrollActiveTabIntoView(navCatBar, '.navCatBtn.active');
     navCatBar.querySelectorAll('[data-cat]').forEach(btn => {
       btn.addEventListener('click', () => {
         const cat = navCats().find(c => c.id === btn.dataset.cat);
-        switchTab(visibleTabsFor(cat)[0]);
+        const views = visibleTabsFor(cat), was = lastView[cat.id];
+        // Back to the view of the Schedule they last had open; a tap on the
+        // section they're already in goes to its first.
+        switchTab(cat.id !== 'more' && cat.id !== activeCategory && views.includes(was) ? was : views[0]);
       });
     });
     const activeCat = visibleCats.find(c => c.id === activeCategory) || visibleCats[0];
@@ -685,7 +697,8 @@
     if (activeCat.id === 'more') {
       if (activeTabName === 'more' || !visTabs.includes(activeTabName)) { tabBarEl.style.display = 'none'; tabBarEl.innerHTML = ''; return; }
       tabBarEl.style.display = '';
-      tabBarEl.innerHTML = `<button class="tabBtn" data-tab="more">&lsaquo; More</button><button class="tabBtn active" data-tab="${activeTabName}">${tabLabel(activeTabName)}</button>`;
+      tabBarEl.className = 'tabBar tabBarBack';
+      tabBarEl.innerHTML = `<button type="button" class="tabBtn" data-tab="more">&lsaquo; More</button><button type="button" class="tabName" data-tab="${activeTabName}">${tabLabel(activeTabName)}</button>`;
       tabBarEl.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
       return;
     }
@@ -695,8 +708,9 @@
       return;
     }
     tabBarEl.style.display = '';
+    tabBarEl.className = 'tabBar';
     tabBarEl.innerHTML = visTabs.map(t =>
-      `<button class="tabBtn ${t === activeTabName ? 'active' : ''}" data-tab="${t}">${tabLabel(t)}</button>`
+      `<button type="button" class="tabBtn ${t === activeTabName ? 'active' : ''}" data-tab="${t}"${t === activeTabName ? ' aria-current="page"' : ''}>${tabLabel(t)}</button>`
     ).join('');
     scrollActiveTabIntoView(tabBarEl);
     tabBarEl.querySelectorAll('[data-tab]').forEach(btn => {
@@ -733,12 +747,14 @@
     // [data-game-nav] handlers below, which call switchTab() right
     // before their own NavHistory.push()), since that's the entry about
     // to be pushed, not a stale one to clean up.
-    if (window.NavHistory.hasOpen() && name !== 'team' && name !== 'gamePreview') {
+    if (window.EventSheet.current) window.EventSheet.current.close(); // an event's sheet goes with the list it came from
+    if (window.NavHistory.hasOpen() && !infoBack && name !== 'team' && name !== 'gamePreview') {
       window.NavHistory.consumeTop();
     }
     renderNav(name);
     document.querySelectorAll('.tabPanel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
     if (!NOT_REAL_NAV_TABS.has(name)) lastNavTab = name;
+    if (name !== 'upnext') document.getElementById('topBarNext').innerHTML = ''; // only Up Next has the next event in the header
     renderTab(name);
   }
 
@@ -762,11 +778,14 @@
     // render a real team page into a hidden panel the visitor could never
     // see: a tap that looked exactly like a working button did nothing.
     if (!TEAM_ID) return;
-    const opponentName = el.dataset.teamNav;
     // Optional -- js/tonight.js's league-wide "Tonight" ticker spans every
     // division, not just ours, and already knows the real one; see
     // js/team-page.js's own header comment on why this matters.
-    const divisionId = el.dataset.teamDivision || undefined;
+    openTeamPage(el.dataset.teamNav, el.dataset.teamDivision || undefined);
+  }, true);
+  // Also from a game's sheet (js/up-next.js).
+  function openTeamPage(opponentName, divisionId) {
+    if (!TEAM_ID) return;
     const returnTo = currentPanelName();
     switchTab('team');
     // Same close function either way the page leaves -- its own in-app
@@ -782,7 +801,8 @@
       divisionId,
     });
     window.NavHistory.push(closeTeamPage);
-  }, true);
+  }
+  window.openTeamPage = openTeamPage;
   // [data-team-nav] elements are plain divs (tabindex="0" role="button" in
   // their own render() calls) with no native keyboard activation of their
   // own -- Enter/Space here just re-fires the same click the handler above
@@ -893,14 +913,19 @@
   });
 
   // ---- Generic info popup -- window.openInfoModal(title, bodyHtml) ----
+  // The phone's Back closes it too, so a pop-up opened from the event sheet
+  // (Directions, Tell the team) goes back to the sheet and not past it.
+  let infoBack = false;
   const infoModal = makeAccessibleModal('infoModalOverlay', () => {
     document.getElementById('infoModalOverlay').classList.add('hide');
     document.getElementById('infoModalBody').innerHTML = '';
+    if (infoBack) { infoBack = false; window.NavHistory.consumeTop(); }
   });
   window.openInfoModal = function openInfoModal(title, bodyHtml) {
     document.getElementById('infoModalTitle').textContent = title;
     document.getElementById('infoModalBody').innerHTML = bodyHtml;
     infoModal.open();
+    if (!infoBack) { infoBack = true; window.NavHistory.push(() => { infoBack = false; infoModal.close(); }); }
   };
   document.getElementById('infoModalClose').addEventListener('click', infoModal.close);
   document.getElementById('infoModalOverlay').addEventListener('click', e => {
@@ -1016,12 +1041,12 @@
   const familySchedule = () => !canEdit() && !IS_BOARD;
   function renderScheduleViewToggle(el) {
     el.innerHTML = `
-      <div class="viewSwitch schedViews">
+      <div class="schedRow"><div class="viewSwitch schedViews">
         <button class="${scheduleListMode === 'list' ? 'active' : ''}" data-m="list">List</button>
         <button class="${scheduleListMode === 'month' ? 'active' : ''}" data-m="month">Month</button>
         <button class="${scheduleListMode === 'week' ? 'active' : ''}" data-m="week">Week</button>
         ${familySchedule() ? `<button class="schedPracticeSwitch ${familyShowPractices ? 'active' : ''}" data-practices aria-pressed="${familyShowPractices}">Practices ${familyShowPractices ? 'on' : 'off'}</button>` : ''}
-      </div>`;
+      </div>${canEdit() && scheduleListMode === 'list' ? '<a class="evPill evPillMain" data-coaches href="schedule.html" aria-label="Add a game in LYBS Team">+ Add game</a>' : ''}</div>`;
     const ps = el.querySelector('[data-practices]');
     if (ps) ps.addEventListener('click', () => {
       familyShowPractices = !familyShowPractices;
@@ -1048,13 +1073,13 @@
         });
         return;
       } else if (scheduleListMode === 'list') {
-        el.innerHTML = '<div id="scheduleViewToggle"></div><div id="scheduleListSlot"></div><div id="fieldTimeSlot"></div>';
-        window.Schedule.renderList(TEAM_ID, el.querySelector('#scheduleListSlot'), {
-          canEdit: canEdit(),
-          onOpen: id => { scheduleView = { mode: 'detail', kind: 'game', id }; renderScheduleTab(); },
+        el.innerHTML = '<div id="scheduleViewToggle"></div><div id="scheduleListSlot"></div>';
+        renderScheduleViewToggle(el.querySelector('#scheduleViewToggle'));
+        await window.UpNext.renderGames(el.querySelector('#scheduleListSlot'), {
+          teamId: TEAM_ID, name: SESSION.name, isCoach: canEdit(), onSent: () => renderScheduleTab(),
+          onOpenGame: id => { scheduleView = { mode: 'detail', kind: 'game', id }; renderScheduleTab(); },
         });
-        // Its practices booked on a field, under its games.
-        if (window.FieldSchedule && window.FieldSchedule.renderTeamCard) window.FieldSchedule.renderTeamCard(TEAM_ID, el.querySelector('#fieldTimeSlot'), () => switchTab('fields'));
+        return;
       } else {
         el.innerHTML = '<div id="scheduleViewToggle"></div><div id="calSlot"></div>';
         const field = window.Practices.onField(TEAM_ID); // booked on a field and not typed in
@@ -1102,24 +1127,24 @@
 
   // ---- Practices tab ----
   let practicesView = { mode: 'list' };
+  function editPractice(id) {
+    const item = window.Practices.getItems(TEAM_ID).find(p => p.id === id);
+    practicesView = item ? { mode: 'edit', item } : { mode: 'list' };
+    if (currentPanelName() === 'practices') renderPracticesTab(); else switchTab('practices');
+  }
   async function renderPracticesTab() {
     const el = document.getElementById('tab-practices');
     if (!el.innerHTML) el.innerHTML = '<div class="emptyState">Loading&hellip;</div>';
     await window.Practices.ensureLoaded(TEAM_ID);
     if (practicesView.mode === 'list') {
-      window.Practices.renderList(TEAM_ID, el, {
-        canEdit: canEdit(),
-        onOpen: id => { practicesView = { mode: 'detail', id }; renderPracticesTab(); },
+      // Typed in here and booked on a field, in one list.
+      window.UpNext.renderPractices(el, {
+        teamId: TEAM_ID, name: SESSION.name, isCoach: canEdit(), onSent: () => renderPracticesTab(),
+        onOpenPractice: id => { practicesView = { mode: 'detail', id }; renderPracticesTab(); },
+        onEditPractice: editPractice,
+        onOpenField: () => switchTab('fields'),
         onAdd: () => { practicesView = { mode: 'edit', item: { type: 'practice' } }; renderPracticesTab(); },
       });
-      // Practices booked on a field (Master Schedule, or the Coaches app) are
-      // kept there, not in this list: show them, so an empty list here never
-      // reads as "you have no practice".
-      if (window.FieldSchedule && window.FieldSchedule.renderTeamCard) {
-        const slot = document.createElement('div');
-        el.appendChild(slot);
-        window.FieldSchedule.renderTeamCard(TEAM_ID, slot, () => switchTab('fields'), window.Practices.onField(TEAM_ID));
-      }
     } else if (practicesView.mode === 'detail') {
       const item = window.Practices.getItems(TEAM_ID).find(p => p.id === practicesView.id);
       if (!item) { practicesView = { mode: 'list' }; window.showToast('That practice was taken off the schedule.', 'info'); renderPracticesTab(); return; }
@@ -1293,14 +1318,20 @@
     const el = document.getElementById('tab-more');
     const moreCat = navCats().find(c => c.id === 'more');
     const open = new Set(moreCat ? visibleTabsFor(moreCat) : []);
-    const groups = NAV_CATEGORIES.map(c => ({ label: c.label, tabs: c.tabs.filter(t => open.has(t) && t !== 'more') })).filter(g => g.tabs.length);
-    el.innerHTML = `<div class="moreHead"><h2>More</h2><p class="helpText">Everything else in the app. The things you use every day are up top.</p></div>` +
-      (groups.length ? groups.map(g => `<div class="moreGroup"><div class="sectionLabel">${escapeHtml(g.label)}</div><div class="moreGrid">${g.tabs.map(t => `<button type="button" class="moreItem" data-more-tab="${t}">${escapeHtml(tabLabel(t))}<span aria-hidden="true">&rsaquo;</span></button>`).join('')}</div></div>`).join('')
+    const TEAM_CATS = ['home', 'schedule', 'roster'], left = c => c.tabs.filter(t => open.has(t) && t !== 'more');
+    const pick = cats => NAV_CATEGORIES.filter(cats).reduce((a, c) => a.concat(left(c)), []);
+    // The team's own things, then the league's, coaching and the rest. Stats
+    // and GameChanger sit with what they're about.
+    const team = pick(c => TEAM_CATS.includes(c.id)).filter(t => t !== 'gamechanger').concat(open.has('stats') ? ['stats'] : []);
+    const rest = pick(c => !TEAM_CATS.includes(c.id)).filter(t => t !== 'stats');
+    if (open.has('gamechanger')) rest.splice(rest.indexOf('standings') + 1, 0, 'gamechanger');
+    const groups = [{ label: 'Team', tabs: team }, { label: canEdit() ? 'League and coaching' : 'League', tabs: rest }].filter(g => g.tabs.length);
+    el.innerHTML = (groups.length ? groups.map(g => `${window.EventSheet.label(g.label)}<div class="evList evTwo">${g.tabs.map(t => `<button type="button" class="moreItem" data-more-tab="${t}">${escapeHtml(tabLabel(t))}</button>`).join('')}</div>`).join('')
         : '<div class="emptyState">Nothing else here yet.</div>') +
       `<div class="moreFoot">
-        ${IS_BOARD ? '<a class="btn btnGhost btnSmall" href="https://lybs-dashboard.web.app/" target="_blank" rel="noopener">League Dashboard</a>' : ''}
-        <span class="helpText">Signed in as ${escapeHtml(SESSION.name)}</span>
-        <button type="button" class="btn btnGhost btnSmall" id="moreLogOut">Log out</button>
+        <span>${escapeHtml(SESSION.name)}</span>
+        ${IS_BOARD ? '<a class="evPill" href="https://lybs-dashboard.web.app/" target="_blank" rel="noopener">League Dashboard</a>' : ''}
+        <button type="button" class="evPill" id="moreLogOut">Log out</button>
       </div>`;
     el.querySelector('#moreLogOut').addEventListener('click', askLogOut);
     el.querySelectorAll('[data-more-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.moreTab)));
@@ -1316,6 +1347,8 @@
         uid: window.googleAuth && window.googleAuth.currentUser && window.googleAuth.currentUser() ? window.googleAuth.currentUser().uid : null,
         onOpenGame: id => { scheduleView = { mode: 'detail', kind: 'game', id }; switchTab('schedule'); },
         onOpenPractice: id => { scheduleView = { mode: 'detail', kind: 'practice', id }; switchTab('schedule'); },
+        onEditPractice: editPractice,
+        hero: document.getElementById('topBarNext'),
         onOpenField: () => switchTab(canEdit() || IS_BOARD ? 'fields' : 'schedule'),
         onOpenFeed: () => switchTab('feed'),
         onOpenStandings: () => switchTab('standings'),
@@ -1439,8 +1472,9 @@
     // The coach's "Share the request link" and the request alerts open #walkup-songs: straight to the Roster's walk-up song buttons.
     // A family lands on Up Next (their team's schedule, alerts and feed);
     // a coach on Home. An alert's tap opens its own tab (sw.js).
-    // Simple nav: a coach or the board opens on the master schedule.
-    switchTab(hashTab() || (SIMPLE_NAV ? ((canEdit() || IS_BOARD) ? 'fields' : 'upnext') : (canEdit() ? 'home' : 'upnext')));
+    // Simple nav: everyone opens on Up Next, with the next event at the top
+    // (the look Nathan picked, Dec 26); the fields are under Schedule.
+    switchTab(hashTab() || (SIMPLE_NAV ? 'upnext' : (canEdit() ? 'home' : 'upnext')));
   }
 
   // Links into the app: phone alerts (sw.js) and the coach's walk-up link.

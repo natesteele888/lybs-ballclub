@@ -213,8 +213,8 @@
     return out;
   }
   async function openComposer(opts) {
-    const { teamId, events, name, league } = opts;
-    const evs = (events || []).slice(0, 15);
+    const { teamId, events, name, league, about } = opts; // about: the key of the event to start on
+    const evs = (events || []).slice(0, 15), start = about ? evs.findIndex(e => e.key === about) : -1;
     const aud = league ? await audienceOptions() : [];
     const html = `
       <div class="alertCompose">
@@ -224,7 +224,7 @@
         ${evs.length && !league ? `
           <label>About
             <select id="acEvent"><option value="">Not about one event</option>
-              ${evs.map((e, i) => `<option value="${i}">${esc(e.title)}, ${esc(e.whenText)}</option>`).join('')}
+              ${evs.map((e, i) => `<option value="${i}"${i === start ? ' selected' : ''}>${esc(e.title)}, ${esc(e.whenText)}</option>`).join('')}
             </select></label>` : ''}
         ${league ? `
           <label>Send to

@@ -28,7 +28,7 @@ checks('other-team-request', [
   }],
   ['nothing extra when it’s already in front of them', async () => {
     const p = await openPage({ who: 'two', db: db('team-a', F) });
-    assert.ok(!p.q('[data-goreq]')); assert.ok(p.q('.ssAlert[data-chatgo]'));
+    assert.ok(!p.q('[data-goreq]')); assert.ok(p.q('.evHot[data-chatgo]'));
     p.close();
   }],
 ]);

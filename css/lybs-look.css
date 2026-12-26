@@ -15,6 +15,8 @@
                       tabs, badges, empty states, pop-ups, messages
    4. Going and rides, field pictures and Directions (js/rsvp.js,
       js/field-photos.js, js/field-directions.js), the same in both
+   5. Event rows, the event sheet and the bottom bar (js/event-sheet.js):
+      the look Nathan picked, Dec 26
 
    Loads before each page's own styles, which add only what is special
    to a screen. css/situations.css doesn't use this file: the App Store
@@ -44,11 +46,11 @@
 
   /* Colors: light */
   --lybs-page: #F4F6FA; --lybs-card: #FFFFFF; --lybs-panel: #F6F7FB; --lybs-field: #FFFFFF; --lybs-line: #E3E6EE; --lybs-line-soft: #EEF0F5;
-  --lybs-ink: #141A2B; --lybs-ink-2: #4A5068; --lybs-ink-3: #6B7088;
+  --lybs-ink: #141A2B; --lybs-ink-2: #4A5068; --lybs-ink-3: #626880;
   --lybs-accent: #2E52E8; --lybs-accent-bg: #EAF0FF; --lybs-fill: #2E52E8; --lybs-fill-hover: #2443C8; --lybs-on-fill: #FFFFFF; --lybs-fill-rgb: 46, 82, 232;
   --lybs-good: #1B7A4E; --lybs-good-bg: #E3F4EA; --lybs-good-rgb: 27, 122, 78;
-  --lybs-warn: #B97A06; --lybs-warn-bg: #FFF7E3; --lybs-warn-line: #F1D9A3; --lybs-warn-rgb: 185, 122, 6;
-  --lybs-bad: #C62F25; --lybs-bad-bg: #FDECEA; --lybs-bad-line: #F3C7C3; --lybs-bad-rgb: 198, 47, 37; --lybs-bad-fill: #C62F25;
+  --lybs-warn: #8F5A00; --lybs-warn-bg: #FFF3D6; --lybs-warn-line: #F1D9A3; --lybs-warn-rgb: 143, 90, 0;
+  --lybs-bad: #B92A21; --lybs-bad-bg: #FDECEA; --lybs-bad-line: #F3C7C3; --lybs-bad-rgb: 185, 42, 33; --lybs-bad-fill: #C62F25;
   --lybs-info: #1F4FD8; --lybs-info-bg: #E7EEFF; --lybs-neutral: #5F6680; --lybs-neutral-bg: #EEF0F4;
   --lybs-baseball: #1D4ED8; --lybs-softball: #BE185D; --lybs-tball: #6D28D9;
   --lybs-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .06);
@@ -57,6 +59,8 @@
   --lybs-head-a: #0A1628; --lybs-head-b: #16294F; --lybs-head-2: #9FB3E6; --lybs-head-note: #C9D2E8;
   --lybs-head-btn: rgba(255, 255, 255, .08); --lybs-head-btn-line: rgba(255, 255, 255, .22); --lybs-head-btn-hover: rgba(255, 255, 255, .16);
   --lybs-navy: #0A1628; --lybs-scrim: rgba(0, 0, 0, .70); --lybs-shadow-pop: 0 25px 60px rgba(0, 0, 0, .50);
+  /* Ours: the soft switch (Month, Week, List) */
+  --lybs-switch: #E9EDF6;
 
   /* Ours: games and practices. Practices are the shared blue; games are the
      header's navy (white in dark). */
@@ -69,14 +73,14 @@
 :root[data-ss-theme="dark"], :root[data-app="select"]:not([data-theme="light"]),
 .ssSignIn, #loginScreen, #identityScreen, #teamPickerScreen {
   --lybs-page: #0B1120; --lybs-card: #131B2E; --lybs-panel: #19223A; --lybs-field: #0F1628; --lybs-line: #283350; --lybs-line-soft: #222B44;
-  --lybs-ink: #E9EDF6; --lybs-ink-2: #B3BBCE; --lybs-ink-3: #8A93AA;
-  --lybs-accent: #7C9BFF; --lybs-accent-bg: rgba(124, 155, 255, .14); --lybs-fill-hover: #4566EE;
+  --lybs-ink: #E9EDF6; --lybs-ink-2: #B3BBCE; --lybs-ink-3: #97A0B8;
+  --lybs-accent: #8FAAFF; --lybs-accent-bg: rgba(143, 170, 255, .16); --lybs-fill-hover: #4566EE;
   --lybs-good: #5BD49A; --lybs-good-bg: rgba(76, 208, 142, .15); --lybs-good-rgb: 91, 212, 154;
   --lybs-warn: #F2B544; --lybs-warn-bg: rgba(242, 181, 68, .10); --lybs-warn-line: rgba(242, 181, 68, .35); --lybs-warn-rgb: 242, 181, 68;
   --lybs-bad: #FF8A80; --lybs-bad-bg: rgba(255, 99, 88, .15); --lybs-bad-line: rgba(255, 138, 128, .40); --lybs-bad-rgb: 255, 138, 128;
-  --lybs-info: #86A6FF; --lybs-info-bg: rgba(124, 155, 255, .16); --lybs-neutral: #A3ABC0; --lybs-neutral-bg: rgba(163, 171, 192, .14);
+  --lybs-info: #9DB5FF; --lybs-info-bg: rgba(124, 155, 255, .16); --lybs-neutral: #A3ABC0; --lybs-neutral-bg: rgba(163, 171, 192, .14);
   --lybs-baseball: #93C5FD; --lybs-softball: #F9A8D4; --lybs-tball: #C4B5FD;
-  --lybs-shadow: 0 1px 2px rgba(0, 0, 0, .40);
+  --lybs-shadow: 0 1px 2px rgba(0, 0, 0, .40); --lybs-switch: #1C2640;
   --lybs-head-a: #0D1830; --lybs-head-b: #1B2D55;
   --lybs-game: #E9EDF6; --lybs-on-game: #0A1628; --lybs-game-rgb: 233, 237, 246;
   --lybs-over-rgb: 255, 255, 255; --lybs-panel-rgb: 9, 14, 30; --lybs-cyan: #6EA8C9;
@@ -114,36 +118,38 @@ a { color: var(--lybs-accent); }
 ::placeholder { color: var(--lybs-ink-3); opacity: 1; }
 :focus-visible { outline: 2px solid var(--lybs-accent); outline-offset: 2px; }
 
-/* The header card at the top of both apps: navy, white title, the knight */
+/* The header card at the top of both apps: navy, the knight, the title in
+   one 46px line. On the opening screens the next event sits under it
+   (.evHero, block 5). */
 .ssBrand, .topBar, .acTop {
-  display: flex; align-items: center; gap: 10px; flex: none; width: calc(100% - 2 * var(--lybs-side)); max-width: calc(var(--lybs-wide) - 2 * var(--lybs-side)); min-height: 72px;
-  margin: max(16px, env(safe-area-inset-top)) auto 10px; padding: 9px 18px; background: linear-gradient(135deg, var(--lybs-head-a), var(--lybs-head-b)); color: #FFFFFF; border-radius: var(--lybs-r-card); box-shadow: var(--lybs-shadow);
+  display: flex; flex-wrap: wrap; align-items: center; flex: none; width: calc(100% - 2 * var(--lybs-side)); max-width: calc(var(--lybs-wide) - 2 * var(--lybs-side));
+  margin: max(8px, env(safe-area-inset-top)) auto 0; padding: 0 8px 0 10px; background: linear-gradient(135deg, var(--lybs-head-a), var(--lybs-head-b)); color: #FFFFFF; border-radius: 16px; box-shadow: var(--lybs-shadow);
 }
 .ssBrand b, .topBar h1, .acTop b { font-family: var(--lybs-font-head); font-weight: 400; font-size: var(--lybs-t-head); letter-spacing: .6px; line-height: 1.1; color: #FFFFFF; }
 .ssBrand i { font-style: normal; color: var(--lybs-head-2); }
-.ssBrandMark { display: flex; flex: none; }
-.ssBrand .ssBrandMark img { width: auto; height: 54px; }
-.topBarLogo { height: 54px; width: auto; flex: none; }
+.ssBrandMark { display: flex; flex: none; margin-right: 8px; }
+.ssBrand .ssBrandMark img, .topBarLogo { height: 30px; width: auto; flex: none; }
 .topBar .whoami, .acTop .ssMuted { color: var(--lybs-head-note); font-size: 13px; }
-.topBar button, .topBar a, .acTop .ssLink { font-family: var(--lybs-font-body); font-weight: 600; font-size: var(--lybs-t-btn); color: #FFFFFF; background: var(--lybs-head-btn); border: 1px solid var(--lybs-head-btn-line); border-radius: var(--lybs-r-btn); min-height: 36px; padding: 0 12px; text-decoration: none; box-shadow: none; }
+.topBar button, .topBar a, .acTop .ssLink { font-family: var(--lybs-font-body); font-weight: 600; font-size: var(--lybs-t-btn); color: #FFFFFF; background: var(--lybs-head-btn); border: 1px solid var(--lybs-head-btn-line); border-radius: 18px; min-height: 36px; padding: 0 14px; text-decoration: none; box-shadow: none; }
 .topBar a, .acTop .ssLink { display: inline-flex; align-items: center; }
 .topBar button:hover, .topBar a:hover, .acTop .ssLink:hover { background: var(--lybs-head-btn-hover); color: #FFFFFF; }
-@media (max-width: 640px) {
-  .ssBrand, .topBar, .acTop { margin: max(10px, env(safe-area-inset-top)) auto 8px; padding: 12px 12px 10px; min-height: 58px; gap: 8px; }
-  .ssBrand .ssBrandMark img, .topBarLogo { height: 34px; }
-}
+/* Its round buttons: share, the bell, light or dark. 44px for a thumb. */
+.topBar .topBarThemeBtn, .ssBrand .ssHeadBtn { position: relative; display: flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px; min-height: 36px; padding: 0; color: #FFFFFF; background: #26334F; border: 1px solid #49587A; border-radius: 50%; cursor: pointer; }
+.topBar .topBarThemeBtn::after, .ssBrand .ssHeadBtn::after { content: ""; position: absolute; inset: -5px -4px; }
+.topBar .topBarThemeBtn svg, .ssBrand .ssHeadBtn svg { width: 18px; height: 18px; }
+.topBar .topBarBellBtn.topBarBellOn, .ssBrand .ssHeadOn { background: var(--lybs-fill); border-color: #5877F0; }
 
 .acMain .acTop { width: 100%; justify-content: space-between; }
 .acTop .ssMuted { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* Headings, and the big numbers */
 h1, h2, .cz h1, .cz h2, .ssMonth, .ssTeamName, .ssPageH, .loginContent h1, .familyJoinTitle,
-.detailCard h3, .dateSeasonTitle, .homeTeamName, .drillHeroTitle, .drillCardTitle, .appModalTitle, .moreHead h2,
+.detailCard h3, .dateSeasonTitle, .homeTeamName, .drillHeroTitle, .drillCardTitle, .appModalTitle,
 .ssWeekCount b, .ssSumBig b, .ssDDate b, .cz .clDay b, .pcStatValue, .gameResultScore, .tonightFinalScore, .dateChipDay, .unDate b,
 .ssWkLabel, .ssWeekLabel, .calHeaderLabel, .fsWeekLabel, .athTimerDisplay, .athBoardTime, .recordLine b, .cz .page .coverTitle h1 {
   font-family: var(--lybs-font-head); font-weight: 400; letter-spacing: .5px; text-transform: uppercase; line-height: 1.1;
 }
-.ssPageH, .ssTeamName, .moreHead h2, .drillHeroTitle, .ssSignIn h1, .loginContent h1 { font-size: var(--lybs-t-page); letter-spacing: .6px; }
+.ssPageH, .ssTeamName, .drillHeroTitle, .ssSignIn h1, .loginContent h1 { font-size: var(--lybs-t-page); letter-spacing: .6px; }
 .ssMonth, .ssSecHead h2, .ssTmDay h2, .ssWkLabel, .ssWkNav .ssWkLabel, .ssWeekLabel, .calHeaderLabel, .fsWeekLabel, .ssPanelTop h2, .ssPanelDay > h2, .homeTeamName, .cz .hero h2 { font-size: var(--lybs-t-section); }
 h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle, .familyJoinTitle { font-size: var(--lybs-t-card); letter-spacing: 1px; }
 .ssSheet h2, .czScrim .sheet h2, .appModalTitle { font-size: var(--lybs-t-pop); letter-spacing: .5px; }
@@ -177,7 +183,7 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
 .btn, .ssBtn, .cz .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   font-family: var(--lybs-font-body); font-size: var(--lybs-t-btn); font-weight: 600; letter-spacing: 0; text-transform: none; line-height: 1.25; text-align: center; white-space: nowrap; cursor: pointer;
-  background: var(--lybs-fill); color: var(--lybs-on-fill); border: 1px solid transparent; border-radius: var(--lybs-r-btn); padding: 4px 14px; min-height: var(--lybs-h-btn);
+  background: var(--lybs-fill); color: var(--lybs-on-fill); border: 1px solid transparent; border-radius: var(--lybs-r-pill); padding: 4px 16px; min-height: var(--lybs-h-btn);
   box-shadow: none; text-decoration: none; transition: background .12s ease;
 }
 .btn:hover, .ssBtn:hover, .cz .btn:hover { background: var(--lybs-fill-hover); }
@@ -207,7 +213,7 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
 .cz .note, .alertBanner { background: var(--lybs-warn-bg); border: 1px solid var(--lybs-warn-line); border-left: 4px solid var(--lybs-warn); border-radius: var(--lybs-r-note); padding: 12px 14px; font-size: 13.5px; }
 
 /* Arrows to the day, week or month before and after */
-.ssArrow, .ssDStep, .calNavBtn { background: var(--lybs-card); color: var(--lybs-ink); border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-btn); cursor: pointer; }
+.ssArrow, .ssDStep, .calNavBtn { background: var(--lybs-card); color: var(--lybs-ink); border: 1px solid var(--lybs-line); border-radius: 50%; cursor: pointer; }
 .ssArrow:hover, .ssDStep:hover, .calNavBtn:hover { background: var(--lybs-panel); }
 
 /* Boxes to type in or pick from */
@@ -219,20 +225,18 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
   font-family: var(--lybs-font-body); font-size: var(--lybs-t-field); letter-spacing: 0; text-transform: none; padding: 9px 12px; min-height: var(--lybs-h-field); color: var(--lybs-ink); background-color: var(--lybs-field); border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-field);
 }
 
-/* Tabs: one strip on its own card, the picked one in soft blue */
-.navCatBar, .ssTabsSide, .cz .seg { background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-box); box-shadow: var(--lybs-shadow); padding: 4px; gap: 4px; }
-.navCatBtn, .ssTabsSide .ssTab, .cz .seg button { font-family: var(--lybs-font-body); font-size: var(--lybs-t-tab); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--lybs-ink-2); background: none; border: 0; border-radius: var(--lybs-r-btn); padding: 10px 16px; cursor: pointer; }
-.navCatBtn:hover, .ssTabsSide .ssTab:hover, .cz .seg button:hover { background: var(--lybs-panel); }
-.navCatBtn.active, .ssTabsSide .ssTabOn, .ssTabsSide .ssTabOn:hover, .cz .seg button[aria-pressed="true"], .cz .secs button[aria-pressed="true"] { background: var(--lybs-accent-bg); color: var(--lybs-accent); }
-/* The second row under it: words with a blue line */
-.tabBtn, .ssSides .ssSide { font-family: var(--lybs-font-body); font-size: var(--lybs-t-tab); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--lybs-ink-2); background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; }
-.tabBtn:hover, .ssSides .ssSide:hover { color: var(--lybs-ink); }
-.tabBtn.active, .ssSides .ssSideOn { color: var(--lybs-accent); border-bottom-color: var(--lybs-accent); }
-/* Month, Week or List: the same screen shown another way. The picked one is solid blue. */
-.ssWkSeg, .ssSeg, .viewSwitch { display: flex; flex: none; width: max-content; max-width: 100%; padding: 2px; gap: 2px; background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-btn); }
-.ssWkSeg button, .ssSeg button, .viewSwitch button { font-family: var(--lybs-font-body); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--lybs-ink); background: none; border: 0; border-radius: 7px; min-height: 34px; padding: 6px 10px; white-space: nowrap; cursor: pointer; }
-.ssWkSeg button:hover, .ssSeg button:hover, .viewSwitch button:hover { background: var(--lybs-panel); }
-.ssWkSeg .ssWkSegOn, .ssSeg .ssSegOn, .viewSwitch .active, .ssWkSeg .ssWkSegOn:hover, .ssSeg .ssSegOn:hover, .viewSwitch .active:hover { background: var(--lybs-fill); color: var(--lybs-on-fill); }
+/* The views inside a section: one row of equal pills, the picked one solid
+   blue. LYBS Select's .tabBar, LYBS Team's .ssSides; and the sections
+   themselves, as pills in the header, on a computer. */
+.tabBtn, .ssSides .ssSide { flex: 1 1 0; min-width: 0; min-height: 38px; padding: 0 8px; font: 700 14px/1.1 var(--lybs-font-body); letter-spacing: 0; text-transform: none; white-space: nowrap; color: var(--lybs-ink-2); background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: 19px; cursor: pointer; }
+.tabBtn:hover, .ssSides .ssSide:hover { background: var(--lybs-panel); }
+.tabBtn.active, .ssSides .ssSideOn, .tabBtn.active:hover, .ssSides .ssSideOn:hover { background: var(--lybs-fill); border-color: var(--lybs-fill); color: var(--lybs-on-fill); }
+/* Month, Week or List, and a page's own small choices: a soft switch */
+.ssWkSeg, .ssSeg, .viewSwitch, .cz .seg { display: flex; flex: none; width: max-content; max-width: 100%; padding: 3px; gap: 0; background: var(--lybs-switch); border: 0; border-radius: 18px; box-shadow: none; }
+.ssWkSeg button, .ssSeg button, .viewSwitch button, .cz .seg button { position: relative; font: 600 13px/1.2 var(--lybs-font-body); letter-spacing: 0; text-transform: none; color: var(--lybs-ink-2); background: none; border: 0; border-radius: 15px; min-height: 30px; padding: 0 11px; white-space: nowrap; cursor: pointer; }
+.ssWkSeg button::after, .ssSeg button::after, .viewSwitch button::after, .cz .seg button::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.ssWkSeg .ssWkSegOn, .ssSeg .ssSegOn, .viewSwitch .active, .cz .seg button[aria-pressed="true"] { background: var(--lybs-card); color: var(--lybs-accent); font-weight: 700; box-shadow: 0 1px 2px rgba(16, 24, 40, .10); }
+.cz .secs button[aria-pressed="true"] { background: var(--lybs-accent-bg); color: var(--lybs-accent); }
 
 /* Round chips: pick one or more; the picked one is solid blue */
 .ssChip, .ssPill, .ssChipBtn, .ssBmChip, .cz .chip, .cz .lvl, .fsChip, .drillChip, .rsvpChip, .fdPill, .pcTypeBtn {
@@ -363,3 +367,143 @@ h2, .ssCard h2, .cz .card h2, .detailCard h3, .dateSeasonTitle, .drillCardTitle,
 .fdPillPick.on { font-weight: 600; }
 .fdDiamonds { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; color: var(--lybs-ink-3); font-size: 13px; }
 .fdPinSet { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; color: var(--lybs-ink-3); font-size: 13px; }
+
+/* ---------- 5. Event rows, the event sheet and the bottom bar ----------
+   The look Nathan picked, Dec 26 2026 (js/event-sheet.js draws them):
+   sections in a bar along the bottom of a phone, one row of pills for the
+   views inside a section, the next event in the header card, one-line rows,
+   and a sheet that holds everything else. */
+.evIcon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The card a group of rows sits on, and the small name over it */
+.evList { background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: var(--lybs-r-card); overflow: hidden; }
+.evList.evGap { margin-top: 12px; }
+.evList.evFirst { margin-top: 2px; }
+.evLabel { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; }
+.evLabel h2 { margin: 0; padding-top: 2px; font-family: var(--lybs-font-body); font-size: var(--lybs-t-min); font-weight: 700; letter-spacing: 1.4px; line-height: 1.2; text-transform: uppercase; color: var(--lybs-accent); }
+.evLabelBtns { display: flex; gap: 6px; }
+.evRight { font-size: 14px; font-weight: 600; color: var(--lybs-ink-2); white-space: nowrap; }
+.evWarn { color: var(--lybs-warn); }
+
+/* A row: the kind's color, the day, what it is, the time */
+.evRow { position: relative; display: flex; align-items: center; width: 100%; min-height: 58px; margin: 0; padding: 4px 12px 4px 12px; text-align: left; font-family: var(--lybs-font-body); color: var(--lybs-ink); background: none; border: 0; border-top: 1px solid var(--lybs-line-soft); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.evRow:first-child, .evLink:first-child { border-top: 0; }
+.evRow::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--lybs-fill); }
+.evGame::before { background: var(--lybs-game); }
+.evRow:hover, .evLink:hover, .evTwo .moreItem:hover { background: var(--lybs-panel); }
+.evRow:focus-visible, .evLink:focus-visible, .evTwo .moreItem:focus-visible { outline-offset: -3px; }
+.evDay { flex: none; width: 40px; margin-right: 12px; text-align: center; }
+.evDay i { display: block; font-size: 11px; font-weight: 600; font-style: normal; line-height: 12px; letter-spacing: .4px; text-transform: uppercase; color: var(--lybs-ink-3); }
+.evDay b { display: block; font-family: var(--lybs-font-head); font-weight: 400; font-size: 22px; line-height: 22px; }
+.evToday .evDay i, .evToday .evDay b { color: var(--lybs-accent); }
+.evMain { flex: 1 1 0; min-width: 0; padding-right: 6px; }
+.evTitle, .evTime { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evTitle { font-size: 16px; font-weight: 700; line-height: 20px; }
+.evTime { font-size: 13.5px; line-height: 18px; color: var(--lybs-ink-2); }
+.evTime em, .evScore em { font-style: normal; font-weight: 700; color: var(--lybs-bad); }
+.evOff .evTitle { color: var(--lybs-ink-3); text-decoration: line-through; }
+.evPast { opacity: .75; }
+.evTag { flex: none; font-size: var(--lybs-t-pill); font-weight: 700; line-height: 24px; padding: 0 10px; border-radius: 12px; background: var(--lybs-warn-bg); color: var(--lybs-warn); white-space: nowrap; }
+.evGo { flex: none; width: 7px; height: 7px; margin: 0 1px 0 10px; border-right: 2px solid var(--lybs-ink-3); border-top: 2px solid var(--lybs-ink-3); transform: rotate(45deg); opacity: .6; }
+/* A game that's been played */
+.evResult { min-height: 50px; }
+.evResult .evTitle { font-size: 15px; }
+.evScore { flex: none; font-size: 14px; font-weight: 600; color: var(--lybs-ink-2); white-space: nowrap; }
+.evWon .evScore { color: var(--lybs-good); }
+/* A setting, or a way somewhere */
+.evLink { display: flex; align-items: center; width: 100%; min-height: 48px; margin: 0; padding: 6px 12px 6px 14px; text-align: left; text-decoration: none; font-family: var(--lybs-font-body); color: var(--lybs-ink); background: none; border: 0; border-top: 1px solid var(--lybs-line-soft); cursor: pointer; }
+.evLink b { flex: 1 1 0; min-width: 0; font-size: 15px; font-weight: 600; line-height: 20px; }
+.evLink > span:not(.evGo):not(.ssBadge) { flex: 0 1 auto; min-width: 0; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; color: var(--lybs-ink-2); }
+.evHot { background: var(--lybs-accent-bg); }
+.evHot b { color: var(--lybs-accent); font-weight: 700; }
+/* Two names to a row (More) */
+.evTwo { display: grid; grid-template-columns: 1fr 1fr; }
+.evTwo .moreItem { min-height: 50px; padding: 4px 14px; font: 600 15px/1.25 var(--lybs-font-body); text-align: left; color: var(--lybs-ink); background: none; border: 0; border-top: 1px solid var(--lybs-line-soft); border-radius: 0; box-shadow: none; cursor: pointer; }
+.evTwo .moreItem:nth-child(-n+2) { border-top: 0; }
+.evTwo .moreItem:nth-child(odd):not(:last-child) { border-right: 1px solid var(--lybs-line-soft); }
+.evTwo .moreItem:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 761px) {
+  .evTwo { grid-template-columns: repeat(4, 1fr); }
+  .evTwo .moreItem, .evTwo .moreItem:nth-child(-n+2), .evTwo .moreItem:last-child:nth-child(odd) { grid-column: auto; border-top: 0; border-right: 1px solid var(--lybs-line-soft); box-shadow: 0 -1px 0 var(--lybs-line-soft); }
+}
+
+/* Small pills beside a label or over a list. The space a thumb can hit is
+   44px high, whatever the pill's own height. */
+.evPill { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; min-height: 34px; padding: 0 14px; font: 600 13.5px/1.2 var(--lybs-font-body); white-space: nowrap; text-decoration: none; color: var(--lybs-ink); background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: 17px; cursor: pointer; }
+.evPill::after, .evX::after, .evSmall::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+.evPill:hover { background: var(--lybs-panel); }
+.evPillMain, .evPillMain:hover { background: var(--lybs-fill); border-color: var(--lybs-fill); color: var(--lybs-on-fill); font-weight: 700; }
+
+/* The next event, in the header card */
+.evHero { position: relative; padding: 2px 14px 14px; color: #FFFFFF; }
+.evHeroCard { margin: 0 0 8px; padding-top: 10px; background: linear-gradient(135deg, var(--lybs-head-a), var(--lybs-head-b)); border-radius: 16px; }
+.evHero .evHeroOpen { display: block; width: 100%; min-height: 0; margin: 0; padding: 2px 0 0; text-align: left; font-family: var(--lybs-font-body); color: inherit; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.evHero .evHeroOpen:hover { background: none; }
+.evHeroWhen { display: block; font-size: 13.5px; font-weight: 700; line-height: 18px; color: #B9C8F2; }
+.evHeroTitle { display: block; padding-top: 3px; font-family: var(--lybs-font-head); font-weight: 400; font-size: 30px; line-height: 32px; letter-spacing: .5px; overflow-wrap: anywhere; }
+.evHeroPlace { display: block; font-size: 14px; font-weight: 500; line-height: 18px; color: #D5DDF0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evHero .evTag { position: absolute; right: 14px; top: 4px; pointer-events: none; background: #FFF3D6; color: #8F5A00; }
+.evHeroBtns { display: flex; gap: 8px; margin-top: 11px; }
+.evBtn { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 10px; font: 600 14.5px/1.2 var(--lybs-font-body); text-align: center; text-decoration: none; color: var(--lybs-ink); background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: 22px; cursor: pointer; }
+.evBtn:hover { background: var(--lybs-panel); }
+.evBtn.evBtnMain, .evBtn.evBtnMain:hover { background: var(--lybs-fill); border-color: var(--lybs-fill); color: var(--lybs-on-fill); font-weight: 700; }
+.evBtn:disabled { opacity: .5; cursor: default; }
+.evHero .evHeroBtns .evBtn { min-height: 40px; font-size: 14px; font-weight: 700; color: #FFFFFF; background: #26334F; border-color: #5A6A8E; border-radius: 20px; }
+.evHero .evHeroBtns .evBtn.evBtnMain { background: var(--lybs-fill); border-color: #5877F0; }
+.evHero .evHeroBtns .evBtn::after { content: ""; position: absolute; left: 0; right: 0; top: -2px; bottom: -2px; }
+@media (min-width: 761px) { .evHero { display: flex; align-items: flex-end; gap: 24px; padding: 4px 18px 16px; } .evHeroOpen { flex: 1 1 0; } .evHeroBtns { flex: none; width: 340px; } .evHero .evTag { position: static; align-self: center; } }
+
+/* The sheet: up from the bottom of the phone, its buttons by the thumb */
+.appModalOverlay.evBack, .ssSheetBack.evBack { background: rgba(5, 9, 20, .62); align-items: flex-end; }
+.appModalOverlay.evBack { z-index: 490; }
+.appModalSheet.evSheet, .ssSheet.evSheet { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 560px; max-height: calc(100vh - 28px); max-height: calc(100dvh - max(28px, env(safe-area-inset-top))); padding: 0; overflow: hidden; border: 0; border-radius: 22px 22px 0 0; animation: evUp .22s ease-out; transition: transform .18s ease-out; outline: none; }
+@keyframes evUp { from { transform: translateY(60%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .appModalSheet.evSheet, .ssSheet.evSheet { animation: none; transition: none; } }
+.evGrab { flex: none; width: 40px; height: 5px; margin: 9px auto 5px; border-radius: 3px; background: var(--lybs-line); }
+.evX { position: absolute; right: 12px; top: 14px; z-index: 1; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; color: var(--lybs-ink); background: var(--lybs-panel); border: 0; border-radius: 50%; cursor: pointer; }
+.evScroll { flex: 0 1 auto; min-height: 0; padding: 0 16px 6px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.evKind { margin: 0; padding-right: 52px; font-size: 13px; font-weight: 700; line-height: 18px; color: var(--lybs-accent); }
+.evSheet .evName { margin: 3px 0 0; padding-right: 52px; font-family: var(--lybs-font-head); font-weight: 400; font-size: 30px; line-height: 31px; letter-spacing: .5px; text-transform: uppercase; overflow-wrap: anywhere; }
+.evNotice { margin: 8px 0 4px; padding: 10px 14px; font-size: 14.5px; font-weight: 700; line-height: 20px; color: var(--lybs-bad); background: var(--lybs-bad-bg); border-radius: 12px; }
+.evLine { display: flex; gap: 13px; padding: 10px 0 9px; border-top: 1px solid var(--lybs-line-soft); }
+.evName + .evLine, .evNotice + .evLine { border-top: 0; margin-top: 3px; }
+.evLine .evIcon { width: 20px; height: 20px; margin: 1px 0 0 1px; stroke-width: 1.8; color: var(--lybs-ink-3); }
+.evMark { flex: none; width: 21px; display: flex; justify-content: center; }
+.evMark > * { margin: 0 !important; }
+.evLine > div { min-width: 0; }
+.evLine b { display: block; font-size: 15px; font-weight: 600; line-height: 20px; overflow-wrap: anywhere; white-space: pre-line; }
+.evLine > div > span { display: block; font-size: 13.5px; line-height: 18px; color: var(--lybs-ink-2); }
+.evInline { min-height: 44px; margin: -12px 0; padding: 0; font: 600 15px/20px var(--lybs-font-body); color: var(--lybs-accent); background: none; border: 0; cursor: pointer; }
+.evQuiet { margin: 6px 0 10px; font-size: 14px; color: var(--lybs-ink-2); }
+/* Are you going? */
+.evWho { border-top: 1px solid var(--lybs-line-soft); }
+.evAsk { margin: 0; padding: 12px 0 8px; font-family: var(--lybs-font-body); font-size: var(--lybs-t-min); font-weight: 700; letter-spacing: 1.4px; line-height: 1.2; text-transform: uppercase; color: var(--lybs-accent); }
+.evPicks { display: flex; gap: 8px; margin: 2px 0 6px; }
+.evPick { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 6px; font: 600 14px/1.15 var(--lybs-font-body); color: var(--lybs-ink); background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: 22px; cursor: pointer; }
+.evPick:hover { background: var(--lybs-panel); }
+.evPick:disabled, .evSmall:disabled { opacity: .55; cursor: default; }
+.evPick-in, .evPick-in:hover { font-weight: 700; color: var(--lybs-good); background: var(--lybs-good-bg); border-color: var(--lybs-good); }
+.evPick-out, .evPick-out:hover { font-weight: 700; color: var(--lybs-bad); background: var(--lybs-bad-bg); border-color: var(--lybs-bad); }
+.evPick-ride, .evPick-ride:hover { font-weight: 700; color: var(--lybs-warn); background: var(--lybs-warn-bg); border-color: var(--lybs-warn); }
+.evWhoRow { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 0; border-top: 1px solid var(--lybs-line-soft); }
+.evAsk + .evWhoRow, .evPicks + .evWhoRow { border-top: 0; }
+.evWhoRow b { flex: none; width: 104px; font-size: 14px; font-weight: 700; line-height: 18px; }
+.evWhoRow > span { flex: 1 1 0; min-width: 0; font-size: 13.5px; line-height: 18px; color: var(--lybs-ink-2); overflow-wrap: anywhere; }
+.evSmall { position: relative; flex: none; min-height: 34px; padding: 0 12px; font: 600 13px/1.2 var(--lybs-font-body); color: var(--lybs-ink); background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: 17px; cursor: pointer; }
+.evSmallOn { font-weight: 700; color: var(--lybs-accent); background: var(--lybs-accent-bg); border-color: var(--lybs-accent); }
+.evRide { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; min-height: 46px; padding: 5px 0 5px 12px; border-left: 3px solid var(--lybs-warn-line); }
+.evRide b { display: block; font-size: 14px; line-height: 18px; }
+.evRide > div > span { display: block; font-size: 13px; line-height: 17px; color: var(--lybs-ink-2); }
+.evRideAct, .evSeats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.evSeats { padding: 6px 0 8px; }
+.evSeats > span { flex: 1 0 100%; font-size: 13px; color: var(--lybs-ink-2); }
+/* The buttons at the foot of it: two to a row, and they stay put */
+.evBtns { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 16px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--lybs-line-soft); background: var(--lybs-card); }
+.evBtns .evBtn:last-child:nth-child(odd):not(:first-child) { grid-column: 1 / -1; }
+.evBtns .evBtn:only-child { grid-column: 1 / -1; }
+@media (min-width: 761px) { .appModalOverlay.evBack, .ssSheetBack.evBack { align-items: center; } .appModalSheet.evSheet, .ssSheet.evSheet { border-radius: 22px; } .evGrab { visibility: hidden; } }
+
+/* The bottom bar: the app's sections, by the thumb. LYBS Select's is
+   .navCatBar, LYBS Team's .ssTabsBottom. */
+.navCatIcon, .ssTabIcon { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

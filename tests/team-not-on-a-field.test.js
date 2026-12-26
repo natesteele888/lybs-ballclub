@@ -15,6 +15,6 @@ checks('team-not-on-a-field', [
   }],
   ['the board still gets the field', async () => {
     const p = await openPage({ who: 'board', db: off });
-    assert.match(p.text('.ssMain'), /League board/); p.close();
+    assert.match(p.text('.ssBrand'), /League board/); p.close();
   }],
 ]);

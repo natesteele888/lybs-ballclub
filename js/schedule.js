@@ -58,7 +58,6 @@
      window.Schedule.saveGame(teamId, game) -- async upsert (by id)
      window.Schedule.deleteGame(teamId, id) -- async
      window.Schedule.record(teamId)         -- {wins, losses, ties}
-     window.Schedule.renderList(teamId, containerEl, opts)
      window.Schedule.renderDetail(teamId, game, containerEl, opts)
    ============================================================ */
 (function () {
@@ -576,6 +575,8 @@
     async deleteGame(teamId, id) {
       await putGames(teamId, (cache[teamId] || []).filter(g => g.id !== id));
     },
+    // Whether LYBS Team's games have been read, so "not in LYBS Team" can be said of one.
+    hasShared(teamId) { return !!shared[teamId]; },
     record(teamId) {
       let wins = 0, losses = 0, ties = 0;
       blended(teamId).forEach(g => {
@@ -585,54 +586,6 @@
         else ties++;
       });
       return { wins, losses, ties };
-    },
-
-    renderList(teamId, containerEl, opts) {
-      opts = opts || {};
-      const games = window.Schedule.getGames(teamId);
-      const rec = window.Schedule.record(teamId);
-      const recStr = rec.ties ? `${rec.wins}-${rec.losses}-${rec.ties}` : `${rec.wins}-${rec.losses}`;
-      const today = todayIso(), hasShared = !!shared[teamId];
-      const ourName = (window.TeamConfig.current().shortName) || (window.TeamConfig.current().name) || 'Us';
-      const rows = games.map(g => {
-        const played = g.ourScore != null && g.oppScore != null;
-        if (played) {
-          const result = g.ourScore > g.oppScore ? 'W' : (g.ourScore < g.oppScore ? 'L' : 'T');
-          const club = window.ClubLogos.find(g.opponent);
-          const card = window.GameCard.resultHtml({
-            date: fmtDay(g.date), homeAway: g.homeAway,
-            ourName, ourScore: g.ourScore,
-            theirName: g.opponent || 'TBD', theirScore: g.oppScore,
-            theirLogoUrl: club ? club.logoUrl : null,
-            result, gameType: g.gameType,
-          });
-          return `<div class="gameResultCardWrap" data-id="${escapeHtml(g.id)}" style="cursor:pointer;">${card}</div>`;
-        }
-        const statusBadge = g.gone ? '<span class="badge badgeTbd">Taken off</span>' : g.why ? `<span class="badge badgeTbd">${escapeHtml(g.why)}</span>` : g.status === 'postponed' ? '<span class="badge badgeTbd">Postponed</span>'
-          : g.status === 'cancelled' ? '<span class="badge badgeTbd">Cancelled</span>' : '';
-        const strayBadge = opts.canEdit && g.typed && hasShared ? '<span class="badge badgeTbd">Not in LYBS Team</span>' : '';
-        const tbdBadge = !statusBadge && !strayBadge && g.date < today ? '<span class="badge badgeTbd">?</span>' : '';
-        const typeBadge = g.gameType === 'playoff' ? '<span class="badge gameTypeBadge gameTypePlayoff">Playoff</span>'
-          : g.gameType === 'championship' ? '<span class="badge gameTypeBadge gameTypeChampionship">Championship</span>' : '';
-        return `<div class="listRow" data-id="${escapeHtml(g.id)}" style="${g.status === 'cancelled' ? 'opacity:0.55;' : ''}">
-          <div class="listRowMain">
-            <div class="listRowTitle"><span class="standingsTeamLink" data-team-nav="${escapeHtml(g.opponent || '')}" tabindex="0" role="button" title="See ${escapeHtml(g.opponent || 'this team')}'s team page">${window.ClubLogos.badgeHtml(g.opponent, 18)}${g.homeAway === 'Away' ? '@' : 'vs'} ${escapeHtml(g.opponent || 'TBD')}</span> ${typeBadge}</div>
-            <div class="listRowSub">${escapeHtml(g.date ? fmtDay(g.date) : 'No date yet')}${g.gameTime ? ' · ' + escapeHtml(fmtTime(g.gameTime)) : ''}${g.location ? ' · ' + escapeHtml(g.location) : ''}</div>
-          </div>
-          ${statusBadge}${strayBadge}${tbdBadge}
-        </div>`;
-      }).join('') || (opts.canEdit
-        ? '<div class="emptyState">No games yet. Add them in LYBS Team and they show here.</div>'
-        : '<div class="emptyState">No games scheduled yet. Check back once your coach adds them.</div>');
-      containerEl.innerHTML = `
-        <div class="sectionHeader">
-          <div><div class="recordLine">Season record: <b>${recStr}</b></div></div>
-          ${opts.canEdit ? coachesLink('Add a game in LYBS Team') : ''}
-        </div>
-        <div class="listBody">${rows}</div>`;
-      containerEl.querySelectorAll('.listRow, .gameResultCardWrap').forEach(row => {
-        row.addEventListener('click', () => opts.onOpen && opts.onOpen(row.dataset.id));
-      });
     },
 
     renderDetail(teamId, game, containerEl, opts) {

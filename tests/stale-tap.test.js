@@ -9,7 +9,7 @@ const at = (p, d) => ((p.db().fieldSched.slots[F][d] || {})[1730] || {}).team;
 checks('stale-tap', [
   ['the board can’t clear the wrong team', async () => {
     const p = await openPage({ db, who: 'board' });
-    await p.tap('.ssNext'); await p.tap('[data-ev-change]');
+    await p.tap('.evHeroOpen'); await p.tap('[data-ev-change]');
     assert.match(p.text('.ssSheet'), /10U Red/);
     await p.write(`fieldSched/slots/${F}/2027-05-06/1730`, prac('team-b'));
     await p.tap('.ssSheet [data-do]'); await p.wait(100);
@@ -20,7 +20,7 @@ checks('stale-tap', [
   }],
   ['a coach’s cancel of a time that’s already gone says so', async () => {
     const p = await openPage({ db });
-    await p.tap('.ssNext'); await p.tap('[data-ev-change]');
+    await p.tap('.evHeroOpen'); await p.tap('[data-ev-change]');
     await p.write(`fieldSched/slots/${F}/2027-05-06/1730`, null);
     await p.tap('.ssSheet [data-do]'); await p.wait(100);
     assert.match(p.toasts.join('|'), /It’s open now/);
@@ -35,7 +35,7 @@ checks('stale-tap', [
   }],
   ['a normal cancel still works', async () => {
     const p = await openPage({ db });
-    await p.tap('.ssNext'); await p.tap('[data-ev-change]'); await p.tap('.ssSheet [data-do]'); await p.wait(100);
+    await p.tap('.evHeroOpen'); await p.tap('[data-ev-change]'); await p.tap('.ssSheet [data-do]'); await p.wait(100);
     assert.strictEqual(at(p, '2027-05-06'), undefined);
     p.close();
   }],

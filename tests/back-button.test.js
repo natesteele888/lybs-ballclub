@@ -7,17 +7,17 @@ const back = async p => { p.w.history.back(); await p.wait(120); };
 checks('back-button', [
   ['from an event', async () => {
     const p = await openPage({ db }), n = p.w.history.length;
-    await p.tap('.ssNext'); assert.ok(p.q('.ssSheet'));
+    await p.tap('.evHeroOpen'); assert.ok(p.q('.ssSheet'));
     assert.strictEqual(p.w.history.length, n + 1, 'something for Back to use up');
     await back(p); assert.ok(!p.q('.ssSheet')); assert.ok(p.q('.ssMain'));
-    await p.tap('.ssNext'); await back(p); assert.ok(!p.q('.ssSheet'), 'and again');
+    await p.tap('.evHeroOpen'); await back(p); assert.ok(!p.q('.ssSheet'), 'and again');
     p.close();
   }],
   ['opening and closing a lot doesn’t pile up Backs', async () => {
     const p = await openPage({ db }), n = p.w.history.length;
-    for (let i = 0; i < 5; i++) { await p.tap('.ssNext'); await p.tap('.ssSheet [data-close]'); }
+    for (let i = 0; i < 5; i++) { await p.tap('.evHeroOpen'); await p.tap('.ssSheet [data-close]'); }
     assert.strictEqual(p.w.history.length, n + 1);
-    await p.tap('.ssNext'); await back(p); assert.ok(!p.q('.ssSheet'));
+    await p.tap('.evHeroOpen'); await back(p); assert.ok(!p.q('.ssSheet'));
     p.close();
   }],
   ['from a drill', async () => {

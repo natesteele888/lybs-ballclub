@@ -3,8 +3,10 @@
    phone: every upcoming game and practice in one list, wherever it
    came from (the team's Schedule, its Practices, and its Field Time
    bookings, home, away and practice), each with Going / Not going /
-   Need a ride. A card at a field with a photo (js/field-photos.js) has
-   it faded behind.
+   Need a ride. The next one sits in the header card (opts.hero), the
+   rest are one-line rows, and a tap on any of them opens the event sheet
+   with everything else (js/event-sheet.js; Nathan, Dec 26: "A click
+   should provide all the info").
    Above it: any alert from the last two days, the phone-alert
    switch, and the next event big. Below it: where the team stands
    in its MAC League division and the newest Team Feed post.
@@ -26,7 +28,12 @@
      the same cards, every game and practice by month, opts.showPractices
      false to leave practices out, and past games with their scores.
 
+   window.UpNext.renderGames(el, opts), renderPractices(el, opts) -- a
+     coach's Games and Practices: the same rows and sheet, what's coming
+     first, results and past practices after.
+
    window.UpNext.render(el, opts)
+     opts.hero (where the next event goes: the header card),
      opts.teamId, opts.isCoach, opts.isBoard, opts.name (RSVP name)
      opts.onOpenGame(id), opts.onOpenPractice(id), opts.onOpenField(),
      opts.onOpenFeed(), opts.onOpenStandings(), opts.onOpenAccess(),
@@ -62,35 +69,36 @@
     return diff === 0 ? `Today, ${base}` : diff === 1 ? `Tomorrow, ${base}` : base;
   }
   // One list from three sources, soonest first. today: 'YYYY-MM-DD'.
-  function buildEvents(src, today, R) {
-    R = R || window.Rsvp;
+  // from: the first day wanted, when that isn't today (past practices).
+  function buildEvents(src, today, R, from) {
+    R = R || window.Rsvp; from = from || today;
     const out = [];
     (src.games || []).forEach(g => {
-      if (!g || !g.date || g.date < today) return;
+      if (!g || !g.date || g.date < from) return;
       if ((g.ourScore != null && g.oppScore != null) || g.gone) return;
       const mins = toMins(g.gameTime);
       out.push({
         source: 'game', id: g.id, key: R.gameKey(g.sg || g.id), date: g.date, mins, fieldId: g.fieldId,
         kindLabel: 'Game', title: `${g.homeAway === 'Away' ? '@' : 'vs'} ${g.opponent || 'TBD'}`, opponent: g.opponent || '', homeAway: g.homeAway === 'Away' ? 'Away' : g.homeAway === 'Home' ? 'Home' : '',
         place: g.location || '', status: g.why && g.status ? 'field closed' : g.status || '', legacy: g.rsvps, legacyDriving: g.driving,
-        arrive: g.arriveTime || '', note: g.coachNote || '',
+        arrive: g.arriveTime || '', note: g.coachNote || '', notes: g.notes || '', type: g.gameType || '', shared: !!g.shared, typed: !!g.typed, why: g.why || '',
       });
     });
     (src.practices || []).forEach(p => {
-      if (!p || !p.date || p.date < today) return;
+      if (!p || !p.date || p.date < from) return;
       out.push({
         source: 'practice', id: p.id, key: p.onField ? R.fieldKey(p.fieldId, p.date, p.t) : R.practiceKey(p.id), date: p.date, mins: toMins(p.time), fieldId: p.fieldId,
         kindLabel: PRACTICE_LABEL[p.type] || 'Practice', title: PRACTICE_LABEL[p.type] || 'Practice',
-        place: p.location || '', status: p.status || '', legacy: p.rsvps, note: p.coachNote || '',
+        place: p.location || '', status: p.status || '', legacy: p.rsvps, note: p.coachNote || '', notes: p.notes || '', shared: !!p.onField, end: toMins(p.until), why: p.closed || '',
       });
     });
     (src.field || []).forEach(f => {
-      if (!f || !f.date || f.date < today) return;
+      if (!f || !f.date || f.date < from) return;
       const isGame = f.kind === 'game';
       out.push({
         source: 'field', id: f.key, fieldId: f.fieldId, key: R.fieldKey(f.fieldId, f.date, f.t), date: f.date, mins: toMins(f.t),
         kindLabel: isGame ? 'Game' : 'Practice', title: f.what, place: f.field + (f.site && f.field.indexOf(f.site) < 0 ? `, ${f.site}` : ''),
-        status: f.closed ? 'field closed' : '', whenFull: f.when, note: f.note || '',
+        status: f.closed ? 'field closed' : '', whenFull: f.when, note: f.note || '', shared: true, end: toMins(f.end), why: f.closed || '',
       });
     });
     out.forEach(e => { e.whenText = `${dayText(e.date, today)}${e.mins != null ? ', ' + fmtMins(e.mins) : ''}`; });
@@ -101,26 +109,8 @@
     return div ? { name: div.name, rows: div.rows || [], at: standings.scrapedAt } : null;
   }
 
-  /* ---------- cards, shared by Up Next and the family Schedule ---------- */
-  // Simple cards like the Coaches app's Schedule list (Nathan, Dec 3: "way
-  // too busy... stick more to something like that"): what, when and where,
-  // with one badge on the right. Tapping a card opens it in place: a thin
-  // photo of the field, the details, Directions, then Going / Not going /
-  // Need a Ride and the ride list with drivers' seats.
+  /* ---------- rows and the sheet, shared by every list ---------- */
   // ctx: {t, name, coach, photos, fields, teamFields, facilities}
-  const openCards = new Set();
-  // The field banner for a card: the field's name and town, and which
-  // photo it takes (js/field-photos.js pick), at any league field.
-  function photoField(e, ctx) {
-    if (!window.FieldPhotos) return null;
-    const fid = e.fieldId || window.FieldPhotos.matchField(ctx.fields, e.place, ctx.teamFields);
-    const fieldName = fid && ctx.fields && ctx.fields[fid] ? ctx.fields[fid].name : '';
-    const facOf = p => window.FieldDirections && window.FieldDirections.facilityFor ? window.FieldDirections.facilityFor(ctx.facilities, p) : null;
-    const fac = facOf(e.place) || (fieldName ? facOf(fieldName) : null);
-    if (!fid && !fac) return null;
-    const name = fieldName || (fac && fac.name) || e.place;
-    return { key: window.FieldPhotos.pick(ctx.photos, fid, fac), name, sub: fac ? (fac.name !== name ? `${fac.name} · ${fac.town || ''}` : fac.town || '') : '' };
-  }
   // Where Directions goes: a league field (data/league-info.json) the place
   // names, by its exact spot, else the place as written.
   function directionsTo(place, facilities) {
@@ -134,102 +124,113 @@
     if (hit && hit.lat != null && hit.lng != null) return `${hit.lat},${hit.lng}`;
     return hit && hit.address ? hit.address : String(place).trim();
   }
-  // The one badge a closed card shows: the event's status, else your own
-  // answer (a family) or the team's (a coach).
-  function badgeFor(e, ctx, off) {
-    const b = (cls, txt) => `<span class="badge ${cls}">${esc(txt)}</span>`;
-    if (off) return b('badgeL', e.status === 'field closed' ? 'Field closed' : e.status.charAt(0).toUpperCase() + e.status.slice(1));
-    if (!window.Rsvp) return '';
-    const s = window.Rsvp.summary(ctx.t, e.key, ctx.name, e.legacy);
-    if (ctx.coach) return s.needRide ? b('badgeT', `${s.needRide} need${s.needRide === 1 ? 's' : ''} a ride`) : b('badgeTbd', `${s.going} going`);
-    if (s.mine === 'in') return b('badgeW', 'Going');
-    if (s.mine === 'out') return b('badgeL', 'Not going');
-    if (s.mine === 'ride') return b('badgeT', s.ride === 'set' ? 'Ride set' : s.ride === 'offered' ? 'Ride offered' : 'Need a Ride');
-    return '';
+  const isGame = e => e.kindLabel === 'Game';
+  const offOf = e => (e.status === 'field closed' ? 'Field closed' : e.status === 'cancelled' ? 'Cancelled' : e.status === 'postponed' ? 'Postponed' : '');
+  // "5:30 PM", or "5:30 to 7:00 PM" when the booking says when it ends.
+  function timeText(e) {
+    if (e.mins == null) return '';
+    const a = fmtMins(e.mins), b = e.end != null && e.end > e.mins ? fmtMins(e.end) : '';
+    return b ? `${a.slice(-2) === b.slice(-2) ? a.slice(0, -3) : a} to ${b}` : a;
   }
-  function eventRow(e, big, ctx) {
-    const off = e.status === 'cancelled' || e.status === 'postponed' || e.status === 'field closed';
-    const open = openCards.has(e.key), fid = photoField(e, ctx);
-    const logo = e.opponent && window.ClubLogos && window.ClubLogos.badgeHtml ? window.ClubLogos.badgeHtml(e.opponent, 18) : '';
-    // Games and practices read differently at a glance (Nathan, Dec 3): a
-    // gold date tile and stripe with GAME, home or away and the opponent
-    // for a game; blue with PRACTICE and what kind for a practice.
-    const game = e.kindLabel === 'Game';
-    let title = e.source === 'practice' || !e.title ? e.kindLabel : e.title;
-    if (!game && /^practice$/i.test(title)) title = 'Team practice';
-    const dt = new Date(e.date + 'T00:00:00');
-    const rel = /^(Today|Tomorrow)/.exec(e.whenText);
-    const sub = [rel ? rel[1] + (e.mins != null ? ', ' + fmtMins(e.mins) : '') : (e.mins != null ? fmtMins(e.mins) : ''), e.place].filter(Boolean).join(' · ');
-    const label = `${e.title && e.title !== e.kindLabel ? e.kindLabel + ' ' + e.title : e.kindLabel}, ${e.whenText}`;
+  // The one word a row may carry, and only when it waits on somebody: rides
+  // still needed (the coach), an offer to say yes to (the family that asked).
+  function tagFor(e, ctx) {
+    if (offOf(e)) return '';
+    if (!window.Rsvp || e.date < window.todayIso()) return '';
+    const s = window.Rsvp.summary(ctx.t, e.key, ctx.name, e.legacy);
+    if (ctx.coach) return s.needRide ? `${s.needRide} need${s.needRide === 1 ? 's a ride' : ' rides'}` : '';
+    return s.mine === 'ride' && s.ride === 'offered' ? 'Ride offered' : '';
+  }
+  // o: {months: false when the rows sit under a month's name}
+  function eventRow(e, ctx, o) {
+    const today = window.todayIso();
+    return window.EventSheet.row({ date: e.date, today, title: e.title || e.kindLabel, time: fmtMins(e.mins), game: isGame(e), off: offOf(e), tag: tagFor(e, ctx), past: e.date < today, months: !(o && o.months === false), attrs: `data-un-ev="${esc(e.key)}"` });
+  }
+  const playedRow = g => window.EventSheet.result({ date: g.date, today: window.todayIso(), title: `${g.homeAway === 'Away' ? '@' : 'vs'} ${g.opponent || 'TBD'}`, us: g.ourScore, them: g.oppScore,
+    off: g.gone ? 'Taken off' : g.why || (g.status === 'postponed' ? 'Postponed' : g.status === 'cancelled' ? 'Cancelled' : ''), attrs: `data-un-open="game|${esc(g.id)}"` });
+  // The league's record of the place, for its address and what's there.
+  function facOf(e, ctx) {
+    const F = window.FieldDirections, f = e.fieldId && ctx.fields ? ctx.fields[e.fieldId] : null;
+    return F && F.facilityFor ? F.facilityFor(ctx.facilities, e.place) || (f ? F.facilityFor(ctx.facilities, f.name) : null) : null;
+  }
+  function factsText(fac, name, rec) {
+    const F = window.FieldDirections;
+    if (!F || !F.haveFor) return '';
+    const have = F.haveFor(fac, rec);
+    return F.AMENITIES.filter(a => have[a.k]).map(a => a.label).concat(F.diamondsAt(fac, name)).join(' · ');
+  }
+  const goDirections = (e, ctx) => {
     const dest = directionsTo(e.place, ctx.facilities);
-    const row = (k, v) => v ? `<div class="unRow"><span>${k}</span><b>${esc(v)}</b></div>` : '';
-    return `
-        <div class="unCard ${game ? 'unGame' : 'unPractice'}${big ? ' unNext' : ''}${off ? ' unOff' : ''}${open ? ' unOpen' : ''}" data-un-card="${esc(e.key)}">
-          <button type="button" class="listRow unHead" data-un-toggle aria-expanded="${open}" aria-label="${esc(label)}">
-            <span class="unDate" aria-hidden="true"><span>${DAY[dt.getDay()]}</span><b>${dt.getDate()}</b></span>
-            <span class="listRowMain">
-              <span class="unKind">${game ? 'Game' + (e.homeAway ? ' · ' + e.homeAway : '') : 'Practice'}</span>
-              <span class="listRowTitle">${logo}${esc(title)}</span>
-              <span class="listRowSub">${esc(sub)}</span>
-            </span>
-            ${badgeFor(e, ctx, off)}
-            <span class="unChev" aria-hidden="true"></span>
-          </button>
-          ${open ? `<div class="unBody">
-            ${fid ? window.FieldPhotos.bannerHtml(fid.name, fid.sub.replace(/ · $/, ''), `data-un-banner="${esc(fid.key)}"`).replace('class="fieldBanner"', 'class="fieldBanner unBanner"') : ''}
-            <div class="unDetails">
-              ${row(game ? 'Game' : 'What', game ? e.title : title)}
-              ${game && e.homeAway ? row('Home/Away', e.homeAway === 'Away' ? 'Away game' : 'Home game') : ''}
-              ${row('When', e.whenText)}
-              ${row('Where', e.place)}
-              ${row('Arrive by', e.arrive)}
-              ${row('Note', e.note)}
-              ${off ? row('Status', e.status === 'field closed' ? 'The league closed this field that night' : e.status) : ''}
-            </div>
-            <div class="unActions">
-              ${!dest ? '' : window.FieldDirections
-                // A button, not a link: tapping it opens only the Directions pop-up.
-                // The map app opens from Open in Maps inside it.
-                ? '<button type="button" class="btn btnGhost btnSmall" data-un-dir>Directions</button>'
-                : `<a class="btn btnGhost btnSmall" href="${esc(window.directionsLink ? window.directionsLink(dest) : 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest))}" target="_blank" rel="noopener" data-un-dir>Directions</a>`}
-              ${ctx.coach && e.source !== 'field' ? `<button type="button" class="btn btnGhost btnSmall" data-un-page="${esc(e.source)}|${esc(e.id)}">${e.source === 'game' ? 'Game page' : 'Practice page'}</button>` : ''}
-              ${ctx.coach && e.source === 'field' ? '<button type="button" class="btn btnGhost btnSmall" data-un-page="field|">Field Bookings</button>' : ''}
-            </div>
-            ${!off && window.Rsvp ? window.Rsvp.panelHtml(ctx.t, e.key, ctx.name, ctx.coach, e.legacy, label, e.legacyDriving) : ''}
-          </div>` : ''}
-        </div>`;
+    if (window.FieldDirections) window.FieldDirections.open({ title: e.title && e.title !== e.kindLabel ? `${e.kindLabel} ${e.title}` : e.kindLabel, whenText: e.whenText, place: e.place, dest, fieldId: e.fieldId || '' });
+    else window.open(window.directionsLink ? window.directionsLink(dest) : 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest), '_blank', 'noopener');
+  };
+  function toCalendar(e, ctx) {
+    const cfg = (window.TeamConfig && window.TeamConfig.current()) || {}, name = e.title || e.kindLabel;
+    window.downloadICS(`${e.opponent || name}.ics`, window.buildICS([{ uid: e.id, title: `${cfg.shortName || ''} ${name}`.trim(), date: e.date, time: fmtMins(e.mins), durationMinutes: e.end != null && e.end > e.mins ? e.end - e.mins : undefined, location: e.place, description: (ctx.coach && e.notes) || e.note }]));
+  }
+  const btn = (attrs, label, main) => `<button type="button" class="evBtn${main ? ' evBtnMain' : ''}" ${attrs}>${label}</button>`;
+  // Where a coach changes when and where it is: LYBS Team, the one place it's kept.
+  const changeLink = (label, main) => `<a class="evBtn${main ? ' evBtnMain' : ''}" data-coaches href="schedule.html">${label}</a>`;
+  // Everything about one event. opts: the page's ways to the Game page, the
+  // Practice page and so on. changed: after an answer, so the rows catch up.
+  function openSheet(e, ctx, opts, changed) {
+    const ES = window.EventSheet, today = window.todayIso(), off = offOf(e), game = isGame(e), past = e.date < today, coach = ctx.coach;
+    const waits = off === 'Postponed' || (off === 'Field closed' && game); // a new day or time can still be set
+    const place = String(e.place || '').trim(), fac = facOf(e, ctx), kind = game ? `${e.homeAway ? `${e.homeAway} game` : 'Game'}${e.type === 'playoff' ? ' · Playoff' : e.type === 'championship' ? ' · Championship' : ''}` : 'Practice';
+    const can = coach && !past, page = e.source === 'game' ? btn('data-ev-page', 'Game page') : e.source === 'practice' ? btn('data-ev-page', 'Practice page') : btn('data-ev-page', 'Field Bookings');
+    const change = !coach || (past && !game) ? '' : e.shared ? changeLink(waits ? 'Set a new time' : game ? 'Move or cancel' : 'Change or cancel', waits) : e.source === 'practice' && opts.onEditPractice ? btn('data-ev-edit', 'Change or cancel') : '';
+    const directions = place ? btn('data-ev-dir', 'Directions', !waits || !change) : '';
+    const tell = can && off && window.TeamAlerts ? btn('data-ev-tell', 'Tell the team') : '';
+    const buttons = waits && change ? [change, tell, directions, coach ? page : ''] : [directions, off ? tell : btn('data-ev-ics', 'Add to calendar'), change, coach ? page : ''];
+    const address = fac && fac.address && fac.address !== place && !/\d\s+[A-Z]/.test(place) ? fac.address : '';
+    const s = ES.open({
+      kind, title: e.title || e.kindLabel,
+      off: !off ? '' : off === 'Postponed' ? 'Postponed. No new time yet.' : off === 'Field closed' ? `${e.why && !/closed/i.test(e.why) ? `Field closed: ${e.why}` : 'Field closed'}. The league closed this field that night.` : 'Cancelled.',
+      lines: [
+        { icon: 'when', main: `${off ? 'Was ' : ''}${off ? ES.dayLong(e.date) : ES.dayLong(e.date, today)}`, sub: [timeText(e) || 'No time yet', e.arrive ? `arrive by ${window.fmtTime ? window.fmtTime(e.arrive) : e.arrive}` : ''].filter(Boolean).join(' · ') },
+        place ? { icon: 'where', main: place, sub: address, html: '<span data-ev-facts></span>' } : null,
+        game && e.opponent && window.openTeamPage ? { icon: 'vs', mark: window.ClubLogos && window.ClubLogos.badgeHtml ? window.ClubLogos.badgeHtml(e.opponent, 24) : '', html: '<button type="button" class="evInline" data-ev-team>See their team page</button>' } : null,
+        e.note ? { icon: 'note', main: e.note, sub: 'Coach’s note' } : null,
+        coach && e.notes && e.notes !== e.note ? { icon: 'note', main: e.notes, sub: 'Your notes' } : null,
+        coach && e.typed && window.Schedule.hasShared && window.Schedule.hasShared(ctx.t) ? { icon: 'note', main: 'Not in LYBS Team yet', sub: 'Open the Game page to add it there or match it.' } : null,
+      ],
+      rsvp: !off && !!window.Rsvp, buttons,
+    }, (el, close) => {
+      const on = (sel, fn) => el.querySelectorAll(sel).forEach(b => b.addEventListener('click', fn));
+      on('[data-ev-dir]', () => goDirections(e, ctx));
+      on('[data-ev-ics]', () => toCalendar(e, ctx));
+      on('[data-ev-page]', () => close(() => (e.source === 'game' ? opts.onOpenGame && opts.onOpenGame(e.id) : e.source === 'practice' ? opts.onOpenPractice && opts.onOpenPractice(e.id) : opts.onOpenField && opts.onOpenField())));
+      on('[data-ev-edit]', () => close(() => opts.onEditPractice(e.id)));
+      on('[data-ev-team]', () => close(() => window.openTeamPage(e.opponent)));
+      on('[data-ev-tell]', () => window.TeamAlerts.openComposer({ teamId: ctx.t, events: (opts.events || [e]), about: e.key, name: ctx.name, onSent: () => { close(); if (opts.onSent) opts.onSent(); } }));
+      const box = el.querySelector('[data-ev-rsvp]');
+      if (box) window.Rsvp.wireSheet(box, ctx.t, e.key, past ? '' : ctx.name, e.legacy, e.legacyDriving, changed);
+      const facts = el.querySelector('[data-ev-facts]'), fid = e.fieldId || (window.FieldPhotos && window.FieldPhotos.matchField ? window.FieldPhotos.matchField(ctx.fields, place, ctx.teamFields) : ''), name = fid && ctx.fields && ctx.fields[fid] ? ctx.fields[fid].name : place;
+      if (facts) {
+        facts.textContent = factsText(fac, name, null);
+        if (fid) window.dbGet(`fieldSched/amenities/${fid}`).then(rec => { if (rec) facts.textContent = factsText(fac, name, rec); }).catch(() => {});
+      }
+    });
+    return s;
   }
   function wireEvents(el, ctx, events, redraw, opts) {
-    const find = key => events.find(x => x.key === key) || {};
-    if (window.Rsvp) {
-      window.Rsvp.wireChips(el, ctx.t, ctx.name, redraw, key => find(key).legacy, key => find(key).legacyDriving);
-      el.querySelectorAll('[data-rsvp-inline]').forEach(box => {
-        const e = find(box.dataset.rsvpInline);
-        window.Rsvp.wireList(box, ctx.t, e.key, ctx.name, e.legacy, redraw, e.legacyDriving);
-      });
-    }
-    el.querySelectorAll('[data-un-banner]').forEach(c => {
-      window.FieldPhotos.apply(c, ctx.photos && ctx.photos[c.dataset.unBanner]);
+    const find = key => events.find(x => x.key === key);
+    el.querySelectorAll('[data-un-ev]').forEach(b => b.addEventListener('click', () => { const e = find(b.dataset.unEv); if (e) openSheet(e, ctx, opts, redraw); }));
+    el.querySelectorAll('[data-un-dir]').forEach(b => b.addEventListener('click', () => { const e = find(b.dataset.unDir); if (e) goDirections(e, ctx); }));
+    el.querySelectorAll('[data-un-open]').forEach(b => b.addEventListener('click', () => { if (opts.onOpenGame) opts.onOpenGame(b.dataset.unOpen.split('|')[1]); }));
+  }
+  // The rows of a list with a small month name over each month.
+  function byMonth(events, ctx, right) {
+    let html = '', month = '', rows = [];
+    const thisYear = window.todayIso().slice(0, 4);
+    const flush = () => { if (rows.length) html += window.EventSheet.list(rows); rows = []; };
+    events.forEach(e => {
+      const m = e.date.slice(0, 7);
+      if (m !== month) { flush(); html += window.EventSheet.label(window.EventSheet.monthName(e.date) + (m.slice(0, 4) !== thisYear ? ' ' + m.slice(0, 4) : ''), month ? '' : right); month = m; }
+      rows.push(eventRow(e, ctx, { months: false }));
     });
-    // Directions opens the pop-up (js/field-directions.js): the drive, miles and
-    // minutes, and what the field has; Open in Maps is inside it.
-    el.querySelectorAll('[data-un-dir]').forEach(a => a.addEventListener('click', ev => {
-      if (!window.FieldDirections) return;
-      ev.preventDefault(); ev.stopPropagation();
-      const e = find(a.closest('[data-un-card]').dataset.unCard);
-      window.FieldDirections.open({ title: e.title && e.title !== e.kindLabel ? `${e.kindLabel} ${e.title}` : e.kindLabel, whenText: e.whenText, place: e.place, dest: directionsTo(e.place, ctx.facilities), fieldId: e.fieldId || '' });
-    }));
-    el.querySelectorAll('[data-un-toggle]').forEach(b => b.addEventListener('click', () => {
-      const key = b.closest('[data-un-card]').dataset.unCard;
-      if (openCards.has(key)) openCards.delete(key); else openCards.add(key);
-      redraw();
-    }));
-    el.querySelectorAll('[data-un-page], [data-un-open]').forEach(b => b.addEventListener('click', () => {
-      const [src, id] = (b.dataset.unPage || b.dataset.unOpen).split('|');
-      if (src === 'game' && opts.onOpenGame) opts.onOpenGame(id);
-      else if (src === 'practice' && opts.onOpenPractice) opts.onOpenPractice(id);
-      else if (src === 'field' && opts.onOpenField) opts.onOpenField();
-    }));
+    flush();
+    return html;
   }
   // Field photos and which fields the team is on, for the cards.
   async function photoCtx(t) {
@@ -267,19 +268,10 @@
       .sort((a, b) => b.date.localeCompare(a.date));
     let showPast = false;
     function draw() {
-      let month = '', html = '';
-      events.forEach(e => {
-        const m = e.date.slice(0, 7);
-        if (m !== month) { month = m; html += `<div class="sectionLabel">${MON[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}</div>`; }
-        html += eventRow(e, false, ctx);
-      });
+      const pill = past.length ? `<button type="button" class="evPill" data-un-past aria-expanded="${showPast}">${showPast ? 'Hide past' : `${past.length} past`}</button>` : '';
       el.innerHTML = `
-        ${html || `<div class="emptyState">Nothing coming up${showP ? '' : ' (practices are hidden)'}. Games${showP ? ' and practices' : ''} show here as soon as the coach adds them.</div>`}
-        ${past.length ? `<button class="btn btnGhost" type="button" data-un-past style="width:100%;margin-top:6px;">${showPast ? 'Hide' : 'Show'} earlier games (${past.length})</button>` : ''}
-        ${showPast ? `<div class="detailCard" style="margin-top:8px;">${past.map(g => {
-          const played = g.ourScore != null && g.oppScore != null, r = played ? (g.ourScore > g.oppScore ? 'W' : g.ourScore < g.oppScore ? 'L' : 'T') : '';
-          return `<div class="listRow" role="button" tabindex="0" data-un-open="game|${esc(g.id)}"><div class="listRowMain"><div class="listRowTitle">${g.homeAway === 'Away' ? '@' : 'vs'} ${esc(g.opponent || 'TBD')}</div><div class="listRowSub">${esc(dayText(g.date, today))}${g.location ? ' · ' + esc(g.location) : ''}</div></div>${played ? `<span class="badge badge${r === 'W' ? 'W' : r === 'L' ? 'L' : 'T'}">${r} ${esc(g.ourScore)}-${esc(g.oppScore)}</span>` : ''}</div>`;
-        }).join('')}</div>` : ''}`;
+        ${showPast ? `${window.EventSheet.label('Earlier games', pill)}${window.EventSheet.list(past.map(playedRow))}` : ''}
+        ${byMonth(events, ctx, showPast ? '' : pill) || `${showPast ? '' : pill ? `<div class="evLabel"><h2>Coming up</h2>${pill}</div>` : ''}<div class="emptyState">Nothing coming up${showP ? '' : ' (practices are hidden)'}. Games${showP ? ' and practices' : ''} show here as soon as the coach adds them.</div>`}`;
       wireEvents(el, ctx, events, draw, opts);
       const pb = el.querySelector('[data-un-past]');
       if (pb) pb.addEventListener('click', () => { showPast = !showPast; draw(); });
@@ -287,11 +279,51 @@
     draw();
   }
 
+  // A coach's Games: what's next, then the season so far.
+  async function renderGames(el, opts) {
+    const t = opts.teamId, today = window.todayIso();
+    const [pc] = await Promise.all([photoCtx(t), window.Rsvp ? window.Rsvp.ensureLoaded(t, true) : null]);
+    const ctx = Object.assign({ t, name: opts.name, coach: !!opts.isCoach }, pc);
+    const games = window.Schedule.getGames(t), rec = window.Schedule.record(t), events = buildEvents({ games }, today);
+    const dateless = games.filter(g => !g.date), done = games.filter(g => g.date && !events.some(e => e.id === g.id)).sort((a, b) => b.date.localeCompare(a.date));
+    const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+    function draw() {
+      const next = events.map(e => eventRow(e, ctx)).concat(dateless.map(playedRow)), stray = opts.isCoach && window.Schedule.hasShared(t) ? events.filter(e => e.typed).length : 0;
+      el.innerHTML = `${next.length ? window.EventSheet.label('Next games', stray ? `<span class="evRight evWarn">${stray} not in LYBS Team</span>` : '') + window.EventSheet.list(next) : ''}
+        ${done.length ? window.EventSheet.label('Results', `<span class="evRight">${n(rec.wins, 'win', 'wins')}, ${n(rec.losses, 'loss', 'losses')}${rec.ties ? `, ${n(rec.ties, 'tie', 'ties')}` : ''}</span>`) + window.EventSheet.list(done.map(playedRow)) : ''}
+        ${games.length ? '' : `<div class="emptyState">${opts.isCoach ? 'No games yet. Add them in LYBS Team and they show here.' : 'No games scheduled yet. Check back once your coach adds them.'}</div>`}`;
+      wireEvents(el, ctx, events, draw, Object.assign({ events }, opts));
+    }
+    draw();
+  }
+
+  // A coach's Practices: typed in here or booked on a field, once each.
+  async function renderPractices(el, opts) {
+    const t = opts.teamId, today = window.todayIso();
+    const [pc] = await Promise.all([photoCtx(t), window.Rsvp ? window.Rsvp.ensureLoaded(t, true) : null]);
+    const ctx = Object.assign({ t, name: opts.name, coach: !!opts.isCoach }, pc);
+    const items = window.Practices.getItems(t), all = buildEvents({ practices: items, field: window.Practices.onField(t) }, today, null, '0000');
+    const up = all.filter(e => e.date >= today), past = all.filter(e => e.date < today).reverse(), dateless = items.filter(p => !p.date);
+    let showPast = false;
+    function draw() {
+      const right = `<span class="evLabelBtns">${past.length ? `<button type="button" class="evPill" data-un-past aria-expanded="${showPast}">${showPast ? 'Hide past' : `${past.length} past`}</button>` : ''}${opts.isCoach ? '<button type="button" class="evPill evPillMain" id="addPracticeBtn">+ Add practice</button>' : ''}</span>`;
+      const undated = dateless.map(p => window.EventSheet.row({ date: '', title: PRACTICE_LABEL[p.type] || 'Practice', time: 'No date yet', attrs: `data-un-page="${esc(p.id)}"` }));
+      el.innerHTML = `
+        ${byMonth(showPast ? past : up, ctx, right) || `<div class="evLabel"><h2>${showPast ? 'Past' : 'Coming up'}</h2>${right}</div>${showPast || undated.length ? '' : `<div class="emptyState">${past.length ? 'No practices coming up.' : 'No practices added here yet.'}</div>`}`}
+        ${!showPast && undated.length ? window.EventSheet.label('No date yet') + window.EventSheet.list(undated) : ''}`;
+      wireEvents(el, ctx, all, draw, Object.assign({ events: up }, opts));
+      const on = (sel, fn) => el.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => fn(b)));
+      on('[data-un-past]', () => { showPast = !showPast; draw(); });
+      on('#addPracticeBtn', () => opts.onAdd());
+      on('[data-un-page]', b => opts.onOpenPractice(b.dataset.unPage));
+    }
+    draw();
+  }
+
   // Month and Week on the family Schedule (Nathan, Dec 3: "within the month
   // mode... you should be able to click that... and say whether or not you
-  // can go"): the day's events as the same cards the list uses, so a tap
-  // opens the field banner, details, Directions and Going / Not going /
-  // Need a Ride with seats. Returns fill(slot, iso): true once it drew the
+  // can go"): the day's events as the same rows the list uses, so a tap
+  // opens the event sheet. Returns fill(slot, iso): true once it drew the
   // day's cards; false (slot untouched) for a day with nothing still to come,
   // so js/calendar-view.js keeps its own rows there (scores, past games).
   // Loads once per calendar render, shared by every day.
@@ -311,10 +343,7 @@
       const day = events.filter(e => e.date === iso);
       if (!day.length) return false;
       function draw() {
-        slot.innerHTML = day.map(e => eventRow(e, false, ctx)).join('') + played.filter(g => g.date === iso).map(g => {
-          const r = g.ourScore > g.oppScore ? 'W' : g.ourScore < g.oppScore ? 'L' : 'T';
-          return `<div class="listRow" role="button" tabindex="0" data-un-open="game|${esc(g.id)}"><div class="listRowMain"><div class="listRowTitle">${g.homeAway === 'Away' ? '@' : 'vs'} ${esc(g.opponent || 'TBD')}</div><div class="listRowSub">${esc(dayText(g.date, today))}${g.location ? ' · ' + esc(g.location) : ''}</div></div><span class="badge badge${r}">${r} ${esc(g.ourScore)}-${esc(g.oppScore)}</span></div>`;
-        }).join('');
+        slot.innerHTML = window.EventSheet.list(day.map(e => eventRow(e, ctx, { months: false })).concat(played.filter(g => g.date === iso).map(playedRow)));
         wireEvents(slot, ctx, day, draw, opts);
       }
       draw();
@@ -353,25 +382,37 @@
         </div>`;
     }
 
+    // The first thing still on goes in the header card; one that's off keeps its place in the list.
+    const first = events.find(e => !offOf(e));
+    function heroHtml() {
+      const today = window.todayIso();
+      if (!first) return coach ? `<div class="evHero"><div class="evHeroBtns"><button type="button" class="evBtn evBtnMain" data-un-tell>Tell the team</button></div></div>` : '';
+      const s = window.Rsvp ? window.Rsvp.summary(t, first.key, opts.name, first.legacy) : {};
+      const mine = s.mine === 'in' ? 'You’re going' : s.mine === 'out' ? 'You’re not going' : s.mine === 'ride' ? (s.ride === 'set' ? 'Your ride is set' : 'You need a ride') : 'Are you going?';
+      return window.EventSheet.hero({
+        when: `${window.EventSheet.dayWord(first.date, today)}${first.mins != null ? ', ' + timeText(first) : ''}`, title: first.title || first.kindLabel, place: first.place, tag: tagFor(first, ctx), attrs: `data-un-ev="${esc(first.key)}"`,
+        buttons: [coach ? '<button type="button" class="evBtn evBtnMain" data-un-tell>Tell the team</button>' : opts.name ? `<button type="button" class="evBtn evBtnMain" data-un-ev="${esc(first.key)}">${mine}</button>` : '',
+          directionsTo(first.place, ctx.facilities) ? `<button type="button" class="evBtn" data-un-dir="${esc(first.key)}">Directions</button>` : ''],
+      });
+    }
     function draw() {
-      const rest = events.slice(1), list = showAll ? rest : rest.slice(0, 8);
+      const rest = events.filter(e => e !== first), rows = showAll ? rest : rest.slice(0, 8), L = window.EventSheet.link, family = !coach && !board;
+      const hero = opts.hero || null, top = heroHtml();
+      if (hero) hero.innerHTML = top;
       el.innerHTML = `
         ${window.TeamAlerts ? window.TeamAlerts.bannerHtml(alerts) : ''}
-        ${coach || board ? `
-          <div class="upNextCoachBar">
-            ${coach ? '<button class="btn" type="button" data-un-tell>Tell the team</button>' : ''}
-            ${board ? '<button class="btn btnGhost" type="button" data-un-tell-all>League alert</button>' : ''}
-            ${joinN ? `<button class="btn btnGhost" type="button" data-un-access>${joinN} famil${joinN === 1 ? 'y' : 'ies'} waiting to join</button>` : ''}
-            ${feedN ? `<button class="btn btnGhost" type="button" data-un-feed>${feedN} post${feedN === 1 ? '' : 's'} waiting for your OK</button>` : ''}
-          </div>` : ''}
-        <div class="sectionLabel">Next up</div>
-        ${events.length ? eventRow(events[0], true, ctx) : '<div class="emptyState">Nothing on the schedule yet. Games and practices show here as soon as the coach adds them.</div>'}
-        ${rest.length ? `<div class="sectionLabel">Coming up</div>${list.map(e => eventRow(e, false, ctx)).join('')}
-          ${rest.length > list.length ? `<button class="btn btnGhost" type="button" data-un-more style="width:100%;">Show all ${rest.length}</button>` : ''}` : ''}
-        <button class="btn btnGhost" type="button" data-un-cal style="width:100%;margin-top:10px;">Add the schedule to my phone's calendar</button>
-        ${!coach && !board && opts.onOpenRules ? '<button class="btn btnGhost" type="button" data-un-rules style="width:100%;margin-top:8px;">League rules</button>' : ''}
-        ${!coach && !board && opts.personal && opts.uid && window.FanView ? '<button class="btn btnGhost" type="button" data-un-fans style="width:100%;margin-top:8px;">Invite grandparents and fans</button>' : ''}
-        ${!coach && !board && opts.personal && window.FamilyJoin ? '<button class="btn btnGhost" type="button" data-un-another style="width:100%;margin-top:8px;">Another player on a different team? Add that team</button>' : ''}
+        ${hero || !top ? '' : `<div class="evHeroCard">${top}</div>`}
+        ${window.EventSheet.list([
+          joinN ? L({ label: `${joinN} famil${joinN === 1 ? 'y' : 'ies'} waiting to join`, hot: true, attrs: 'data-un-access' }) : '',
+          feedN ? L({ label: `${feedN} post${feedN === 1 ? '' : 's'} waiting for your OK`, hot: true, attrs: 'data-un-feed' }) : ''], 'evFirst')}
+        ${events.length ? '' : '<div class="emptyState">Nothing on the schedule yet. Games and practices show here as soon as the coach adds them.</div>'}
+        ${rest.length ? window.EventSheet.label('Coming up') + window.EventSheet.list(rows.map(e => eventRow(e, ctx)).concat(rest.length > rows.length ? L({ label: `Show all ${rest.length}`, attrs: 'data-un-more' }) : [])) : ''}
+        ${window.EventSheet.list([
+          board ? L({ label: 'League alert', attrs: 'data-un-tell-all' }) : '',
+          L({ label: 'Add the schedule to my phone’s calendar', attrs: 'data-un-cal' }),
+          family && opts.onOpenRules ? L({ label: 'League rules', attrs: 'data-un-rules' }) : '',
+          family && opts.personal && opts.uid && window.FanView ? L({ label: 'Invite grandparents and fans', attrs: 'data-un-fans' }) : '',
+          family && opts.personal && window.FamilyJoin ? L({ label: 'Another player on a different team? Add that team', attrs: 'data-un-another' }) : ''], 'evGap')}
         ${standingsHtml()}
         ${post ? `
           <div class="sectionLabel">Team Feed</div>
@@ -380,14 +421,16 @@
             ${post.text ? `<p class="feedText">${esc(post.text)}</p>` : ''}
             <div class="feedMeta"><span>${esc(post.by)}</span><span>See the feed</span></div>
           </div>` : ''}`;
-      wire();
+      wire(hero && hero !== el ? [el, hero] : [el]);
     }
-    function wire() {
-      wireEvents(el, ctx, events, draw, opts);
-      const on = (sel, fn) => el.querySelectorAll(sel).forEach(b => {
+    function wire(parts) {
+      const more = Object.assign({ events, onSent: () => render(el, opts) }, opts);
+      parts.forEach(x => wireEvents(x, ctx, events, draw, more));
+      // A real button already answers Enter with a click.
+      const on = (sel, fn) => parts.forEach(x => x.querySelectorAll(sel).forEach(b => {
         b.addEventListener('click', fn);
-        b.addEventListener('keydown', e => { if (e.key === 'Enter') fn.call(b, e); });
-      });
+        if (b.tagName !== 'BUTTON') b.addEventListener('keydown', e => { if (e.key === 'Enter') fn.call(b, e); });
+      }));
       on('[data-un-more]', () => { showAll = true; draw(); });
       on('[data-un-stand]', () => opts.onOpenStandings && opts.onOpenStandings());
       on('[data-un-feed]', () => opts.onOpenFeed && opts.onOpenFeed());
@@ -404,5 +447,5 @@
     draw();
   }
 
-  window.UpNext = { render, renderSchedule, dayCards, buildEvents, _test: { toMins, fmtMins, dayText, buildEvents, divisionRows, directionsTo } };
+  window.UpNext = { render, renderSchedule, renderGames, renderPractices, dayCards, buildEvents, _test: { toMins, fmtMins, timeText, dayText, buildEvents, divisionRows, directionsTo } };
 })();

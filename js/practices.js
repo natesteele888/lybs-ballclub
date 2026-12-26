@@ -175,7 +175,6 @@
       .map(r => r.id === id ? change(Object.assign({}, r, twins.length && item.notes ? { notes: item.notes } : null)) : r).filter(Boolean));
     tellRsvp(teamId);
   }
-  const offBadge = p => p.status ? `<span class="badge badgeTbd">${p.status === 'cancelled' ? 'Cancelled' : 'Field closed'}</span>` : '';
   const COACHES = 'schedule.html'; // LYBS Team, where a field is booked
   const dayTime = b => `${fmtDay(b.date)}, ${fmtTime(clockText(b.t))}`;
   // What a coach is told about a practice and its field.
@@ -240,32 +239,6 @@
     },
     async deleteItem(teamId, id) {
       await putItems(teamId, (cache[teamId] || []).filter(p => p.id !== id));
-    },
-
-    renderList(teamId, containerEl, opts) {
-      opts = opts || {};
-      const items = window.Practices.getItems(teamId);
-      const rows = items.map(p => `
-        <div class="listRow" data-id="${escapeHtml(p.id)}"${p.status ? ' style="opacity:0.55;"' : ''}>
-          <div class="listRowMain">
-            <div class="listRowTitle">${TYPE_LABEL[p.type] || 'Practice'}</div>
-            <div class="listRowSub">${escapeHtml(p.date ? fmtDay(p.date) : 'No date yet')}${p.time ? ' · ' + escapeHtml(fmtTime(p.time)) : ''}${p.location ? ' · ' + escapeHtml(p.location) : ''}</div>
-          </div>
-          ${offBadge(p)}
-        </div>`).join('') || '<div class="emptyState">No practices added here yet.</div>';
-      containerEl.innerHTML = `
-        <div class="sectionHeader">
-          <div></div>
-          ${opts.canEdit ? '<button class="btn btnSmall" id="addPracticeBtn">+ Add practice</button>' : ''}
-        </div>
-        <div class="listBody">${rows}</div>`;
-      containerEl.querySelectorAll('.listRow').forEach(row => {
-        row.addEventListener('click', () => opts.onOpen && opts.onOpen(row.dataset.id));
-      });
-      if (opts.canEdit) {
-        const addBtn = containerEl.querySelector('#addPracticeBtn');
-        if (addBtn) addBtn.addEventListener('click', () => opts.onAdd && opts.onAdd());
-      }
     },
 
     renderDetail(teamId, item, containerEl, opts) {

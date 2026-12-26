@@ -11,7 +11,7 @@ checks('two-loads', [['the newest wins', async () => {
   slow = true; const late = p.w.SimpleSchedule.reload(); // a change to the first field, coming in slowly
   const hat = p.q('[data-hat]'); hat.value = 'team-b'; hat.dispatchEvent(new p.w.Event('change', { bubbles: true }));
   await p.wait(150); await late; await p.wait(150);
-  assert.match(p.text('.ssTeamName'), /10U Green/);
+  assert.match(p.q('[data-hat]').selectedOptions[0].textContent, /10U Green/);
   assert.ok(p.q('.ssTabsBottom [data-tab="chat"]'), 'still a coach’s page');
   p.close();
 }]]);

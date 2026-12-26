@@ -136,81 +136,72 @@ html, body { height: 100%; }
 .calNavBtn { min-height: 40px; min-width: 40px; display: inline-flex; align-items: center; justify-content: center; }
 
 /* ---- App shell ---- */
-#appShell { display: none; min-height: 100vh; flex-direction: column; position: relative; z-index: 1; }
+#appShell { display: none; min-height: 100vh; min-height: 100dvh; flex-direction: column; position: relative; z-index: 1; }
 #appShell.show { display: flex; }
-.topBar {
-  /* The navy card itself is in css/lybs-look.css. It scrolls away with the
-     page, as on the Dashboard; the row of tabs under it stays. */
-  justify-content: space-between; position: relative; z-index: 50;
-}
-/* The team name/logo is the brand identity -- it shouldn't be what gives
-   up space first. flex-shrink:0 protects this whole group at its natural
-   size; .topBarActions (below) absorbs the squeeze instead, since a
-   board member's longer whoami text ("Coach Nate · Coach · Board") is
-   secondary, already-abbreviated utility text that degrades fine with
-   its own ellipsis -- a team name clipped to "SEL…" didn't. */
-.topBarBrand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; }
-.topBarActions { display: flex; align-items: center; gap: 12px; flex: 0 1 auto; min-width: 0; }
-.topBarShareBtn { cursor: pointer; white-space: nowrap; flex: 0 0 auto; }
-/* Same pill as .topBarShareBtn (a header CTA, not a nav tab) but its own
-   class rather than reusing that one -- this is an <a> to another origin,
-   not a same-page modal trigger, and a future grep for "share" shouldn't
-   turn this up. display/text-decoration overrides are needed because an
-   <a> defaults to inline (ignores min-height) and underlined. */
+/* The navy card itself is in css/lybs-look.css. It scrolls away with the
+   page. z-index: above the page, since the phone's bottom bar is in it. */
+.topBar { position: relative; z-index: 50; }
+/* The team name is the brand, so it doesn't give up space first; the
+   signed-in name does, with its own ellipsis. */
+.topBarBrand { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 46px; flex: 1 1 0; }
+.topBarActions { display: flex; align-items: center; gap: 8px; flex: 0 1 auto; min-width: 0; }
 .topBarSwitchBtn { white-space: nowrap; flex: 0 0 auto; display: inline-flex; align-items: center; }
-.topBar .topBarThemeBtn {
-  font-size: 15px; width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
-  display: flex; align-items: center; justify-content: center; flex: 0 0 auto; padding: 0;
-  transition: background .15s, transform .15s;
-}
 .topBarThemeBtn:active { transform: scale(0.92); }
-.topBar h1 { margin: 0;
+.topBarBellBtn:disabled { opacity: .6; }
+.topBar h1 { margin: 0; padding-top: 2px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+/* On two teams: the open one's name is the switch, in the title's place. */
+.topBarManyTeams .topBarBrand h1 { display: none; }
+.topBar .topBarTeamBtn { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; min-height: 44px; padding: 2px 6px 0 0; background: none; border: 0; border-radius: 6px; font-size: 16px; cursor: pointer; }
+.topBar .topBarTeamBtn:hover { background: none; }
+#topBarTeamSwitchName { font-family: var(--lybs-font-head); font-weight: 400; font-size: 22px; letter-spacing: .6px; line-height: 1.1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .topBar .whoami {
-  white-space: nowrap; flex: 1 1 auto; min-width: 0;
-  overflow: hidden; text-overflow: ellipsis; max-width: 40vw; cursor: pointer; padding: 8px 2px; margin: -8px -2px;
+  white-space: nowrap; flex: 0 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; max-width: 200px; cursor: pointer; padding: 8px 2px;
 }
 .topBar .whoami:active { color: #FFFFFF; }
+.topBarNext { flex: 0 0 100%; min-width: 0; margin: 0 -8px 0 -10px; flex-basis: calc(100% + 18px); }
+.topBarNext:empty { display: none; }
 
-/* Mega-menu category row -- a handful of pill buttons above the sub-tab
-   row, so the main nav reads as "pick a category, then a tab in it"
-   instead of one flat strip of every tab in the app. Drag-scrolls (and
-   native touch-swipes) the same way .tabBar does if it ever runs wider
-   than the screen. */
-.navCatBar {
-  display: flex; width: calc(100% - 2 * var(--lybs-side)); max-width: calc(var(--lybs-wide) - 2 * var(--lybs-side)); margin: 0 auto 4px; overflow-x: auto; scrollbar-width: none; cursor: grab;
+/* The app's sections (Nathan, Dec 26, the look he picked): along the bottom
+   of a phone, over the phone's own bar; pills in the header on a computer. */
+.navCatBar { display: flex; }
+@media (max-width: 760px) {
+  .navCatBar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--lybs-card); border-top: 1px solid var(--lybs-line); padding: 0 max(0px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0px, env(safe-area-inset-left)); }
+  .navCatBar .navCatBtn, .navCatBar .navCatBtn:hover { flex: 1 1 0; min-width: 0; height: 62px; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0 2px; font: 600 11px/14px var(--lybs-font-body); color: var(--lybs-ink-3); background: none; border: 0; border-radius: 0; cursor: pointer; }
+  .navCatBar .navCatBtn.active { color: var(--lybs-accent); font-weight: 700; }
+  .navCatBar .navCatBtn:focus-visible { outline-offset: -4px; }
+  .navCatIcon { width: 22px; height: 22px; }
+  .navCatBtn span { white-space: nowrap; }
+  #appShell { padding-bottom: calc(63px + env(safe-area-inset-bottom)); }
+  #appShell .topBar .whoami, #appShell #topBarSwitchBtn { display: none; }
+  body:has(#appShell.show) #toastHost { bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
-.navCatBar::-webkit-scrollbar { display: none; }
-.navCatBar.dragging { cursor: grabbing; user-select: none; }
-.navCatBar.dragging .navCatBtn { pointer-events: none; }
-.navCatBtn {
-  flex: 1 0 auto; min-height: 40px; text-align: center;
-  transition: background .15s, color .15s;
+/* Typing, with the phone's keyboard up: the bar gives its room to the page. */
+@media (max-width: 760px) and (max-height: 480px) { #appShell:has(input:focus, textarea:focus, select:focus) .navCatBar { display: none; } }
+@media (min-width: 761px) {
+  .topBar { min-height: 62px; padding: 0 12px 0 16px; }
+  .topBarNext { margin: 0 -12px 0 -16px; flex-basis: calc(100% + 28px); }
+  .topBarBrand { flex: 0 1 auto; margin-right: 14px; }
+  .navCatBar { flex: 1 1 auto; gap: 6px; }
+  .navCatBar .navCatBtn { min-height: 38px; padding: 0 15px; border-radius: 19px; background: none; border-color: transparent; font-size: 14px; color: #D5DDF0; cursor: pointer; }
+  .navCatBar .navCatBtn:hover { background: var(--lybs-head-btn-hover); }
+  .navCatBar .navCatBtn.active { background: var(--lybs-fill); color: #FFFFFF; font-weight: 700; }
+  .navCatIcon { display: none; }
 }
-.navCatBtn:active { background: rgba(var(--overlay-rgb),0.14); }
+@media (min-width: 761px) and (max-width: 1060px) { #appShell .topBar .whoami, #appShell #topBarSwitchBtn { display: none; } }
 
-.tabBar {
-  display: flex; overflow-x: auto; background: var(--lybs-page); border-bottom: 1px solid var(--card-border);
-  position: sticky; top: 0; z-index: 40;
-  scrollbar-width: none; cursor: grab;
-}
-.tabBar::-webkit-scrollbar { display: none; }
-.tabBar.dragging { cursor: grabbing; user-select: none; scroll-snap-type: none; }
-.tabBar.dragging .tabBtn { pointer-events: none; }
-.tabBtn {
-  flex: 0 0 auto; padding: 12px 14px; white-space: nowrap;
-  transition: color .15s;
-}
+/* The views inside a section: one row of equal pills (css/lybs-look.css). */
+.tabBar { display: flex; gap: 8px; width: calc(100% - 2 * var(--lybs-side)); max-width: calc(var(--lybs-read) - 2 * var(--lybs-side)); margin: 8px auto 0; }
+.tabBar .tabBtn { position: relative; }
+.tabBar .tabBtn::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+/* A page opened from More: the way back, and its name. */
+.tabBarBack { align-items: center; }
+.tabBarBack .tabBtn { flex: none; min-height: 34px; padding: 0 14px 0 11px; font-weight: 600; color: var(--lybs-ink); }
+.tabName { flex: 1 1 0; min-width: 0; padding: 2px 4px 0; text-align: left; font: 400 22px/1.1 var(--lybs-font-head); letter-spacing: .5px; text-transform: uppercase; color: var(--lybs-ink); background: none; border: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* More (the simple nav's list of everything not up front) */
-.moreHead h2 { margin: 4px 0 2px; }
-.moreGroup { margin-top: 16px; }
-.moreGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 6px; }
-.moreItem { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 10px 14px; color: var(--text); font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
-.moreItem span { color: var(--text2); font-size: 20px; line-height: 1; }
-.moreItem:hover { border-color: var(--lybs-fill); }
-.tabBtn:active { color: var(--text); background: rgba(var(--overlay-rgb),0.05); }
 
 /* League Info's 5 sections (Fields, Dates, Officials, Ages, Resources) --
    same pill-row look as the real sub-tab bar above (reuses .tabBtn), just
@@ -280,7 +271,7 @@ html, body { height: 100%; }
 .ageChartAxisLine { stroke: rgba(var(--lybs-over-rgb),0.25); stroke-width: 1.5; }
 .ageChartTick { font-family: var(--font-body); font-size: 11px; fill: var(--text3); text-anchor: middle; }
 
-.tabPanel { display: none; padding: 16px 12px 60px; max-width: var(--lybs-read); margin: 0 auto; width: 100%; position: relative; z-index: 1; }
+.tabPanel { display: none; padding: 8px var(--lybs-side) 24px; max-width: var(--lybs-read); margin: 0 auto; width: 100%; position: relative; z-index: 1; }
 .tabPanel.active { display: block; animation: panelIn .25s ease both; }
 @keyframes panelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -298,7 +289,7 @@ html, body { height: 100%; }
    the card's shadow doesn't run into it (Nathan, Dec 3: "no space between
    sections with the shadow showing"). :where() keeps these at zero
    specificity, so any margin a screen sets itself still wins. */
-:where(.detailCard, .feedPost, .feedWaiting, .unCard, .listRow, .emptyState, .upNextCoachBar) + :where(.sectionLabel) { margin-top: 22px; }
+:where(.detailCard, .feedPost, .feedWaiting, .unCard, .listRow, .emptyState) + :where(.sectionLabel) { margin-top: 22px; }
 :where(.detailCard) + :where(.detailCard) { margin-top: 16px; }
 .helpText { font-size: 13.5px; color: var(--text2); line-height: 1.6; margin: 8px 0; }
 .helpText code { background: rgba(var(--overlay-rgb),0.08); padding: 1px 6px; border-radius: 4px; font-size: 11px; }
@@ -945,7 +936,7 @@ html, body { height: 100%; }
 .archiveTeamHeader { cursor: pointer; margin-bottom: 2px; }
 
 @media (min-width: 640px) {
-  .tabPanel { padding: 20px 24px 60px; }
+  .tabPanel { padding: 12px 24px 40px; }
   .loginCrest { width: 180px; }
 }
 
@@ -1373,9 +1364,6 @@ html, body { height: 100%; }
 .alertBannerText { margin-top: 4px; color: var(--text); font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
 .alertBannerMeta { margin-top: 4px; color: var(--text3); font-size: 12px; }
 
-/* The top bar's phone-alerts bell (same round button as the theme toggle). */
-.topBar .topBarBellBtn.topBarBellOn { color: #fff; background: var(--lybs-blue); border-color: var(--lybs-blue); box-shadow: 0 0 14px rgba(var(--lybs-fill-rgb),0.55); }
-.topBarBellBtn:disabled { opacity: .6; }
 
 .alertCompose { display: flex; flex-direction: column; gap: 10px; }
 .alertCompose label { display: flex; flex-direction: column; gap: 4px; }
@@ -1383,8 +1371,6 @@ html, body { height: 100%; }
 .alertKinds { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---- Up Next ---- */
-.upNextCoachBar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.upNextCoachBar .btn { flex: 1 1 140px; min-height: 44px; }
 /* Up Next and the family Schedule (js/up-next.js): simple cards like the
    Schedule list (Nathan, Dec 3: "way too busy"). A tap opens the card in
    place: a thin photo of the field, the details, Directions, then Going /
@@ -1413,14 +1399,6 @@ html, body { height: 100%; }
 .unHead:focus-visible { outline: 2px solid var(--team-primary); outline-offset: -2px; }
 .unHead .listRowTitle, .unHead .listRowSub { display: block; overflow-wrap: anywhere; }
 .unHead .badge { flex: none; white-space: nowrap; }
-.unChev {
-  flex: none; width: 8px; height: 8px; margin: 0 2px 0 2px;
-  border-right: 2px solid var(--text2); border-bottom: 2px solid var(--text2);
-  transform: rotate(45deg) translate(-2px, -2px); transition: transform .15s;
-}
-.unOpen .unChev { transform: rotate(-135deg) translate(-2px, -2px); }
-.unOff .listRowTitle, .unOff .listRowSub { opacity: 0.6; }
-.unBody { padding: 0 15px 14px; border-top: 1px solid var(--card-border); }
 /* Field banner (js/field-photos.js): the field's name over its photo, or
    over plain grass until the photo comes. The photo fades into the card
    below it (Nathan, Dec 3: "a light gradient on light mode so it cuts into
@@ -1430,24 +1408,11 @@ html, body { height: 100%; }
 
 .fieldBannerName b { font: 600 17px/1.2 var(--font-label); }
 
-.unBanner { margin: 0 -15px; }
-.unDetails { display: grid; gap: 6px; padding: 12px 0 4px; }
-.unRow { display: flex; gap: 10px; font-size: 14px; line-height: 1.35; }
-.unRow span { flex: none; width: 72px; color: var(--text2); font-size: 12px; padding-top: 1px; }
-.unRow b { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; text-transform: none; }
-.unActions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
-.unActions:empty { display: none; }
-.unActions .btn { min-height: 40px; text-decoration: none; display: inline-flex; align-items: center; }
-.unBody .rsvpChips { margin-top: 10px; }
-/* The list right under the buttons already shows who's going, so the
-   count line that opens it elsewhere isn't needed here. */
-.unBody .rsvpCount { display: none; }
-.unBody .rsvpInline { margin-top: 6px; }
 .fieldPhotoPreview { border-radius: var(--lybs-r-box); border: 1px solid var(--card-border); overflow: hidden; }
 .fieldPhotoBtns { display: flex; gap: 8px; margin: 8px 0 4px; }
 /* Family Schedule: the Practices on/off switch in the List/Month/Week row. */
-.schedViews { margin: 6px 0 14px; }
-.viewSwitch .schedPracticeSwitch { margin-left: 6px; }
+.schedRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 4px; }
+.viewSwitch .schedPracticeSwitch { margin-left: 2px; }
 .viewSwitch .schedPracticeSwitch.active, .viewSwitch .schedPracticeSwitch.active:hover { background: var(--lybs-accent-bg); color: var(--lybs-accent); }
 /* Family gear (js/family-gear.js). */
 .gearList, .gearFam { display: grid; gap: 8px; }
@@ -1605,27 +1570,12 @@ html, body { height: 100%; }
 .facHas .fdPill { padding: 3px 9px; font-size: 12px; }
 .facHas .fdDiamonds { font-size: 12px; }
 
-/* ---- Phones: the top bar and sideways rows ----
-   At 360-390px the bar's fixed buttons left the "tap to log out" name 0 to
-   35px, so nobody on a small phone could log out, and a board member or a
-   two-team coach had buttons past the edge of the screen. The name and the
-   Dashboard link live at the bottom of More as well (index.html renderMore),
-   so a phone drops them from the bar. */
-.moreFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--card-border); }
-.moreFoot .helpText { margin: 0; flex: 1 1 140px; overflow-wrap: anywhere; }
+/* ---- Phones ----
+   The signed-in name and the Dashboard link have no room in a phone's
+   header, so they live at the bottom of More as well (index.html renderMore). */
+.moreFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 56px; margin-top: 4px; font-size: 14px; color: var(--lybs-ink-2); }
+.moreFoot > span { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 480px) {
-  /* Four tabs (families) fit a 360px phone. */
-  .navCatBtn { padding: 10px 8px; }
-  /* The light/dark button, Share and the bell all fit beside the team's name, down to 360px. */
-  .topBar .topBarLogo { height: 28px; }
-  .topBar .topBarBrand { gap: 6px; }
-  .topBar .topBarActions { gap: 6px; margin-left: auto; flex: none; }
-  .topBar .topBarThemeBtn { width: 34px; height: 34px; min-height: 34px; }
-  .topBar .topBarShareBtn { min-height: 34px; padding: 0 7px; font-size: 13px; }
-  #appShell .topBar .whoami, #appShell #topBarSwitchBtn { display: none; }
-  #appShell .topBarManyTeams .topBarBrand h1 { display: none; }
-  #appShell .topBarManyTeams .topBarShareBtn { padding: 10px; }
-  #topBarTeamSwitchName { max-width: 10ch; }
   /* Rows of buttons that ran off the edge with nothing to show there was
      more (Around the Horn, League Ages): two lines instead. */
   .coachingToggle, .leagueSectionTabs { flex-wrap: wrap; }
@@ -1635,14 +1585,6 @@ html, body { height: 100%; }
     padding: 8px 12px; font-size: 12px; color: var(--text2);
   }
 }
-/* The narrowest phones: a long team name (Rookies White) still shows whole. */
-@media (max-width: 380px) {
-  .topBar .topBarLogo { height: 22px; }
-}
-@media (max-width: 350px) {
-  #appShell .topBarManyTeams .topBarThemeBtn { display: none; }
-}
-
 /* The Situations trainer inside LYBS Select wears the LYBS look; the field
    itself stays green and brown. css/situations.css keeps its own colors for
    the App Store, which loads that file without this one. */
@@ -1656,10 +1598,3 @@ html, body { height: 100%; }
 #tab-situations .sitBigjob { border-left-color: var(--lybs-fill); }
 #tab-situations .sitBigjob .sitR { color: var(--lybs-accent); }
 #tab-situations .sitJob .sitCue { color: var(--lybs-ink); }
-
-/* On a computer the header, the strip and the tabs share one middle column,
-   like the Dashboard, instead of stretching edge to edge. */
-@media (min-width: 760px) {
-  .tabBar { padding-left: max(var(--lybs-side), calc((100% - var(--lybs-wide)) / 2 + var(--lybs-side))); padding-right: max(var(--lybs-side), calc((100% - var(--lybs-wide)) / 2 + var(--lybs-side))); }
-  .navCatBtn { flex: 0 0 auto; }
-}
