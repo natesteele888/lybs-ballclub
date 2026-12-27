@@ -317,6 +317,18 @@
   const refused = e => !!e && (e.status === 401 || e.status === 403);
   function tellDenied(path) { try { if (typeof window.onDbDenied === 'function') window.onDbDenied(path); } catch (x) {} }
 
+  // Something the league's alert script tells phones about was just saved, so
+  // note the time at alertPulse (the database's own clock). The script looks
+  // there every minute and reads the rest only when it moved, which keeps it
+  // inside the free limits (apps-script/practice-intake/Alerts.js). A note
+  // that doesn't land costs nothing: the script looks by itself every ten
+  // minutes. It never holds up a save or shows a message.
+  const PULSE = /^(fieldSched\/(log|inbox)\/|teamFeed\/[^/]+\/posts\/|joinRequests\/|schedPush\/[^/]+\/[^/]+\/test$)/;
+  function pulse(updates, token) {
+    if (!Object.keys(updates).some(k => updates[k] !== null && PULSE.test(k))) return;
+    (async () => dbFetch(await window.firebaseAuthed(restUrl('alertPulse'), token), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: '{".sv":"timestamp"}' }))().catch(() => {});
+  }
+
   // o.quiet: no pop-up message; the caller handles the error itself.
   window.dbGet = async function (path, explicitToken, o) {
     if (isMock()) {
@@ -377,6 +389,7 @@
       if (!res.ok) throw httpError(`dbPut ${path}`, res.status);
       saveCopy(path, value);
       noteSeen(path, value);
+      pulse({ [path]: value }, explicitToken);
       return value;
     } catch (e) {
       if (o && o.quiet) throw e;
@@ -412,7 +425,7 @@
     } catch (e) { return null; }
   }
   window.dbUpdate = async function (updates, explicitToken, o) {
-    const saved = () => { Object.keys(updates).forEach(path => { saveCopy(path, updates[path]); noteSeen(path, updates[path]); }); return updates; };
+    const saved = () => { Object.keys(updates).forEach(path => { saveCopy(path, updates[path]); noteSeen(path, updates[path]); }); pulse(updates, explicitToken); return updates; };
     if (isMock()) {
       const db = loadMockDb();
       Object.keys(updates).forEach(path => setAtPath(db, path, updates[path]));

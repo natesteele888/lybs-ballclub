@@ -205,6 +205,12 @@ await ok('a test is a time, not words', assertFails(set(ref(coachA, `${ph}/test`
 await ok('coach B cannot ask for one to A\'s phone', assertFails(set(ref(coachB, `${ph}/test`), at)));
 await ok('nobody reads the phones', assertFails(get(ref(coachA, ph))));
 
+// the note that tells the alert script to look
+await ok('a coach notes the time', assertSucceeds(set(ref(coachA, 'alertPulse'), { '.sv': 'timestamp' })));
+await ok('but not a made-up one', assertFails(set(ref(coachA, 'alertPulse'), 5)));
+await ok('and cannot clear it', assertFails(set(ref(coachA, 'alertPulse'), null)));
+await ok('or read it', assertFails(get(ref(coachA, 'alertPulse'))));
+
 // messages and the change log
 await ok('coach A reads their own messages', assertSucceeds(get(ref(coachA, `${R}/inbox/${A}`))));
 await ok('coach B cannot read A\'s messages', assertFails(get(ref(coachB, `${R}/inbox/${A}`))));

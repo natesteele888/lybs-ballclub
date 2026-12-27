@@ -35,9 +35,11 @@ function checker(rules) {
     return false;
   }
   function write(tree, updates, auth) {
+    const now = Date.now(); // {".sv": "timestamp"} is the database's own clock, the same moment as the rules' now
+    updates = JSON.parse(JSON.stringify(updates), (k, v) => (v && v['.sv'] === 'timestamp' ? now : v));
     const after = clone(tree) || {};
     Object.keys(updates).forEach(p => { const ks = p.split('/'), last = ks.pop(), x = ks.reduce((y, k) => (y[k] = y[k] && typeof y[k] === 'object' ? y[k] : {}), after); if (updates[p] === null || updates[p] === undefined) delete x[last]; else x[last] = clone(updates[p]); });
-    const env = (keys, vars) => Object.assign({ auth, root: new Snap(tree, []), data: new Snap(tree, keys), newData: new Snap(after, keys), now: Date.now() }, vars);
+    const env = (keys, vars) => Object.assign({ auth, root: new Snap(tree, []), data: new Snap(tree, keys), newData: new Snap(after, keys), now }, vars);
     for (const p of Object.keys(updates)) {
       let node = rules, vars = {}, may = false; const keys = [];
       for (const k of [null].concat(p.split('/'))) {

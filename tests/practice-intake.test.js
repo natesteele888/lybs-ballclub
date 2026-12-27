@@ -122,7 +122,7 @@ vm.runInContext(fs.readFileSync(path.join(dir, 'Alerts.js'), 'utf8'), ctx, { fil
 (async () => {
   ctx.setUp();
   assert.deepStrictEqual(tabs['Request a practice'].rows[0].slice(0, 2), ['Your team', 'Day or date']);
-  assert.deepStrictEqual(triggers.map(t => t.h + ':' + t.n), ['run:10', 'alerts:5'], 'a ten-minute trigger and a five-minute alerts trigger');
+  assert.deepStrictEqual(triggers.map(t => t.h + ':' + t.n), ['run:10', 'alerts:1'], 'a ten-minute trigger and an every-minute alerts trigger');
   assert(labels['Practice schedule/Done'] && labels['Practice schedule/For the coordinator'], 'labels made');
 
   tabs.Coaches.rows.push(['10U Red', 'Pat Sample', 'red@example.com', 'No'], ['8u gold', 'Sam Sample', 'gold@example.com', 'Yes'], ['Softball coordinator', 'Casey Sample', 'coord@example.com', 'Yes']);
@@ -245,7 +245,7 @@ vm.runInContext(fs.readFileSync(path.join(dir, 'Alerts.js'), 'utf8'), ctx, { fil
     b3: { text: '10U Green gave up Mon 5:30 PM. It’s open.', team: 'green-a', at: Date.now() - 183000 }, // no k: read from the words
     b4: { text: '8U Gold changed Thu 5:30 PM to a 60-minute practice.', team: 'gold-a', k: 'change', at: Date.now() - 182500 },
   };
-  props.ALERTS_SINCE = String(Date.now() - 10 * 60 * 1000);
+  props.ALERTS_SINCE = String(Date.now() - 10 * 60 * 1000); props.ALERTS_LOOKED = props.ALERTS_SINCE;
   pushes.length = 0;
   await ctx.alerts();
   const gold = to('gold-coach');

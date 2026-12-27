@@ -10,7 +10,7 @@ const dir = path.join(__dirname, '../apps-script/practice-intake');
 
 function world(o) {
   o = o || {};
-  const at = Date.now() - 2 * 60000, sent = [], said = [], props = { FIREBASE_DB_URL: 'https://test-db.firebaseio.com', ALERTS_SINCE: String(Date.now() - 10 * 60000), SCHEDULE_LINK: 'https://schedule.example.org' };
+  const at = Date.now() - 2 * 60000, sent = [], said = [], reads = [], props = { FIREBASE_DB_URL: 'https://test-db.firebaseio.com', ALERTS_SINCE: String(Date.now() - 10 * 60000), SCHEDULE_LINK: 'https://schedule.example.org' };
   const all = { me: true, offer: true, open: true, book: true, swap: true, change: false };
   const phone = (t, f) => ({ t, who: 'coach', at: 1, f: Object.assign({}, all, f) });
   const db = {
@@ -24,17 +24,22 @@ function world(o) {
   const ctx = vm.createContext({ console: { warn() {}, error() {}, log(x) { said.push(x); } }, Date, Promise, JSON, Math, Object, Array, String, Number, Set, Map, RegExp, Error,
     ScriptApp: { getOAuthToken: () => 'tok' }, LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = String(v); } }) },
-    UrlFetchApp: { fetch(url, r) { const m = JSON.parse(r.payload).message; if (o.crash && o.crash(m.token, sent)) throw new Error('Address unavailable'); sent.push({ to: m.token, title: m.data.title, body: m.data.body, urgency: m.webpush.headers.Urgency, test: m.data.test }); return { getResponseCode: () => 200, getContentText: () => '{}' }; } } });
+    UrlFetchApp: { fetchAll(list) { if (o.offline) throw new Error('Address unavailable'); return list.map(({ url }) => {
+      const u = new URL(url), p = u.pathname.slice(1).replace(/\.json$/, ''), from = u.searchParams.get('startAt'); reads.push(p + (from ? ' since' : ''));
+      if (from && o.noIndex) return { getResponseCode: () => 400, getContentText: () => '{"error":"Index not defined"}' };
+      let v = get(p); if (from && v) { assert.strictEqual(u.searchParams.get('orderBy'), '"at"'); v = Object.fromEntries(Object.entries(v).filter(([, x]) => x.at >= Number(from))); }
+      return { getResponseCode: () => 200, getContentText: () => JSON.stringify(v === undefined ? null : v) }; }); },
+      fetch(url, r) { const m = JSON.parse(r.payload).message; if (o.crash && o.crash(m.token, sent)) throw new Error('Address unavailable'); sent.push({ to: m.token, title: m.data.title, body: m.data.body, urgency: m.webpush.headers.Urgency, test: m.data.test }); return { getResponseCode: () => 200, getContentText: () => '{}' }; } } });
   ctx.globalThis = ctx; ctx.window = ctx;
   ctx.prop_ = k => props[k] || '';
-  ctx.dbGet = async p => { const v = get(p); return v === undefined ? null : JSON.parse(JSON.stringify(v)); };
+  ctx.dbGet = async p => { reads.push(p); const v = get(p); return v === undefined ? null : JSON.parse(JSON.stringify(v)); };
   ctx.dbPut = async (p, v) => set(p, v);
   ctx.FieldSchedule = { _test: { withNicks: t => t } };
   vm.runInContext(fs.readFileSync(path.join(dir, 'Alerts.js'), 'utf8'), ctx, { filename: 'Alerts.js' });
   let n = 0;
   const log = (team, k, text, t) => set(`fieldSched/log/tball/l${++n}`, { team, k, text, at: t || at });
   const note = (team, from, kind, text, t, x) => set(`fieldSched/inbox/${team}/n${++n}`, Object.assign({ from, kind, text, at: t || at }, x));
-  return { db, get, set, log, note, at, sent, said, run: () => ctx.alerts(), to: t => sent.filter(s => s.to === t), props, again: () => { props.ALERTS_SINCE = String(Date.now() - 10 * 60000); } };
+  return { reads, db, get, set, log, note, at, sent, said, run: () => ctx.alerts(), to: t => sent.filter(s => s.to === t), props, again: () => { props.ALERTS_SINCE = String(Date.now() - 10 * 60000); } };
 }
 let n = 0; const ok = async (name, fn) => { await fn(); n++; console.log('ok - ' + name); };
 
@@ -88,5 +93,36 @@ let n = 0; const ok = async (name, fn) => { await fn(); n++; console.log('ok - '
     assert.deepStrictEqual(w.said, ['Test alerts: 1 asked for, Google took 1.']);
   });
   await ok('a removed coach can’t send themselves one', async () => { const w = world(); delete w.db.access.aces.uA; w.db.schedPush.aces.uA_1.test = Date.now(); await w.run(); assert.strictEqual(w.sent.length, 0); });
+  const minute = 60000, min = (w, looked, since) => { w.props.ALERTS_LOOKED = String(Date.now() - looked * minute); w.props.ALERTS_SINCE = String(Date.now() - since * minute); };
+  await ok('a quiet minute is one small read, and anything new waits for the note that it is there', async () => {
+    const w = world(); min(w, 3, 4); w.db.alertPulse = Date.now() - 20 * minute;
+    await w.run(); assert.deepStrictEqual(w.reads, ['alertPulse']); assert.strictEqual(w.sent.length, 0);
+    w.note('aces', 'bees', 'note', 'Bees: hi'); w.db.alertPulse = w.at + 500; await w.run();
+    assert.strictEqual(w.to('ann').length, 1); w.reads.length = 0; await new Promise(r => setTimeout(r, 5)); await w.run(); assert.deepStrictEqual(w.reads, ['alertPulse'], 'then quiet again'); assert.strictEqual(w.to('ann').length, 1);
+  });
+  await ok('something saved in the last minute is looked for again, not lost', async () => {
+    const w = world(); min(w, 1, 2); w.note('aces', 'bees', 'note', 'Bees: hi', Date.now() - 5000); w.db.alertPulse = Date.now() - 4900;
+    await w.run(); assert.strictEqual(w.sent.length, 0, 'left for the next look'); assert.ok(w.db.alertPulse > Number(w.props.ALERTS_SINCE), 'so the next one looks');
+    w.get('fieldSched/inbox/aces').n1.at -= 2 * minute; w.props.ALERTS_SINCE = String(Number(w.props.ALERTS_SINCE) - 3 * minute); await w.run(); assert.strictEqual(w.to('ann').length, 1);
+  });
+  await ok('with no note at all (an old copy of the app), it still goes out within ten minutes', async () => {
+    const w = world(); min(w, 9, 10); w.note('aces', 'bees', 'note', 'Bees: hi'); await w.run(); assert.strictEqual(w.sent.length, 0);
+    min(w, 10, 11); await w.run(); assert.strictEqual(w.to('ann').length, 1);
+  });
+  await ok('a test is sent on the next minute, not after ten', async () => {
+    const w = world(); min(w, 1, 2); w.db.schedPush.aces.uA_1.test = Date.now() - 3000; w.db.alertPulse = Date.now() - 2900; await w.run(); assert.strictEqual(w.to('ann').length, 1); assert.strictEqual(w.sent[0].test, '1');
+  });
+  await ok('only new log lines and notes are read; without the index, or when reading at once fails, it reads them whole', async () => {
+    for (const o of [{}, { noIndex: true }, { offline: true }]) {
+      const w = world(o); w.log('cubs', 'book', 'Cubs booked long ago.', Date.now() - 90 * minute); w.note('aces', 'bees', 'note', 'Bees: hi'); w.log('cubs', 'book', 'Cubs booked Tue.');
+      await w.run(); assert.deepStrictEqual(w.to('ann').map(x => x.body), ['Bees: hi', 'Cubs booked Tue.'], JSON.stringify(o));
+      assert.strictEqual(w.reads.includes('fieldSched/log/tball since'), !o.offline); assert.strictEqual(w.reads.includes('fieldSched/log/tball'), !!(o.noIndex || o.offline));
+    }
+  });
+  await ok('a full day in season, 40 teams on 8 fields with 200 changes, fits Google’s 100,000 calls', async () => {
+    const w = world(); for (let i = 0; i < 40; i++) { w.db.schedPush['t' + i] = { ['g' + i + '_1']: { t: 'p' + i, who: 'coach', at: 1 } }; } for (let i = 0; i < 7; i++) w.db.fieldSched.fields['f' + i] = { name: 'Field ' + i };
+    await w.run(); const look = w.reads.length, quiet = 1, looks = 144 + 200 * 2; assert.ok(1440 * quiet + looks * (look + 1) < 95000, `${1440 + looks * (look + 1)} calls`);
+    console.log(`     one full look: ${look} reads; the day: ${1440 + looks * (look + 1)}`);
+  });
   console.log(`alert-senders: ${n} checks passed`);
 })().catch(e => { console.error('FAILED', e.message); process.exit(1); });

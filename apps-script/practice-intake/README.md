@@ -29,7 +29,7 @@ Nothing here is running yet. It goes live only on Nathan's yes.
   My team on the Team Schedule page gets a phone alert when their team's
   schedule changes or the coach posts an update. Coaches also get one for
   a swap request or note from another coach and when someone asks to
-  join. `Alerts.js` looks every five minutes and puts several changes
+  join. `Alerts.js` looks every minute and puts several changes
   into one alert. On an iPhone, alerts only work after the page is added
   to the Home Screen (Share > Add to Home Screen).
 

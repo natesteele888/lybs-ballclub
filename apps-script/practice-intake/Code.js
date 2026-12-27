@@ -71,7 +71,7 @@ function setUp() {
   GmailApp.getUserLabelByName(LABEL_REVIEW) || GmailApp.createLabel(LABEL_REVIEW);
   stopIt();
   ScriptApp.newTrigger('run').timeBased().everyMinutes(10).create();
-  ScriptApp.newTrigger('alerts').timeBased().everyMinutes(5).create(); // phone alerts, Alerts.js
+  ScriptApp.newTrigger('alerts').timeBased().everyMinutes(1).create(); // phone alerts, Alerts.js
 }
 function stopIt() {
   ScriptApp.getProjectTriggers().filter(t => ['run', 'alerts'].includes(t.getHandlerFunction())).forEach(t => ScriptApp.deleteTrigger(t));

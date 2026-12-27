@@ -21,7 +21,7 @@
    team's alerts, and each is its own record.
 
    The league's Apps Script (apps-script/practice-intake/Alerts.js, run
-   as info@ every five minutes) sends the buzz through Firebase Cloud
+   as info@ every minute) sends the buzz through Firebase Cloud
    Messaging, which needs no paid Firebase plan. The words say the team
    and what changed, never anything about a player.
 
@@ -246,7 +246,7 @@
   }
   // 'none' (no test asked for), 'waiting', 'shown', 'hidden' (it got here
   // but the phone wouldn't show it) or 'lost' (it never got here).
-  const TEST_WAIT_MS = 12 * 60000; // the script looks every five minutes
+  const TEST_WAIT_MS = 12 * 60000; // the script looks every minute, and ten at the most
   async function testResult(now) {
     const a = asked(), l = await last();
     if (!a) return { st: 'none', last: l };

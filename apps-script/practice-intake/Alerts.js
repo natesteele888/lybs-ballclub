@@ -1,8 +1,8 @@
 /* ============================================================
    Phone alerts for the Team Schedule (schedule.html).
 
-   Every five minutes (the "alerts" trigger setUp makes) this looks at
-   what changed since the last look and buzzes the phones that turned
+   Every minute (the "alerts" trigger setUp makes) this checks whether
+   anything changed since the last look and buzzes the phones that turned
    alerts on (schedPush/{teamId}/{key} = {t, who, at}, saved by the page,
    js/schedule-alerts.js):
 
@@ -34,11 +34,21 @@
    free Firebase plan. A phone that's gone (uninstalled, alerts turned
    off) is dropped from the list.
 
+   Staying free: a quiet minute is one tiny read, alertPulse, the time of
+   the last save that could buzz a phone (the app notes it, js/backend.js).
+   Only when that moved, or ten minutes after the last full look, does it
+   read the rest: at once, and only the log lines and notes written since
+   (the ".indexOn": "at" lines in database.rules.json). Without that, 40
+   teams would pass Google's 100,000 calls a day, and a season's log
+   Firebase's 10 GB a month.
+
    Script properties: FIREBASE_DB_URL and SCHEDULE_LINK (same as the
    rest of this script). FIREBASE_PROJECT_ID is optional; it's read from
-   the database address. ALERTS_SINCE is this script's own bookmark.
+   the database address. ALERTS_SINCE
+   and ALERTS_LOOKED are this script's own bookmarks.
    ============================================================ */
 
+const FULL_LOOK_MS = 10 * 60 * 1000; // look at everything this often even if nothing was noted (an old copy of the app doesn't)
 const ALERT_LAG_MS = 60 * 1000; // leave the last minute for the next look, so nothing in flight is missed
 
 function alerts() {
@@ -62,37 +72,44 @@ async function sendAlerts_() {
   if (!since) { props.setProperty('ALERTS_SINCE', String(until)); return { sent: 0 }; }
   if (until <= since) return { sent: 0 };
 
-  const subs = (await window.dbGet('schedPush')) || {};
-  await dropGone_(subs);
+  const looked = Date.now();
+  if (looked - Number(props.getProperty('ALERTS_LOOKED') || 0) < FULL_LOOK_MS) {
+    let pulse = looked;
+    try { pulse = await window.dbGet('alertPulse'); } catch (e) {} // can't tell, so look
+    if (!(typeof pulse === 'number' && pulse > since)) return { sent: 0 };
+  }
+  // Marked done: until when, and when it last looked at everything.
+  const mark = () => { props.setProperty('ALERTS_SINCE', String(until)); props.setProperty('ALERTS_LOOKED', String(looked)); };
+
+  const [push, access, board, people, allFields] = await readAll_(['schedPush', 'access', 'boardMembers', 'people', 'fieldSched/fields']);
+  const subs = push || {};
+  await dropGone_(subs, access || {}, board || {}, people || {});
   await sendTests_(subs);
   const teamIds = Object.keys(subs).filter(t => subs[t] && Object.keys(subs[t]).length);
-  if (!teamIds.length) { props.setProperty('ALERTS_SINCE', String(until)); return { sent: 0 }; }
+  if (!teamIds.length) { mark(); return { sent: 0 }; }
 
-  const fields = (await window.dbGet('fieldSched/fields')) || {};
+  const fields = allFields || {}, fieldIds = Object.keys(fields);
   const names = {}, logs = [], onField = {}, fieldNames = {};
-  for (const f of Object.keys(fields)) {
-    const teams = (await window.dbGet(`fieldSched/teams/${f}`)) || {};
+  const byField = await readAll_([].concat(...fieldIds.map(f => [`fieldSched/teams/${f}`, { p: `fieldSched/log/${f}`, since }])));
+  fieldIds.forEach((f, i) => {
+    const teams = byField[2 * i] || {}, log = byField[2 * i + 1] || {};
     window.FieldSchedule._test.withNicks(teams); // the coach's team name, if they picked one
     Object.keys(teams).forEach(id => { names[id] = (teams[id] && teams[id].name) || names[id] || id; });
-    const log = (await window.dbGet(`fieldSched/log/${f}`)) || {};
     Object.keys(log).forEach(id => { if (log[id]) logs.push(Object.assign({ field: f }, log[id])); });
     Object.keys(teams).forEach(id => { (onField[id] = onField[id] || []).push(f); });
     fieldNames[f] = (fields[f] && fields[f].name) || f;
-  }
+  });
   names._league = 'LYBS board'; // the board's phones: coach bookings, change requests, swaps and notes
   const data = { names, logs, inbox: {}, posts: {}, joins: {}, onField, fieldNames };
-  for (const t of teamIds) {
-    data.inbox[t] = (await window.dbGet(`fieldSched/inbox/${t}`)) || {};
-    data.posts[t] = (await window.dbGet(`teamFeed/${t}/posts`)) || {};
-    data.joins[t] = (await window.dbGet(`joinRequests/${t}`)) || {};
-  }
+  const byTeam = await readAll_([].concat(...teamIds.map(t => [{ p: `fieldSched/inbox/${t}`, since }, `teamFeed/${t}/posts`, `joinRequests/${t}`])));
+  teamIds.forEach((t, i) => { data.inbox[t] = byTeam[3 * i] || {}; data.posts[t] = byTeam[3 * i + 1] || {}; data.joins[t] = byTeam[3 * i + 2] || {}; });
   const batches = alertBatches_(data, teamIds, since, until);
 
   const link = prop_('SCHEDULE_LINK');
   // Marked done before anything goes out: if this run dies partway, a phone
   // misses one buzz (it's all in the app) instead of getting the same ones
-  // again every five minutes.
-  props.setProperty('ALERTS_SINCE', String(until));
+  // again every minute.
+  mark();
   // One phone can be on several lists (a coach of two teams, a board member
   // who coaches). told: what each phone has heard this time, by the moment
   // it happened and the words, so the same swap doesn't buzz as a message and again as
@@ -119,12 +136,30 @@ async function sendAlerts_() {
   return { sent };
 }
 
+// Several reads at once, answers in the order asked. An entry is a path, or
+// {p, since} for only the records with a later `at`. Anything that doesn't
+// come back that way (the rules file with the index isn't live yet, a slip on
+// the network) is read whole and on its own, as before.
+async function readAll_(list) {
+  const base = prop_('FIREBASE_DB_URL').replace(/\/$/, ''), key = encodeURIComponent(ScriptApp.getOAuthToken());
+  const asks = list.map(x => (typeof x === 'string' ? { p: x } : x));
+  let got = [];
+  try {
+    got = UrlFetchApp.fetchAll(asks.map(a => ({ url: `${base}/${a.p}.json?access_token=${key}${a.since ? `&orderBy=${encodeURIComponent('"at"')}&startAt=${a.since}` : ''}`, muteHttpExceptions: true })));
+  } catch (e) { got = []; }
+  const out = [];
+  for (let i = 0; i < asks.length; i++) {
+    const r = got[i];
+    out.push(r && r.getResponseCode() === 200 ? JSON.parse(r.getContentText() || 'null') : await window.dbGet(asks[i].p));
+  }
+  return out;
+}
+
 // Takes phones off the list when the person lost their access: a coach
 // taken off a team, or someone who left the board. Their phone only does
 // that itself the next time they open the app. A phone signed in with a
 // team's coach code has no person on file (people/) and stays.
-async function dropGone_(subs) {
-  const access = (await window.dbGet('access')) || {}, board = (await window.dbGet('boardMembers')) || {}, people = (await window.dbGet('people')) || {};
+async function dropGone_(subs, access, board, people) {
   for (const t of Object.keys(subs)) for (const key of Object.keys(subs[t] || {})) {
     const uid = key.slice(0, key.lastIndexOf('_'));
     if (!uid || !people[uid] || board[uid] === true || (t !== '_league' && (access[t] || {})[uid])) continue;
