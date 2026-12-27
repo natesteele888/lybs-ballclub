@@ -25,4 +25,23 @@ checks('alert-test-card', [
     p = await open({ now: { st: 'hidden', at } }); assert.match(p.text('[data-alert-test]'), /got here .* wouldn’t show it.*Notifications/);
     p = await open({ now: { st: 'lost', at } }); assert.match(p.text('[data-alert-test]'), /didn’t reach this phone.*Battery/);
   }],
+  // Nathan, Dec 27: an old "didn't reach" read like the answer to a new test.
+  ['a test that never came says which one it was, and which app it went to', async () => {
+    const clock = t => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const early = new Date('2027-05-04T15:49:00Z').getTime(); // the test page's own day
+    let p = await open({ now: { st: 'lost', at: early } });
+    assert.ok(p.text('[data-alert-test]').includes(`The test from today at ${clock(early)} didn’t reach this phone. It was sent to Samsung Internet.`), p.text('[data-alert-test]'));
+    const old = early - 2 * 86400000, day = new Date(old).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    p = await open({ now: { st: 'lost', at: old } }, { app: true, name: 'Chrome' });
+    assert.ok(p.text('[data-alert-test]').includes(`The test from ${day} at ${clock(old)} didn’t reach this phone. It was sent to the LYBS Team app.`), p.text('[data-alert-test]'));
+    assert.ok(p.q('[data-alert-send]'), 'can send another'); assert.deepStrictEqual(p.errors, []);
+  }],
+  ['Samsung Internet, saved or not, is told to use Chrome; other browsers are not', async () => {
+    for (const app of [true, false]) {
+      let p = await open({ now: { st: 'none', last: null } }, { app, name: 'Samsung Internet' });
+      assert.match(p.text('[data-alert-samsung]'), /Use Chrome for alerts/); assert.ok(p.q('[data-alert-send]'), 'the rest of the card is still there');
+      p = await open({ now: { st: 'none', last: null } }, { app, name: 'Chrome' });
+      assert.ok(!p.q('[data-alert-samsung]')); assert.deepStrictEqual(p.errors, []);
+    }
+  }],
 ]);

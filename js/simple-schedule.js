@@ -1982,7 +1982,7 @@
       waiting: `<p>Test asked for ${esc(alertAt(r.at || 0))}. It should reach <b>${name}</b> within about 5 minutes. You can close this and put the phone down.</p>`,
       shown: `<p><b>Alerts work here.</b> The test got to ${name} ${esc(alertAt(r.at || 0))}.</p><p class="ssMuted ssSmall">Didn’t see it? Pull down from the top of the screen and look for LYBS Team or ${set}.</p>`,
       hidden: `<p><b>The test got here ${esc(alertAt(r.at || 0))}, but the phone wouldn’t show it.</b> ${ios ? `Open Settings › Notifications › ${set} and allow them` : `Open Settings › Apps › ${set} › Notifications and allow them`}, then send another.</p>`,
-      lost: `<p><b>The test didn’t reach this phone.</b> ${ios ? 'Check that the phone is online, turn alerts off and on again here, then send another.' : `Open Settings › Apps › ${set}. Allow notifications, and under Battery pick Unrestricted. Then send another.`}</p>`,
+      lost: `<p><b>The test from ${esc(alertAt(r.at || 0))} didn’t reach this phone.</b> It was sent to ${name}. ${ios ? 'Check that the phone is online, turn alerts off and on again here, then send another.' : `Open Settings › Apps › ${set}. Allow notifications, and under Battery pick Unrestricted. Then send another.`}</p>`,
     }[r.st];
     box.innerHTML = `<div class="ssAlertTest" role="status">${words}</div>${r.st === 'waiting' ? '' : '<button class="ssBtn ssBtnGhost ssWide" data-alert-send>Send a test alert</button>'}`;
     const b = box.querySelector('[data-alert-send]');
@@ -2005,6 +2005,10 @@
     const how = isIos()
       ? '<p class="ssMuted ssSmall">Alerts show as a banner at the top of your screen. To keep a banner up until you swipe it away, open Settings › Notifications › LYBS Team and set Banner Style to Persistent.</p>'
       : '<p class="ssMuted ssSmall">Alerts show as a banner at the top of your screen. If one only lands in the pull-down list, press and hold it, tap Settings, and turn on Pop on screen.</p>';
+    // Nathan's Samsung phone, Dec 27: tests Google accepted never reached what
+    // looks like a Samsung Internet copy. Not proven for every Samsung phone.
+    const samsung = SA.where && SA.where().name === 'Samsung Internet' && (s === 'on' || s === 'off')
+      ? '<p data-alert-samsung><b>Use Chrome for alerts.</b> They may not arrive from Samsung Internet. Open this page in Chrome, sign in and turn them on there.</p>' : '';
     const body = {
       on: `<p class="ssMuted">This phone is set to buzz${pick ? '' : ` when ${esc(what)}`}.</p>${kinds}${pick ? '<p class="ssMuted ssSmall">Changes save as you tap.</p>' : ''}${how}<div data-alert-test="${esc(m)}"></div><button class="ssBtn ssBtnGhost ssWide"${offBtn}>Turn off alerts</button>`,
       off: `<p class="ssMuted">${pick ? 'Pick what you want to hear about, then turn alerts on.' : `Get a buzz on this phone when ${esc(what)}.`}</p>${kinds}<button class="ssBtn ssWide"${on}>Turn on alerts</button>`,
@@ -2015,7 +2019,7 @@
       unsupported: '<p class="ssMuted">This browser can’t show alerts. Chrome on Android works, and so does an iPhone once the page is on its home screen.</p>',
       soon: '<p class="ssMuted">Phone alerts are coming soon.</p>',
     }[s] || '';
-    return `<section class="ssCard ssAlerts"><h2>${s === 'on' ? (board ? 'Board phone alerts are on' : 'Phone alerts are on') : (board ? 'Board phone alerts' : 'Phone alerts')}</h2>${body}</section>`;
+    return `<section class="ssCard ssAlerts"><h2>${s === 'on' ? (board ? 'Board phone alerts are on' : 'Phone alerts are on') : (board ? 'Board phone alerts' : 'Phone alerts')}</h2>${samsung}${body}</section>`;
   }
 
   /* ---------- Team feed ----------
