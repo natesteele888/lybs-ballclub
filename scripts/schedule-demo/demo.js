@@ -22,7 +22,7 @@
   const stubAuth = { onReady: fn => fn(null), onSignedOut() {}, isSignedIn: () => true, hasSession: () => true, currentUser: () => null, getIdToken: () => Promise.resolve('demo'), isEmailLink: () => false, savedEmail: () => '', signOut: () => { leave(); return Promise.resolve(); } };
   try { Object.defineProperty(window, 'googleAuth', { configurable: true, get: () => stubAuth, set() {} }); } catch (e) {}
   window.__ssSaveFile = async () => { window.showToast('Saving a file is switched off in the demo.', 'info'); };
-  function leave() { try { window.parent.postMessage({ demo: 'signout' }, location.origin); } catch (e) {} }
+  function leave() { try { window.parent.postMessage({ demo: 'signout' }, window.origin); } catch (e) {} }
 
   function seed(force) {
     if (!force && ls('dmSeed') === window.DEMO_V) return;
@@ -200,7 +200,7 @@
     const c = e.target.closest && e.target.closest('select[data-shcell]'); if (!c || !c.value) return;
     const [d, t] = c.dataset.shcell.split('|'), team = c.value; c.disabled = true;
     const r = await window.ScheduleIntake.claimCell(shField, d, t, team, { label: 'league spreadsheet' });
-    note = r.ok ? { title: 'Booked', text: `${team}, ${r.text}. It’s in the app now too.`, app: true } : { bad: true, title: 'Not booked', text: r.why };
+    note = r.ok ? { title: 'Booked', text: `${team}, ${sel ? sel.when : r.text}, ${r.mins} minutes. It’s in the app now too.`, app: true } : { bad: true, title: 'Not booked', text: r.why };
     if (r.ok) { done = `${d}|${t}`; step = 4; } else { step = 2; sel = null; }
     await drawSheet();
   });

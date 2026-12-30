@@ -92,8 +92,8 @@ body.dmSheetOn { background: #fff; height: 100dvh; display: flex; flex-direction
 
 @media (min-width: 801px) { #dmMark { display: none; } }
 @media (max-width: 800px) {
-  #dmBar { padding: 6px 12px 8px; position: static; } .dmSay { font-size: 12.5px; line-height: 1.35; flex-basis: 60%; } .dmLbl { display: none; } .dmPill { padding: 0 12px; min-height: 38px; font-size: 13px; } .dmPill span { display: none; } .dmGroup { gap: 6px; }
-  .dmTry button { font-size: 13px; }
+  #dmBar { padding: 6px 12px 8px; position: static; } .dmSay { font-size: 12.5px; line-height: 1.35; flex: 1 1 60%; } .dmTop { gap: 4px 8px; } .dmEnds { margin-left: auto; } .dmLink { padding: 2px 6px; font-size: 12.5px; } .dmLbl { display: none; } .dmPill { padding: 0 12px; min-height: 38px; font-size: 13px; } .dmPill span { display: none; } .dmGroup { gap: 6px; }
+  #dmBar .dmTry { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .dmTry button { font-size: 13px; flex: none; white-space: nowrap; } #dmBar .dmPicks { gap: 6px; }
   #dmAll { padding: 10px 12px 60px; } .dmHead h1 { font-size: 24px; } .dmHead p { font-size: 13px; } .dmNav { width: 100%; }
   .dmDays { display: flex; gap: 5px; margin-bottom: 10px; } .dmDays button { flex: 1; min-height: 48px; border: 1px solid var(--lybs-line); border-radius: 12px; background: var(--lybs-card); color: var(--lybs-ink); font: 700 15px var(--lybs-font-body); padding: 0; } .dmDays small { display: block; font-weight: 600; font-size: 11px; } .dmDays .dmOn { background: #2E52E8; color: #fff; }
   .dmGrid thead { display: none; } .dmGrid td:not(.dmPick) { display: none; } .dmGrid th:first-child { width: 42%; } .dmGrid td { background: none !important; }
