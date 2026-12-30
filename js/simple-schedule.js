@@ -66,13 +66,15 @@
   function tourSteps() {
     if (who && who.isBoard) return [
       { tab: 'home', title: 'Welcome to LYBS Team', text: 'Every field’s practices and games in one place. Home shows what’s next and anything waiting on you. Here’s the board’s side in four quick steps.' },
-      { tab: 'week', title: 'Schedule: each field’s week', text: 'Pick a field at the top to see every team’s times on it. Tap a time to book it for a team or change it. Switch to Month to see the whole month.' },
+      wideNow() ? { tab: 'week', title: 'Schedule: every field at once', text: 'Each row is a field, each column a day. Press any time for its details, or a green one to book it for a team. Press a field’s name to see it on its own, and Month for the whole month.' }
+        : { tab: 'week', title: 'Schedule: each field’s week', text: 'Pick a field at the top to see every team’s times on it. Tap a time to book it for a team or change it. Switch to Month to see the whole month.' },
       { tab: 'chat', title: 'Requests: swaps and messages', text: 'When a coach books an open time, asks to change one or swaps with another coach, it shows here. You don’t need to OK anything. Use Message coaches to reach every team, a program, a division, a field’s teams or one team.' },
       { tab: 'more', title: 'More: the board’s tools', text: 'Turn on Board phone alerts here to hear about bookings and change requests. Field use by week, the GameChanger export and your settings are here too. Tap How it works to see this walk-through again.' }
     ];
     return [
       { tab: 'home', title: 'Welcome to LYBS Team', text: 'Home shows the team you’re scheduling for, what’s next and anything waiting on you. Coach more than one team? Switch teams in the box at the top. Here’s how it works in four quick steps.' },
-      { tab: 'week', title: 'Schedule: your team and the field', text: 'My team shows only your practices and games, by month, week or as a list. Tap a day to see what’s on it. Tap Field to see the shared field and book an Open + time for your team.' },
+      wideNow() ? { tab: 'week', title: 'Schedule: your month, then your week', text: 'The month shows your practices and games. Press one for all its details, or press a day to see that week on the field. Green times are open: press Book it. List has your whole season.' }
+        : { tab: 'week', title: 'Schedule: your team and the field', text: 'My team shows only your practices and games, by month, week or as a list. Tap a day to see what’s on it. Tap Field to see the shared field and book an Open + time for your team.' },
       { tab: 'chat', title: 'Requests: swaps and notes', text: 'Ask another coach to swap a time, answer their asks and read notes from the league board. When the other coach says yes, the times move right away.' },
       { tab: 'more', title: 'More: your team’s settings', text: `Turn on Phone alerts and pick what buzzes your phone: swap asks, times that open up or get booked on your field. Set the nights you can’t coach${CFG().sheetUrl ? ', add your schedule to your phone’s calendar, or use the league spreadsheet' : ' and add your schedule to your phone’s calendar'}. Tap How it works to see this again.` }
     ];
@@ -88,7 +90,7 @@
     try { localStorage.setItem(tourKey(), String(Date.now())); } catch (e) {}
     tourAt = -1;
     const el = document.querySelector('.ssTour'); if (el) el.remove();
-    view.tab = 'home'; view.morePage = ''; draw(); window.scrollTo(0, 0);
+    view.tab = slimNow() && wideNow() ? 'week' : 'home'; view.morePage = ''; draw(); window.scrollTo(0, 0);
   }
   function tourShow(i) {
     const steps = tourSteps(), step = steps[i];
@@ -177,7 +179,7 @@
 
   let app = document.getElementById('app');
   let who = null;   // {teamId, isCoach, isBoard, name, kind}
-  let view = { tab: 'home', monday: null, fieldId: '', actAs: '', side: 'team' };
+  let view = { tab: 'home', first: true, monday: null, fieldId: '', actAs: '', side: 'team' };
   let fields = {}, st = null, inbox = {}, leagueBox = {};  // leagueBox: notes to the coordinator, for the board
   let joins = [], teamCode = '', posts = {}, roster = []; // the coach's join requests and team code; the team's updates
   let feed = { likes: {}, comments: {}, queue: {}, mine: [] }, boardFeed = null, draft = { text: '', photo: null };
@@ -883,15 +885,16 @@
       const s = st.settings, t = today();
       view.monday = T.mondayOf(t < s.seasonStart ? s.seasonStart : (t > s.seasonEnd ? s.seasonEnd : t));
     }
-    opensCache = null; // other fields may have changed too
+    // A computer opens on the calendar: a team's month, the board's every field.
+    if (view.first) { view.first = false; if (view.tab === 'home' && slimNow() && wideNow()) view.tab = 'week'; }
     if (window.LYBSCoaching && window.LYBSCoaching.hasShared() && coachOn()) view.tab = 'coach';
     if (!['home', 'team', 'events', 'week', 'chat', 'coach', 'more'].includes(view.tab) || (view.tab === 'chat' && !chatOn()) || (view.tab === 'coach' && !coachOn())) view.tab = 'home';
     if (old()) return;
     switching = false; shown = { fieldId: view.fieldId, monday: view.monday, st, fields };
     if (live1 && halfDone()) { live.dirty = true; return; } // they started typing while it loaded
     draw();
-    if (deskOn && view.opensOpen) loadOpens();
     liveStart();
+    deskLoadRest();
   }
 
   const slimNow = () => !!me() || !!who.isBoard;
@@ -948,9 +951,9 @@
       : pick.length === 1 && slim ? `<div class="ssFieldSel ssFieldOne" title="Your team's field">${esc((fields[pick[0]] || {}).name || '')}</div>` : '';
     const hat = hatHtml();
     // A computer gets its own layout (Nathan, Dec 16: "big calendar windows
-    // ... and side panels"): the sections as pills in the header, the week
-    // or month filling the page, and on the right how the week stands, the
-    // open times and what's next.
+    // ... and side panels"; Dec 30: the demo's): the sections as pills in the
+    // header, and the Schedule as a big colored month or week with what's
+    // next beside it (deskHtml).
     watchWidth();
     deskOn = slim && wideNow();
     app.classList.toggle('ssDesk', deskOn);
@@ -968,19 +971,14 @@
     // The field's name, or the pick of fields, sits with the field's calendar
     // and wherever the pick changes what's shown: a note to a field's coaches,
     // and the board's Home and More.
-    const showPick = fieldPick && (view.tab === 'week' || (pick.length > 1 && (view.tab === 'chat' || (!m && ['home', 'more'].includes(view.tab)))));
+    const showPick = fieldPick && ((view.tab === 'week' && !deskOn) || (pick.length > 1 && (view.tab === 'chat' || (!m && ['home', 'more'].includes(view.tab)))));
     const picks = showPick ? `<div class="ssPicks">${fieldPick}</div>` : '';
     view.picksHtml = view.tab === 'week' && m ? picks : ''; // under My team | Field, not over it
     const over = view.picksHtml ? '' : picks;
     if (deskOn) {
-      const panel = view.tab === 'week';
-      if (panel && !teamSide) deskDay();
-      const body = main(m, toAnswer, toOk);
+      const cal = view.tab === 'week';
       app.innerHTML = `${brand}
-        <div class="ssDeskGrid ${panel ? '' : 'ssDeskNoPanel'}">
-          <main class="ssMain ssMain-${esc(view.tab)}">${over}${body}</main>
-          ${panel ? `<aside class="ssPanel" aria-label="The week">${deskPanelHtml(m, teamSide)}${sideHtml(m, toAnswer.length + toOk.length)}${keyHtml(m, teamSide)}</aside>` : ''}
-        </div>`;
+        <div class="ssDeskPage ${cal ? 'ssDeskCal' : ''}"><main class="ssMain ssMain-${esc(view.tab)}">${over}${cal ? deskHtml(m) : main(m, toAnswer, toOk)}</main></div>`;
       wire();
       installNudge(true);
       tourMaybe();
@@ -1017,115 +1015,72 @@
     if (view.wkMode === 'month' && !view.month) view.month = ymOf(view.monday);
     return view.wkMode;
   }
-  // The field month's picked day: the one tapped, else today when it's in
-  // that month, else the month's first day with field time.
-  function deskDay() {
-    if (wkModeNow() !== 'month' || (view.day && ymOf(view.day) === view.month)) return;
-    const t = today(), first = `${view.month}-01`;
-    view.day = first;
-    if (ymOf(t) === view.month) { view.day = t; return; }
-    for (let i = 0; i < 31; i++) {
-      const d = T.addDays(first, i);
-      if (ymOf(d) !== view.month) return;
-      const x = dayLook(d, '');
-      if (x.inSeason && (x.p.blocks.length || x.list.length)) { view.day = d; return; }
-    }
+  /* The computer's Schedule (Dec 30: this page was "lagging behind
+     the demo", and of the demo, "very visual first thing where you have
+     like the month view and then the week view"). js/desk-calendar.js draws
+     it from this page's own data; every press lands in the same pop-ups and
+     saves as on a phone. view.deskMode: month, week or list. view.deskAll:
+     the board on every field. */
+  const beforeSeason = () => today() < st.settings.seasonStart;
+  // Today, or the season's first day until it starts.
+  const homeDay = () => { const s = st.settings, t = today(); return t < s.seasonStart ? s.seasonStart : t > s.seasonEnd ? s.seasonEnd : t; };
+  const desk = window.DeskCalendar({
+    T, ES, esc, today, view: () => view, fields: () => fields, teamEvents, shortWhy, beforeSeason, placeOf: e => placeOf(e), timesWord: n => timesWord(n),
+    state: id => deskState(id), failed: () => deskFailed, isBoard: () => !!who.isBoard,
+    fieldIds: m => { const ids = Object.keys(fields).filter(id => fields[id].live && (!m || id === view.fieldId || otherFields.some(f => f.id === id))); return ids.sort((a, b) => (fields[a].order || 99) - (fields[b].order || 99)); },
+    sport: () => { const m = me(); return m && st.teams[m] ? teamSport(Object.assign({ fields: [view.fieldId] }, st.teams[m])) : ''; },
+    addGame: () => addGameBtn(), listHtml: m => teamListBody(m), notice: () => elsewhereHtml(),
+    railExtra: m => { const n = who.isBoard ? Object.values(st.requests || {}).filter(r => T.reqOpen(r) && r.st === 'agreed').length : 0; return ES.list([n ? ES.link({ label: `${n} change request${n === 1 ? '' : 's'} waiting for your OK`, hot: true, attrs: 'data-chatgo="coaches"' }) : '', m ? focusRow() : '']); },
+  });
+  function deskHtml(m) {
+    if (!['month', 'week', 'list'].includes(view.deskMode) || (!m && view.deskMode === 'list')) view.deskMode = m ? 'month' : 'week';
+    if (view.deskAll === undefined || Object.values(fields).filter(f => f.live).length < 2) view.deskAll = Object.values(fields).filter(f => f.live).length > 1;
+    if (!view.month) view.month = T.weekDates(view.monday).includes(homeDay()) ? ymOf(homeDay()) : ymOf(view.monday);
+    return desk.html(m);
   }
-  // The right side's top box in a month: the picked day's times.
-  function deskPanelHtml(m, teamSide) {
-    if (teamSide) return tmModeNow() === 'month' ? `<section class="ssPanelDay">${teamDayHtml(m)}</section>` : '';
-    if (wkModeNow() !== 'month') return '';
-    const d = view.day;
-    return `<section class="ssPanelDay"><div class="ssPanelTop"><button class="ssArrow ssArrowSm" data-pstep="-1" aria-label="Previous day">‹</button><h2>${esc(dayLong(d))}</h2><button class="ssArrow ssArrowSm" data-pstep="1" aria-label="Next day">›</button></div>${dayBodyHtml(d)}</section>`;
-  }
-  // The week the right side is about: the one on screen, or in a month the
-  // picked day's.
-  function deskMonday(m) {
-    const team = !!m && view.side !== 'field', mode = team ? tmModeNow() : wkModeNow();
-    const d = mode === 'month' ? (team ? view.tmDay : view.day) : '';
-    return d ? T.mondayOf(d) : mode === 'list' ? T.mondayOf(today()) : view.monday || T.mondayOf(today());
-  }
-  // How the week stands, what needs them, what's next.
-  function sideHtml(m, waiting) {
-    const t = today(), cap = Number(st.settings.practicesPerWeek) || 0, mon = deskMonday(m), days = T.weekDates(mon);
-    const x = parse(mon), label = mon === T.mondayOf(t) ? 'This week' : `Week of ${MONTHS[x.getMonth()]} ${x.getDate()}`;
-    const open = openTimesIn(st, days).length;
-    const booked = T.flatSlots(st.slots).filter(e => days.includes(e.date)).length;
-    const n = m ? T.weekUse(st, m, mon) : 0;
-    const go = `<span class="ssSumGo">${view.opensOpen ? 'Hide open times' : m && (view.teamFields || []).length < 2 ? 'See open times' : 'See every open time'} <i aria-hidden="true">${view.opensOpen ? '▴' : '▾'}</i></span>`;
-    const opens = `<button class="ssSumOpen ${view.opensOpen ? 'ssSumOpenOn' : ''}" data-opens aria-expanded="${!!view.opensOpen}"><span>${open ? `<b>${open}</b> open ${open === 1 ? 'time' : 'times'}` : 'No open times'} at ${esc((fields[view.fieldId] || {}).name || 'this field')}</span>${go}</button>${opensHtml(m, days)}`;
-    const head = m && cap ? `<p class="ssSumBig"><b>${n}</b> of ${cap} ${timesWord(cap)} booked</p><div class="ssMeter" role="img" aria-label="${n} of ${cap}"><i style="width:${Math.min(100, Math.round(100 * n / cap))}%"></i></div>`
-      : `<p class="ssSumBig"><b>${m ? n : booked}</b> ${m ? `${timesWord(n)} booked` : `time${booked === 1 ? '' : 's'} booked`}</p>`;
-    const up = (m ? teamEvents(m) : eventsFor('').sort((a, b) => a.key.localeCompare(b.key))).filter(e => e.date >= t).slice(0, 5);
-    const line = e => {
-      const d = parse(e.date);
-      return `<li><button class="${e.kind === 'game' ? 'ssUpG' : 'ssUpP'}" ${evAct(e)}><span class="ssUpDate"><small>${DAY_SHORT[d.getDay()]}</small><b>${d.getDate()}</b></span><span class="ssUpText"><b class="${e.off ? 'ssEvStruck' : ''}">${esc(e.kind === 'game' && !m ? `${short(e.team)} v ${e.oppTeam ? short(e.oppTeam) : e.opp || 'TBD'}` : evTitle(e, m))}</b><small>${MONTHS[d.getMonth()]} ${d.getDate()} · ${esc(T.fmtTime(e.time))}</small>${e.off ? `<small class="ssTmOff">${esc(offNote(e.off))}</small>` : ''}</span></button></li>`;
-    };
-    return `<section class="ssSum"><h3>${esc(label)}${m ? ` · ${esc(tname(m))}` : ''}</h3>${head}${opens}</section>
-      ${waiting ? `<button class="ssSumAsk" data-tab="chat"><b>${waiting}</b> ${waiting === 1 ? 'request needs' : 'requests need'} you <span aria-hidden="true">›</span></button>` : ''}
-      <section class="ssSum"><h3>Coming up</h3>${up.length ? `<ul class="ssUp">${up.map(line).join('')}</ul>` : '<p class="ssMuted">Nothing booked yet.</p>'}</section>`;
-  }
-  function keyHtml(m, teamSide) {
-    return `<div class="ssDKey" aria-label="What the colors mean"><span><i class="ssDKeyP"></i>${m ? 'Your practice' : 'Practice'}</span>${m && !teamSide ? '<span><i class="ssDKeyX"></i>Other team</span>' : ''}<span><i class="ssDKeyG"></i>Game</span>${teamSide ? '' : '<span><i class="ssDKeyO"></i>Open to book</span>'}</div>`;
-  }
-  /* Every open practice time in the week, field by field (Nathan, Dec 16:
-     "press it and see those openings, like what times they are, what
-     fields they are"). A coach sees the fields their team plays on. The
-     list opens in the column and folds away again. */
-  function openTimesIn(state, days) {
-    const s = state.settings, t = today(), out = [];
-    days.forEach(d => {
-      if (d < t || d < s.seasonStart || d > s.seasonEnd || T.closedWhy(s, d)) return;
-      T.leftBlocks(state, d).forEach(b => { if ((b.kinds || []).includes('practice') && !T.slotAt(state.slots, `${d}/${b.start}`)) out.push({ date: d, start: b.start, end: b.end }); });
-    });
-    return out;
-  }
-  let opensCache = null; // { fieldId: state } for the board, which can look at every field
-  const opensFields = m => Object.keys(fields).filter(id => fields[id].live && (!m || id === view.fieldId || otherFields.some(f => f.id === id)));
-  const opensState = id => id === view.fieldId ? st : (otherFields.find(f => f.id === id) || {}).st || (opensCache || {})[id];
-  async function loadOpens() {
-    const ids = opensFields(me()).filter(id => !opensState(id));
+  // Every field's bookings, for the board's one screen: {id: {st, at}} beside
+  // the picked field's own (st). They load after the first look, and again
+  // when a booking lands on one or after five minutes.
+  let deskStates = {}, deskFailed = false, deskLoading = false;
+  const DESK_KEEP_MS = 5 * 60000;
+  const deskState = id => id === view.fieldId ? st : (otherFields.find(f => f.id === id) || {}).st || (deskStates[id] || {}).st;
+  const deskAllOn = () => !!(who && st && slimNow() && wideNow() && !me() && view.tab === 'week' && view.deskAll !== false);
+  const deskStale = id => Object.keys(deskStates).forEach(k => { if (!id || k === id) deskStates[k].at = 0; });
+  async function deskLoadRest() {
+    if (!deskAllOn() || deskLoading) return;
+    const ids = Object.keys(fields).filter(id => fields[id].live && id !== view.fieldId && !((deskStates[id] || {}).at > Date.now() - DESK_KEEP_MS));
     if (!ids.length) return;
-    try { const got = await Promise.all(ids.map(id => A.loadField(id))); opensCache = Object.assign({}, opensCache); ids.forEach((id, i) => { opensCache[id] = got[i]; }); }
-    catch (e) { view.opensOpen = false; window.showToast('The fields didn’t load. Try again.'); }
-    draw();
+    deskLoading = true; deskFailed = false;
+    const at = Date.now(), got = await Promise.all(ids.map(id => A.loadField(id).catch(() => null)));
+    deskLoading = false;
+    ids.forEach((id, i) => { if (got[i]) deskStates[id] = { st: got[i], at }; else deskFailed = true; });
+    if (!deskAllOn() || switching) return;
+    if (document.querySelector('.ssSheetBack')) { live.dirty = true; return; } // shows once the pop-up closes
+    const y = window.scrollY || 0; draw(); window.scrollTo(0, y);
   }
-  function opensHtml(m, days) {
-    if (!view.opensOpen) return '';
-    const order = id => (id === view.fieldId ? -1 : (fields[id].order || 99)), ids = opensFields(m).sort((a, b) => order(a) - order(b));
-    if (ids.some(id => !opensState(id))) return '<div class="ssOpens"><p class="ssMuted">Getting every field’s open times…</p></div>';
-    const groups = ids.map(id => ({ id, list: openTimesIn(opensState(id), days) })).filter(g => g.list.length);
-    if (!groups.length) return `<div class="ssOpens"><p class="ssMuted">Nothing is open that week${m ? ` on the fields ${esc(tname(m))} plays on` : ''}.</p></div>`;
-    return `<div class="ssOpens">${groups.map(g => `<h4>${esc(fields[g.id].name)} <span>${g.list.length} open</span></h4><ul class="ssUp">${g.list.map(o => { const x = parse(o.date); return `<li><button class="ssOpenRow" data-opengo="${esc(g.id)}|${esc(o.date)}"><span class="ssUpDate"><small>${DAY_SHORT[x.getDay()]}</small><b>${x.getDate()}</b></span><span class="ssOpenWhen"><b>${esc(o.end !== o.start ? range(o.start, o.end) : T.fmtTime(o.start))}</b></span></button></li>`; }).join('')}</ul>`).join('')}</div>`;
+  // Another field that's already here: no wait, no blank page.
+  async function deskField(id) {
+    if (id === view.fieldId) return true;
+    const next = deskOn && !loading && deskState(id);
+    if (!next) return goField(id);
+    const was = view.fieldId, m = me();
+    if (otherFields.some(f => f.id === id)) otherFields = otherFields.filter(f => f.id !== id).concat({ id: was, st }); else { deskStates[was] = { st, at: Date.now() }; delete deskStates[id]; }
+    if (m) { // the ask on the field they're leaving still needs them, the one on this field shows by itself
+      const n = Object.values(st.requests || {}).filter(r => T.reqOpen(r) && r.st === 'pending' && r.to === m).length;
+      elsewhere = elsewhere.filter(e => !(e.team === m && e.fieldId === id)).concat(n ? { team: m, fieldId: was, n } : []);
+    }
+    view.fieldId = id; st = next; shown = { fieldId: id, monday: view.monday, st, fields };
+    draw(); liveStart();
+    return true;
   }
-  async function goToOpen(fid, d) {
-    view.tab = 'week'; view.side = 'field';
-    if (fid !== view.fieldId && !(await goField(fid, { actAs: '' }))) return;
-    view.day = d; view.monday = T.mondayOf(d); view.month = ymOf(d); view.pick = d;
-    draw();
-    const r = app.querySelector(`[data-dday="${d}"]`); if (r) r.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  const deskPress = attr => { const [f, k] = attr.split('|'); return deskField(f).then(ok => ok && k); };
+  // Redraws, and the keyboard stays on the button that was pressed.
+  function deskDraw(sel, top) {
+    const y = window.scrollY || 0; draw(); window.scrollTo(0, top ? 0 : y);
+    const b = sel && app.querySelector(sel); if (b) b.focus({ preventScroll: true });
+    deskLoadRest();
   }
-  /* On a computer the week runs top to bottom (Nathan, Dec 16: "would
-     have the dates listed top to bottom to provide space to view
-     details"): one row per day with every time as a card, its button
-     right on it, so nothing hides behind a tap. */
-  const deskRow = (d, t, cards, note, warn) => {
-    const x = parse(d);
-    return `<section data-dday="${d}" class="ssDRow ${d === t ? 'ssDToday' : ''} ${d === view.pick ? 'ssDPick' : ''} ${d < t ? 'ssDPast' : ''} ${cards.length ? '' : 'ssDEmpty'}" aria-label="${esc(dayLong(d))}">
-        <div class="ssDDate"><span>${DAY_SHORT[x.getDay()]}</span><b>${x.getDate()}</b>${d === t ? '<em>Today</em>' : ''}</div>
-        <div class="ssDCards">${warn ? `<p class="ssDNote ssDClosed">${esc(warn)}</p>` : ''}${cards.join('')}${note ? `<p class="ssDNote">${esc(note)}</p>` : ''}</div>
-      </section>`;
-  };
-  function deskWeekRows(m) {
-    const s = st.settings, t = today();
-    return T.weekDates(view.monday).map(d => {
-      const p = dayParts(d), inSeason = d >= s.seasonStart && d <= s.seasonEnd;
-      // A closed day with nothing booked needs one line, not a card per time.
-      const cards = inSeason && !(p.closed && !Object.keys(st.slots[d] || {}).length) ? dayRows(d, m, t) : [];
-      const note = !inSeason ? 'No field time' : p.closed ? (cards.length ? '' : p.closed) : (cards.length ? '' : 'No field time');
-      return deskRow(d, t, cards, note, p.closed && cards.length ? p.closed : '');
-    }).join('');
-  }
+  function deskWeek(d) { view.deskMode = 'week'; view.monday = T.mondayOf(d); }
   const dayRows = (d, m, t) => { const p = dayParts(d); return p.blocks.map(b => rowHtml(d, b, T.slotAt(st.slots, `${d}/${b.start}`), p.closed, m, t)).concat(p.extra.map(e => rowHtml(d, { start: e.time, end: e.time, kinds: [] }, e, '', m, t))); };
   function coachLevel() {
     const mt = myTeam(), t = mt ? (st.teams[mt] || {}) : {};
@@ -1194,6 +1149,10 @@
     const extra = T.flatSlots({ [d]: st.slots[d] || {} }).filter(x => !blocks.some(b => b.start === x.time));
     return { closed, blocks, extra };
   }
+  // Why the field is closed that day, or who has it for part of the day, in
+  // the board's own words (Dec 30: Brigade has two fields on weekends).
+  const closedSay = d => { const c = T.closedWhy(st.settings, d), n = c ? T.closedNoteFor(st.settings, d) : ''; return n ? `${c}. ${n}.` : c ? `${c}.` : ''; };
+  const holdRow = h => `<div class="ssRow ssRowHeld"><div class="ssWhen">${esc(range(h.start, h.end))}</div><div class="ssWhat"><b>${esc(h.why || 'Someone else')}</b> has the field</div></div>`;
   const short = id => T.shortName(st, id);
   const teamColor = id => (st.teams[id] && st.teams[id].color) || '#7E8284';
   /* ---------- The Schedule screen, one phone screen (Nathan, Dec 15) ----------
@@ -1235,12 +1194,11 @@
         const who2 = !own ? 'Booked' : game ? (m ? `${e.team === m ? 'vs' : '@'} ${e.team === m ? opp : short(e.team)}` : `${short(e.team)} v ${opp}`) : (m ? 'Practice' : short(e.team));
         return `<i class="ssMoBar ${!own ? 'ssMoX' : game ? 'ssMoG' : 'ssMoP'} ${e.st ? 'ssTmStruck' : ''}"><b>${esc(T.shortTime(e.time).replace(/p$/, ''))}</b>${esc(who2)}</i>`;
       };
-      const fit = deskOn ? 4 : 2;
-      const dots = all.slice(0, fit).map(bar).join('') + (all.length > fit ? `<i class="ssMoMore">+${all.length - fit} more</i>` : '');
+      const dots = all.slice(0, 2).map(bar).join('') + (all.length > 2 ? `<i class="ssMoMore">+${all.length - 2} more</i>` : '');
       const tap = x.inSeason && (x.p.blocks.length || all.length);
       const dim = !all.length && (!x.inSeason || !x.p.blocks.length || x.p.closed);
       const say = `${dayLong(d)}${all.length ? `, ${all.length} booked` : ''}${x.open ? `, ${x.open} open` : ''}${x.p.closed && x.inSeason ? ', closed' : ''}`;
-      cells += `<${tap ? `button data-wkday="${d}"` : 'span'} class="ssMoCell ${d === t ? 'ssMoToday' : ''} ${deskOn && d === view.day ? 'ssMoSel' : ''} ${x.past ? 'ssMoPast' : ''} ${dim ? 'ssMoDim' : ''}" aria-label="${esc(say)}"><b>${i}</b><span class="ssMoBars">${dots}</span>${x.open ? `<em>${x.open} open</em>` : ''}</${tap ? 'button' : 'span'}>`;
+      cells += `<${tap ? `button data-wkday="${d}"` : 'span'} class="ssMoCell ${d === t ? 'ssMoToday' : ''} ${x.past ? 'ssMoPast' : ''} ${dim ? 'ssMoDim' : ''}" aria-label="${esc(say)}"><b>${i}</b><span class="ssMoBars">${dots}</span>${x.open ? `<em>${x.open} open</em>` : ''}</${tap ? 'button' : 'span'}>`;
     }
     return `<div class="ssWkNav">
         <button class="ssArrow" data-wkmonth="-1" aria-label="Previous month">‹</button>
@@ -1321,7 +1279,7 @@
     for (let i = 1; i <= n; i++) {
       const d = `${view.month}-${String(i).padStart(2, '0')}`, list = by[d] || [];
       cells += `<button data-tmday="${d}" aria-pressed="${d === view.tmDay}" class="ssMoCell ssTmCell ${slimWeek(Math.floor((lead + i - 1) / 7)) ? 'ssMoSlim' : ''} ${d === t ? 'ssMoToday' : ''} ${d < t ? 'ssMoPast' : ''} ${d === view.tmDay ? 'ssTmSel' : ''}" aria-label="${esc(`${dayLong(d)}, ${list.length ? list.map(x => `${x.title} at ${T.fmtTime(x.time)}`).join(', ') : 'nothing on'}`)}"><b>${i}</b><span class="ssMoBars">${
-        list.slice(0, deskOn ? 4 : 2).map(x => `<i class="ssMoBar ${x.kind === 'game' ? 'ssMoG' : 'ssMoP'} ${x.off ? 'ssTmStruck' : ''}"><b>${esc(T.shortTime(x.time).replace(/p$/, ''))}</b>${deskOn ? esc(x.tag) : ''}</i>`).join('')}${list.length > (deskOn ? 4 : 2) ? `<i class="ssMoMore">+${list.length - (deskOn ? 4 : 2)} more</i>` : ''}</span></button>`;
+        list.slice(0, 2).map(x => `<i class="ssMoBar ${x.kind === 'game' ? 'ssMoG' : 'ssMoP'} ${x.off ? 'ssTmStruck' : ''}"><b>${esc(T.shortTime(x.time).replace(/p$/, ''))}</b></i>`).join('')}${list.length > 2 ? `<i class="ssMoMore">+${list.length - 2} more</i>` : ''}</span></button>`;
     }
     return `<div class="ssWkNav ssTmHead ssTmNav">
         <button class="ssArrow" data-wkmonth="-1" aria-label="Previous month">‹</button>
@@ -1330,16 +1288,15 @@
         ${tmToggle()}
       </div>
       <div class="ssMo ssTmMo" style="--weeks:${weeks}">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(w => `<span class="ssMoDow">${w}</span>`).join('')}${cells}</div>
-      ${deskOn ? `<div class="ssRowEnd">${addGameBtn()}</div>` : `<section class="ssTmDay" aria-live="polite">${teamDayHtml(m)}</section>`}`;
+      <section class="ssTmDay" aria-live="polite">${teamDayHtml(m)}</section>`;
   }
   const addGameBtn = d => `<button type="button" class="evPill" data-addgame="${d || ''}" aria-label="Add an away game">+ Away game</button>`;
-  // The picked day's times, then what's left of the month: under the month
-  // on a phone, beside it on a computer.
+  // The picked day's times, then what's left of the month, under the month.
   function teamDayHtml(m) {
     const t = today(), sel = view.tmDay, evs = teamEvents(m), day = sel ? evs.filter(x => x.date === sel) : [], open = sel ? dayLook(sel, m).open : 0;
-    if (!sel) return `<div class="ssDayHead"><h2>Nothing this month</h2>${deskOn ? '' : addGameBtn()}</div>`;
+    if (!sel) return `<div class="ssDayHead"><h2>Nothing this month</h2>${addGameBtn()}</div>`;
     const rest = evs.filter(x => ymOf(x.date) === ymOf(sel) && x.date > sel && x.date >= t);
-    return `<div class="ssDayHead"><h2>${esc(dayLong(sel))}</h2>${deskOn ? '' : addGameBtn(sel >= t ? sel : '')}</div>
+    return `<div class="ssDayHead"><h2>${esc(dayLong(sel))}</h2>${addGameBtn(sel >= t ? sel : '')}</div>
         ${ES.list(day.map(x => eventRow(x, m)).concat(open ? ES.link({ label: 'Book a time', value: `${open} open`, attrs: `data-wkday="${sel}"` }) : [])) || `<p class="ssMuted">Nothing on for ${esc(tname(m))}.</p>`}
         ${rest.length ? ES.label(`Rest of ${MONTHS_LONG[parse(sel).getMonth()]}`) + ES.list(rest.map(x => eventRow(x, m))) : ''}`;
   }
@@ -1358,14 +1315,16 @@
         <button class="ssArrow" data-week="1" aria-label="Next week">›</button>
         ${tmToggle()}
       </div>
-      ${deskOn ? `<div class="ssDWeek">${days.map(d => { const list = evs.filter(e => e.date === d); return deskRow(d, t, list.length ? [ES.list(list.map(e => eventRow(e, m)))] : [], list.length ? '' : 'Nothing on', ''); }).join('')}</div>` : `<div class="ssWk">${rows}</div>`}`;
+      <div class="ssWk">${rows}</div>`;
   }
   // Every date this season, under each month; the past ones behind a pill.
   const pastPill = n => (n || view.evPast ? `<button type="button" class="evPill" data-evpast="${view.evPast ? 0 : 1}" aria-expanded="${!!view.evPast}">${view.evPast ? 'Hide past' : `${n} past`}</button>` : '');
-  function teamListHtml(m) {
-    const t = today(), evs = teamEvents(m), up = evs.filter(x => x.date >= t), old = evs.filter(x => x.date < t).reverse();
-    return `<div class="ssWkNav ssTmHead ssTmNav">${tmToggle()}<span class="evLabelBtns">${pastPill(old.length)}${view.evPast ? '' : addGameBtn()}</span></div>
-      ${monthRows(view.evPast ? old : up, m) || `<p class="ssEmpty">${view.evPast ? 'Nothing yet.' : 'Nothing booked yet.<br><button class="ssBtn" data-schside="field">Book a practice time</button>'}</p>`}
+  const teamPast = m => teamEvents(m).filter(x => x.date < today()).reverse();
+  const teamListHtml = m => `<div class="ssWkNav ssTmHead ssTmNav">${tmToggle()}<span class="evLabelBtns">${pastPill(teamPast(m).length)}${view.evPast ? '' : addGameBtn()}</span></div>
+      ${teamListBody(m)}`;
+  function teamListBody(m) {
+    const t = today(), up = teamEvents(m).filter(x => x.date >= t), old = teamPast(m);
+    return `${deskOn ? `<div class="ssRowEnd">${pastPill(old.length)}</div>` : ''}${monthRows(view.evPast ? old : up, m) || `<p class="ssEmpty">${view.evPast ? 'Nothing yet.' : 'Nothing booked yet.<br><button class="ssBtn" data-schside="field">Book a practice time</button>'}</p>`}
       ${up.length && !view.evPast ? ES.list([ES.link({ label: 'Add these to my phone’s calendar', attrs: 'data-ics' })], 'evGap') : ''}`;
   }
   /* ---------- Team: the roster and the team's own things (Nathan, Dec 23) ----------
@@ -1398,14 +1357,15 @@
         const act = m ? `data-ev="${esc(e.key)}"` : (game ? `data-ev="${esc(e.key)}"` : (past ? `data-ev="${esc(e.key)}"` : `data-mine="${esc(e.key)}"`));
         return `<button class="ssWkChip ${game ? 'ssWkGame' : (m ? 'ssWkMine' : 'ssWkPrac')} ${e.st ? 'ssTmStruck' : ''}" ${act}><b>${esc(T.shortTime(e.time))}</b> ${esc(text)}</button>`;
       }).join('');
-      const tail = p.closed && inSeason ? `<span class="ssWkNote">${esc(p.closed)}</span>`
+      const held = T.holdsFor(s, d).map(h => `<span class="ssWkNote ssWkHeld">${esc(h.why || 'Someone else')} ${esc(T.shortTime(h.start))} to ${esc(T.shortTime(h.end))}</span>`).join('');
+      const tail = p.closed && inSeason ? `<span class="ssWkNote">${esc(T.closedNoteFor(s, d) || p.closed)}</span>`
         : !inSeason ? (list.length ? '' : '<span class="ssWkNote">No field time</span>')
         : (open ? `<button class="ssWkOpen" data-wkday="${d}">Open + ${open}</button>` : '') + (swaps ? `<button class="ssWkOpen ssWkSwap" data-wkday="${d}" aria-label="${swaps} up for swap">Swap ${swaps}</button>` : '')
           || (!list.length && !past && p.blocks.length ? `<span class="ssWkNote">${p.blocks.some(b => (b.kinds || []).includes('game') && !T.slotAt(st.slots, `${d}/${b.start}`)) ? 'Kept for games' : 'Full'}</span>` : '');
       const tap = inSeason && (p.blocks.length || list.length);
       return `<div class="ssWkRow ${d === t ? 'ssWkToday' : ''} ${past ? 'ssWkPast' : ''} ${!list.length && (!inSeason || !p.blocks.length || p.closed) ? 'ssWkDim' : ''}">
         <${tap ? `button data-wkday="${d}"` : 'div'} class="ssWkDay" aria-label="${esc(dayLong(d))}"><span>${DAY_SHORT[x.getDay()]}</span><b>${x.getDate()}</b></${tap ? 'button' : 'div'}>
-        <div class="ssWkItems">${chips}${tail}</div></div>`;
+        <div class="ssWkItems">${chips}${held}${tail}</div></div>`;
     }).join('');
     return `<div class="ssWkNav">
         <button class="ssArrow" data-week="-1" aria-label="Previous week">‹</button>
@@ -1413,15 +1373,15 @@
         <button class="ssArrow" data-week="1" aria-label="Next week">›</button>
         ${wkToggle('week')}
       </div>
-      ${deskOn ? `<div class="ssDWeek">${deskWeekRows(m)}</div>` : `<div class="ssWk">${rows}</div>`}`;
+      <div class="ssWk">${rows}</div>`;
   }
   // The day's sheet: every time on the field that day, with its button.
   function dayBodyHtml(d) {
     const m = me(), p = dayParts(d), cap = Number(st.settings.practicesPerWeek) || 0;
     const n = m ? T.weekUse(st, m, T.mondayOf(d)) : 0, rows = dayRows(d, m, today()).join('');
     return `<p class="ssMuted">${esc(fields[view.fieldId] ? fields[view.fieldId].name : '')}${m && cap ? ` · ${esc(tname(m))}: ${n} of ${cap} ${timesWord(cap)} that week` : ''}</p>
-      ${p.closed ? `<p class="ssWkWarn">${esc(p.closed)}</p>` : ''}
-      <div class="ssWkRows">${rows || '<p class="ssMuted">No field time this day.</p>'}</div>`;
+      ${p.closed ? `<p class="ssWkWarn">${esc(closedSay(d))}</p>` : ''}
+      <div class="ssWkRows">${T.holdsFor(st.settings, d).map(holdRow).join('')}${rows || '<p class="ssMuted">No field time this day.</p>'}</div>`;
   }
   function openWeekDay(d) {
     sheet(`<div class="ssSheetTop"><h2>${esc(dayLong(d))}</h2><button class="ssX" data-close aria-label="Close">×</button></div>${dayBodyHtml(d)}`,
@@ -1475,6 +1435,7 @@
       ${times.length ? `<div class="ssGrid" role="grid"><div class="ssGCorner"></div>${head}${rows}</div>` : '<p class="ssHint">No field time this week.</p>'}
       <div class="ssKey ssKeyGrid"><span class="ssKOpen">Open</span>${mt ? '<span class="ssKMine">Your team</span>' : ''}<span class="ssKTaken">Booked</span><span class="ssKGame">Game</span><span class="ssKX">Not available</span></div>
       <section class="ssDay" id="ssDayDetail"><h3><button class="ssDStep" data-dstep="-1" aria-label="Day before">‹</button><span class="ssDayName">${esc(dayLong(view.day))}${view.day === t ? ' <span class="ssNow">Today</span>' : ''}${dp.closed ? ` <span class="ssClosedTag">${esc(dp.closed)}</span>` : ''}</span><button class="ssDStep" data-dstep="1" aria-label="Day after">›</button></h3>
+        ${T.closedNoteFor(s, view.day) ? `<p class="ssMuted">${esc(T.closedNoteFor(s, view.day))}.</p>` : ''}${T.holdsFor(s, view.day).map(holdRow).join('')}
         ${detail.length ? detail.join('') : `<p class="ssMuted">${view.day < s.seasonStart || view.day > s.seasonEnd ? 'Outside the season.' : 'No field time this day.'}</p>`}</section>
       </div>
       ${spreadHtml(m, t)}
@@ -1574,7 +1535,7 @@
     const practiceOK = (b.kinds || []).includes('practice');
     if (!practiceOK) {
       const mayAdd = (b.kinds || []).includes('game') && (m ? T.canBook(st, m, key, 'game', today()).ok : who.isBoard);
-      return `<div class="ssRow ssRowGameOnly"><div class="ssWhen">${esc(when)}</div><div class="ssWhat ssMuted">Kept for games</div>${mayAdd ? `<button class="ssBtn ssBtnGhost" data-book="${esc(key)}">Add a game</button>` : ''}</div>`;
+      return `<div class="ssRow ssRowGameOnly"><div class="ssWhen">${esc(when)}</div><div class="ssWhat ssMuted">${T.takesToo(st.settings, d, b).length ? 'Or a game' : 'Kept for games'}</div>${mayAdd ? `<button class="ssBtn ssBtnGhost" data-book="${esc(key)}">Add a game</button>` : ''}</div>`;
     }
     if (!m && who.isBoard) return `<div class="ssRow ssRowOpen"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open</div><button class="ssBtn" data-book="${esc(key)}">Book</button></div>`;
     if (!m) return `<div class="ssRow ssRowOpen"><div class="ssWhen">${esc(when)}</div><div class="ssWhat">Open</div></div>`;
@@ -2745,7 +2706,7 @@
   }
   async function openTeamEvent(fieldId, key) {
     if (fieldId === AWAY) { openAway(key); return; }
-    if (fieldId !== view.fieldId && !(await goField(fieldId))) return;
+    if (fieldId !== view.fieldId && !(await deskField(fieldId))) return;
     openEvent(key);
   }
   function openEvent(key) {
@@ -2781,7 +2742,7 @@
       if (ics) ics.addEventListener('click', () => saveIcs(team, [x], `${title}.ics`));
       const ch = el.querySelector('[data-ev-change]');
       if (ch) ch.addEventListener('click', () => { close(); openMine(key); });
-      el.querySelector('[data-ev-day]').addEventListener('click', () => { close(); view.tab = 'week'; view.side = 'field'; view.wkMode = 'week'; view.day = d; view.monday = T.mondayOf(d); draw(); window.scrollTo(0, 0); });
+      el.querySelector('[data-ev-day]').addEventListener('click', () => { close(); view.tab = 'week'; view.side = 'field'; view.wkMode = 'week'; view.day = d; view.monday = T.mondayOf(d); view.deskMode = 'week'; view.deskAll = false; draw(); window.scrollTo(0, 0); });
       const box = el.querySelector('[data-ev-rsvp]');
       if (box) {
         const R = window.Rsvp, name = past ? '' : viewer;
@@ -2906,21 +2867,37 @@
     exportFile('data-gcgames', 'gamechanger-games', x => T.gamesCsv(x.games));
     exportFile('data-gcother', 'other-town-games', T.otherGamesCsv);
     exportFile('data-gcprac', 'practices', x => T.practicesCsv(x.practices));
-    on('[data-tab]', b => { view.tab = b.dataset.tab; if (b.dataset.side) view.side = b.dataset.side; if (b.dataset.tmset) view.tmMode = b.dataset.tmset; view.morePage = ''; draw(); window.scrollTo(0, 0); if (view.tab === 'chat' && chatWhich() === 'coaches') markRead(); });
+    on('[data-tab]', b => { view.tab = b.dataset.tab; if (b.dataset.side) view.side = b.dataset.side; if (b.dataset.tmset) view.tmMode = b.dataset.tmset; if (b.dataset.side && b.dataset.tab === 'week') view.deskMode = b.dataset.side === 'field' ? 'week' : b.dataset.tmset || 'month'; view.morePage = ''; draw(); window.scrollTo(0, 0); if (view.tab === 'chat' && chatWhich() === 'coaches') markRead(); });
     on('[data-chatgo]', b => { view.tab = 'chat'; view.chat = b.dataset.chatgo; draw(); window.scrollTo(0, 0); if (chatWhich() === 'coaches') markRead(); });
-    on('[data-goday]', b => { const d = b.dataset.goday; view.tab = 'week'; view.side = 'field'; view.day = d; view.monday = T.mondayOf(d); draw(); window.scrollTo(0, 0); });
+    on('[data-goday]', b => { const d = b.dataset.goday; view.tab = 'week'; view.side = 'field'; view.day = d; view.monday = T.mondayOf(d); view.deskMode = 'week'; draw(); window.scrollTo(0, 0); });
     on('[data-evpast]', b => { view.evPast = b.dataset.evpast === '1'; draw(); });
     on('[data-roster]', () => openRoster());
     on('[data-field]', b => goField(b.dataset.field, { monday: null, actAs: '' }));
     app.querySelectorAll('[data-fieldsel]').forEach(sel => sel.addEventListener('change', () => goField(sel.value, { monday: null, actAs: '' })));
-    // On a computer the field's month opens the day beside it, not over it.
-    on('[data-wkday]', b => {
-      if (!deskOn || !b.classList.contains('ssMoCell')) { openWeekDay(b.dataset.wkday); return; }
-      view.day = b.dataset.wkday; draw(); const c = app.querySelector('.ssMoSel'); if (c) c.focus({ preventScroll: true });
+    on('[data-wkday]', b => openWeekDay(b.dataset.wkday));
+    // The computer's calendar (js/desk-calendar.js).
+    on('[data-dcbook]', b => deskPress(b.dataset.dcbook).then(k => { if (k) openBook(k); }));
+    on('[data-dcask]', b => deskPress(b.dataset.dcask).then(k => { if (k) openAsk(k); }));
+    on('[data-dcgo]', b => { deskWeek(b.dataset.dcgo); deskDraw('[data-dcmode="week"]', true); });
+    on('[data-dccell]', (b, e) => { if (e.target.closest('button')) return; deskWeek(b.dataset.dccell); deskDraw('[data-dcmode="week"]', true); });
+    on('[data-dcpick]', b => { deskWeek(b.dataset.dcpick); deskDraw('.dcWeek [data-dcbook]', true); app.querySelectorAll('.dcWeek [data-dcbook]').forEach(x => { x.classList.add('dcGlow'); setTimeout(() => x.classList.remove('dcGlow'), 4500); }); });
+    on('[data-dcretry]', () => deskLoadRest());
+    on('[data-dcfield]', async b => {
+      const f = b.dataset.dcfield; view.deskAll = f === 'all';
+      if (f !== 'all' && f !== view.fieldId && !(await deskField(f))) return;
+      deskDraw(`.dcFields [data-dcfield="${f}"]`, true);
     });
-    on('[data-opens]', () => { view.opensOpen = !view.opensOpen; draw(); const b = app.querySelector('[data-opens]'); if (b) b.focus({ preventScroll: true }); if (view.opensOpen) loadOpens(); });
-    on('[data-opengo]', b => { const [f, d] = b.dataset.opengo.split('|'); goToOpen(f, d); });
-    on('[data-pstep]', b => { const n = b.dataset.pstep; view.day = T.addDays(view.day, Number(n)); view.month = ymOf(view.day); draw(); const a = app.querySelector(`[data-pstep="${n}"]`); if (a) a.focus({ preventScroll: true }); });
+    on('[data-dcmode]', b => {
+      const to = b.dataset.dcmode, h = homeDay(), at = T.weekDates(view.monday);
+      if (to === 'week' && view.deskMode !== 'week') view.monday = T.mondayOf(view.deskMode === 'list' || view.month === ymOf(h) ? h : `${view.month}-07`);
+      if (to === 'month' && view.deskMode === 'week') view.month = ymOf(at.includes(h) ? h : at[3]);
+      view.deskMode = to; deskDraw(`[data-dcmode="${to}"]`, true);
+    });
+    on('[data-dcstep]', b => {
+      const n = Number(b.dataset.dcstep);
+      if (!n) { view.month = ymOf(homeDay()); view.monday = T.mondayOf(homeDay()); } else if (view.deskMode === 'week') view.monday = T.addDays(view.monday, 7 * n); else view.month = ymAdd(view.month, n);
+      deskDraw(b.closest('.dcNav') ? `.dcNav [data-dcstep="${n}"]` : '', !b.closest('.dcNav'));
+    });
     on('[data-teampage]', () => { view.tab = 'team'; view.morePage = ''; draw(); window.scrollTo(0, 0); });
     on('[data-schside]', b => { view.side = b.dataset.schside; draw(); window.scrollTo(0, 0); });
     on('[data-tmday]', b => { view.tmDay = b.dataset.tmday; const y = window.scrollY || 0; draw(); window.scrollTo(0, y); const c = app.querySelector('.ssTmSel'); if (c) c.focus({ preventScroll: true }); });
@@ -3081,7 +3058,7 @@
       const v = hat.value; keepHat(v);
       if (v === HAT_BOARD) { view.asBoard = true; }
       else { view.asBoard = false; if (v !== who.teamId) { who.teamId = v; view.fieldId = ''; } }
-      view.actAs = ''; view.morePage = ''; view.monday = null;
+      Object.assign(view, { actAs: '', morePage: '', monday: null, month: '', deskMode: '', deskAll: undefined });
       await start();
     });
   }
@@ -3137,7 +3114,8 @@
   const live = { srcs: [], key: '', poll: null, timer: null, dirty: false, quietUntil: 0 };
   function livePaths() {
     const m = me();
-    return [T.path.slots(view.fieldId)].concat(m ? [T.path.inbox(m)] : [], who.isBoard ? [T.path.inbox(A.LEAGUE_INBOX)] : []); // away games come in with the next check, not a stream of their own
+    // The board looking at every field hears them all on the one stream.
+    return [deskAllOn() ? T.path.slots('').replace(/\/$/, '') : T.path.slots(view.fieldId)].concat(m ? [T.path.inbox(m)] : [], who.isBoard ? [T.path.inbox(A.LEAGUE_INBOX)] : []); // away games come in with the next check, not a stream of their own
   }
   function liveStart() {
     live.quietUntil = Date.now() + 1500;
@@ -3154,8 +3132,10 @@
         if (live.key !== key) return; // moved on to another field or signed out while waiting
         const es = new EventSource(url);
         let first = true;
-        es.addEventListener('put', () => { if (first) { first = false; return; } liveKick(); });
-        es.addEventListener('patch', liveKick);
+        // On every field's stream, the change says which field it's on.
+        const which = e => { if (p !== T.path.slots('').replace(/\/$/, '')) return; let ids = ['']; try { const m = JSON.parse(e.data), a = m.path.split('/')[1]; ids = a ? [a] : Object.keys(m.data || {}).map(k => k.split('/')[0]); } catch (x) {} ids.forEach(deskStale); };
+        es.addEventListener('put', e => { if (first) { first = false; return; } which(e); liveKick(); });
+        es.addEventListener('patch', e => { which(e); liveKick(); });
         const redo = () => { es.close(); live.key = ''; setTimeout(() => { if (who && st) liveStart(); }, 3000); };
         es.addEventListener('auth_revoked', redo);
         es.addEventListener('cancel', () => es.close());
@@ -3169,8 +3149,9 @@
   }
   function liveKick() {
     checkRoles(ROLES_EVERY_MS).catch(() => {});
+    // Just redrawn: it's most likely this page's own change coming back. A
+    // swap saves in two steps though, so one more look once it's quiet.
     const quiet = live.quietUntil - Date.now();
-    if (quiet > 0 && !live.dirty) return;
     clearTimeout(live.timer);
     live.timer = setTimeout(liveRefresh, Math.max(400, quiet));
   }
@@ -3194,15 +3175,15 @@
     window.scrollTo(0, y);
   }
   // The test copy (no database) hears another tab's change this way.
-  window.addEventListener('storage', e => { if (e.key === 'lybsBallclubMockDb') liveKick(); });
+  window.addEventListener('storage', e => { if (e.key === 'lybsBallclubMockDb') { deskStale(); liveKick(); } });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') { if (who && st) { live.quietUntil = 0; liveKick(); } }
+    if (document.visibilityState === 'visible') { if (who && st) { live.quietUntil = 0; deskStale(); liveKick(); } }
     else liveStop();
   });
   document.addEventListener('focusout', () => { if (live.dirty) setTimeout(liveKick, 50); });
 
   /* ---------- Start ---------- */
-  window.SimpleSchedule = { start: () => { liveStop(); tourChecked = false; view = { tab: 'home', monday: null, fieldId: '', actAs: '', side: 'team' }; return boot(); }, reload: () => reload(), liveRefresh: () => liveRefresh(), _view: () => view, _who: () => who };
+  window.SimpleSchedule = { start: () => { liveStop(); tourChecked = false; view = { tab: 'home', first: true, monday: null, fieldId: '', actAs: '', side: 'team' }; return boot(); }, reload: () => reload(), liveRefresh: () => liveRefresh(), _view: () => view, _who: () => who };
   // Signed out in another tab: this one would go on looking signed in while
   // every tap failed.
   if (window.googleAuth && window.googleAuth.onSignedOut) window.googleAuth.onSignedOut(() => {
