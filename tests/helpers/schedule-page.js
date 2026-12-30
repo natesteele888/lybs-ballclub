@@ -62,7 +62,8 @@ async function openPage(o) {
   ['Coach', 'Board'].forEach(k => w.localStorage.setItem('lybsScheduleTourDone' + k, '1'));
   if (!w.CSS) w.CSS = { escape: s => String(s).replace(/[^\w-]/g, c => '\\' + c) }; // older jsdom has none
   w.scrollTo = () => {}; w.requestAnimationFrame = f => w.setTimeout(f, 0);
-  w.matchMedia = () => ({ matches: false, addEventListener() {} });
+  // o.wide: a computer's window, so the page draws its computer layout.
+  w.matchMedia = m => ({ matches: !!o.wide && /min-width: 1024px/.test(m), addEventListener() {} });
   const saved = [], toasts = [];
   w.__ssSaveFile = (name, text) => { saved.push({ name, text }); };
   w.fetch = async () => { throw new w.TypeError('no network in tests'); };

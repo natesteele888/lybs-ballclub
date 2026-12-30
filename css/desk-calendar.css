@@ -1,0 +1,151 @@
+/* ============================================================
+   The computer's calendar in LYBS Team (js/desk-calendar.js), and the
+   navy bar over it. Only a window 1024px or wider gets .ssDesk, so nothing
+   here reaches a phone. Colors come from css/lybs-look.css; the few that
+   are only the calendar's are named at the top, light and then dark.
+   ============================================================ */
+#app.ssDesk {
+  --dc-wide: clamp(1480px, 80vw, 1840px); --dc-head: #0A1628; --dc-weekend: #FAFBFF; --dc-today: #E6EDFF; --dc-out: #F1F3F8; --dc-hover: #EEF3FF;
+  --dc-free: #DDF3E6; --dc-free-2: #EDF9F2; --dc-free-hover: #C9ECD7; --dc-free-ink: #14633E; --dc-free-line: #2F9E67; --dc-free-soft: #B8D8C6;
+  --dc-other: #E6E9F1; --dc-other-ink: #414A61; --dc-gone-g: #D5DAE5; --dc-gone-g-ink: #2C3650; --dc-gone-p: #D9E3FF; --dc-gone-p-ink: #27429E;
+  --dc-held-a: #ECEEF4; --dc-held-b: #E2E5EE; --dc-held-ink: #454D63; --dc-ring: #E3E8F5; --dc-shadow: 0 6px 24px rgba(16, 24, 40, .07);
+}
+:root[data-ss-theme="dark"] #app.ssDesk {
+  --dc-head: #1B2D55; --dc-weekend: #101828; --dc-today: #1B2748; --dc-out: #0E1526; --dc-hover: #1C2744;
+  --dc-free: #143A2B; --dc-free-2: #122E25; --dc-free-hover: #1A4A37; --dc-free-ink: #8BE3B6; --dc-free-line: #3FA876; --dc-free-soft: #2C5C48;
+  --dc-other: #252F49; --dc-other-ink: #C3CADB; --dc-gone-g: #39435E; --dc-gone-g-ink: #D5DAE8; --dc-gone-p: #26376E; --dc-gone-p-ink: #C5D2FF;
+  --dc-held-a: #1D2640; --dc-held-b: #242F4C; --dc-held-ink: #B9C1D6; --dc-ring: #2A3657; --dc-shadow: 0 6px 24px rgba(0, 0, 0, .3);
+}
+
+/* ---------- The bar on top ---------- */
+#app.ssDesk .ssBrand { width: 100%; max-width: none; margin: 0; border-radius: 0; padding: 0 max(24px, calc((100% - var(--dc-wide)) / 2 + 24px)); background: linear-gradient(100deg, #0A1628, #16294F 70%, #1E3A78); box-sizing: border-box; }
+#app.ssDesk .ssBrandName, #app.ssDesk .ssHeadBtns { min-height: 64px; }
+#app.ssDesk .ssBrandMark { margin-right: 12px; } #app.ssDesk .ssBrandMark img { height: 40px; }
+#app.ssDesk .ssTeamName:not(.ssLongName), #app.ssDesk .ssHatSel select { font-size: 38px; }
+#app.ssDesk .ssTabsTop { gap: 4px; }
+#app.ssDesk .ssTabsTop .ssTab { min-height: 42px; padding: 0 18px; border-radius: 21px; font-size: 16px; }
+#app.ssDesk .ssTabsTop .ssTabOn, #app.ssDesk .ssTabsTop .ssTabOn:hover { background: #FFFFFF; color: #0A1628; }
+.ssDeskPage { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 16px var(--lybs-side) 36px; box-sizing: border-box; }
+.ssDeskPage.ssDeskCal { max-width: var(--dc-wide); padding: 14px 24px 24px; }
+#app.ssDesk .ssMain { width: 100%; max-width: 860px; margin: 0 auto; padding: 0; font-size: 15px; min-width: 0; }
+#app.ssDesk .ssMain-coach { max-width: 1100px; }
+#app.ssDesk .ssMain-week { max-width: none; }
+body:has(#app.ssDesk) .ssInstall { display: none; }
+
+/* ---------- Title, arrows, Month and Week ---------- */
+.dc { color: var(--lybs-ink); }
+.dc button { font-family: var(--lybs-font-body); }
+.dcTop { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.dcTitle { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; }
+.dcTitle h1 { margin: 0; font: 400 44px/1 var(--lybs-font-head); letter-spacing: .8px; white-space: nowrap; }
+.dcTitle p { margin: 0; font-size: 15px; color: var(--lybs-ink-2); }
+.dcTop .evPill { flex: none; }
+.dcNav { display: flex; gap: 6px; flex: none; }
+.dcNav button { min-width: 44px; height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--lybs-line); background: var(--lybs-card); color: var(--lybs-ink); font-weight: 600; font-size: 16px; white-space: nowrap; cursor: pointer; }
+.dcNav button:hover, .dcFields button:hover { border-color: var(--lybs-accent); }
+.dcSeg { display: flex; flex: none; padding: 4px; border-radius: 26px; background: var(--lybs-switch); }
+.dcSeg button { min-width: 92px; height: 44px; border: 0; border-radius: 22px; background: none; color: var(--lybs-ink-2); font-weight: 700; font-size: 16px; cursor: pointer; }
+.dcSeg .dcOn { background: var(--lybs-fill); color: #FFFFFF; }
+.dcFields { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.dcFields button { min-height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid var(--lybs-line); background: var(--lybs-card); color: var(--lybs-ink); font-weight: 600; font-size: 14.5px; cursor: pointer; }
+.dcFields .dcOn { background: var(--dc-head); border-color: var(--dc-head); color: #FFFFFF; }
+.dcFields [class*="dcSp-"]::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; background: var(--sp); }
+.dcSp-baseball { --sp: #3B6CF0; } .dcSp-softball { --sp: #D6337C; } .dcSp-tball { --sp: #8B5CF6; }
+.dcMain { display: grid; grid-template-columns: minmax(0, 1fr) 304px; gap: 18px; align-items: start; }
+.dcMain.dcNoRail { grid-template-columns: minmax(0, 1fr); }
+.dcI { width: 20px; height: 20px; flex: none; } .dcPlus { stroke: var(--dc-free); }
+
+/* ---------- The colors of a time ---------- */
+.dcGame { background: var(--lybs-game); color: var(--lybs-on-game); } .dcPrac { background: var(--lybs-fill); color: #FFFFFF; }
+.dcOther { background: var(--dc-other); color: var(--dc-other-ink); } .dcFree { background: var(--dc-free); color: var(--dc-free-ink); }
+.dcGone.dcGame { background: var(--dc-gone-g); color: var(--dc-gone-g-ink); } .dcGone.dcPrac { background: var(--dc-gone-p); color: var(--dc-gone-p-ink); } .dcGone.dcOther { opacity: .7; }
+.dc .dcOff { background: var(--lybs-bad-bg); color: var(--lybs-bad); } .dcOff b { text-decoration: line-through; } .dcCount.dcOff b { text-decoration: none; } .dcOff small, .dcOff em { font-weight: 700; font-style: normal; } .dcOff .dcI { opacity: .5; }
+.dcHeld, .dcHold, .dcShutWk { background: repeating-linear-gradient(135deg, var(--dc-held-a) 0 9px, var(--dc-held-b) 9px 18px); color: var(--dc-held-ink); }
+
+/* ---------- The month ---------- */
+.dcMonth { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 34px; grid-auto-rows: minmax(clamp(80px, calc((100dvh - 204px) / var(--weeks)), 210px), auto); gap: 1px; background: var(--lybs-line); border: 1px solid var(--lybs-line); border-radius: 18px; overflow: clip; box-shadow: var(--dc-shadow); }
+.dcDow { background: var(--dc-head); color: #FFFFFF; font: 700 14px/34px var(--lybs-font-body); text-align: center; }
+.dcDay { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 5px 6px 7px; border: 0; background: var(--lybs-card); color: inherit; text-align: left; cursor: pointer; }
+.dcDay:nth-child(7n+6), .dcDay:nth-child(7n+7) { background: var(--dc-weekend); }
+.dcDay.dcToday { background: var(--dc-today); box-shadow: inset 0 0 0 3px var(--lybs-fill); }
+.dcDay.dcOut { background: var(--dc-out); } .dcOut > :not(.dcNum) { opacity: .45; }
+.dcDay:hover { background: var(--dc-hover); }
+.dcNum { align-self: flex-start; min-width: 28px; height: 26px; padding: 0 4px; border: 0; border-radius: 13px; background: none; color: var(--lybs-ink); font: 700 16px/26px var(--lybs-font-body); text-align: center; cursor: pointer; }
+button.dcNum:hover { background: var(--lybs-accent-bg); } .dcPast .dcNum, .dcOut .dcNum, .dcBare .dcNum { color: var(--lybs-ink-3); font-weight: 600; } .dcToday .dcNum { background: var(--lybs-fill); color: #FFFFFF; font-weight: 700; }
+.dcEv { display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; padding: 6px 8px; border: 0; border-radius: 10px; text-align: left; font-size: 14.5px; line-height: 1.2; cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.dcEv:hover, button.dcBlk:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(10, 22, 40, .25); }
+.dcEv > span { min-width: 0; } .dcEv b { display: block; font-weight: 700; overflow-wrap: anywhere; } .dcEv small { display: block; margin-top: 1px; font-size: 13px; opacity: .92; }
+.dcEv.dcFree { background: var(--dc-free-2); box-shadow: inset 0 0 0 1.5px var(--dc-free-soft); } .dcEv.dcFree:hover { background: var(--dc-free-hover); }
+.dcEv.dcKept { background: none; color: var(--lybs-ink-3); box-shadow: inset 0 0 0 1px var(--lybs-line); }
+.dcTight { padding: 4px 7px; } .dcTight > span { display: flex; align-items: baseline; gap: 6px; } .dcTight .dcI { width: 15px; height: 15px; } .dcTight b { font-size: 13.5px; } .dcTight small { font-size: 12px; white-space: nowrap; }
+.dcLeft { position: absolute; top: 6px; right: 6px; padding: 3px 11px; border: 0; border-radius: 12px; background: var(--dc-free); color: var(--dc-free-ink); font: 700 13.5px/18px var(--lybs-font-body); cursor: pointer; } .dcLeft:hover { background: var(--dc-free-hover); }
+.dcLeftNo { background: none; color: var(--lybs-ink-3); font-weight: 600; }
+.dcCount { display: flex; align-items: center; gap: 7px; padding: 4px 9px; border-radius: 9px; font: 600 14.5px/20px var(--lybs-font-body); } .dcCount .dcI { width: 16px; height: 16px; }
+.dcCount.dcFree { background: var(--dc-free-2); }
+.dcShut { display: block; padding: 7px 9px; border-radius: 9px; background: var(--lybs-bad-bg); color: var(--lybs-bad); font: 600 13.5px/1.3 var(--lybs-font-body); overflow-wrap: anywhere; } .dcShut b { display: block; font-size: 14.5px; }
+.dcShutWk { color: var(--dc-held-ink); background: repeating-linear-gradient(135deg, var(--dc-held-a) 0 9px, var(--dc-held-b) 9px 18px); }
+.dcHold { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 8px; border-radius: 8px; font: 600 12.5px/1.3 var(--lybs-font-body); }
+@keyframes dcPop { 0% { transform: scale(.85); box-shadow: 0 0 0 0 rgba(27, 122, 78, .7); } 40% { transform: scale(1.03); } 100% { transform: none; box-shadow: 0 0 0 12px rgba(27, 122, 78, 0); } }
+@keyframes dcGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(46, 82, 232, 0); } 50% { box-shadow: 0 0 0 7px rgba(46, 82, 232, .38); } }
+.dcNew { animation: dcPop .9s ease-out 2; } .dcGlow { animation: dcGlow 1.1s ease-in-out 4; }
+@media (prefers-reduced-motion: reduce) { .dcNew, .dcGlow { animation: none; outline: 3px solid var(--lybs-fill); outline-offset: 2px; } }
+
+/* ---------- The week: as tall as what's in it ---------- */
+.dcWeek { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); min-height: 340px; gap: 1px; background: var(--lybs-line); border: 1px solid var(--lybs-line); border-radius: 18px; overflow: clip; box-shadow: var(--dc-shadow); }
+.dcCol { min-width: 0; background: var(--lybs-card); } .dcCol:nth-child(n+6) { background: var(--dc-weekend); } .dcCol.dcToday { background: var(--dc-today); }
+.dcCol header { padding: 8px 0 7px; background: var(--dc-head); color: #FFFFFF; text-align: center; } .dcCol header small { display: block; font-size: 14px; font-weight: 600; color: #B9C8F2; } .dcCol header b { font: 400 34px/1 var(--lybs-font-head); letter-spacing: .5px; } .dcCol.dcToday header { background: var(--lybs-fill); } .dcToday header small { color: #FFFFFF; }
+.dcStack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 6px 10px; } .dcQuiet { margin: 14px 0; text-align: center; font-size: 13.5px; color: var(--lybs-ink-3); }
+.dcBlk { position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; width: 100%; min-height: clamp(122px, 17.5dvh, 176px); padding: 11px 12px 12px; border: 0; border-radius: 14px; text-align: left; font-size: 15px; line-height: 1.2; transition: transform .12s, box-shadow .12s; }
+button.dcBlk { cursor: pointer; } .dcBlk b { font: 400 27px/1.02 var(--lybs-font-head); letter-spacing: .5px; overflow-wrap: anywhere; } .dcBlk small { font-size: 14px; font-weight: 600; } .dcBlk > small:first-child { white-space: nowrap; } .dcBlk em { font-size: 15px; }
+.dcBlk .dcI { position: absolute; right: 10px; bottom: 10px; width: 34px; height: 34px; } .dcBlk u { margin-top: auto; font-size: 14px; font-weight: 700; text-decoration: none; }
+.dcBlk.dcOther { min-height: 100px; } .dcOther b { font: 700 16px/1.2 var(--lybs-font-body); letter-spacing: 0; } .dcOther u { color: var(--lybs-accent); }
+.dcTag { padding: 2px 9px; border-radius: 10px; background: #FFF3D6; color: #8F5A00; font: 700 12.5px/18px var(--lybs-font-body); }
+.dcBlk.dcFree { box-shadow: inset 0 0 0 2px var(--dc-free-line); } button.dcBlk.dcFree:hover { background: var(--dc-free-hover); }
+.dcBook { align-self: stretch; margin-top: auto; border-radius: 18px; background: #1B7A4E; color: #FFFFFF; font: 700 15px/36px var(--lybs-font-body); text-align: center; }
+.dcBlk.dcNo { min-height: 100px; background: var(--dc-free-2); box-shadow: inset 0 0 0 1.5px var(--dc-free-soft); } .dcNo b + small { font-weight: 500; } .dcNo u { color: var(--lybs-accent); }
+.dcBlk.dcInstead { min-height: 0; background: none; color: var(--lybs-ink-2); box-shadow: inset 0 0 0 1px var(--lybs-line); } .dcBlk.dcInstead b { font: 700 15px/1.2 var(--lybs-font-body); letter-spacing: 0; } .dcEv.dcInstead > span { display: flex; gap: 6px; align-items: baseline; } .dcEv.dcInstead b { font-weight: 600; }
+.dcBlk.dcHeld { min-height: 0; } .dcHeld b { font-size: 23px; }
+/* A tall screen has room for the week after too. */
+.dcThen { display: none; } .dcThen h2 { display: flex; align-items: baseline; gap: 12px; margin: 22px 0 10px; font: 400 26px/1 var(--lybs-font-head); letter-spacing: .5px; } .dcThen .ssLink { font-size: 14px; letter-spacing: 0; }
+.dcThen .dcWeek { min-height: 0; } .dcThen .dcCol header { padding: 5px 0; } .dcThen .dcCol header b { font-size: 26px; } .dcThen .dcBlk { min-height: 100px; } .dcThen .dcBlk .dcI { width: 26px; height: 26px; }
+@media (min-height: 1050px) { .dcThen { display: block; } }
+
+/* ---------- The side ---------- */
+.dcRail { display: grid; gap: 14px; min-width: 0; } .dcRail h2 { margin: 0 0 8px; font: 700 14px var(--lybs-font-body); letter-spacing: 0; text-transform: none; }
+.dcRail .evList { margin: 0; }
+.dcNext { padding: 16px 18px 18px; border-radius: 18px; color: #FFFFFF; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='white' stroke-opacity='.13' stroke-width='3'%3E%3Cpath d='M100 176 24 100 100 24l76 76Z'/%3E%3Ccircle cx='100' cy='106' r='13'/%3E%3Cpath d='M8 84a130 130 0 0 1 184 0'/%3E%3C/svg%3E") right -44px bottom -48px / 210px no-repeat, linear-gradient(140deg, #0A1628, #1E3A78); } .dcNext h2 { color: #B9C8F2; }
+.dcNext p { margin: 0; } .dcWhen { font-size: 17px; font-weight: 700; } .dcNext .dcBig { margin: 4px 0 5px; font: 400 36px/1.02 var(--lybs-font-head); letter-spacing: .6px; overflow-wrap: anywhere; } .dcAt { font-size: 15px; color: #D5DDF0; }
+.dcCard { padding: 14px 16px 16px; border: 1px solid var(--lybs-line); border-radius: 18px; background: var(--lybs-card); box-shadow: 0 4px 16px rgba(16, 24, 40, .05); } .dcCard p { margin: 0; font-size: 15px; line-height: 1.35; } .dcCard p b { display: block; font-size: 16px; } .dcAsk p b { display: inline; }
+.dcBtn { width: 100%; min-height: 44px; margin-top: 12px; border: 0; border-radius: 22px; background: var(--lybs-fill); color: #FFFFFF; font-weight: 700; font-size: 15px; cursor: pointer; } .dcBtn:hover { background: var(--lybs-fill-hover); } .dcGhost { background: rgba(255, 255, 255, .16); } .dcGhost:hover { background: rgba(255, 255, 255, .28); }
+.dcRing { display: flex; align-items: center; gap: 14px; } .dcRing svg { flex: none; width: 84px; } .dcRing circle { fill: none; stroke: var(--dc-ring); stroke-width: 10; } .dcRing .dcArc { stroke: var(--lybs-fill); stroke-linecap: round; } .dcRing text { font: 400 25px var(--lybs-font-head); fill: var(--lybs-ink); }
+.dcTiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .dcTiles span { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; border-radius: 14px; font-size: 13px; } .dcTiles b { font: 400 30px/1 var(--lybs-font-head); }
+.dcAsk { border: 2px solid var(--lybs-fill); } .dcSwap { display: flex; align-items: center; gap: 8px; margin-top: 10px; } .dcSwap span { flex: 1; padding: 8px 10px; border-radius: 12px; background: var(--lybs-panel); font-size: 13px; } .dcSwap b { display: block; font-size: 15px; } .dcSwap .dcGet { background: var(--dc-free); color: var(--dc-free-ink); } .dcSwap i { font-style: normal; font-size: 18px; }
+.dcMore ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; } .dcMore button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px; border: 0; border-radius: 10px; background: none; color: var(--lybs-ink); text-align: left; font-size: 15px; line-height: 1.25; cursor: pointer; } .dc .dcMore button.dcOff { background: none; color: var(--lybs-bad); } .dcMore button:hover { background: var(--dc-hover); }
+.dcMore i { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; } .dcMore b { display: block; overflow-wrap: anywhere; } .dcMore small { font-size: 13px; color: var(--lybs-ink-3); } .dcMore .dcOff small { color: inherit; }
+.dcKey { display: flex; flex-wrap: wrap; gap: 8px; } .dcKey span { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px; border-radius: 14px; font: 600 13.5px var(--lybs-font-body); } .dcKey .dcI { width: 15px; height: 15px; } .dcKey .dcFree { box-shadow: inset 0 0 0 1.5px var(--dc-free-line); }
+.dcList .ssRowEnd { margin-bottom: 4px; }
+
+/* ---------- The board: every field ---------- */
+.dcAll { background: var(--lybs-card); border: 1px solid var(--lybs-line); border-radius: 18px; overflow: clip; box-shadow: var(--dc-shadow); }
+.dcAll table { width: 100%; border-collapse: collapse; table-layout: fixed; } .dcAll th:first-child { width: 184px; }
+.dcAll thead th { padding: 7px 0 8px; background: var(--dc-head); color: #FFFFFF; text-align: center; font-weight: 400; } .dcAll thead small { display: block; font-size: 13px; font-weight: 600; color: #B9C8F2; } .dcAll thead b { font: 400 28px/1 var(--lybs-font-head); } .dcAll thead .dcToday { background: var(--lybs-fill); } .dcAll thead .dcToday small { color: #FFFFFF; }
+.dcAll tbody th { padding: 12px 12px 12px 18px; box-shadow: inset 7px 0 0 var(--sp); text-align: left; vertical-align: top; font-weight: 400; } .dcAll tbody th button { display: block; padding: 0; border: 0; background: none; color: var(--lybs-ink); font: 400 23px/1.05 var(--lybs-font-head); letter-spacing: .4px; text-align: left; cursor: pointer; } .dcAll tbody th button:hover { color: var(--lybs-accent); } .dcAll tbody th span { display: block; margin-top: 4px; font-size: 13px; color: var(--lybs-ink-3); }
+.dcAll tbody tr > * { border-top: 1px solid var(--lybs-line); } .dcAll tbody tr:first-child > * { border-top: 0; } .dcAll td { padding: 7px 5px; border-left: 1px solid var(--lybs-line-soft); vertical-align: top; } .dcAll td.dcToday { background: var(--dc-today); } .dcAll td > * + * { margin-top: 5px; }
+.dcAll .dcEv { padding: 6px 7px; gap: 6px; font-size: 13.5px; } .dcAll .dcEv small { font-size: 12.5px; } .dcAll .dcI { width: 17px; height: 17px; } .dcAll .dcShut { font-size: 12.5px; }
+
+@media (max-width: 1340px) {
+  .dcMain { grid-template-columns: minmax(0, 1fr) 272px; gap: 14px; } .dcTop { gap: 10px; } .dcTitle p { font-size: 14px; } .dcSeg button { min-width: 74px; } .dcNav button { padding: 0 13px; }
+  .dcEv { padding: 5px 6px; gap: 6px; font-size: 13.5px; } .dcEv .dcI { width: 17px; height: 17px; } .dcEv small { font-size: 12.5px; }
+  .dcBlk { padding: 9px 8px; } .dcBlk b { font-size: 24px; } .dcBlk small { font-size: 12.5px; } .dcBlk .dcI { width: 28px; height: 28px; right: 8px; bottom: 8px; } .dcOther b { font-size: 15px; }
+  .dcHold { padding: 3px 6px; font-size: 11.5px; } .dcFields { gap: 6px; } .dcFields button { padding: 0 12px; font-size: 13.5px; } .dcFields [class*="dcSp-"]::before { margin-right: 6px; }
+  .dcAll th:first-child { width: 150px; } .dcAll tbody th button { font-size: 20px; } .dcNext .dcBig { font-size: 32px; }
+  #app.ssDesk .ssTabsTop .ssTab { padding: 0 13px; font-size: 15px; }
+}
+/* A laptop's shorter window: everything a little tighter, so the month fits. */
+@media (max-height: 800px) {
+  #app.ssDesk .ssBrandName, #app.ssDesk .ssHeadBtns { min-height: 54px; } #app.ssDesk .ssBrandMark img { height: 34px; } #app.ssDesk .ssTeamName:not(.ssLongName), #app.ssDesk .ssHatSel select { font-size: 32px; } #app.ssDesk .ssTabsTop .ssTab { min-height: 38px; }
+  .ssDeskPage.ssDeskCal { padding-top: 10px; padding-bottom: 12px; } .dcTop { margin-bottom: 10px; } .dcTitle h1 { font-size: 36px; } .dcNav button, .dcSeg button { height: 38px; } .dcSeg { padding: 3px; } .dcFields { margin-bottom: 10px; } .dcFields button { min-height: 36px; }
+  .dcMonth { grid-template-rows: 28px; grid-auto-rows: minmax(max(76px, calc((100dvh - 164px) / var(--weeks))), auto); } .dcDow { line-height: 28px; } .dcDay { padding: 3px 5px 5px; gap: 2px; } .dcNum { height: 24px; line-height: 24px; } .dcLeft { top: 4px; right: 5px; } .dcEv { padding: 4px 7px; } .dcCount { padding: 1px 8px; }
+  .dcCol header { padding: 5px 0; } .dcCol header b { font-size: 28px; }
+  .dcRail { gap: 10px; } .dcNext { padding: 12px 16px 14px; } .dcNext .dcBig { font-size: 30px; } .dcBtn { min-height: 38px; margin-top: 9px; } .dcCard { padding: 10px 14px 12px; } .dcRail h2 { margin-bottom: 4px; } .dcRing svg { width: 66px; } .dcSwap { margin-top: 7px; } .dcMore { display: none; }
+}
