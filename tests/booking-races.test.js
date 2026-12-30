@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const read = f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8');
-const F = 'fitz-softball', K = '2027-04-06/1730', SLOT = `fieldSched/slots/${F}/${K}`;
+const F = 'fitz-softball', K = '2027-04-06/1730', SLOT = `fieldSched/slots/${F}/${K}`, REV = `fieldSched/rev/${F}/2027-04-06`;
 
 function phone(db, o) {
   o = o || {};
@@ -19,8 +19,10 @@ function phone(db, o) {
       r = r || {}; const p = url.replace(/^https:\/\/x\.test\//, '').replace(/\.json.*$/, ''), m = r.method || 'GET', body = r.body && JSON.parse(r.body); calls.push([m, p, r.headers || {}]);
       const reply = (s, v) => ({ ok: s < 300, status: s, json: async () => (v === undefined ? null : JSON.parse(JSON.stringify(v))) });
       if (o.before) await o.before(m, p, set);
+      if (o.oldRules && (/^fieldSched\/rev\//.test(p) || (body && Object.keys(body).some(k => /^fieldSched\/rev\//.test(k))))) return reply(401);
       if (m === 'GET') return reply(200, get(p));
       if (m === 'PUT') { if ((r.headers || {})['if-match'] === 'null_etag' && get(p) != null) return reply(412); set(p, body); return reply(200, body); }
+      if (Object.keys(body).some(k => /^fieldSched\/rev\//.test(k) && body[k] !== (get(k) || 0) + 1)) return reply(401); // the rule on the day's count
       if (o.refuse && o.refuse(body, get)) return reply(401);
       Object.keys(body).forEach(k => set(k, body[k]));
       if (o.lose && o.lose(body)) throw new TypeError('Failed to fetch');
@@ -40,12 +42,19 @@ let n = 0; const ok = async (name, fn) => { await fn(); n++; console.log('ok - '
 (async () => {
   await ok('a coach who books while the board’s phone is still saving keeps the time', async () => {
     const db = league(); let once = false;
-    const board = phone(db, { before: async (m, p, set) => { if (m === 'PUT' && p === SLOT && !once) { once = true; set(SLOT, { team: 'blues', kind: 'practice', at: 5 }); } } });
+    const board = phone(db, { before: async (m, p, set) => { if (m === 'PATCH' && !once) { once = true; set(SLOT, { team: 'blues', kind: 'practice', at: 5 }); set(REV, 1); } } });
     assert.strictEqual(await board.A.book(F, K, 'reds', 90, '', { isBoard: true, name: 'B' }), false);
     assert.strictEqual(board.get(SLOT).team, 'blues'); assert(board.toasts.includes('Blues booked it first.'), board.toasts.join('|'));
   });
+  await ok('the same, before the database rules know the day’s count', async () => {
+    const db = league(); let once = false;
+    const board = phone(db, { oldRules: true, before: async (m, p, set) => { if (m === 'PUT' && p === SLOT && !once) { once = true; set(SLOT, { team: 'blues', kind: 'practice', at: 5 }); } } });
+    assert.strictEqual(await board.A.book(F, K, 'reds', 90, '', { isBoard: true, name: 'B' }), false);
+    assert.strictEqual(board.get(SLOT).team, 'blues'); assert(board.toasts.includes('Blues booked it first.'), board.toasts.join('|'));
+    const c = phone(league(), { oldRules: true }); assert.strictEqual(await c.A.book(F, K, 'reds', 90, '', { name: 'C', teamId: 'reds' }), true); assert.strictEqual(c.get(SLOT).team, 'reds');
+  });
   await ok('if the database turns the empty check away though nothing is there, the board still books', async () => {
-    const b = phone(league()), f = b.ctx.fetch; b.ctx.fetch = async (u, r) => (r && r.headers && r.headers['if-match'] ? { ok: false, status: 412, json: async () => null } : f(u, r));
+    const b = phone(league(), { oldRules: true }), f = b.ctx.fetch; b.ctx.fetch = async (u, r) => (r && r.headers && r.headers['if-match'] ? { ok: false, status: 412, json: async () => null } : f(u, r));
     assert.strictEqual(await b.A.book(F, K, 'reds', 90, '', { isBoard: true, name: 'B' }), true); assert.strictEqual(b.get(SLOT).team, 'reds');
   });
   await ok('the board books an open time', async () => { const b = phone(league()); assert.strictEqual(await b.A.book(F, K, 'reds', 90, '', { isBoard: true, name: 'B' }), true); assert.strictEqual(b.get(SLOT).team, 'reds'); });

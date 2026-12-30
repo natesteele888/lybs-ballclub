@@ -491,7 +491,7 @@
   function dayParts(d) {
     const s = st.settings;
     const closed = d >= s.seasonStart && d <= s.seasonEnd ? T.closedWhy(s, d) : '';
-    const blocks = closed ? T.blocksFor(Object.assign({}, s, { blackouts: [], closedDays: [] }), d) : T.blocksFor(s, d);
+    const blocks = closed ? T.blocksFor(Object.assign({}, s, { blackouts: [], closedDays: [] }), d) : T.leftBlocks(st, d);
     const extra = T.flatSlots({ [d]: st.slots[d] || {} }).filter(x => !blocks.some(b => b.start === x.time));
     return { closed, blocks, extra };
   }
@@ -555,7 +555,7 @@
       const x = parse(d), out = d < t || d < s.seasonStart || d > s.seasonEnd;
       const why = out ? '' : T.closedWhy(s, d);
       let open = 0;
-      if (!out && !why) T.blocksFor(s, d).forEach(b => { const k = `${d}/${b.start}`; if ((b.kinds || []).includes('practice') && !T.slotAt(st.slots, k) && (!m || T.canBook(st, m, k, 'practice', t).ok)) open++; });
+      if (!out && !why) T.leftBlocks(st, d).forEach(b => { const k = `${d}/${b.start}`; if ((b.kinds || []).includes('practice') && !T.slotAt(st.slots, k) && (!m || T.canBook(st, m, k, 'practice', t).ok)) open++; });
       const mine = myTeam() && T.flatSlots({ [d]: st.slots[d] || {} }).some(z => T.involves(z, myTeam()));
       const say = `${dayLong(d)}: ${out ? 'past or outside the season' : why ? why : `${open} open`}${mine ? ', your team is on' : ''}`;
       return `<button class="ssSpDay ${open ? 'ssSpOpen' : 'ssCellX'} ${d === view.day ? 'ssSpSel' : ''} ${mine ? 'ssSpMine' : ''}" data-spday="${d}" aria-label="${esc(say)}"><span>${x.getDate() === 1 || d === T.weekDates(weeks[0])[0] ? MONTHS[x.getMonth()] + ' ' : ''}${x.getDate()}</span>${open ? `<b>${open}</b>` : ''}</button>`;
@@ -603,7 +603,7 @@
       const days = T.weekDates(mo), set = new Set(days);
       const list = T.flatSlots(st.slots).filter(x => set.has(x.date));
       let open = 0;
-      days.forEach(d => { if (d < t || d < s.seasonStart || d > s.seasonEnd || T.closedWhy(s, d)) return; T.blocksFor(s, d).forEach(b => { if ((b.kinds || []).includes('practice') && !T.slotAt(st.slots, `${d}/${b.start}`)) open++; }); });
+      days.forEach(d => { if (d < t || d < s.seasonStart || d > s.seasonEnd || T.closedWhy(s, d)) return; T.leftBlocks(st, d).forEach(b => { if ((b.kinds || []).includes('practice') && !T.slotAt(st.slots, `${d}/${b.start}`)) open++; }); });
       const cells = teams.map(id => { const n = list.filter(x => x.team === id || x.oppTeam === id).length; return `<td class="${id === myTeam() ? 'ssUseMe' : ''}">${n || '–'}</td>`; }).join('');
       return `<tr class="${mo === view.monday ? 'ssUseOn' : ''}"><th scope="row"><button class="ssLink" data-gotoweek="${mo}">${esc(dayShort(mo).replace(/^\w+ /, ''))}</button></th>${cells}<td class="ssUseOpen">${open}</td></tr>`;
     }).join('');

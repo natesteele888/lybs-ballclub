@@ -120,6 +120,8 @@ window.window = window;
                                    -- nights a coach can't do ("I work late Tuesdays"). The
                                    team's coach or the board sets it; booking respects it and
                                    the shared week shows it, so other coaches see why.
+     rev/{fieldId}/{date}          a count of the saves to that day, one more each time, so two
+                                    people can't book overlapping times at once (saveTimes)
      nights/{date}/{teamId}        {f, t} -- the one game a team plays that night (field and
                                    block). Written in the same update as the game, and the rules
                                    only accept a game whose teams both point at it here, so a
@@ -155,6 +157,7 @@ window.window = window;
     teams: f => `${ROOT}/teams/${f}`,
     slots: f => `${ROOT}/slots/${f}`,
     slot: (f, key) => `${ROOT}/slots/${f}/${key}`,
+    rev: (f, d) => `${ROOT}/rev/${f}/${d}`, // counts the saves to a field's day (saveTimes)
     requests: f => `${ROOT}/requests/${f}`,
     request: (f, rid) => `${ROOT}/requests/${f}/${rid}`,
     inbox: t => `${ROOT}/inbox/${t}`,
@@ -657,7 +660,8 @@ window.window = window;
     }
     if (!b.kinds.includes('practice')) return { ok: false, why: (b.kind === 'game') ? 'This block is for home games only.' : `A practice here can’t be done by ${fmtTime(practiceDoneBy(s, d))}.` };
     const lens = practiceLengths(s, d, b);
-    const m = mins ? Number(mins) : lens[lens.length - 1];
+    // No length asked for: the longest that's free, if any is.
+    const m = mins ? Number(mins) : lens.slice().reverse().find(x => !runsInto(state, key, addMins(t, x))) || lens[lens.length - 1];
     const on = runsInto(state, key, addMins(t, m || (toMins(b.end) - toMins(t))));
     if (on) return { ok: false, why: intoWhy(state, on) };
     if (!lens.includes(m)) return { ok: false, why: `A ${m}-minute practice here would run past ${fmtTime(practiceLimit(s, d, b))}.` };
@@ -1072,7 +1076,7 @@ window.window = window;
         if (b.start !== r.start) { plan.push({ row: r, date: d, ok: false, why: `The field’s block starts at ${fmtTime(b.start)}, not ${fmtTime(r.start)}. Change the time to book it.`, text: label }); return; }
         // A weekly practice doesn't take a block home games need: once games
         // start, it repeats only on practice-only blocks (a dated row can).
-        if (r.day != null && r.day >= 0 && r.kind === 'practice' && b.kinds.includes('game') && Number(s.homeGames) && (!s.gameStart || d >= s.gameStart)) { plan.push({ row: r, date: d, ok: false, why: 'Kept for home games. Book this one by date if it’s really needed.', text: label, quiet: true }); return; }
+        if (r.day != null && r.day >= 0 && r.kind === 'practice' && blocks.some(x => x.kinds.includes('game') && meets(x, b)) && Number(s.homeGames) && (!s.gameStart || d >= s.gameStart)) { plan.push({ row: r, date: d, ok: false, why: 'Kept for home games. Book this one by date if it’s really needed.', text: label, quiet: true }); return; }
         const key = `${d}/${b.start}`;
         const check = canBook(sim, r.team, key, r.kind, from, r.mins, r.visitor);
         if (!check.ok) { plan.push({ row: r, key, ok: false, why: check.why, text: label }); return; }
@@ -1840,6 +1844,73 @@ window.window = window;
     const ks = Object.keys(u), at = part => ks.find(k => k.indexOf(`fieldSched/${part}/`) === 0 && u[k] && u[k].at);
     return window.dbUpdate(u, undefined, Object.assign({ check: at('log') || at('requests') || at('slots') }, how));
   };
+  /* ---------- Two people, one field, the same moment ----------
+     The database rules hold a start time for one booking, but they can't
+     compare a 5:00 with a 5:30. So each day of a field has a count of its
+     saves (fieldSched/rev/{field}/{date}), and every save that puts a booking
+     on that day adds one to it in the same write. The rules take only
+     "one more than it is now". Of two saves that both looked at an open
+     field, the database keeps the first; the second is refused, looks again
+     and hears who has the field.
+     Order matters: read the count, then the day, then save.
+     Rules that don't know the count yet, or the league's script, which skips
+     the rules: the day is looked at once more after the save, and a booking
+     that ran into another comes back off (backOff). */
+  const refused = e => !!e && (e.status === 401 || e.status === 403);
+  async function lookFirst(fieldId, u, isNew) {
+    const pre = path.slots(fieldId) + '/', quiet = { quiet: true };
+    const mine = Object.keys(u).filter(p => p.indexOf(pre) === 0 && u[p]).map(p => p.slice(pre.length));
+    const days = Array.from(new Set(mine.map(k => k.split('/')[0]))), revs = {}, slots = {};
+    let known = true;
+    await Promise.all(days.map(async d => {
+      try { revs[path.rev(fieldId, d)] = (Number(await window.dbGet(path.rev(fieldId, d), undefined, quiet)) || 0) + 1; }
+      catch (e) { if (!refused(e)) throw e; known = false; }
+      slots[d] = Object.assign({}, await window.dbGet(pre + d, undefined, quiet));
+    }));
+    const held = cache[fieldId] || await loadField(fieldId), state = Object.assign({}, held, { slots });
+    for (const k of isNew ? mine : []) {
+      const there = slotAt(slots, k), rec = u[pre + k];
+      if (there && there.at === rec.at && there.team === rec.team) return { landed: true }; // only the answer was lost
+      if (there) throw Object.assign(new Error('That block was just taken.'), { taken: true });
+    }
+    Object.keys(u).filter(p => p.indexOf(pre) === 0).forEach(p => { const [d, t] = p.slice(pre.length).split('/'); if (slots[d]) { if (u[p]) slots[d][t] = u[p]; else delete slots[d][t]; } });
+    for (const k of mine) {
+      if (u[pre + k].st) continue; // called off, so it doesn't use the field
+      const hit = runsInto(state, k, endAt(state.settings, k, u[pre + k]));
+      if (hit) throw Object.assign(new Error('The field is taken then.'), { taken: true, why: intoWhy(state, hit) });
+    }
+    return { revs: known ? revs : null };
+  }
+  async function saveTimes(fieldId, u, how, isNew) {
+    for (let go = 0; ; go++) {
+      const see = await lookFirst(fieldId, u, isNew);
+      if (see.landed) return;
+      if (!see.revs) { await put(u, how); return isNew && !Object.keys(u).some(p => p.indexOf(path.slots(fieldId) + '/') === 0 && !u[p]) ? backOff(fieldId, u) : undefined; } // (not a move: its old time may be gone)
+      const all = Object.assign({}, u, see.revs);
+      try { return await put(all, Object.assign({}, how, { quiet: true })); } catch (e) {
+        if (refused(e) && go < 5) {
+          const now = await Promise.all(Object.keys(see.revs).map(p => window.dbGet(p, undefined, { quiet: true }).catch(() => null)));
+          if (Object.values(see.revs).some((n, i) => (Number(now[i]) || 0) + 1 !== n)) continue; // someone saved in between: look again
+        }
+        if (!(how && how.quiet)) { if (refused(e)) return put(all, how); e.told = true; window.showToast(e.unsure ? window.DB_MAYBE : 'Couldn’t save -- check your connection and try again.'); }
+        throw e;
+      }
+    }
+  }
+  const endAt = (s, key, rec) => { const [date, time] = key.split('/'); return runsTo(s, Object.assign({}, rec, { date, time })); };
+  // For a new booking nothing could refuse. Both of two at the same second may
+  // come off, never neither: each looks only after its own is in.
+  async function backOff(fieldId, u) {
+    const pre = path.slots(fieldId) + '/', key = Object.keys(u).filter(p => p.indexOf(pre) === 0 && u[p]).map(p => p.slice(pre.length))[0], d = key.split('/')[0];
+    if (window.dbWritesAnywhere) await window.dbUpdate({ [path.rev(fieldId, d)]: (Number(await window.dbGet(path.rev(fieldId, d))) || 0) + 1 });
+    const slots = { [d]: (await window.dbGet(pre + d, undefined, { quiet: true })) || {} }, state = Object.assign({}, cache[fieldId], { slots });
+    const hit = runsInto(state, key, endAt(state.settings, key, u[pre + key]));
+    if (!hit) return;
+    const undo = {};
+    Object.keys(u).filter(p => /\/(slots|nights)\//.test(p) && u[p]).forEach(p => { undo[p] = null; });
+    await window.dbUpdate(undo);
+    throw Object.assign(new Error('The field is taken then.'), { taken: true, why: intoWhy(state, hit) });
+  }
   // Saves a new booking into an empty block. The database rules refuse a
   // coach's booking over someone else's, but the board may write anywhere,
   // so a board booking a coach beat by a second would wipe the coach's out.
@@ -1858,37 +1929,35 @@ window.window = window;
   }
   async function writeNew(fieldId, key, rec, opts, how) {
     const taken = () => Object.assign(new Error('That block was just taken.'), { taken: true });
+    const u = Object.assign({ [path.slot(fieldId, key)]: rec }, nightUpdates(fieldId, [[key, null, rec]]));
+    const quiet = how && how.quiet;
     let maybe = false; // sent, and no word back
+    const lostSignal = e => { if (e && e.taken) throw e; e.unsure = e.unsure || maybe; if (quiet) throw e; e.told = true; window.showToast(e.unsure ? window.DB_MAYBE : 'Couldn’t save -- check your connection and try again.'); throw e; };
     if ((opts && opts.isBoard) || window.dbWritesAnywhere) {
-      if (rec.kind !== 'game' && window.dbCreate) {
-        let made = null;
-        // Only a browser that can't send the check at all falls through.
-        try { made = await window.dbCreate(path.slot(fieldId, key), rec); } catch (e) { if (!(e instanceof TypeError)) throw e; maybe = true; }
-        if (made) return;
+      let see = null;
+      try { see = await lookFirst(fieldId, u, true); } catch (e) { lostSignal(e); }
+      if (see.landed) return;
+      if (window.dbWritesAnywhere || !see.revs) {
+        if (rec.kind !== 'game' && window.dbCreate) {
+          let made = null;
+          // Only a browser that can't send the check at all falls through.
+          try { made = await window.dbCreate(path.slot(fieldId, key), rec); } catch (e) { if (!(e instanceof TypeError)) throw e; maybe = true; }
+          if (made) return backOff(fieldId, u);
+        }
+        let there = null;
+        try { there = await window.dbGet(path.slot(fieldId, key), undefined, { quiet: true }); } catch (e) { lostSignal(e); }
+        if (there && there.at === rec.at && there.team === rec.team) return; // it landed; only the answer was lost
+        if (there) throw taken();
+        await put(u, how);
+        return backOff(fieldId, u);
       }
-      let there = null;
-      try { there = await window.dbGet(path.slot(fieldId, key), undefined, { quiet: true }); }
-      catch (e) { if (how && how.quiet) { e.unsure = maybe; throw e; } e.told = true; window.showToast(maybe ? window.DB_MAYBE : 'Couldn’t save -- check your connection and try again.'); throw e; }
-      if (there && there.at === rec.at && there.team === rec.team) return; // it landed; only the answer was lost
-      if (there) throw taken();
     }
-    await put(Object.assign({ [path.slot(fieldId, key)]: rec }, nightUpdates(fieldId, [[key, null, rec]])), how);
+    try { await saveTimes(fieldId, u, how, true); } catch (e) { if (e instanceof TypeError && !e.told) lostSignal(e); throw e; }
   }
   // Who the board would be booking over, on a field whose times overlap.
   function boardOver(state, key, kind, mins) {
     const [d, t] = key.split('/'), b = blocksFor(state.settings, d, true).find(x => x.start === t);
     return runsInto(state, key, kind === 'practice' && mins ? addMins(t, Number(mins)) : b ? b.end : addMins(t, 90));
-  }
-  // Two people can book times that overlap at the same moment: each is its own
-  // empty block, so the database takes both. Whoever was second gives theirs
-  // back. Only looked at on a field whose times overlap.
-  async function wasSecond(fieldId, key, rec, state) {
-    const [d, t] = key.split('/'), all = blocksFor(state.settings, d, true), b = all.find(x => x.start === t);
-    if (!b || !all.some(x => x !== b && meets(x, b))) return null;
-    const now = await loadField(fieldId).catch(() => null), hit = now && runsInto(now, key, runsTo(now.settings, Object.assign({ date: d, time: t }, rec)));
-    if (!hit || (hit.at || 0) > rec.at || ((hit.at || 0) === rec.at && hit.key > key)) return null;
-    await put(Object.assign({ [path.slot(fieldId, key)]: null }, nightUpdates(fieldId, [[key, rec, null]])));
-    return hit;
   }
   async function book(key, team, kind, o, note, locked, opts, mins) {
     const fieldId = view.fieldId;
@@ -1916,14 +1985,12 @@ window.window = window;
       const held = latest && slotAt(latest.slots, key);
       // On a weak signal the booking can land and only the answer get lost.
       if (!(held && held.team === team && held.at === now)) {
-        if (held) window.showToast(held.team === team ? `${teamName(latest, team)} already has this time.` : `${teamName(latest, held.team)} booked it first.`);
+        if (e && e.why) window.showToast(e.why);
+        else if (held) window.showToast(held.team === team ? `${teamName(latest, team)} already has this time.` : `${teamName(latest, held.team)} booked it first.`);
         else if (kind === 'game') window.showToast('One of these teams already has a game that night, maybe on another field.');
         return false;
       }
     }
-    let first = null;
-    try { first = await wasSecond(fieldId, key, rec, state); } catch (e) { return false; } // js/backend.js said why
-    if (first) { window.showToast(`${teamName(state, first.team)} booked it first. ${intoWhy(state, first)}`); return false; }
     await tellBooked(fieldId, key, rec, state, opts);
     window.showToast(`Booked: ${fmtKey(key, state.settings, rec)}`, 'info');
     return true;
@@ -1959,7 +2026,7 @@ window.window = window;
     const was = slot.kind === 'game' ? slot.oppTeam : '', now2 = rec.kind === 'game' ? rec.oppTeam : '';
     if (was && was !== now2) u[path.inboxItem(was, newId('n'))] = { text: `${teamName(state, slot.team)} changed ${fmtKey(key, state.settings)}: you’re no longer playing them then.`, from: slot.team, field: fieldId, kind: 'game', at: now };
     if (now2 && now2 !== was) u[path.inboxItem(now2, newId('n'))] = { text: `${teamName(state, next.team)} booked a home game against you: ${fmtKey(key, state.settings)}.`, from: next.team, field: fieldId, kind: 'game', at: now };
-    try { await put(u); } catch (e) { if (!(e instanceof TypeError)) window.showToast('That didn’t save. One of the teams may already play that night.'); return false; }
+    try { await saveTimes(fieldId, u); } catch (e) { if (!(e instanceof TypeError)) window.showToast(e.why || 'That didn’t save. One of the teams may already play that night.'); else if (!e.told) window.showToast('Couldn’t save -- check your connection and try again.'); return false; }
   }
   // Any request for this block, or offering it, can't happen now. The
   // other coach hears why, instead of it just going from their list.
@@ -2067,7 +2134,10 @@ window.window = window;
       if (x.oppTeam) u[path.inboxItem(x.oppTeam, newId('n'))] = { text: `Your game at ${who} moved to ${where}.`.slice(0, 240), from: x.team, field: logField, kind: 'game', at: stamp };
     }
     if (at.field) closeRequests(u, now.state, at.field, at.key, x, opts, stamp, 'moved', '');
-    try { await put(u); } catch (e) { return false; }
+    try { await (to.field ? saveTimes(to.field, u, undefined, true) : put(u)); } catch (e) {
+      if (!e.told) window.showToast(e.why || (e.taken ? 'Someone just took that time.' : 'Couldn’t save -- check your connection and try again.'));
+      return false;
+    }
     window.showToast(`Moved to ${where}.`, 'info');
     return true;
   }
@@ -2079,6 +2149,8 @@ window.window = window;
     const u = {}, x = now.slot, stamp = nowStamp(), word = st ? offWord(st).toLowerCase() : 'back on';
     if (at.away) u[path.awayGame(at.away, at.id)] = cleanAway(Object.assign({}, now.g, { st }), opts);
     else {
+      const on = !OFF_WORDS[st] && runsInto(now.state, at.key, endAt(now.state.settings, at.key, x));
+      if (on) { window.showToast(`${intoWhy(now.state, on)} Move the game to another time.`); return false; }
       const rec = clean(Object.assign({}, x, { st: OFF_WORDS[st] ? st : null, req: null, at: stamp, by: opts.name || '' }));
       Object.assign(u, { [path.slot(at.field, at.key)]: rec }, nightUpdates(at.field, [[at.key, x, rec]]));
       const who = teamName(now.state, x.team), vs = x.oppTeam ? teamName(now.state, x.oppTeam) : x.opp || 'TBD';
@@ -2088,7 +2160,7 @@ window.window = window;
       else if (x.team !== opts.teamId) u[path.inboxItem(x.team, newId('n'))] = { text: `The league marked your game ${word}: ${now.was}.`.slice(0, 240), from: x.team, field: at.field, kind: 'board', at: stamp };
       if (x.oppTeam) u[path.inboxItem(x.oppTeam, newId('n'))] = { text: `Your game at ${who} on ${now.was} is ${word}.`.slice(0, 240), from: x.team, field: at.field, kind: 'game', at: stamp };
     }
-    try { await put(u); } catch (e) { return false; }
+    try { await (at.field && !OFF_WORDS[st] ? saveTimes(at.field, u) : put(u)); } catch (e) { if (!e.told) window.showToast(e.why || 'Couldn’t save -- check your connection and try again.'); return false; }
     window.showToast(st ? `Marked ${word}.` : 'It’s back on.', 'info');
     return true;
   }
@@ -2517,7 +2589,7 @@ window.window = window;
   window.FieldSchedule = {
     api,
     render, unreadCount, teamGames, teamBookings, teamPractices, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, FIELD_SETTINGS, GC_COLUMNS,
-    _test: { otherGames, otherGamesCsv, exportTeams, offWord, teamName, gameId, newGameId, firstDay, oneEach, moveWhy, awayAt, weekUse, withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, closedNoteFor, holdsFor, holdText, runsInto, leftBlocks, takesToo, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, reqOpen, swapOver, closingTakes, closingNotes, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
+    _test: { otherGames, otherGamesCsv, exportTeams, offWord, teamName, gameId, newGameId, firstDay, oneEach, moveWhy, awayAt, weekUse, withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, closedNoteFor, holdsFor, holdText, runsInto, runsTo, leftBlocks, takesToo, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, reqOpen, swapOver, closingTakes, closingNotes, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();
 
