@@ -717,6 +717,11 @@ window.window = window;
     put(req.want, newWant); if (req.give) put(req.give, newGive);
     const clash = nightClash(state, after, req.want, newWant) || (req.give ? nightClash(state, after, req.give, newGive) : '');
     if (clash) return { error: clash };
+    // A game that was called off is back on for the team that takes it, and the field may have been booked since.
+    for (const [key, rec] of [[req.want, newWant]].concat(req.give ? [[req.give, newGive]] : [])) {
+      const on = runsInto(Object.assign({}, state, { slots: after }), key, endAt(state.settings, key, rec));
+      if (on) return { error: intoWhy(state, on) };
+    }
     const over = byCoordinator ? null : swapOver(state, req); // the board can go past it, as it can when it books
     if (over) return { error: over.why };
     const u = {};
@@ -2011,7 +2016,8 @@ window.window = window;
     const vs = oppFields(next.kind, next);
     if (next.kind === 'game' && !opts.isBoard && !vs.oppTeam && !vs.opp) { window.showToast('Pick the visiting team.'); return false; }
     const check = canChange(state, key, next.team, next.kind, next.mins, vs.oppTeam);
-    const over = boardOver(state, key, next.kind, next.mins);
+    // (A game that's still called off isn't using the field.)
+    const over = slot.st && slot.kind === 'game' && next.kind === 'game' ? null : boardOver(state, key, next.kind, next.mins);
     if (!check.ok && (!opts.isBoard || over)) { window.showToast(over ? intoWhy(state, over) : check.why); return false; }
     const len = next.kind === 'practice' ? (check.mins || next.mins || slot.mins || Number(state.settings.practiceMax) || 90) : null;
     const still = next.kind === 'game' && slot.kind === 'game';
@@ -2264,7 +2270,7 @@ window.window = window;
       const said = Object.keys(res.updates).filter(k => k.indexOf('/log/') >= 0).map(k => res.updates[k].text)[0] || '';
       res.updates[path.inboxItem(LEAGUE_INBOX, newId('n'))] = { text: `${said.slice(0, -1)} on ${fieldName(fieldId)}.`.slice(0, 240), from: req.to, field: fieldId, kind: 'swap', at: now };
     }
-    try { await put(res.updates); } catch (e) { return; }
+    try { await saveTimes(fieldId, res.updates); } catch (e) { if (!e.told) window.showToast(e.why || 'Couldn’t save -- check your connection and try again.'); return; }
     window.showToast('Done. Both teams can see the change.', 'info');
     done();
   }
@@ -2293,6 +2299,14 @@ window.window = window;
      What a change to the closed nights takes off, and the message each team
      on it gets. Nothing is moved or deleted: a booking on a closed night
      stays put, crossed out, until someone moves it. */
+  // Bookings that new block times would put on top of each other: [[a, b], ...].
+  // A game is as long as its block, so a longer block can reach the next practice.
+  function newOverlaps(state, next, from) {
+    const all = flatSlots(state.slots).filter(x => x.date >= from && !x.st), out = [];
+    const hit = (s, a, b) => meets({ start: a.time, end: runsTo(s, a) }, { start: b.time, end: runsTo(s, b) });
+    all.forEach((a, i) => { for (let j = i + 1; j < all.length && all[j].date === a.date; j++) if (hit(next, a, all[j]) && !hit(state.settings, a, all[j])) out.push([a, all[j]]); });
+    return out;
+  }
   function closingTakes(state, next, from) {
     return flatSlots(state.slots).filter(x => x.date >= from && closedWhy(next, x.date) && !closedWhy(state.settings, x.date)).sort((a, b) => a.key.localeCompare(b.key));
   }
@@ -2373,6 +2387,8 @@ window.window = window;
       if (removed.length && flatSlots(state.slots).some(x => removed.includes(x.team) && x.date >= today())) {
         if (!(await window.confirmModal(`${removed.map(id => teamName(state, id)).join(', ')} still ha${removed.length > 1 ? 've' : 's'} upcoming bookings. Remove anyway? Their bookings stay until you clear them.`))) return;
       }
+      const onTop = newOverlaps(state, settings, today());
+      if (onTop.length) { const [a, b] = onTop[0]; window.showToast(`Those times would put ${teamName(state, a.team)} (${fmtTime(a.time)}) and ${teamName(state, b.team)} (${fmtTime(b.time)}) on the field together ${fmtDay(a.date)}${onTop.length > 1 ? `, and ${onTop.length - 1} more` : ''}. Move one first.`); return; }
       // Closing nights that teams are already on: show who, and tell them.
       const closing = [{ id: fieldId, state }], allToo = el.querySelector('[data-closed-all]').checked;
       if (allToo) (await Promise.all(Object.keys(fields).filter(id => id !== fieldId && fields[id].live).map(id => loadField(id).then(st => ({ id, state: st }), () => null)))).forEach(x => { if (x) closing.push(x); });
@@ -2589,7 +2605,7 @@ window.window = window;
   window.FieldSchedule = {
     api,
     render, unreadCount, teamGames, teamBookings, teamPractices, loadFields, DEFAULT_FIELDS, DEFAULT_SETTINGS, FIELD_SETTINGS, GC_COLUMNS,
-    _test: { otherGames, otherGamesCsv, exportTeams, offWord, teamName, gameId, newGameId, firstDay, oneEach, moveWhy, awayAt, weekUse, withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, closedNoteFor, holdsFor, holdText, runsInto, runsTo, leftBlocks, takesToo, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, reqOpen, swapOver, closingTakes, closingNotes, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
+    _test: { otherGames, otherGamesCsv, exportTeams, offWord, teamName, gameId, newGameId, firstDay, oneEach, moveWhy, awayAt, weekUse, withNicks, practiceLimit, blockKinds, involves, oppName, datesIn, daysIn, crossbarCsv, forTeam, shortName, shortTime, closedWhy, closedNoteFor, holdsFor, holdText, runsInto, runsTo, leftBlocks, takesToo, wetDay, gameTeams, opponentsFor, teamThatNight, gameLabel, nightUpdates, nightClash, isOff, firstPickWhy, seasonRows, offText, gamesCsv, practicesCsv, templateCsv, parseCsv, readTime, rowsFromTemplate, rowsFromText, planImport, blocksFor, mondayOf, weekDates, addDays, fmtTime, fmtKey, flatSlots, slotAt, practiceCount, gameCount, canBook, canChange, reqOpen, swapOver, closingTakes, newOverlaps, closingNotes, acceptUpdates, mergeSettings, practiceDoneBy, practiceLengths, seasonFit, seasonFitLines, toHHMM, slug, path, setView: v => Object.assign(view, v) },
   };
 })();
 

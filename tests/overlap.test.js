@@ -134,6 +134,32 @@ const prac = (team, mins) => ({ team, kind: 'practice', mins: mins || 90, at: 1 
     assert.strictEqual(await c.A.setGameOff(g, '', board), false); assert.strictEqual(c.get(at(D, '1730')).st, 'cancelled'); assert.match(c.toasts.join('|'), /Greens has the field .*Move the game to another time/);
     await c.A.release(F, `${D}/1700`, board, 'greens'); assert.strictEqual(await c.A.setGameOff(g, '', board), true); assert(!c.get(at(D, '1730')).st);
   });
+  await ok('a called-off game doesn’t come back on through a swap, over what was booked since', async () => {
+    const db = league({ [D]: { 1700: prac('greens'), 1730: Object.assign(game('reds'), { opp: 'Visitors', st: 'postponed' }) } }), c = phone(db);
+    db.fieldSched.requests = { [F]: { r1: { from: 'blues', to: 'reds', want: `${D}/1730`, st: 'pending', at: 1 } } };
+    await c.A.accept(F, 'r1', coach('reds')); assert.strictEqual(c.get(at(D, '1730')).team, 'reds'); assert.strictEqual(c.get(at(D, '1730')).st, 'postponed'); assert.match(c.toasts.join('|'), /Greens has the field/);
+    assert.strictEqual(c.get(`fieldSched/requests/${F}/r1/st`), 'declined');
+  });
+  await ok('a swap said yes to in the same second as a booking there: the booking stays, the swap doesn’t go through', async () => {
+    let once = false; const db = league({ [D]: { 1730: Object.assign(game('reds'), { opp: 'Visitors', st: 'postponed' }) } });
+    db.fieldSched.requests = { [F]: { r1: { from: 'blues', to: 'reds', want: `${D}/1730`, st: 'pending', at: 1 } } };
+    const c = phone(db, { before: async (m, p, set, body) => { if (m === 'PATCH' && !once && body[at(D, '1730')]) { once = true; set(at(D, '1700'), prac('greens')); set(`fieldSched/rev/${F}/${D}`, 1); } } });
+    await c.A.accept(F, 'r1', coach('reds')); assert.strictEqual(c.get(at(D, '1730')).st, 'postponed'); assert(c.get(at(D, '1700')));
+  });
+  await ok('back on in the same second as a booking there: the booking stays, the game stays off', async () => {
+    let once = false; const c = phone(league({ [D]: { 1730: Object.assign(game('reds', 'blues'), { st: 'postponed' }) } }), { before: async (m, p, set, body) => { if (m === 'PATCH' && !once && body[at(D, '1730')]) { once = true; set(at(D, '1830'), prac('greens')); set(`fieldSched/rev/${F}/${D}`, 1); } } });
+    assert.strictEqual(await c.A.setGameOff({ field: F, key: `${D}/1730` }, '', board), false); assert.strictEqual(c.get(at(D, '1730')).st, 'postponed');
+  });
+  await ok('a night that was closed and opens again: its bookings kept their place, nothing goes on top', async () => {
+    const db = league({ [D]: { 1730: game('reds', 'blues') } }), c = phone(db);
+    db.fieldSched.settings[F].blackouts = [D]; assert.strictEqual(await c.A.book(F, `${D}/1700`, 'greens', 90, '', coach('greens')), false); assert.strictEqual(await c.A.book(F, `${D}/1700`, 'greens', 90, '', board), false);
+    db.fieldSched.settings[F].blackouts = []; assert.strictEqual(await c.A.book(F, `${D}/1830`, 'greens', 90, '', board), false); assert.deepStrictEqual(Object.keys(c.get(`fieldSched/slots/${F}/${D}`)), ['1730']);
+  });
+  await ok('new block times that would put two bookings on top of each other are caught', async () => {
+    const c = phone(league({ [D]: { 1700: prac('greens', 60), 1830: prac('reds') } })), st = await c.A.loadField(F), next = copy(st.settings);
+    st.slots[D] = { 1700: { team: 'reds', kind: 'game', at: 1 }, 1830: prac('greens') }; assert.strictEqual(c.T.newOverlaps(st, next, '2027-04-02').length, 0);
+    next.blocks[3] = [{ start: '1700', end: '1915', kind: 'game' }, P2]; assert.strictEqual(c.T.newOverlaps(st, next, '2027-04-02').length, 1);
+  });
   await ok('the day’s list shows only what is really left', async () => {
     const c = phone(league({ [D]: { 1730: game('reds', 'blues') }, [D2]: { 1700: prac('greens') } })), st = await c.A.loadField(F), left = d => c.T.leftBlocks(st, d).map(b => b.start).join();
     assert.strictEqual(left(D), '1730'); assert.strictEqual(left(D2), '1700,1830'); assert.strictEqual(left('2027-05-06'), '1700,1730,1830'); assert.strictEqual(left('2027-04-14'), '1700,1830');
