@@ -135,7 +135,7 @@
   // Open times the team could book that day instead, for a dated request
   // that didn't go in.
   function openThatDay(state, team, date, today) {
-    return T().blocksFor(state.settings, date)
+    return T().leftBlocks(state, date)
       .filter(b => T().canBook(state, team, `${date}/${b.start}`, 'practice', today).ok)
       .map(b => T().fmtTime(b.start));
   }
@@ -275,7 +275,7 @@
     });
     const cols = Array.from(times).sort();
     const rows = dates.map(d => {
-      const closed = t.closedWhy(s, d), blocks = t.blocksFor(s, d);
+      const closed = t.closedWhy(s, d), blocks = t.leftBlocks(state, d);
       const inSeason = !(s.seasonStart && d < s.seasonStart) && !(s.seasonEnd && d > s.seasonEnd);
       const cells = cols.map(c => {
         const slot = t.slotAt(slots, `${d}/${c}`), b = blocks.find(x => x.start === c);
