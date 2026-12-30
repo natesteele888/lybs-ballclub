@@ -25,14 +25,14 @@ checks('overlap-screens', [
   ['a game’s night shows the game and neither practice time; a practice’s night no game time', async () => {
     const p = await open('coach');
     const fri = await p.day('2027-05-07'); assert.match(fri, /5:30/); assert(!/5:00 – 6:30|5:00 to 6:30|6:30 – 8:00|6:30 to 8:00/.test(fri), fri); p.close();
-    const p2 = await open('coach'), wed = await p2.day('2027-05-05'); assert.match(wed, /5:00/); assert.match(wed, /8:00/); assert(!/Kept for games/.test(wed), wed); p2.close();
+    const p2 = await open('coach'), wed = await p2.day('2027-05-05'); assert.match(wed, /5:00/); assert.match(wed, /8:00/); assert(!/7:45/.test(wed), wed); p2.close();
   }],
   ['the board adds a 5:30 game on a free night, and both practice times go', async () => {
-    const p0 = await open('board'); assert.match(await p0.day('2027-05-06'), /Kept for games/); p0.close();
+    const p0 = await open('board'); assert.match(await p0.day('2027-05-06'), /5:30 – 7:45 PM.*Add a game/); p0.close();
     const p = await open('board');
     const f = 'fitz-softball', k = '2027-05-06/1730';
     assert.strictEqual(await p.w.FieldSchedule.api.bookGame(f, k, 'team-a', 'team-b', '', { isBoard: true, name: 'B' }), true, p.toasts.join('|'));
-    await p.refresh(); assert.strictEqual(p.openOn('2027-05-06'), ''); { const t = await p.day('2027-05-06'); assert(!/Open|Kept for games/.test(t), t); }
+    await p.refresh(); assert.strictEqual(p.openOn('2027-05-06'), ''); { const t = await p.day('2027-05-06'); assert(!/Open|Add a game/.test(t), t); }
     assert.strictEqual(await p.w.FieldSchedule.api.book(f, '2027-05-06/1830', 'team-c', 90, '', { isBoard: true, name: 'B' }), false); assert.match(p.toasts.join('|'), /10U Red has the field/); p.close();
   }],
 ]);
