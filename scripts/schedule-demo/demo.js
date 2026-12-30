@@ -33,7 +33,7 @@
     lset('lybsCoachingShow', JSON.stringify({ level: false, drills: false, plans: false, players: false, guide: false, kids: false, quiz: false, books: false, focus: false }));
   }
   seed(false);
-  window.LeagueInfo = { ensureLoaded: () => Promise.resolve({ facilities: [] }) };
+  window.LeagueInfo = { ensureLoaded: () => Promise.resolve({ facilities: window.DEMO_PLACES || [] }) };
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const $ = id => document.getElementById(id), FS = () => window.FieldSchedule, T = () => FS()._test, A = () => FS().api;
@@ -42,6 +42,9 @@
   const md = d => { const x = parse(d); return `${MON[x.getMonth()]} ${x.getDate()}`; };
   const wait = ms => new Promise(r => setTimeout(r, ms));
   let monday = '2027-05-17', pickDay = DAY;
+  // A computer gets its own calendar (desk.js); a phone keeps the app's layout.
+  const wideMq = window.matchMedia('(min-width: 1024px)'), wide = () => wideMq.matches;
+  let desk = null, tab = 'cal';
 
   /* ---------- The bar ---------- */
   const TRY = {
@@ -50,14 +53,31 @@
   };
   function bar() {
     const pill = (k, on, label, sub, attr) => `<button type="button" class="dmPill ${on ? 'dmOn' : ''}" ${attr}="${k}" aria-pressed="${on}"><b>${esc(label)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</button>`;
-    $('dmBar').innerHTML = `<div class="dmTop"><b class="dmTag">Demo</b><span class="dmSay">Made-up teams and times, set to look like <b>Tuesday, May 18</b>. Nothing you press here touches the real schedule.</span><span class="dmEnds"><button type="button" class="dmLink" data-dm="over">Start over</button><button type="button" class="dmLink" data-dm="leave">Sign out</button></span></div>
-      <div class="dmPicks"><div class="dmGroup" role="group" aria-label="See it as"><span class="dmLbl">See it as</span>${Object.keys(VIEWS).map(k => pill(k, k === role, VIEWS[k].label, VIEWS[k].sub, 'data-dmrole')).join('')}</div>
-      <div class="dmGroup" role="group" aria-label="Using"><span class="dmLbl">Using</span>${pill('app', use === 'app', 'The app', '', 'data-dmuse')}${pill('sheet', use === 'sheet', 'The spreadsheet', '', 'data-dmuse')}</div></div>
+    const picks = `<div class="dmGroup" role="group" aria-label="See it as"><span class="dmLbl">See it as</span>${Object.keys(VIEWS).map(k => pill(k, k === role, VIEWS[k].label, wide() ? '' : VIEWS[k].sub, 'data-dmrole')).join('')}</div>
+      <div class="dmGroup" role="group" aria-label="Using"><span class="dmLbl">Using</span>${pill('app', use === 'app', 'The app', '', 'data-dmuse')}${pill('sheet', use === 'sheet', 'The spreadsheet', '', 'data-dmuse')}</div>`;
+    const ends = '<span class="dmEnds"><button type="button" class="dmLink" data-dm="over">Start over</button><button type="button" class="dmLink" data-dm="leave">Sign out</button></span>';
+    if (wide()) { $('dmBar').innerHTML = `<div class="dmOne"><b class="dmTag">Demo</b><span class="dmSay">Made-up season, set to <b>Tuesday, May 18</b></span>${picks}${ends}</div>`; return; }
+    $('dmBar').innerHTML = `<div class="dmTop"><b class="dmTag">Demo</b><span class="dmSay">Made-up teams and times, set to look like <b>Tuesday, May 18</b>. Nothing you press here touches the real schedule.</span>${ends}</div>
+      <div class="dmPicks">${picks}</div>
       ${use === 'app' ? `<div class="dmTry"><span class="dmLbl">Try this</span>${TRY[role === 'board' ? 'board' : 'coach'].map(([k, l], i) => `<button type="button" data-dmtry="${k}"><i>${i + 1}</i>${esc(l)}</button>`).join('')}</div>` : ''}`;
+  }
+  // The computer view's own header: whose schedule it is, and the sections.
+  function head() {
+    const n = (document.querySelector('#app [data-tab="chat"] .ssBadge') || {}).textContent, t = (k, l, x) => `<button type="button" class="${tab === k ? 'dmOn' : ''}" data-dmtab="${k}" aria-pressed="${tab === k}">${l}${x ? ` <span>${esc(x)}</span>` : ''}</button>`;
+    $('dmHead').innerHTML = `<div><img src="assets/images/lybs-icon.png" alt="" width="40" height="40"><b>${role === 'board' ? 'League board' : esc(VIEWS[role].sub)}</b><nav aria-label="Sections">${t('cal', 'Calendar')}${t('chat', 'Requests', n)}${t('more', 'More')}</nav></div>`;
   }
   async function show() {
     lset('dmView', role); lset('dmUse', use);
     bar();
+    const big = wide(), cal = big && use === 'app' && tab === 'cal';
+    document.body.classList.toggle('dmDesk', big);
+    $('dmHead').hidden = !(big && use === 'app'); $('dmCal').hidden = !cal;
+    if (big) {
+      $('dmAll').hidden = $('dmBack').hidden = true; $('app').hidden = use !== 'app' || cal; $('dmSheet').hidden = use !== 'sheet';
+      document.body.classList.toggle('dmSheetOn', use === 'sheet');
+      if (use === 'sheet') await drawSheet(); else { if (cal) await desk.draw($('dmCal')); head(); }
+      window.scrollTo(0, 0); return;
+    }
     const board = use === 'app' && role === 'board' && all;
     $('dmSheet').hidden = use !== 'sheet'; $('dmAll').hidden = !board; $('app').hidden = use !== 'app' || board;
     document.body.classList.toggle('dmSheetOn', use === 'sheet');
@@ -69,8 +89,9 @@
   async function open() {
     document.querySelectorAll('.ssSheetBack').forEach(x => x.remove());
     await window.SimpleSchedule.start();
-    if (role !== 'board') await toField(VIEWS[role].field, DAY); else await show();
-    if (role !== 'board') await show();
+    if (wide()) { tab = 'cal'; desk.reset(); return show(); }
+    if (role !== 'board') await toTab({ tab: 'week', side: 'team', tmMode: 'month', month: DAY.slice(0, 7), tmDay: DAY });
+    await show();
   }
   async function toField(id, day) {
     const v = window.SimpleSchedule._view();
@@ -176,6 +197,10 @@
     let b;
     if ((b = q('[data-dmrole]'))) { role = b.dataset.dmrole; all = role === 'board'; shField = ''; sel = note = done = null; step = 1; bar(); return open(); }
     if ((b = q('[data-dmuse]'))) { use = b.dataset.dmuse; step = 1; sel = note = done = null; if (use === 'app') { await window.SimpleSchedule.reload(); } return show(); }
+    if (!$('dmCal').hidden && q('#dmCal') && await desk.press(e, () => desk.draw($('dmCal')))) return;
+    if ((b = q('[data-dmtab]'))) { tab = b.dataset.dmtab; if (tab !== 'cal') await toTab({ tab }); return show(); }
+    // "Field that day" in an event's sheet: that week on the calendar.
+    if (wide() && q('[data-ev-day]')) { desk.toWeek(); tab = 'cal'; return show(); }
     if ((b = q('[data-dmtry]'))) return tryIt(b.dataset.dmtry);
     if ((b = q('[data-dm]'))) {
       if (b.dataset.dm === 'leave') return leave();
@@ -186,7 +211,7 @@
     if ((b = q('[data-dmday]'))) { pickDay = b.dataset.dmday; return drawAll(); }
     if ((b = q('[data-dmgo]'))) { const [id, d] = b.dataset.dmgo.split('|'), isOpen = b.classList.contains('dmOpen'); all = false; await toField(id, d); await show(); await wait(120); const r = document.querySelector(`#app [data-dday="${d}"]`); if (r) r.scrollIntoView({ block: 'center' }); if (isOpen) glow(`#app [data-dday="${d}"] [data-book]`); return; }
     if ((b = q('[data-shfield]'))) { shField = b.dataset.shfield; step = 2; sel = note = done = null; await drawSheet(); $('dmSheet').querySelector('.shWrap').scrollTop = 0; return; }
-    if (q('[data-shapp]')) { const d = done.split('|')[0], f = shField; use = 'app'; all = false; await toField(f, d); return show(); }
+    if (q('[data-shapp]')) { const d = done.split('|')[0], f = shField; use = 'app'; all = false; if (wide()) { if (role !== 'board') { role = Object.keys(VIEWS).find(k => VIEWS[k].field === f) || 'board'; } await window.SimpleSchedule.start(); tab = 'cal'; desk.reset(); if (role === 'board') window.SimpleSchedule._view().fieldId = f; desk.toWeek(d); return show(); } await toField(f, d); return show(); }
     if ((b = q('#dmSheet td[data-lock]'))) { mark(b); if (b.dataset.c) { $('shRef').textContent = b.dataset.c; $('shVal').textContent = b.textContent; } note = LOCKED; guide(); return; }
   });
   const mark = td => { document.querySelectorAll('.shSel').forEach(x => x.classList.remove('shSel')); if (td) td.classList.add('shSel'); };
@@ -209,10 +234,18 @@
     const el = (id, tag) => { const x = document.createElement(tag || 'div'); x.id = id; return x; }, app = $('app');
     document.body.insertBefore(el('dmBar'), app);
     const back = el('dmBack', 'button'); back.type = 'button'; back.dataset.dm = 'all'; back.textContent = '‹ Back to every field'; back.hidden = true; document.body.insertBefore(back, app);
+    document.body.insertBefore(el('dmHead', 'header'), app); document.body.insertBefore(el('dmCal', 'main'), app); $('dmHead').hidden = $('dmCal').hidden = true;
     document.body.insertBefore(el('dmAll', 'section'), app); document.body.insertBefore(el('dmSheet', 'section'), app);
     const mk = el('dmMark'); mk.textContent = 'Demo, made-up schedule'; document.body.appendChild(mk);
+    desk = window.DemoDesk({ day: DAY, esc, team: () => VIEWS[role].who.teamId, field: () => VIEWS[role].field });
+    desk.reset();
+    // Any change the app saves shows on the calendar right away.
+    let due = 0; const later = () => { clearTimeout(due); due = setTimeout(() => { if (wide() && use === 'app') { if (tab === 'cal') desk.draw($('dmCal')); head(); } }, 150); };
+    ['dbPut', 'dbUpdate', 'dbPutOrUndo', 'dbPutList', 'dbCreate'].forEach(k => { const was = window[k]; if (was) window[k] = async function () { const r = await was.apply(this, arguments); later(); return r; }; });
+    wideMq.addEventListener('change', () => { if (document.body.classList.contains('dmReady')) open(); });
+    let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (!$('dmCal').hidden) desk.draw($('dmCal')); }, 200); });
     bar();
     // The app starts itself on this same event; then its first screen is set.
-    setTimeout(async () => { for (let i = 0; i < 60 && !document.querySelector('#app .ssMain'); i++) await wait(100); if (role !== 'board') await toField(VIEWS[role].field, DAY); await show(); document.body.classList.add('dmReady'); }, 0);
+    setTimeout(async () => { for (let i = 0; i < 60 && !document.querySelector('#app .ssMain'); i++) await wait(100); if (!wide() && role !== 'board') await toTab({ tab: 'week', side: 'team', tmMode: 'month', month: DAY.slice(0, 7), tmDay: DAY }); await show(); document.body.classList.add('dmReady'); }, 0);
   });
 })();

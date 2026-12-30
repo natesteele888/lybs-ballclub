@@ -39,7 +39,9 @@ const mine = { 'marshall-lower': ['majors-blue', 'majors-black'], mcnally: ['min
 for (const [f, [me, other]] of Object.entries(mine)) {
   const wk = flat(f).filter(x => x.kind === 'practice' && x.date > TODAY && x.date <= '2027-05-23');
   wk.filter(x => x.team === me).slice(1).forEach(x => drop(f, x.key));
-  const pr = flat(f).filter(x => x.kind === 'practice' && x.date > TODAY), a = pr.find(x => x.team === me), b = pr.find(x => x.team === other && x.date > a.date && x.date > '2027-05-23');
+  const pr = flat(f).filter(x => x.kind === 'practice' && x.date > TODAY), use = (t, d) => { const w = T.weekDates(T.mondayOf(d)); return pr.concat(flat(f)).filter((x, i, all) => all.findIndex(y => y.key === x.key) === i && x.team === t && x.kind === 'practice' && w.includes(x.date)).length; }, busy = (t, d) => flat(f).some(x => x.date === d && T.involves(x, t));
+  // An ask the app will let the coach say yes to: room in both weeks, nobody already on that day.
+  const [a, b] = pr.filter(x => x.team === me).flatMap(x => pr.filter(y => y.team === other && y.date > x.date && T.mondayOf(y.date) !== T.mondayOf(x.date)).map(y => [x, y])).find(([x, y]) => use(other, x.date) < 2 && use(me, y.date) < 2 && !busy(other, x.date) && !busy(me, y.date));
   const s = T.mergeSettings(F.settings[f], f), name = t => F.teams[f][t].name;
   F.requests[f] = { ask1: { from: other, to: me, want: a.key, give: b.key, why: 'other', note: 'We have a school concert that day. Any chance we can switch?', st: 'pending', at: NOW - 15 * H, by: coach(other) } };
   F.inbox[me] = {

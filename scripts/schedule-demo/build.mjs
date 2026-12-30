@@ -14,9 +14,10 @@ if (!out || !keyFile) { console.error('Give an output folder and a key file.'); 
 const read = f => fs.readFileSync(path.join(root, f), 'utf8'), mine = f => fs.readFileSync(path.join(here, f), 'utf8');
 const safe = s => s.replace(/<\/script/g, '<\\/script').replace(/<!--/g, '<\\!--');
 const font = css => css.replace(/url\("\.\.\/(assets\/fonts\/[\w-]+\.woff2)"\)/g, (m, f) => `url("data:font/woff2;base64,${fs.readFileSync(path.join(root, f)).toString('base64')}")`);
-const season = mine('season.json').trim(), v = crypto.createHash('sha1').update(season + mine('demo.js')).digest('hex').slice(0, 8);
+const season = mine('season.json').trim(), v = crypto.createHash('sha1').update(season + mine('demo.js') + mine('desk.js') + mine('demo.css')).digest('hex').slice(0, 8);
 
-const LEAVE_OUT = ['js/schedule-alerts.js', 'js/coaching.js', 'js/google-auth.js']; // no phone alerts, no coaching side, no league sign-in
+const places = JSON.parse(read('data/league-info.json')).facilities.filter(x => x.home); // the league's own fields, for the address and directions
+const LEAVE_OUT = ['js/schedule-alerts.js', 'js/coaching.js', 'js/google-auth.js', 'js/rsvp.js']; // no phone alerts, coaching side, league sign-in or who's going
 let html = read('schedule.html');
 const sub = (re, fn) => { if (!html.match(re)) throw new Error('no match: ' + re); html = html.replace(re, fn); };
 sub(/<script defer src="https:\/\/cdnjs[^"]*"><\/script>\n/g, '');
@@ -29,8 +30,15 @@ sub(/<script defer>\n  if \('serviceWorker'[\s\S]*?<\/script>\n/, '');
 sub('</head>', () => `<style>\n${mine('demo.css')}\n</style>\n</head>`);
 sub(/<script defer src="(js\/[a-z-]+\.js)\?v=\d+"><\/script>\n/g, (m, f) => {
   if (LEAVE_OUT.includes(f)) return '';
-  const more = f === 'js/util.js' ? `\n</script>\n<script>\nwindow.DEMO_V = '${v}'; window.DEMO_SEASON = ${safe(season)};\n${safe(mine('demo.js'))}` : f === 'js/field-schedule.js' ? `\n</script>\n<script>\n${safe(read('js/schedule-intake.js'))}` : '';
-  return `<script>/* ${f} */\n${safe(read(f))}${more}\n</script>\n`;
+  const more = f === 'js/util.js' ? `\n</script>\n<script>\nwindow.DEMO_V = '${v}'; window.DEMO_SEASON = ${safe(season)}; window.DEMO_PLACES = ${safe(JSON.stringify(places))};\n${safe(mine('desk.js'))}
+${safe(mine('demo.js'))}` : f === 'js/field-schedule.js' ? `\n</script>\n<script>\n${safe(read('js/schedule-intake.js'))}` : '';
+  let src = read(f);
+  if (f === 'js/simple-schedule.js') { // the demo's calendar opens the app's own sheets
+    const at = '_who: () => who };'; if (!src.includes(at)) throw new Error('SimpleSchedule changed');
+    const go = fn => `async (f, k) => { if (f !== view.fieldId && !(await goField(f))) return; ${fn}(k); }`;
+    src = src.replace(at, `_who: () => who, _event: ${go('openEvent')}, _book: ${go('openBook')}, _ask: ${go('openAsk')} };`);
+  }
+  return `<script>/* ${f} */\n${safe(src)}${more}\n</script>\n`;
 });
 html = html.replace('<script defer>', '<script>');
 if (/src="js\/|firebaseio\.com|cdnjs/.test(html.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''))) throw new Error('the demo still points at something live');
