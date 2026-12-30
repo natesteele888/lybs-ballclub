@@ -35,11 +35,16 @@ window.DemoDesk = function (o) {
       return { f, d, key: e.key, t: e.time, end, game, mine, off: T.offWord(e.st), past: d < DAY, locked: e.locked,
         title: !mine ? (game ? 'Game' : 'Booked') : game ? (m ? (away ? `at ${cut(nm(f, e.team))}` : `vs ${cut(opp)}`) : `${cut(nm(f, e.team))} vs ${cut(opp)}`) : m ? 'Practice' : cut === same ? nm(f, e.team) : `${cut(nm(f, e.team))} practice`, full: game && m ? (away ? `at ${nm(f, e.team)}` : `vs ${opp}`) : '', sub: !mine ? 'Another team' : game ? (m ? (away ? 'Away game' : 'Home game') : 'Game') : m || cut !== same ? '' : 'Practice' };
     });
-    const open = closed || d < DAY ? [] : blocks.filter(b => (b.kinds || []).includes('practice') && !T.slotAt(st.slots, `${d}/${b.start}`)).map(b => {
+    const left = closed ? [] : T.leftBlocks(st, d), free = b => !T.slotAt(st.slots, `${d}/${b.start}`);
+    // Time that's gone: a practice time a game runs over, and hours another club has the field.
+    const taken = closed ? [] : blocks.filter(b => (b.kinds || []).includes('practice') && free(b) && !left.some(x => x.start === b.start)).map(b => ({ f, d, key: `${d}/${b.start}`, t: b.start, end: b.end, taken: true, past: d < DAY }));
+    const holds = T.holdsFor(s, d).map(h => ({ f, d, t: h.start, end: h.end, hold: true, title: h.why || 'Another club', past: d < DAY }));
+    const g = me() || closed || d < DAY ? null : blocks.find(b => (b.kinds || []).includes('game') && free(b)); // the board can add a game here
+    const open = closed || d < DAY ? [] : left.filter(b => (b.kinds || []).includes('practice') && !T.slotAt(st.slots, `${d}/${b.start}`)).map(b => {
       const c = m ? T.canBook(st, m, `${d}/${b.start}`, 'practice', DAY) : { ok: true };
       return { f, d, key: `${d}/${b.start}`, t: b.start, end: b.end, open: true, ok: c.ok, why: c.ok ? '' : /already has \d+ practice/.test(c.why) ? 'Your practices are booked this week' : 'You play or practice that day' };
     });
-    return { closed, blocks, list: list.sort((a, b) => a.t.localeCompare(b.t)), open };
+    return { closed, blocks, taken, holds, game: g && { key: `${d}/${g.start}`, ok: left.includes(g) || left.some(x => x.start === g.start) }, list: list.sort((a, b) => a.t.localeCompare(b.t)), open };
   }
   const at = e => `${e.f}|${e.key}`, isNew = e => (seen && !seen.has(at(e)) ? 'cNew' : '');
   const say = e => `${DOW[parse(e.d).getDay()]} ${md(e.d)}, ${e.title}, ${span(e.t, e.end)}${e.off ? `, ${e.off}` : ''}`;
@@ -60,6 +65,7 @@ window.DemoDesk = function (o) {
       }
       const y = days[0], list = y.list.filter(e => e.mine), tight = list.length > 2;
       inner = list.map(e => `<button type="button" class="cEv ${e.game ? 'cGame' : 'cPrac'} ${e.off ? 'cOff' : ''} ${tight ? 'cTight' : ''} ${isNew(e)}" data-cev="${esc(at(e))}" aria-label="${esc(say(e))}">${icon(e)}<span><b>${esc(e.title)}</b><small>${e.off ? esc(e.off) : tm(e.t)}</small></span></button>`).join('');
+      inner += y.holds.map(h => `<span class="cHold"><b>${esc(h.title)}</b> ${span(h.t, h.end)}</span>`).join('');
       if (y.closed && y.blocks.length === 0 && !list.length) inner += `<span class="cShut">${esc(y.closed)}</span>`;
       const left = y.open.length ? `<button type="button" class="cLeft" data-cgo="${d}" aria-label="${y.open.length} open on ${md(d)}, see the week">${y.open.length} open</button>` : '';
       cells += `<div class="cDay ${out ? 'cOut' : ''} ${d === DAY ? 'cToday' : ''} ${d < DAY ? 'cPast' : ''}"><button type="button" class="cNum" data-cgo="${d}" aria-label="See the week of ${md(d)}">${parse(d).getDate()}</button>${left}${inner}</div>`;
@@ -67,18 +73,36 @@ window.DemoDesk = function (o) {
     return `<div class="cMonth" style="--weeks:${weeks}">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(w => `<div class="cDow">${w}</div>`).join('')}${cells}</div>`;
   }
 
+  // The practice times a game takes with it. A press says why, with a picture.
+  const takenHtml = y => y.taken.map(e => `<button type="button" class="cTaken" ${e.past ? 'disabled' : ''} data-ctaken="${esc(at(e))}" aria-label="${esc(`${DOW[parse(e.d).getDay()]} ${md(e.d)}, ${span(e.t, e.end)}: taken by the game`)}"><b>${span(e.t, e.end).replace(' PM', '')}</b> Taken</button>`).join('');
+  /* Why a time can't be booked: the app's own overlap check (runsInto), drawn as two bars. */
+  function clash(f, key, game) {
+    const st = S[f], [d, t] = key.split('/'), b = T.blocksFor(st.settings, d, true).find(x => x.start === t), hit = T.runsInto(st, key, b.end); if (!hit) return false;
+    const y = dayOf(f, d), on = y.list.filter(e => !e.off && e.t < b.end && t < e.end), first = on.find(e => e.key === hit.key) || on[0], lo = Math.floor(Math.min(mins(t), ...on.map(e => mins(e.t))) / 60) * 60, hi = Math.ceil(Math.max(mins(b.end), ...on.map(e => mins(e.end))) / 60) * 60;
+    const pos = (a, z) => `left:${((mins(a) - lo) / (hi - lo) * 100).toFixed(2)}%;width:${((mins(z) - mins(a)) / (hi - lo) * 100).toFixed(2)}%`, ticks = []; for (let m = lo; m <= hi; m += 60) ticks.push(`<i style="left:${(m - lo) / (hi - lo) * 100}%">${tm(hhmm(m)).replace(':00', '')}</i>`);
+    const who = nm(f, hit.team), back = document.createElement('div'); back.className = 'cBack';
+    back.innerHTML = `<div class="cWhy" role="alertdialog" aria-modal="true" aria-labelledby="cWhyT" aria-describedby="cWhyP"><h2 id="cWhyT">That time is taken</h2><p class="cWhyDay">${DOW[parse(d).getDay()]}, ${md(d)} at ${esc(F[f].name)}</p>
+      <div class="cBars"><div class="cTicks">${ticks.join('')}</div><div class="cRowB"><span>On the field</span><div>${on.map(e => `<em class="${e.game ? 'cGame' : 'cPrac'}" style="${pos(e.t, e.end)}">${esc(e.mine ? e.full || e.title : e.game ? 'Game' : nm(f, T.slotAt(st.slots, e.key).team))}</em>`).join('')}</div></div>
+      <div class="cRowB"><span>You asked for</span><div><em class="cBad" style="${pos(t, b.end)}">${game ? 'Game' : 'Practice'}, ${span(t, b.end)}</em></div></div></div>
+      <p id="cWhyP"><b>${esc(who)} has the field ${span(first.t, first.end)} that day.</b> ${game ? 'A game needs both practice times, so it can’t go in over a practice.' : 'A game takes both practice times, so nobody can book over it.'}</p><button type="button" class="cBtn">OK</button></div>`;
+    const was = document.activeElement, bye = () => { back.remove(); document.removeEventListener('keydown', esc1); if (was && was.focus) was.focus(); }, esc1 = e => { if (e.key === 'Escape') bye(); if (e.key === 'Tab') { e.preventDefault(); back.querySelector('.cBtn').focus(); } };
+    back.addEventListener('click', e => { if (e.target === back || e.target.closest('.cBtn')) bye(); }); document.addEventListener('keydown', esc1);
+    document.body.appendChild(back); back.querySelector('.cBtn').focus(); return true;
+  }
+
   /* ---------- Week: a column a day, a big card a time ---------- */
   function weekHtml() {
     const f = v.field, days = T.weekDates(v.mon);
     return `<div class="cWeek">${days.map(d => {
       const y = dayOf(f, d), x = parse(d);
-      const cards = y.list.concat(y.open).sort((a, b) => a.t.localeCompare(b.t)).map(e => {
+      const cards = y.holds.concat(y.list, y.open).sort((a, b) => a.t.localeCompare(b.t)).map(e => {
+        if (e.hold) return `<div class="cBlk cHeld ${e.past ? 'cGone' : ''}" aria-label="${esc(`${DOW[x.getDay()]} ${md(d)}, ${e.title} has the field ${span(e.t, e.end)}`)}"><small>${span(e.t, e.end)}</small><b>${esc(e.title)}</b><small>Travel club has the field</small></div>`;
         if (e.open) return e.ok ? `<button type="button" class="cBlk cFree" data-cbook="${esc(at(e))}" aria-label="Open, ${esc(`${DOW[x.getDay()]} ${md(d)}, ${span(e.t, e.end)}`)}, book it"><small>${span(e.t, e.end)}</small><b>Open</b><span class="cBook">Book it</span></button>`
           : `<div class="cBlk cFree cNo"><small>${span(e.t, e.end)}</small><b>Open</b><small>${esc(e.why)}</small></div>`;
         const ask = !e.mine && !e.game && !e.past && !e.locked, tag = e.mine || ask ? 'button' : 'div';
         return `<${tag} ${tag === 'button' ? `type="button" ${e.mine ? `data-cev="${esc(at(e))}"` : `data-cask="${esc(at(e))}"`}` : ''} class="cBlk ${!e.mine ? 'cOther' : e.game ? 'cGame' : 'cPrac'} ${e.off ? 'cOff' : ''} ${e.past ? 'cGone' : ''} ${isNew(e)}" aria-label="${esc(say(e))}"><small>${span(e.t, e.end)}</small><b>${esc(e.title)}</b>${e.mine ? icon(e) : ''}${e.off ? `<em>${esc(e.off)}</em>` : e.sub ? `<small>${esc(e.sub)}</small>` : ''}${ask ? '<u>Ask to swap</u>' : ''}</${tag}>`;
       }).join('');
-      return `<section class="cCol ${d === DAY ? 'cToday' : ''} ${d < DAY ? 'cPast' : ''}" aria-label="${DOW[x.getDay()]} ${md(d)}"><header><small>${d === DAY ? 'Today' : DOW[x.getDay()]}</small><b>${x.getDate()}</b></header><div class="cStack">${y.closed ? `<span class="cShut">${esc(y.closed)}</span>` : ''}${cards || (y.closed ? '' : '<p class="cQuiet">No field time</p>')}</div></section>`;
+      return `<section class="cCol ${d === DAY ? 'cToday' : ''} ${d < DAY ? 'cPast' : ''}" aria-label="${DOW[x.getDay()]} ${md(d)}"><header><small>${d === DAY ? 'Today' : DOW[x.getDay()]}</small><b>${x.getDate()}</b></header><div class="cStack">${y.closed ? `<span class="cShut">${esc(y.closed)}</span>` : ''}${cards || (y.closed ? '' : '<p class="cQuiet">No field time</p>')}${takenHtml(y)}${y.game ? `<button type="button" class="cAdd" data-cgame="${esc(`${f}|${y.game.key}`)}">+ Add a game</button>` : ''}</div></section>`;
     }).join('')}</div>`;
   }
 
@@ -107,7 +131,7 @@ window.DemoDesk = function (o) {
     await load();
     const m = me(), all = v.field === 'all', x = parse(v.mode === 'month' ? `${v.ym}-01` : v.mon), end = parse(T.addDays(v.mon, 6));
     const title = v.mode === 'month' ? `${LONG[x.getMonth()]} ${x.getFullYear()}` : `${md(v.mon)} – ${end.getMonth() === x.getMonth() ? end.getDate() : md(T.addDays(v.mon, 6))}`;
-    const hint = m ? (v.mode === 'month' ? 'Press a game or practice for all its details. Press a day to see that week.' : 'Press a green time to book it. Press your own time to change it.') : all ? (v.mode === 'month' ? 'Press a day to see every field that week.' : 'Press any time to open it. Green is open to book.') : (v.mode === 'month' ? 'Press a game or practice for all its details. Press a day to see that week.' : 'Press a green time to book it for a team.');
+    const hint = m ? (v.mode === 'month' ? 'Press a game or practice for all its details. Press a day to see that week.' : 'Press a green time to book it. A game takes both practice times.') : all ? (v.mode === 'month' ? 'Press a day to see every field that week.' : 'Press any time to open it. Green is open to book.') : (v.mode === 'month' ? 'Press a game or practice for all its details. Press a day to see that week.' : 'Press a green time to book it for a team.');
     const seg = (k, l) => `<button type="button" class="${v.mode === k ? 'cOn' : ''}" data-cmode="${k}" aria-pressed="${v.mode === k}">${l}</button>`;
     box.innerHTML = `<div class="cTop"><div class="cTitle"><h1>${title}</h1><p>${hint}</p></div>
         <div class="cNav"><button type="button" data-cstep="-1" aria-label="${v.mode === 'month' ? 'Previous month' : 'Previous week'}">‹</button><button type="button" data-cstep="0">Today</button><button type="button" data-cstep="1" aria-label="${v.mode === 'month' ? 'Next month' : 'Next week'}">›</button></div>
@@ -124,9 +148,9 @@ window.DemoDesk = function (o) {
     const rows = ids.map(f => {
       const sport = (F[f].sport || '').toLowerCase().replace(/[^a-z]/g, '');
       return `<tr class="cSp-${sport}"><th scope="row"><button type="button" data-cfield="${esc(f)}">${esc(F[f].name)}</button><span>${esc((F[f].divisions || []).join(', '))}</span>${sport === 'tball' ? '<span class="cSample">Sample only. The T-ball coordinator sets the real one.</span>' : ''}</th>${days.map(d => {
-        const y = dayOf(f, d), all = y.list.concat(y.open).sort((a, b) => a.t.localeCompare(b.t));
-        return `<td class="${d === DAY ? 'cToday' : ''}">${y.closed ? `<span class="cShut">${esc(y.closed)}</span>` : ''}${all.map(e => (e.open ? `<button type="button" class="cEv cFree" data-cbook="${esc(at(e))}" aria-label="Open ${esc(`${DOW[parse(d).getDay()]} ${md(d)}, ${tm(e.t)}`)}, book it">${PLUS}<span><b>Open</b><small>${tm(e.t)}</small></span></button>`
-          : `<button type="button" class="cEv ${e.game ? 'cGame' : 'cPrac'} ${e.off ? 'cOff' : ''} ${e.past ? 'cGone' : ''} ${isNew(e)}" data-cev="${esc(at(e))}" aria-label="${esc(say(e))}">${icon(e)}<span><b>${esc(e.title)}</b><small>${e.off ? esc(e.off) : tm(e.t)}</small></span></button>`)).join('')}</td>`;
+        const y = dayOf(f, d), all = y.holds.concat(y.list, y.open).sort((a, b) => a.t.localeCompare(b.t));
+        return `<td class="${d === DAY ? 'cToday' : ''}">${y.closed ? `<span class="cShut">${esc(y.closed)}</span>` : ''}${all.map(e => (e.hold ? `<span class="cHold"><b>${esc(e.title)}</b> ${span(e.t, e.end)}</span>` : e.open ? `<button type="button" class="cEv cFree" data-cbook="${esc(at(e))}" aria-label="Open ${esc(`${DOW[parse(d).getDay()]} ${md(d)}, ${tm(e.t)}`)}, book it">${PLUS}<span><b>Open</b><small>${tm(e.t)}</small></span></button>`
+          : `<button type="button" class="cEv ${e.game ? 'cGame' : 'cPrac'} ${e.off ? 'cOff' : ''} ${e.past ? 'cGone' : ''} ${isNew(e)}" data-cev="${esc(at(e))}" aria-label="${esc(say(e))}">${icon(e)}<span><b>${esc(e.title)}</b><small>${e.off ? esc(e.off) : tm(e.t)}</small></span></button>`)).join('')}${y.taken.length ? `<div class="cTook">${takenHtml(y)}</div>` : ''}</td>`;
       }).join('')}</tr>`;
     }).join('');
     return `<table><thead><tr><th></th>${days.map(d => `<th class="${d === DAY ? 'cToday' : ''}"><small>${DOW[parse(d).getDay()]}</small><b>${parse(d).getDate()}</b></th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
@@ -138,6 +162,8 @@ window.DemoDesk = function (o) {
     const app = window.SimpleSchedule, split = x => { const i = x.indexOf('|'); return [x.slice(0, i), x.slice(i + 1)]; };
     if ((b = q('[data-cev]'))) { last = split(b.dataset.cev)[1].split('/')[0]; await app._event(...split(b.dataset.cev)); return true; }
     if ((b = q('[data-cbook]'))) { await app._book(...split(b.dataset.cbook)); return true; }
+    if ((b = q('[data-ctaken]'))) { clash(...split(b.dataset.ctaken)); return true; }
+    if ((b = q('[data-cgame]'))) { const g = split(b.dataset.cgame); if (!clash(...g, true)) await app._book(...g); return true; }
     if ((b = q('[data-cask]'))) { await app._ask(...split(b.dataset.cask)); return true; }
     if ((b = q('[data-cgo]'))) { v.mon = T.mondayOf(b.dataset.cgo); v.mode = 'week'; await redraw(); return true; }
     if ((b = q('[data-cpick]'))) { if (v.mode !== 'week') { v.mode = 'week'; v.mon = T.mondayOf(DAY); await redraw(); } document.querySelectorAll('#dmCal [data-cbook]').forEach(x => { x.classList.add('dmGlow'); setTimeout(() => x.classList.remove('dmGlow'), 4500); }); return true; }

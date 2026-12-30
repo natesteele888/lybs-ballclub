@@ -125,7 +125,7 @@
     const days = T().weekDates(monday); if (!days.includes(pickDay)) pickDay = days[0];
     let open = 0, games = 0, pract = 0;
     const cell = (id, d) => {
-      const s = st[id].settings, closed = T().closedWhy(s, d), blocks = T().blocksFor(s, d), inSeason = d >= s.seasonStart && d <= s.seasonEnd;
+      const s = st[id].settings, closed = T().closedWhy(s, d), blocks = T().leftBlocks(st[id], d), inSeason = d >= s.seasonStart && d <= s.seasonEnd;
       const items = T().flatSlots({ [d]: st[id].slots[d] || {} }).map(e => ({ t: e.time, e }));
       if (inSeason && !closed && d >= DAY) blocks.forEach(b => { if (!T().slotAt(st[id].slots, `${d}/${b.start}`) && (b.kinds || []).includes('practice')) items.push({ t: b.start, b }); });
       items.sort((a, b) => a.t.localeCompare(b.t));
@@ -137,6 +137,7 @@
         const name = game ? `${nm(e.team)} vs ${T().oppName(st[id], e) || 'TBD'}` : nm(e.team);
         return `<button type="button" class="dmEv ${game ? 'dmGame' : 'dmPrac'} ${offWord ? 'dmOff' : ''} ${d < DAY ? 'dmPast' : ''}" ${at}><small>${tm}</small><span>${esc(name)}</span>${offWord ? `<em>${esc(offWord)}</em>` : ''}</button>`;
       });
+      T().holdsFor(s, d).forEach(h => out.unshift(`<span class="dmHeld"><small>${T().holdText(h).replace(/^.* the field /, '')}</small>${esc(h.why)}</span>`));
       if (closed && inSeason) out.unshift(`<span class="dmClosed">${esc(closed)}</span>`);
       return `<td class="${d === DAY ? 'dmToday' : ''} ${d === pickDay ? 'dmPick' : ''}">${out.join('') || '<span class="dmNone">No field time</span>'}</td>`;
     };
@@ -157,7 +158,7 @@
     if (!ids.includes(shField)) shField = VIEWS[role].field || 'marshall-lower';
     const st = await A().loadField(shField), s = st.settings, from = T().mondayOf(DAY), dates = [];
     for (let i = 1; i < 42; i++) { const d = T().addDays(from, i); if (s.seasonEnd && d > s.seasonEnd) break; dates.push(d); }
-    const g = I.grid(st, dates, DAY), teams = Object.keys(st.teams).map(t => st.teams[t].name).sort(), L = i => String.fromCharCode(65 + i), nCol = g.cols.length + 2;
+    const g = I.grid(st, dates, DAY), teams = Object.keys(st.teams).map(t => st.teams[t].name).sort(), L = i => String.fromCharCode(65 + i), hold = d => T().holdsFor(s, d).map(h => T().holdText(h).replace(' has the field', '')).join(', '), held = dates.some(hold), nCol = g.cols.length + 2 + (held ? 1 : 0);
     let n = 3, week = '', rows = '';
     g.rows.forEach(r => {
       const m = T().mondayOf(r.date), x = parse(r.date);
@@ -165,9 +166,11 @@
       n++;
       rows += `<tr class="${r.date === DAY ? 'shToday' : ''}"><td class="shN">${n}</td><td class="shDate" data-lock data-c="A${n}">${DOW[x.getDay()]}</td><td class="shDate" data-lock data-c="B${n}">${md(r.date)}</td>` + (r.closed ? `<td class="shClosed" colspan="${g.cols.length}" data-lock data-c="C${n}">${esc(r.closed)}</td>` : r.cells.map((c, j) => {
         const ref = `${L(j + 2)}${n}`, k = `${r.date}|${g.cols[j]}`;
+        const b = c.kind === 'none' && T().blocksFor(s, r.date).find(x => x.start === g.cols[j]), on = b && T().runsInto(st, `${r.date}/${b.start}`, b.end);
+        if (on) return `<td class="sh-taken" data-lock data-c="${ref}" data-why="${esc(`${T().teamName(st, on.team)} has the field from ${T().fmtTime(on.time)} that day, and the times overlap.`)}">Taken</td>`;
         if (c.kind !== 'open') return `<td class="sh-${c.kind} ${done === k ? 'shNew' : ''}" data-lock data-c="${ref}">${esc(c.text)}</td>`;
         return `<td class="sh-open" data-c="${ref}"><select data-shcell="${k}" data-ref="${ref}" aria-label="${esc(`${DOW[x.getDay()]} ${md(r.date)}, ${T().fmtTime(g.cols[j])}, open`)}"><option value="">Open</option>${teams.map(t => `<option>${esc(t)}</option>`).join('')}</select></td>`;
-      }).join('')) + '</tr>';
+      }).join('')) + (held ? `<td class="sh-hold" data-lock data-c="${L(g.cols.length + 2)}${n}">${esc(hold(r.date))}</td>` : '') + '</tr>';
     });
     const old = $('dmSheet').querySelector('.shWrap'), top = old ? old.scrollTop : 0;
     $('dmSheet').innerHTML = `<div class="shTop"><span class="shLogo" aria-hidden="true"><i></i></span><div><b>LYBS Practice Schedule</b><span>A picture of how the Google Sheet would look. The real one isn’t shared yet.</span></div></div>
@@ -176,7 +179,7 @@
         <tr class="shLet"><td></td>${Array.from({ length: nCol }, (_, i) => `<td>${L(i)}</td>`).join('')}</tr>
         <tr class="shHow"><td class="shN">1</td><td colspan="${nCol}" data-lock data-c="A1"><b>How to book:</b> 1. Pick your field in the tabs at the bottom. 2. Click a green Open cell. 3. Choose your team. That’s it.</td></tr>
         <tr class="shName"><td class="shN">2</td><td colspan="${nCol}" data-lock data-c="A2">${esc(fields[shField].name)}</td></tr>
-        <tr class="shHd"><td class="shN">3</td><td data-lock data-c="A3">Day</td><td data-lock data-c="B3">Date</td>${g.cols.map((c, j) => `<td data-lock data-c="${L(j + 2)}3">${T().fmtTime(c)}</td>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+        <tr class="shHd"><td class="shN">3</td><td data-lock data-c="A3">Day</td><td data-lock data-c="B3">Date</td>${g.cols.map((c, j) => `<td data-lock data-c="${L(j + 2)}3">${T().fmtTime(c)}</td>`).join('')}${held ? `<td data-lock data-c="${L(g.cols.length + 2)}3">Who else has the field</td>` : ''}</tr></thead><tbody>${rows}</tbody></table></div>
         <aside class="shGuide" aria-live="polite" id="shGuide"></aside></div>
       <div class="shTabs" role="group" aria-label="Fields">${ids.map(id => `<button type="button" class="${id === shField ? 'shTabOn' : ''}" data-shfield="${id}">${esc(fields[id].name)}</button>`).join('')}</div>`;
     $('dmSheet').querySelector('.shWrap').scrollTop = top;
@@ -212,7 +215,7 @@
     if ((b = q('[data-dmgo]'))) { const [id, d] = b.dataset.dmgo.split('|'), isOpen = b.classList.contains('dmOpen'); all = false; await toField(id, d); await show(); await wait(120); const r = document.querySelector(`#app [data-dday="${d}"]`); if (r) r.scrollIntoView({ block: 'center' }); if (isOpen) glow(`#app [data-dday="${d}"] [data-book]`); return; }
     if ((b = q('[data-shfield]'))) { shField = b.dataset.shfield; step = 2; sel = note = done = null; await drawSheet(); $('dmSheet').querySelector('.shWrap').scrollTop = 0; return; }
     if (q('[data-shapp]')) { const d = done.split('|')[0], f = shField; use = 'app'; all = false; if (wide()) { if (role !== 'board') { role = Object.keys(VIEWS).find(k => VIEWS[k].field === f) || 'board'; } await window.SimpleSchedule.start(); tab = 'cal'; desk.reset(); if (role === 'board') window.SimpleSchedule._view().fieldId = f; desk.toWeek(d); return show(); } await toField(f, d); return show(); }
-    if ((b = q('#dmSheet td[data-lock]'))) { mark(b); if (b.dataset.c) { $('shRef').textContent = b.dataset.c; $('shVal').textContent = b.textContent; } note = LOCKED; guide(); return; }
+    if ((b = q('#dmSheet td[data-lock]'))) { mark(b); if (b.dataset.c) { $('shRef').textContent = b.dataset.c; $('shVal').textContent = b.textContent; } note = b.dataset.why ? { bad: true, title: 'That time is taken', text: b.dataset.why } : LOCKED; guide(); return; }
   });
   const mark = td => { document.querySelectorAll('.shSel').forEach(x => x.classList.remove('shSel')); if (td) td.classList.add('shSel'); };
   document.addEventListener('focusin', e => {

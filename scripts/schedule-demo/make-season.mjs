@@ -14,6 +14,14 @@ const SRC = process.argv[2] || '/mnt/project-files/shakedown';
 const db0 = JSON.parse(fs.readFileSync(path.join(SRC, 'db-large.json'), 'utf8'));
 db0.fieldSched.teams['marshall-lower']['majors-white'] = { name: 'Majors White', division: '12U / Majors', color: '#8A93A6' };
 db0.fieldSched.settings['marshall-lower'].planTeams = 3;
+// The times Matt set on Dec 30: two practices a night, 5:00 and 6:30, a game from 5:30
+// takes both, and Brigade (travel club) has both fields Saturdays and Sundays until 4.
+const two = [{ start: '1700', end: '1830', kind: 'practice' }, { start: '1830', end: '2000', kind: 'practice' }], night = [two[0], { start: '1730', end: '1945', kind: 'game' }, two[1]];
+for (const f of ['marshall-lower', 'mcnally']) {
+  const s = db0.fieldSched.settings[f], end = f === 'mcnally' ? [] : two;
+  s.blocks = { 0: end, 1: night, 2: night, 3: night, 4: night, 5: night, 6: end };
+  s.holds = [6, 0].map(day => ({ day, start: '0800', end: '1600', why: 'Brigade' })); s.practiceDoneEarly = '2000';
+}
 db0.people['pl-hugo-larch'] = { name: 'Hugo Larch' };
 db0.access['majors-white'] = { 'pl-hugo-larch': 'coach' };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'demo-'));
@@ -34,14 +42,22 @@ for (const f of Object.keys(F.slots)) { const day = {}; for (const x of flat(f).
   if (x.kind === 'practice' && ks.some(k => day[k])) drop(f, x.key); else ks.forEach(k => { day[k] = 1; });
 } }
 
-// The two coaches Matt can be each have one practice left to book this week, and times to pick from.
-const mine = { 'marshall-lower': ['majors-blue', 'majors-black'], mcnally: ['minors-blue', 'minors-black'] };
-for (const [f, [me, other]] of Object.entries(mine)) {
-  const wk = flat(f).filter(x => x.kind === 'practice' && x.date > TODAY && x.date <= '2027-05-23');
-  wk.filter(x => x.team === me).slice(1).forEach(x => drop(f, x.key));
-  const pr = flat(f).filter(x => x.kind === 'practice' && x.date > TODAY), use = (t, d) => { const w = T.weekDates(T.mondayOf(d)); return pr.concat(flat(f)).filter((x, i, all) => all.findIndex(y => y.key === x.key) === i && x.team === t && x.kind === 'practice' && w.includes(x.date)).length; }, busy = (t, d) => flat(f).some(x => x.date === d && T.involves(x, t));
-  // An ask the app will let the coach say yes to: room in both weeks, nobody already on that day.
-  const [a, b] = pr.filter(x => x.team === me).flatMap(x => pr.filter(y => y.team === other && y.date > x.date && T.mondayOf(y.date) !== T.mondayOf(x.date)).map(y => [x, y])).find(([x, y]) => use(other, x.date) < 2 && use(me, y.date) < 2 && !busy(other, x.date) && !busy(me, y.date));
+// The opening week on the two fields people look at first: game nights that take both
+// practice times, nights with one practice in, and one practice left to book for each coach.
+const week = {
+  'marshall-lower': { me: 'majors-blue', other: 'majors-black', want: '2027-05-19/1700', give: '2027-05-22/1830', set: [
+    ['17/1730', 'majors-black', 'majors-white'], ['18/1730', 'majors-blue', 'majors-white'], ['19/1700', 'majors-blue'], ['19/1830', 'majors-white'], ['20/1730', 'majors-white', 'majors-blue'], ['21/1700', 'majors-black'], ['22/1830', 'majors-black']] },
+  mcnally: { me: 'minors-blue', other: 'minors-black', want: '2027-05-21/1700', give: '2027-05-20/1700', set: [
+    ['17/1730', 'minors-black', 'minors-blue'], ['18/1830', 'minors-black'], ['19/1730', 'minors-blue', 'minors-black'], ['20/1700', 'minors-black'], ['21/1700', 'minors-blue']] }
+};
+for (const [f, { me, other, want, give, set }] of Object.entries(week)) {
+  for (const d of T.weekDates('2027-05-17')) { delete F.slots[f][d]; Object.keys(F.teams[f]).forEach(t => { if (F.nights[d]) delete F.nights[d][t]; }); }
+  for (const [k, team, oppTeam] of set) {
+    const [day, t] = k.split('/'), d = `2027-05-${day}`, rec = { at: Date.UTC(2027, 2, 20), by: coach(team), team };
+    (F.slots[f][d] = F.slots[f][d] || {})[t] = Object.assign(rec, oppTeam ? { kind: 'game', oppTeam } : { kind: 'practice', mins: 90 });
+    if (oppTeam) for (const x of [team, oppTeam]) (F.nights[d] = F.nights[d] || {})[x] = { f, t };
+  }
+  const a = { key: want }, b = { key: give };
   const s = T.mergeSettings(F.settings[f], f), name = t => F.teams[f][t].name;
   F.requests[f] = { ask1: { from: other, to: me, want: a.key, give: b.key, why: 'other', note: 'We have a school concert that day. Any chance we can switch?', st: 'pending', at: NOW - 15 * H, by: coach(other) } };
   F.inbox[me] = {
@@ -63,10 +79,11 @@ F.inbox._league = { b1: book[0], b2: book[1], b3: book[2] };
 for (const id of ['teams']) for (const t of Object.keys(db[id] || {})) delete db[id][t].roster; // scheduling only
 
 // Checks: nobody in two places, every booking inside a time the field has, nothing on a closed day.
-let bad = 0; const seen = {};
+let bad = 0; const seen = {}, plus = (t, n) => { const m = Number(t.slice(0, 2)) * 60 + Number(t.slice(2)) + n; return String(Math.floor(m / 60)).padStart(2, '0') + String(m % 60).padStart(2, '0'); };
 for (const f of Object.keys(F.slots)) for (const x of flat(f)) {
   const s = T.mergeSettings(F.settings[f], f), b = T.blocksFor(s, x.date).find(y => y.start === x.time);
   if (!b || T.closedWhy(s, x.date)) { bad++; console.log('NOT ON THE FIELD', f, x.key, x.team); }
+  const over = !x.st && T.runsInto({ settings: s, slots: F.slots[f] }, x.key, x.kind === 'practice' ? plus(x.time, x.mins) : b.end); if (over) { bad++; console.log('OVERLAP', f, x.key, over.key); }
   for (const t of [x.team, x.oppTeam].filter(Boolean)) { const k = `${t} ${x.date}`; if (seen[k]) { bad++; console.log('CLASH', k, seen[k], f); } seen[k] = f; }
 }
 if (bad) { console.error(bad, 'problems'); process.exit(1); }

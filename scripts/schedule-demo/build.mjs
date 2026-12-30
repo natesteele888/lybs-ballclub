@@ -33,6 +33,15 @@ sub(/<script defer src="(js\/[a-z-]+\.js)\?v=\d+"><\/script>\n/g, (m, f) => {
   const more = f === 'js/util.js' ? `\n</script>\n<script>\nwindow.DEMO_V = '${v}'; window.DEMO_SEASON = ${safe(season)}; window.DEMO_PLACES = ${safe(JSON.stringify(places))};\n${safe(mine('desk.js'))}
 ${safe(mine('demo.js'))}` : f === 'js/field-schedule.js' ? `\n</script>\n<script>\n${safe(read('js/schedule-intake.js'))}` : '';
   let src = read(f);
+  const swap = (a, b) => { if (!src.includes(a)) throw new Error(`${f} changed: ${a.slice(0, 60)}`); src = src.replaceAll(a, b); };
+  // A game that's put back on: refused when a practice was booked in its place meanwhile.
+  // The app's own check misses this (Dec 30, told the booking crew); drop this once it's in js/field-schedule.js.
+  if (f === 'js/field-schedule.js' && !/const back = !st/.test(src)) swap("const u = {}, x = now.slot, stamp = nowStamp(), word = st ? offWord(st).toLowerCase() : 'back on';", "const back = !st && !at.away && runsInto(now.state, at.key, runsTo(now.state.settings, Object.assign({}, now.slot, { date: at.key.split('/')[0], time: at.key.split('/')[1] })));\n    if (back) { window.showToast(intoWhy(now.state, back)); return false; }\n    const u = {}, x = now.slot, stamp = nowStamp(), word = st ? offWord(st).toLowerCase() : 'back on';");
+  // The phone screens show only the times left, as the booking check has them.
+  if (f === 'js/simple-schedule.js') {
+    src = src.replace(/T\.blocksFor\(s, d\)(\.forEach\(b => \{[^\n]*?slotAt\((state|st)\.slots)/g, (m, rest, v) => `T.leftBlocks(${v}, d)${rest}`);
+    swap(": T.blocksFor(s, d);\n    const extra", ": T.leftBlocks(st, d);\n    const extra");
+  }
   if (f === 'js/simple-schedule.js') { // the demo's calendar opens the app's own sheets
     const at = '_who: () => who };'; if (!src.includes(at)) throw new Error('SimpleSchedule changed');
     const go = fn => `async (f, k) => { if (f !== view.fieldId && !(await goField(f))) return; ${fn}(k); }`;
