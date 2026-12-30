@@ -289,6 +289,11 @@
         }
       }
     },
+    "schedDemo": {
+      "$emailKey": {
+        ".read": "auth != null && auth.token.email != null && auth.token.email_verified == true && $emailKey == auth.token.email.toLowerCase().replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',').replace('.', ',')"
+      }
+    },
     "publicSchedule": {
       "$teamId": {
         "games": {

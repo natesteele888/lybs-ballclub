@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>LYBS scheduler demo</title>
+<link rel="icon" href="assets/images/favicon-32.png">
+<style>
+/*FONTS*/
+html, body { margin: 0; height: 100%; }
+body { font-family: 'DM Sans', system-ui, sans-serif; color: #141A2B; background: #F4F6FA; }
+#gate { min-height: 100%; display: grid; place-items: center; padding: 24px; box-sizing: border-box; }
+.card { background: #fff; border: 1px solid #E3E6EE; border-radius: 16px; overflow: hidden; max-width: 420px; width: 100%; box-shadow: 0 8px 30px rgba(16, 24, 40, .08); }
+.head { background: linear-gradient(135deg, #0A1628, #16294F); color: #fff; padding: 22px 24px; display: flex; align-items: center; gap: 14px; }
+h1 { margin: 0; font: 400 32px/1.05 'Bebas Neue', 'Arial Narrow', sans-serif; letter-spacing: .6px; }
+.in { padding: 20px 24px 26px; font-size: 16px; line-height: 1.5; }
+.in p { margin: 0 0 18px; }
+button { width: 100%; min-height: 50px; border: 0; border-radius: 25px; background: #2E52E8; color: #fff; font: 700 16px 'DM Sans', system-ui, sans-serif; cursor: pointer; }
+button:hover { background: #2443C8; } button:disabled { opacity: .6; cursor: default; }
+#msg { color: #B92A21; font-weight: 600; } #msg:empty { display: none; }
+iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #F4F6FA; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="gate"><div class="card"><div class="head"><img src="assets/images/lybs-icon.png" alt="" width="52" height="52"><h1>LYBS scheduler demo</h1></div>
+<div class="in"><p id="say">A look at the field schedule in the middle of a season, with made-up teams and times.</p><p id="msg" role="alert"></p><button id="go" type="button" disabled>One moment…</button></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/11.2.0/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/11.2.0/firebase-auth-compat.min.js"></script>
+<script>
+(function () {
+  var DB = 'https://lybs-ballclub-default-rtdb.firebaseio.com', $ = function (id) { return document.getElementById(id); };
+  var go = $('go'), msg = $('msg');
+  function ready(t) { go.disabled = false; go.textContent = t || 'Sign in with Google'; }
+  if (typeof firebase === 'undefined') { msg.textContent = 'The sign-in didn’t load. Check the connection and refresh the page.'; go.hidden = true; return; }
+  firebase.initializeApp({ apiKey: 'AIzaSyCK2-ZDnWxSs-5ghhueRIR4OaSZ-1NgHGY', authDomain: 'lybs-ballclub.firebaseapp.com' });
+  var auth = firebase.auth(), busy = false;
+  var bytes = function (b64) { return Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); }); };
+  // The demo is locked with a key that only the logins on the list can read
+  // from the league's database (its rules decide, not this page).
+  async function open(user) {
+    if (busy) return; busy = true; msg.textContent = ''; go.disabled = true; go.textContent = 'Opening…';
+    try {
+      var token = await user.getIdToken(), key = String(user.email || '').toLowerCase().replace(/\./g, ',');
+      var r = await fetch(DB + '/schedDemo/' + encodeURIComponent(key) + '.json?auth=' + token), k = r.ok ? await r.json() : null;
+      if (!k) {
+        msg.textContent = (user.email || 'That login') + ' isn’t on the list for this demo. Sign in with the login the league gave this demo to.';
+        await auth.signOut(); busy = false; return ready('Try another login');
+      }
+      var buf = await (await fetch('demo.bin?v=/*V*/')).arrayBuffer(), ck = await crypto.subtle.importKey('raw', bytes(k), 'AES-GCM', false, ['decrypt']);
+      var html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, ck, buf.slice(12)));
+      var f = document.createElement('iframe'); f.title = 'LYBS scheduler demo'; f.srcdoc = html;
+      $('gate').hidden = true; document.body.appendChild(f);
+    } catch (e) { console.error(e); msg.textContent = 'The demo didn’t open. Check the connection and try again.'; busy = false; ready('Try again'); }
+  }
+  auth.onAuthStateChanged(function (u) { if (u) open(u); else if (!busy) ready(); });
+  go.addEventListener('click', async function () {
+    if (auth.currentUser) return open(auth.currentUser);
+    msg.textContent = '';
+    var p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+    try { await auth.signInWithPopup(p); } catch (e) {
+      if (e && e.code === 'auth/popup-blocked') msg.textContent = 'Your browser blocked the Google window. Allow pop-ups for this page, then press the button again.';
+      else if (e && /popup-closed|cancelled-popup/.test(e.code || '')) return;
+      else { console.error(e); msg.textContent = 'Google sign-in didn’t finish. Press the button to try again.'; }
+    }
+  });
+  window.addEventListener('message', async function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.demo !== 'signout') return;
+    await auth.signOut(); location.reload();
+  });
+})();
+</script>
+</body>
+</html>
