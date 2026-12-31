@@ -69,22 +69,8 @@ const UrlFetchApp = {
 };
 
 /* ---------- The spreadsheet ---------- */
-const tabs = {};
-function Range(sh, r, c, nr, nc) {
-  return {
-    getDisplayValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => String(((sh.rows[r - 1 + i] || [])[c - 1 + j]) ?? ''))),
-    setValues(v) { v.forEach((row, i) => row.forEach((x, j) => { sh.rows[r - 1 + i] = sh.rows[r - 1 + i] || []; sh.rows[r - 1 + i][c - 1 + j] = x; })); return this; },
-    setValue(x) { return this.setValues([[x]]); },
-    clearContent() { for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) if (sh.rows[r - 1 + i]) sh.rows[r - 1 + i][c - 1 + j] = ''; return this; },
-    setFontWeight() { return this; },
-  };
-}
-function Sheet(name) {
-  const sh = { name, rows: [] };
-  Object.assign(sh, { getLastRow: () => { let n = sh.rows.length; while (n && !(sh.rows[n - 1] || []).some(x => x !== '' && x != null)) n--; return n; }, getRange: (r, c, nr = 1, nc = 1) => Range(sh, r, c, nr, nc), setFrozenRows() {} });
-  return sh;
-}
-const SpreadsheetApp = { openById: id => { assert.strictEqual(id, 'sheet-123', 'opens the Sheet by its id'); return ({ getSheetByName: n => tabs[n] || null, insertSheet: n => (tabs[n] = Sheet(n)) }); } };
+const { ss, app: SpreadsheetApp } = require('./helpers/pretend-sheet').pretendSpreadsheet('sheet-123');
+const tabs = new Proxy({}, { get: (_, n) => ss.getSheetByName(n) });
 
 /* ---------- Gmail ---------- */
 const sent = [], labels = {};
@@ -112,25 +98,27 @@ const ctx = vm.createContext({
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = String(v); } }) },
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
   Session: { getScriptTimeZone: () => Intl.DateTimeFormat().resolvedOptions().timeZone, getEffectiveUser: () => ({ getEmail: () => 'league@example.org' }) },
-  Utilities: { getUuid: () => require('crypto').randomUUID(), formatDate: (d, tz, f) => f === 'yyyy-MM-dd' ? iso(d) : d.toISOString() },
+  Utilities: { getUuid: () => require('crypto').randomUUID(), formatDate: (d, tz, f) => f === 'yyyy-MM-dd' ? iso(d) : d.toISOString(),
+    DigestAlgorithm: { MD5: 'md5' }, Charset: { UTF_8: 'utf8' }, computeDigest: (a, t) => require('crypto').createHash(a).update(t).digest(), base64Encode: b => Buffer.from(b).toString('base64') },
 });
 ctx.globalThis = ctx;
 vm.runInContext(fs.readFileSync(path.join(dir, 'Shared.js'), 'utf8'), ctx, { filename: 'Shared.js' });
 vm.runInContext(fs.readFileSync(path.join(dir, 'Code.js'), 'utf8'), ctx, { filename: 'Code.js' });
+vm.runInContext(fs.readFileSync(path.join(dir, 'Tabs.js'), 'utf8'), ctx, { filename: 'Tabs.js' });
 vm.runInContext(fs.readFileSync(path.join(dir, 'Alerts.js'), 'utf8'), ctx, { filename: 'Alerts.js' });
 
 (async () => {
   ctx.setUp();
-  assert.deepStrictEqual(tabs['Request a practice'].rows[0].slice(0, 2), ['Your team', 'Day or date']);
+  assert.deepStrictEqual(Array.from(tabs['Book or cancel'].rows[0].slice(0, 3)), ['Your team', 'What', 'Day or date']);
   assert.deepStrictEqual(triggers.map(t => t.h + ':' + t.n), ['run:10', 'alerts:1'], 'a ten-minute trigger and an every-minute alerts trigger');
   assert(labels['Practice schedule/Done'] && labels['Practice schedule/For the coordinator'], 'labels made');
 
   tabs.Coaches.rows.push(['10U Red', 'Pat Sample', 'red@example.com', 'No'], ['8u gold', 'Sam Sample', 'gold@example.com', 'Yes'], ['Softball coordinator', 'Casey Sample', 'coord@example.com', 'Yes']);
   // A weekly row, a dated row that's taken, a team nobody has.
-  tabs['Request a practice'].rows.push(
-    ['10U Green', 'Wednesdays', '5:30 PM', '90', '', '', ''],
-    ['8U Gold', md(satNext), '9:00 AM', '60', '', '', ''],
-    ['12U Purple', 'Mon', '5:30', '60', '', '', ''],
+  tabs['Book or cancel'].rows.push(
+    ['10U Green', '', 'Wednesdays', '5:30 PM', '90'],
+    ['8U Gold', 'Practice', md(satNext), '9:00 AM', '60'],
+    ['12U Purple', '', 'Mon', '5:30', '60'],
   );
   threads = [
     Thread(Msg('Pat Sample <red@example.com>', 'Practice', `Hi, we'd like Thursdays at 5:30 for 90 minutes. Please cancel ${md(tueNext)}. We can't do Fridays.\n\nOn Mon, someone wrote:\n> Tuesdays at 6`)),
@@ -140,11 +128,11 @@ vm.runInContext(fs.readFileSync(path.join(dir, 'Alerts.js'), 'utf8'), ctx, { fil
   ];
   await ctx.run();
 
-  const req = tabs['Request a practice'].rows;
-  assert.match(req[1][5], /^Booked: Wednesdays at 5:30 PM \(90 min\): \d+ weeks/, 'weekly sheet row booked: ' + req[1][5]);
-  assert(req[1][6], 'done-at filled');
-  assert.match(req[2][5], /Not booked: .*10U Green already has it.*open that day 10:30 AM/, 'taken date says why and what is open: ' + req[2][5]);
-  assert.match(req[3][5], /no team called “12U Purple”/, 'unknown team: ' + req[3][5]);
+  const req = tabs['Book or cancel'].rows;
+  assert.match(req[1][7], /^Booked: Wednesdays at 5:30 PM \(90 min\): \d+ weeks/, 'weekly sheet row booked: ' + req[1][7]);
+  assert(req[1][8], 'done-at filled');
+  assert.match(req[2][7], /Not booked: .*10U Green already has it.*open that day 10:30 AM/, 'taken date says why and what is open: ' + req[2][7]);
+  assert.match(req[3][7], /no team called “12U Purple”/, 'unknown team: ' + req[3][7]);
   const wed = next(3);
   assert.strictEqual(db.fieldSched.slots[F][iso(wed)]['1730'].team, 'green-a', 'the Wednesday is in the database');
 

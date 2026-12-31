@@ -25,7 +25,9 @@
      reply(state, sum, opts)                -> plain email text
      status(sum)                            -> one line for the sheet's Status cell
      handleEmail(teamId, text, opts)        -> {field, sum, text}: cancels, books, writes the answer
-     handleSheetRow(row, opts)              -> {field, team, status}
+     handleSheetRow(row, opts)              -> {field, team, status, wait, ask}
+                                               row.what: practice, game, cancel, can't do, can do
+                                               wait: the row isn't finished; ask: it needs a yes
      grid(state, dates, today)              -> {cols, rows}: the Sheet's open-times grid for one field
      claimCell(field, date, start, team)    -> {ok, team, why}: book a cell a coach claimed in the Sheet
    ============================================================ */
@@ -81,6 +83,7 @@
     return `${mo}/${m[2]}/${m[3] || year}`;
   }
 
+  const realDate = d => T().addDays(d, 0) === d;
   // Leave out what the coach's mail app quotes underneath.
   function ownText(text) {
     return String(text || '').split(/\n\s*(?:On .{0,80}wrote:|-{2,}\s*Original Message|From: )/i)[0].split(/\n>/)[0];
@@ -123,6 +126,8 @@
   function plan(state, rows, today) {
     const s = state.settings, min = Number(s.practiceMin) || 60, max = Number(s.practiceMax) || 90;
     const fitted = rows.map(r => {
+      // "4/31" would otherwise be saved under a day that isn't on any calendar.
+      if (r.date && !r.problem && !realDate(r.date)) return Object.assign({}, r, { problem: `${Number(r.date.slice(5, 7))}/${Number(r.date.slice(8))} isn’t a real date.` });
       if (r.kind !== 'practice' || !r.mins) return r;
       const m = Math.round(Number(r.mins) / 15) * 15;
       if (m > max) return Object.assign({}, r, { mins: max, fitted: `${max} minutes is the longest practice` });
@@ -231,6 +236,9 @@
     for (const id of Object.keys(fields || {}).filter(k => fields[k].live)) st[id] = await A.loadField(id);
     return { fields, st };
   }
+  // What the database turned down at the last moment (someone else got there
+  // first) isn't booked, whatever the plan said.
+  function settle(planned) { planned.forEach(p => { if (p.ok && !p.off && p.saved === false) { p.ok = false; p.why = 'someone else took it just now, or it didn’t save'; p.date = p.key.split('/')[0]; } }); }
   async function handleEmail(teamId, text, opts) {
     opts = opts || {};
     const A = FS().api, S = await loadAll(), f = fieldForTeam(S.fields, S.st, teamId);
@@ -243,20 +251,112 @@
     const state = cancels.length ? await A.loadField(f) : S.st[f];
     const planned = plan(state, rowsFromEmail(state, teamId, text), today);
     await A.savePlan(f, planned, who, opts.source || 'by email');
+    settle(planned);
     const sum = Object.assign(summary(state, planned, teamId, today), { cancelled, cancelAsked: CANCEL.test(ownText(text)) && !cancelled.length });
     return { field: f, state, sum, text: reply(state, sum, opts) };
   }
-  // One sheet row {team, when, start, minutes, note, line}.
+  // What a row asks for. Blank is a practice; '' is a word we don't know.
+  function whatOf(v) {
+    const w = String(v || '').toLowerCase().replace(/[’`]/g, "'").trim();
+    if (!w || /^prac/.test(w)) return 'practice';
+    if (/^game/.test(w)) return 'game';
+    if (/^(cancel|drop|call off)/.test(w)) return 'cancel';
+    if (/^(can't|cant|cannot|off\b)/.test(w)) return 'off';
+    if (/^can\b/.test(w)) return 'on';
+    return '';
+  }
+  // "4/10" -> {date}, "Tuesdays" -> {day}, or {} when it's neither.
+  function whenOf(state, v) {
+    const s = cleanWhen(v, String(state.settings.seasonStart || root.todayIso()).slice(0, 4));
+    let m = s.match(/^(20\d\d)-(\d\d)-(\d\d)$/), date = m ? s : '';
+    if (!date && (m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/))) date = `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+    if (date) return { date };
+    const days = T().daysIn(s.toLowerCase());
+    return days.length === 1 ? { day: days[0] } : {};
+  }
+  const weekend = w => w.day === 0 || w.day === 6 || (!!w.date && [0, 6].includes(new Date(w.date + 'T12:00').getDay()));
+  // The page's pop-up messages, kept: the reason a booking didn't go in.
+  async function hear(fn) {
+    const keep = root.showToast; let said = '';
+    root.showToast = (m, kind) => { if (kind !== 'info') said = said || m; };
+    try { return { got: await fn(), said }; } finally { root.showToast = keep; }
+  }
+  // The team a row names, and its field. A team that's on two fields goes to
+  // the one with a time starting then.
+  function placeFor(S, row) {
+    const hits = [];
+    Object.keys(S.st).sort((a, b) => (S.fields[a].order || 99) - (S.fields[b].order || 99)).forEach(f => { const team = findTeam(S.st[f], row.team); if (team) hits.push({ f, team }); });
+    if (hits.length < 2) return hits[0] || null;
+    return hits.find(h => {
+      const st = S.st[h.f], w = whenOf(st, row.when), start = T().readTime(row.start, weekend(w));
+      if (whatOf(row.what) === 'cancel') return !!w.date && Object.values((st.slots || {})[w.date] || {}).some(x => x && x.team === h.team);
+      const day = w.date ? new Date(w.date + 'T12:00').getDay() : w.day;
+      return (st.settings.blocks[day] || []).some(b => b.start === start);
+    }) || hits[0];
+  }
+  // One sheet row {team, what, when, start, minutes, playing, note, line, yes}.
   async function handleSheetRow(row, opts) {
     opts = opts || {};
-    const A = FS().api, S = await loadAll();
-    let teamId = '', f = '';
-    for (const id of Object.keys(S.st)) { const t = findTeam(S.st[id], row.team); if (t) { teamId = t; f = id; break; } }
-    if (!teamId) return { status: `Not booked: no team called “${row.team}” on a league field.` };
-    const state = S.st[f], today = root.todayIso();
-    const planned = plan(state, rowsFromSheet(state, [row]), today);
-    await A.savePlan(f, planned, { name: opts.label || 'league spreadsheet', teamId, isBoard: false }, opts.source || 'from the league spreadsheet');
-    return { field: f, team: teamId, status: status(summary(state, planned, teamId, today)) };
+    const wait = status => ({ status: `Waiting for ${status}.`, wait: true });
+    const what = whatOf(row.what);
+    if (!what) return { status: `Not done: “${row.what}” isn’t one of the choices. Pick Practice, Game or Cancel.` };
+    const no = what === 'cancel' ? 'Not cancelled' : what === 'off' || what === 'on' ? 'Not saved' : 'Not booked';
+    if (!String(row.when || '').trim()) return wait('a day or a date');
+    // opts.S: the fields as they were at the start of a run of rows. The one
+    // this row is about is always read again.
+    const A = FS().api, S = opts.S || await loadAll(), at = placeFor(S, row);
+    if (!at) return { status: `${no}: no team called “${row.team}” on a league field.` };
+    if (opts.S) S.st[at.f] = await A.loadField(at.f);
+    if (!S.st[at.f].teams[at.team]) return { status: `${no}: ${row.team} just came off the schedule.` };
+    const f = at.f, teamId = at.team, state = S.st[f], today = root.todayIso(), name = teamName(state, teamId);
+    const w = whenOf(state, row.when), done = status => ({ field: f, team: teamId, status });
+    if (!w.date && w.day == null) return done(`${no}: can’t read “${row.when}”. Type a date like 4/10, or a day like Tuesdays.`);
+    if (w.date && !realDate(w.date)) return done(`${no}: “${row.when}” isn’t a real date.`);
+    const start = String(row.start || '').trim() ? T().readTime(row.start, weekend(w)) : '';
+    if (String(row.start || '').trim() && !start) return done(`${no}: can’t read the start time “${row.start}”.`);
+    const who = { name: opts.label || 'league spreadsheet', teamId, isBoard: false }, from = opts.source || 'from the league spreadsheet';
+
+    if (what === 'on') {
+      const u = JSON.parse(JSON.stringify((state.unavail || {})[teamId] || {})), key = w.date || String(w.day), list = w.date ? u.dates : u.days;
+      if (!list || !list[key]) return done(`${name} wasn’t down as off then.`);
+      delete list[key]; u.confirmed = true;
+      await A.saveOff(teamId, u);
+      return done(`Saved: ${name} can do ${w.date ? fmtShort(w.date) : DAY_LONG[w.day] + 's'} again.`);
+    }
+    if (what === 'cancel') {
+      const mine = T().flatSlots(state.slots).filter(x => x.team === teamId && x.date >= today && (w.date ? x.date === w.date : new Date(x.date + 'T12:00').getDay() === w.day) && (!start || x.time === start));
+      if (!mine.length) return done(`Not cancelled: ${name} has nothing booked ${w.date ? fmtShort(w.date) : DAY_LONG[w.day] + 's'}${start ? ' at ' + T().fmtTime(start) : ''}.`);
+      const say = x => `${fmtShort(x.date)} at ${T().fmtTime(x.time)} (${x.kind === 'game' ? T().gameLabel(state, x, teamId, true).replace('Game', 'game') : 'practice'})`;
+      if (mine.length > 1 && !row.yes) return Object.assign(done(`That’s ${mine.length} times, ${say(mine[0])} to ${say(mine[mine.length - 1])}. Type yes in this cell to cancel them all, or put one date in the row.`), { ask: true });
+      const off = [], kept = [];
+      for (const x of mine) {
+        if (x.locked) { kept.push(`${say(x)} is locked in LYBS Team`); continue; }
+        // As the league, so the team gets a message: anyone with the Sheet can type here.
+        const r = await hear(() => A.release(f, x.key, { name: who.name, isBoard: true }, teamId));
+        if (r.got === false || r.got === 'changed') kept.push(`${say(x)}: ${r.said || 'it didn’t save, try again'}`); else off.push(say(x));
+      }
+      return done([off.length ? `Cancelled: ${off.join('; ')}` : '', kept.length ? `Not cancelled: ${kept.join('; ')}` : ''].filter(Boolean).join('. ') + '.');
+    }
+    if (what === 'game') {
+      const vs = String(row.playing || '').trim().slice(0, 60);
+      if (!w.date) return done('Not booked: a game needs a date, like 5/4.');
+      if (!start) return wait('a start time');
+      if (!vs) return wait('who they’re playing');
+      const oppTeam = findTeam(state, vs), key = `${w.date}/${start}`, note = String(row.note || '').trim().slice(0, 120);
+      const label = `${fmtShort(w.date)} at ${T().fmtTime(start)}`;
+      const r = await hear(() => (oppTeam ? A.bookGame(f, key, teamId, oppTeam, note, who) : A.bookGameVs(f, key, teamId, { opp: vs }, note, who)));
+      if (r.got !== true) {
+        const open = T().leftBlocks(state, w.date).filter(b => T().canBook(state, teamId, `${w.date}/${b.start}`, 'game', today, 0, oppTeam).ok).map(b => T().fmtTime(b.start));
+        return done(`Not booked: ${label} (${(r.said || 'it didn’t save, try again').replace(/\.$/, '')}${open.length ? `; games can start that day at ${open.join(', ')}` : ''}).`);
+      }
+      return done(`Booked: ${label}, ${name} vs ${oppTeam ? teamName(state, oppTeam) : `${vs} (not one of our teams on this field)`}.`);
+    }
+    if (what === 'practice' && !start) return wait('a start time');
+    const rows = what === 'off' ? [Object.assign({ team: teamId, kind: 'off', note: row.note || '', line: row.line }, w)] : rowsFromSheet(state, [Object.assign({}, row, { team: teamId })]);
+    const planned = plan(state, rows, today), saved = await A.savePlan(f, planned, who, from);
+    settle(planned);
+    if (what === 'off' && saved.failed.length) return done('Not saved: try again.');
+    return done(status(summary(state, planned, teamId, today)));
   }
 
   /* ---------- The open-times grid ----------
@@ -310,5 +410,5 @@
     return ok ? { ok: true, team, mins, text: T().fmtKey(key, state.settings, { mins }) } : { ok: false, team, why: why || 'That time didn’t book. Try again.' };
   }
 
-  root.ScheduleIntake = { grid, claimCell, handleEmail, handleSheetRow, loadAll, fieldForTeam, findTeam, rowsFromSheet, rowsFromEmail, cancelsFromEmail, plan, summary, reply, status, cleanWhen };
+  root.ScheduleIntake = { whatOf, whenOf, grid, claimCell, handleEmail, handleSheetRow, loadAll, fieldForTeam, findTeam, rowsFromSheet, rowsFromEmail, cancelsFromEmail, plan, summary, reply, status, cleanWhen };
 })(typeof window !== 'undefined' ? window : this);
