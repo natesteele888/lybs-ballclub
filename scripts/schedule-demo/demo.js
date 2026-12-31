@@ -4,6 +4,7 @@
    the board and two coaches, and between the app and the spreadsheet. */
 (function () {
   const S = window.DEMO_SEASON, DAY = '2027-05-18', MOCK_KEY = 'lybsBallclubMockDb';
+  const IN = window.name === 'dmPhone'; // this page inside the computer view's phone
   window.__TEST_COPY__ = true;
   const Real = Date, off = new Real(DAY + 'T09:00:00').getTime() - Real.now();
   window.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(Real.now() + off); } static now() { return Real.now() + off; } };
@@ -17,12 +18,12 @@
     majors: { label: 'Majors coach', sub: 'Majors Blue', field: 'marshall-lower', who: { teamId: 'majors-blue', coachTeams: ['majors-blue'], isCoach: true, isBoard: false, name: 'Coach Ottilie Brandt (made up)', uid: 'demo-majors', teamNames: { 'majors-blue': 'Majors Blue' } } },
     minors: { label: 'Minors coach', sub: 'Minors Blue', field: 'mcnally', who: { teamId: 'minors-blue', coachTeams: ['minors-blue'], isCoach: true, isBoard: false, name: 'Coach Fenn Castleton (made up)', uid: 'demo-minors', teamNames: { 'minors-blue': 'Minors Blue' } } }
   };
-  let role = VIEWS[ls('dmView')] ? ls('dmView') : 'board', use = ls('dmUse') === 'sheet' ? 'sheet' : 'app', all = role === 'board';
+  let role = VIEWS[ls('dmView')] ? ls('dmView') : 'board', use = !IN && ls('dmUse') === 'sheet' ? 'sheet' : 'app', all = role === 'board';
   window.__ssTestWho = () => Object.assign({ kind: 'demo', isFamily: false, isDev: false }, VIEWS[role].who);
   const stubAuth = { onReady: fn => fn(null), onSignedOut() {}, isSignedIn: () => true, hasSession: () => true, currentUser: () => null, getIdToken: () => Promise.resolve('demo'), isEmailLink: () => false, savedEmail: () => '', signOut: () => { leave(); return Promise.resolve(); } };
   try { Object.defineProperty(window, 'googleAuth', { configurable: true, get: () => stubAuth, set() {} }); } catch (e) {}
   window.__ssSaveFile = async () => { window.showToast('Saving a file is switched off in the demo.', 'info'); };
-  function leave() { try { window.parent.postMessage({ demo: 'signout' }, window.origin); } catch (e) {} }
+  function leave() { try { (IN ? window.parent.parent : window.parent).postMessage({ demo: 'signout' }, window.origin); } catch (e) {} }
 
   function seed(force) {
     if (!force && ls('dmSeed') === window.DEMO_V) return;
@@ -54,7 +55,7 @@
   function bar() {
     const pill = (k, on, label, sub, attr) => `<button type="button" class="dmPill ${on ? 'dmOn' : ''}" ${attr}="${k}" aria-pressed="${on}"><b>${esc(label)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</button>`;
     const picks = `<div class="dmGroup" role="group" aria-label="See it as"><span class="dmLbl">See it as</span>${Object.keys(VIEWS).map(k => pill(k, k === role, VIEWS[k].label, wide() ? '' : VIEWS[k].sub, 'data-dmrole')).join('')}</div>
-      <div class="dmGroup" role="group" aria-label="Using"><span class="dmLbl">Using</span>${pill('app', use === 'app', 'The app', '', 'data-dmuse')}${pill('sheet', use === 'sheet', 'The spreadsheet', '', 'data-dmuse')}</div>`;
+      <div class="dmGroup" role="group" aria-label="Using"><span class="dmLbl">Using</span>${pill('app', use === 'app', 'The app', '', 'data-dmuse')}${wide() ? pill('phone', use === 'phone', 'On a phone', '', 'data-dmuse') : ''}${pill('sheet', use === 'sheet', 'The spreadsheet', '', 'data-dmuse')}</div>`;
     const ends = '<span class="dmEnds"><button type="button" class="dmLink" data-dm="over">Start over</button><button type="button" class="dmLink" data-dm="leave">Sign out</button></span>';
     if (wide()) { $('dmBar').innerHTML = `<div class="dmOne"><b class="dmTag">Demo</b><span class="dmSay">Made-up season, set to <b>Tuesday, May 18</b></span>${picks}${ends}</div>`; return; }
     $('dmBar').innerHTML = `<div class="dmTop"><b class="dmTag">Demo</b><span class="dmSay">Made-up teams and times, set to look like <b>Tuesday, May 18</b>. Nothing you press here touches the real schedule.</span>${ends}</div>
@@ -66,8 +67,18 @@
     const n = (document.querySelector('#app [data-tab="chat"] .ssBadge') || {}).textContent, t = (k, l, x) => `<button type="button" class="${tab === k ? 'dmOn' : ''}" data-dmtab="${k}" aria-pressed="${tab === k}">${l}${x ? ` <span>${esc(x)}</span>` : ''}</button>`;
     $('dmHead').innerHTML = `<div><img src="assets/images/lybs-icon.png" alt="" width="40" height="40"><b>${role === 'board' ? 'League board' : esc(VIEWS[role].sub)}</b><nav aria-label="Sections">${t('cal', 'Calendar')}${t('chat', 'Requests', n)}${t('more', 'More')}</nav></div>`;
   }
+  // The phone layout on a computer: this same page again in a phone-sized frame,
+  // on the same made-up schedule, so a booking made in one shows in the other.
+  function drawPhone() {
+    $('dmPhone').innerHTML = `<div class="phSay"><h1>On a phone</h1><p>The same app and the same schedule, at phone size. Press anything, just like on a real phone.</p></div><div class="phBody"></div>`;
+    const f = document.createElement('iframe'), own = window.frameElement && window.frameElement.srcdoc; f.name = 'dmPhone'; f.title = `The app on a phone, as the ${VIEWS[role].label}`;
+    if (own) f.srcdoc = own; else f.src = window.location.href;
+    $('dmPhone').querySelector('.phBody').appendChild(f);
+  }
   async function show() {
+    if (use === 'phone' && !wide()) use = 'app';
     lset('dmView', role); lset('dmUse', use);
+    $('dmPhone').hidden = use !== 'phone'; if (use === 'phone') drawPhone(); else $('dmPhone').innerHTML = '';
     bar();
     const big = wide(), cal = big && use === 'app' && tab === 'cal';
     document.body.classList.toggle('dmDesk', big);
@@ -199,7 +210,7 @@
     const q = s => e.target.closest(s);
     let b;
     if ((b = q('[data-dmrole]'))) { role = b.dataset.dmrole; all = role === 'board'; shField = ''; sel = note = done = null; step = 1; bar(); return open(); }
-    if ((b = q('[data-dmuse]'))) { use = b.dataset.dmuse; step = 1; sel = note = done = null; if (use === 'app') { await window.SimpleSchedule.reload(); } return show(); }
+    if ((b = q('[data-dmuse]'))) { if (use === 'phone' && b.dataset.dmuse === 'app') tab = 'cal'; use = b.dataset.dmuse; step = 1; sel = note = done = null; if (use === 'app') { await window.SimpleSchedule.reload(); } return show(); }
     if (!$('dmCal').hidden && q('#dmCal') && await desk.press(e, () => desk.draw($('dmCal')))) return;
     if ((b = q('[data-dmtab]'))) { tab = b.dataset.dmtab; if (tab !== 'cal') await toTab({ tab }); return show(); }
     // "Field that day" in an event's sheet: that week on the calendar.
@@ -238,7 +249,7 @@
     document.body.insertBefore(el('dmBar'), app);
     const back = el('dmBack', 'button'); back.type = 'button'; back.dataset.dm = 'all'; back.textContent = '‹ Back to every field'; back.hidden = true; document.body.insertBefore(back, app);
     document.body.insertBefore(el('dmHead', 'header'), app); document.body.insertBefore(el('dmCal', 'main'), app); $('dmHead').hidden = $('dmCal').hidden = true;
-    document.body.insertBefore(el('dmAll', 'section'), app); document.body.insertBefore(el('dmSheet', 'section'), app);
+    document.body.insertBefore(el('dmAll', 'section'), app); document.body.insertBefore(el('dmSheet', 'section'), app); document.body.insertBefore(el('dmPhone', 'section'), app); $('dmPhone').hidden = true; if (IN) document.body.classList.add('dmIn');
     const mk = el('dmMark'); mk.textContent = 'Demo, made-up schedule'; document.body.appendChild(mk);
     desk = window.DemoDesk({ day: DAY, esc, team: () => VIEWS[role].who.teamId, field: () => VIEWS[role].field });
     desk.reset();

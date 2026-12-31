@@ -2,9 +2,9 @@
 # Puts the scheduler demo up at its own address (a Hosting preview channel) and
 # opens it to the logins given. Run in Cloud Shell from a checkout of this branch:
 #   DEMO_LOGINS="one@example.com two@example.com" bash scripts/schedule-demo/publish.sh
-# The live site isn't deployed or changed. The only database changes are the
-# schedDemo rule (added on top of the live rules, which must match main) and
-# one key per login under schedDemo/.
+# The live site and the database rules aren't deployed or changed: it stops if the
+# live rules aren't the ones here. The only database change is one key per login
+# under schedDemo/.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 : "${DEMO_LOGINS:?Give the logins}"
@@ -18,12 +18,7 @@ import json,sys
 a,b=[json.load(open(x)) for x in sys.argv[1:3]]; sys.exit(0 if a==b else 1)
 PY
 if python3 "$W/same.py" "$W/live.json" database.rules.json; then echo "Rule already live."
-elif python3 "$W/same.py" "$W/live.json" "$W/main.json"; then
-  cp "$W/live.json" ~/rules-backup-before-schedule-demo.json
-  $FB deploy --only database $P --non-interactive
-  $FB database:get /.settings/rules $P -o "$W/after.json"
-  python3 "$W/same.py" "$W/after.json" database.rules.json && echo "RULE LIVE AND CHECKED" || { echo "STOP: rules don't match. Put ~/rules-backup-before-schedule-demo.json back."; exit 5; }
-else echo "STOP: the live rules are not the ones on main. Nothing changed."; exit 4; fi
+else echo "STOP: the live rules are not this branch's. Bring database.rules.json level with main first. Nothing changed."; exit 4; fi
 node scripts/schedule-demo/build.mjs "$W/out" "$W/key"
 (cd "$W/out" && $FB hosting:channel:deploy schedule-demo --expires 30d $P --non-interactive)
 python3 - "$W/key" $DEMO_LOGINS > "$W/logins.json" <<'PY'
