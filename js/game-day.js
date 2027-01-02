@@ -176,7 +176,7 @@
       : `<div class="gdMid"><span class="gdInn"><i class="${g.half === 'top' ? 'gdTop' : 'gdBot'}"></i>${ORD(g.inn)}</span>${g.countOuts ? `<span class="gdOuts" aria-label="${g.outs} out${g.outs === 1 ? '' : 's'}"><i class="${g.outs > 0 ? 'on' : ''}"></i><i class="${g.outs > 1 ? 'on' : ''}"></i><small>${g.outs === 1 ? '1 out' : `${g.outs} outs`}</small></span>` : ''}</div>`;
     const showN = g && (how(g) === 'simple' || g.st === 'final');
     const real = window.FieldParks && window.FieldParks.has(s.field); // the field itself, else the drawn one
-    return `<section class="gdBoard ${g ? 'gdBoardOn' : ''} ${real ? 'fpCard' : ''}">${real ? x.pic(s.field, 'card') : PARK}<p class="gdWhere">${esc(when(s))}${s.place ? ` · ${esc(s.place)}` : ''}</p>
+    return `<section class="gdBoard ${g ? 'gdBoardOn' : ''} ${real ? 'fpCard' : ''}">${real ? x.pic(s.field, g ? 'strip' : 'card') : PARK}<p class="gdWhere">${esc(when(s))}${s.place ? ` · ${esc(s.place)}` : ''}</p>
       <div class="gdMatch">${team(x.name, showN ? sc.us : null, 'us', x.color, we)}${mid}${team(s.opp, showN ? sc.them : null, 'them', s.oppColor || '#5E6480', live && !we)}</div>
       ${g && showN ? lineHtml(g) : ''}</section>`;
   }

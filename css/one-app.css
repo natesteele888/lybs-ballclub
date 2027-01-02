@@ -161,35 +161,43 @@
 @media (max-width: 374px) { .oaTabs { gap: 4px; padding: 8px 6px; } [data-look="select"] .oaTabs .ssTab { padding: 0 5px; font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .gdConf { display: none; } .gdEq i, .gdPop, .gdBanner { animation: none; } }
 
-/* ---------- 5. The field's picture behind its cards (js/field-parks.js) ----------
-   The picture, a dark fade over it, white words on top. A field with no
-   picture gets the grass. */
-.fpCard { position: relative; overflow: hidden; isolation: isolate; color: #fff; }
-.fpCard > .fpPic { display: block; margin: 0; padding: 0; } .fpPic { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 34px, transparent 34px 68px), linear-gradient(180deg, #3F8A4A, #245A30); }
-.fpPic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(1.22) saturate(1.12); }
-.fpPic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(9,14,60,.88), rgba(9,14,60,.66) 52%, rgba(9,14,60,.06) 84%); }
-.fp-row { background: linear-gradient(90deg, #101A5C 34%, transparent 62%), linear-gradient(180deg, #3F8A4A, #245A30); } .fp-row img { left: auto; right: 0; width: 66%; } .fp-row::after { background: linear-gradient(90deg, #101A5C 34%, rgba(16,26,92,.74) 58%, rgba(16,26,92,.04) 88%); }
-.fp-wide::after { background: linear-gradient(0deg, rgba(9,14,60,.9), rgba(9,14,60,.62) 38%, rgba(9,14,60,.05) 72%); }
-.fp-mini::after { background: linear-gradient(0deg, rgba(9,14,60,.72), rgba(9,14,60,.56)); }
-/* A date's card */
-[data-look="select"] .evRow.fpCard { min-height: 76px; padding-left: 18px; border: 0; background: none; color: #fff; box-shadow: 0 4px 14px rgba(9,13,50,.18); }
-[data-look="select"] .evRow.fpCard::before { display: block; width: 5px; background: #6C89FF; }
-[data-look="select"] .evRow.evGame.fpCard::before { background: #F2C94C; }
-.evRow.fpCard .evTitle { font-size: 17px; text-shadow: 0 1px 4px rgba(4,7,30,.7); } .evRow.fpCard .evTime { color: #E6EBFA; text-shadow: 0 1px 4px rgba(4,7,30,.7); } .evRow.fpCard .evTime em { color: #FFC2BC; } .evRow.fpCard.evOff .evTitle { color: #D5DBEE; }
-.evRow.fpCard .evGo { border-color: #fff; opacity: .9; }
+/* ---------- 5. The field's picture on its cards (js/field-parks.js) ----------
+   The picture has its own part of the card: over the words, or beside them.
+   Nothing sits on the infield. Pictures are cropped for this already
+   (scripts/field-parks.json), twice as wide as tall. A field with no picture
+   gets a drawn diamond. */
+.fpCard { --fp-navy: #101A5C; position: relative; overflow: hidden; isolation: isolate; color: #fff; }
+.fpCard > .fpPic { display: block; position: relative; margin: 0; padding: 0; aspect-ratio: 2 / 1; overflow: hidden; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cpath d='M100 90 8 30Q100-26 192 30Z' fill='%234F9A58'/%3E%3Cpath d='M100 92 54 60Q100 18 146 60Z' fill='%23B98A5E'/%3E%3Cpath d='M100 84 72 64 100 46 128 64Z' fill='%234F9A58'/%3E%3Ccircle cx='100' cy='65' r='5' fill='%23B98A5E'/%3E%3Cpath d='M100 90 8 30M100 90 192 30' stroke='%23fff' stroke-width='1.200'/%3E%3C/svg%3E") center / cover, #2F6B3A; }
+.fpPic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fpPic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--fp-navy), transparent 16%); }
+/* A date's card: the words, then the picture */
+[data-look="select"] .evRow.fpCard { min-height: 84px; padding-left: 18px; border: 0; background: var(--fp-navy); color: #fff; box-shadow: 0 4px 14px rgba(9,13,50,.18); }
+.evRow.fpCard > .fpPic { position: absolute; top: 0; right: 0; bottom: 0; width: 42%; max-width: 172px; aspect-ratio: auto; } .evRow.fpCard > .fpPic::after { background: linear-gradient(90deg, var(--fp-navy), transparent 16%); }
+.evRow.fpCard .evMain { padding-right: min(calc(42% + 4px), 172px); margin-right: -14px; }
+[data-look="select"] .evRow.fpCard::before { display: block; width: 5px; background: #6C89FF; } [data-look="select"] .evRow.evGame.fpCard::before { background: #F2C94C; }
+.evRow.fpCard .evTitle { font-size: 16px; line-height: 1.2; white-space: normal; text-wrap: balance; } .evRow.fpCard .evTime { color: #E6EBFA; white-space: normal; } .evRow.fpCard .evTime em { color: #FFC2BC; } .evRow.fpCard.evOff .evTitle { color: #D5DBEE; }
+.evRow.fpCard .evGo { border-color: #fff; opacity: 1; filter: drop-shadow(0 0 3px rgba(4,7,30,.9)); }
 [data-look="select"] .evRow.fpCard .evDay { background: rgba(255,255,255,.94); } [data-look="select"] .evRow.fpCard .evDay b { color: #13162E; } [data-look="select"] .evRow.fpCard .evDay i { color: #1A2CBD; } [data-look="select"] .evRow.evGame.fpCard .evDay { background: #F2C94C; } [data-look="select"] .evRow.evGame.fpCard .evDay i { color: #4A3600; }
-/* The next game, the computer's Next up, the scoreboard, the day's other games */
-.oaGame.fpCard { background: none; padding-top: 104px; box-shadow: 0 10px 26px rgba(9,13,50,.3); } .oaGame.fpCard::after { display: none; }
-.oaGame.fpCard .oaGameBody > * { text-shadow: 0 1px 6px rgba(4,7,30,.75); } .oaGame.fpCard .oaClear { background: rgba(4,7,30,.5); }
-[data-look="select"] .dcNext.fpCard { background: none; } .dcNext .fpPic::after { background: linear-gradient(90deg, rgba(9,14,60,.8), rgba(9,14,60,.52) 65%, rgba(9,14,60,.3)); } .dcNext.fpCard p, .dcNext.fpCard h2 { text-shadow: 0 1px 6px rgba(4,7,30,.75); } .dcNext.fpCard .dcAt { color: #E6EBFA; }
-.gdBoard.fpCard { background: none; } .gdBoard.fpCard > .fpPic { position: absolute; z-index: -1; } .gdBoard .fpPic::after { background: linear-gradient(180deg, rgba(9,14,60,.7), rgba(9,14,60,.5) 45%, rgba(9,14,60,.62)); }
-.gdBoard.fpCard .gdName { text-shadow: 0 1px 5px rgba(4,7,30,.9); }
-.gdMini.fpCard { background: none; border: 0; padding: 11px 13px; color: #fff; } .gdMini.gdMiniOn.fpCard { box-shadow: 0 0 0 2px #F2C94C; } .gdMini.fpCard small, .gdMini.fpCard em { color: #E0E6F8; } .gdMini.fpCard > span:not(.fpPic) { text-shadow: 0 1px 3px rgba(4,7,30,.7); }
-/* A date's pop-up, and Directions */
-.evPic { display: flex; flex-direction: column; justify-content: flex-end; min-height: 200px; margin: 0 -16px 10px; padding: 16px 16px 14px; }
-[data-look="select"] .evPic .evKind { color: #FFE08A; } .evPic .evName { color: #fff; text-shadow: 0 2px 8px rgba(4,7,30,.7); } .evSheet .evPic .evKind, .evSheet .evPic .evName { padding-right: 0; }
+#app.ssDesk .evRow.fpCard { min-height: 96px; } #app.ssDesk .evRow.fpCard > .fpPic { width: 204px; max-width: none; } #app.ssDesk .evRow.fpCard .evMain { padding-right: 204px; }
+/* The next game: the picture over the words, beside them on a computer */
+.oaGame.fpCard { background: linear-gradient(180deg, #101A5C, #1A2CBD); padding-top: 0; box-shadow: 0 10px 26px rgba(9,13,50,.3); } .oaGame.fpCard::after { display: none; }
+.oaGame.fpCard > .fpPic { margin: 0 -16px 10px; }
+#app.ssDesk .oaGame.fpCard { display: flex; flex-direction: column; justify-content: center; min-height: 232px; padding: 18px calc(54% + 18px) 18px 20px; } #app.ssDesk .oaGame.fpCard > .fpPic { position: absolute; top: 0; right: 0; bottom: 0; width: 54%; margin: 0; aspect-ratio: auto; } #app.ssDesk .oaGame.fpCard > .fpPic::after { background: linear-gradient(90deg, #16238C, transparent 12%); }
+/* The computer's Next up */
+[data-look="select"] .dcNext.fpCard { background: linear-gradient(180deg, #101A5C, #1A2CBD); padding-top: 0; } .dcNext.fpCard > .fpPic { margin: 0 -18px 10px; aspect-ratio: 2.2 / 1; } .dcNext.fpCard .dcAt { color: #E6EBFA; }
+/* The scoreboard: the whole diamond before the game, a strip of it during one */
+.gdBoard.fpCard { padding-top: 0; background: linear-gradient(180deg, #101A5C, #1A2CBD); } .gdBoard.fpCard > .fpPic { margin: 0 -14px 8px; } .gdBoard.fpCard > .fp-strip { aspect-ratio: 4 / 1; }
+.gdBoard.fpCard:not(.gdBoardOn) .gdMatch { min-height: 112px; }
+#app.ssDesk .gdBoard.fpCard:not(.gdBoardOn) { min-height: 260px; padding: 18px calc(46% + 14px) 18px 14px; } #app.ssDesk .gdBoard.fpCard:not(.gdBoardOn) > .fpPic { position: absolute; top: 0; right: 0; bottom: 0; width: 46%; margin: 0; aspect-ratio: auto; } #app.ssDesk .gdBoard.fpCard:not(.gdBoardOn) > .fpPic::after { background: linear-gradient(90deg, #16238C, transparent 12%); } #app.ssDesk .gdBoard.fpCard:not(.gdBoardOn) .gdMatch { min-height: 190px; }
+/* The day's games, one tile a field */
+.gdMini.fpCard { background: var(--fp-navy); border: 0; padding: 0 12px 11px; color: #fff; } .gdMini.fpCard > .fpPic { margin: 0 -12px 7px; } .gdMini.gdMiniOn.fpCard { box-shadow: 0 0 0 2px #F2C94C; } .gdMini.fpCard small, .gdMini.fpCard em { color: #E0E6F8; }
+#app.ssDesk .gdAround { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+/* A date's pop-up, and Directions: the name under the picture */
+.evPic.fpCard { margin: 0 -16px 10px; padding: 0 16px 14px; background: var(--fp-navy); } .evPic.fpCard > .fpPic { margin: 0 -16px 8px; }
+[data-look="select"] .evPic .evKind { color: #FFE08A; } .evPic .evName { color: #fff; } .evSheet .evPic .evKind, .evSheet .evPic .evName { padding-right: 0; }
 .evSheet:has(.evPic) .evGrab { background: rgba(255,255,255,.85); position: absolute; z-index: 2; left: 0; right: 0; margin-inline: auto; } .evSheet:has(.evPic) .evX { z-index: 2; background: rgba(4,7,30,.55); color: #fff; border-color: rgba(255,255,255,.3); }
 .evPic + .evLine, .evPic + .evNotice + .evLine { border-top: 0; margin-top: 0; }
-.fdView .fieldBanner.fpCard { height: 190px; background: none; } .fieldBanner.fpCard .fieldBannerName { color: #fff; text-shadow: 0 1px 6px rgba(4,7,30,.8); } .fieldBanner.fpCard .fieldBannerName span { color: #E6EBFA; font-size: 13px; }
+.fdView .fieldBanner.fpCard { display: block; height: auto; padding: 0 14px 12px; background: var(--fp-navy); } .fieldBanner.fpCard > .fpPic { margin: 0 -14px 8px; } .fieldBanner.fpCard .fieldBannerName { color: #fff; text-shadow: none; } .fieldBanner.fpCard .fieldBannerName span { color: #E6EBFA; font-size: 13px; }
 /* The one field a coach's team plays on, over its calendar */
-[data-look="select"] .ssPicks .ssFieldOne.fpCard { display: flex; align-items: flex-end; width: 100%; min-height: 84px; padding: 10px 14px; border-radius: 14px; color: #fff; font: 600 18px/1.2 var(--oa-label); letter-spacing: .03em; text-transform: uppercase; text-shadow: 0 1px 6px rgba(4,7,30,.8); }
+[data-look="select"] .ssPicks .ssFieldOne.fpCard { display: flex; align-items: center; width: 100%; min-height: 96px; padding: 10px calc(52% + 8px) 10px 16px; border-radius: 14px; background: var(--fp-navy); color: #fff; font: 600 18px/1.2 var(--oa-label); letter-spacing: .03em; text-transform: uppercase; }
+.ssFieldOne.fpCard > .fpPic { position: absolute; top: 0; right: 0; bottom: 0; width: 52%; aspect-ratio: auto; } .ssFieldOne.fpCard > .fpPic::after { background: linear-gradient(90deg, var(--fp-navy), transparent 14%); }

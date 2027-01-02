@@ -1,31 +1,48 @@
 #!/usr/bin/env python3
-"""Sizes the 3D park stills for the cards: python3 scripts/field-parks.py STILLS_DIR
+"""Crops and sizes the 3D park stills for the cards: python3 scripts/field-parks.py STILLS_DIR
 
-STILLS_DIR holds one big still a park, 16:9, named as in PARKS below. Each
-comes out as assets/fields/{file}-{640,1280,2400}.webp, and js/field-parks-list.js
-says which field shows which. Needs Pillow."""
+STILLS_DIR holds one big still a park, named as in scripts/field-parks.json.
+That file also says what each card must show, as [left, top, right, bottom]
+in percent of the still: home plate, the infield and the dugouts.
+  view   most cards, twice as wide as tall
+  strip  the scoreboard during a game, four times as wide as tall
+Change the numbers (or swap a still under the same name) and run it again.
+Out come assets/fields/{file}-{view|strip}-{400,800,1400}.webp and
+js/field-parks-list.js, which says what each field shows. Needs Pillow."""
 import hashlib, json, os, sys
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-# field id: [still, spot a tight crop keeps (across %, down %), the same for a short row]
-PARKS = json.load(open(os.path.join(ROOT, 'scripts', 'field-parks.json')))
-SIZES = [(640, 74), (1280, 76), (2400, 74)]
+SHAPES = {'view': 2.0, 'strip': 4.0}
+SIZES = [(400, 80), (800, 80), (1400, 78)]
+
+def crop(im, box, ratio):
+    """The smallest piece of that shape that holds the whole box, kept inside the still."""
+    W, H = im.size
+    x0, y0, x1, y1 = box[0] * W / 100, box[1] * H / 100, box[2] * W / 100, box[3] * H / 100
+    w, h = x1 - x0, y1 - y0
+    if w / h < ratio: w = h * ratio
+    else: h = w / ratio
+    if w > W: w, h = W, W / ratio
+    x = min(max((x0 + x1 - w) / 2, 0), W - w); y = min(max((y0 + y1 - h) / 2, 0), H - h)
+    return im.crop((round(x), round(y), round(x + w), round(y + h)))
 
 def main(src):
+    parks = json.load(open(os.path.join(ROOT, 'scripts', 'field-parks.json')))
     out = os.path.join(ROOT, 'assets', 'fields'); os.makedirs(out, exist_ok=True)
     stills = {os.path.splitext(f)[0]: os.path.join(src, f) for f in os.listdir(src) if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp'))}
-    done, listed = {}, {}
-    for field, p in PARKS.items():
+    listed = {}
+    for field, p in parks.items():
         name = p['file']
         if name not in stills: print('no still for', field, f'({name})'); continue
-        if name not in done:
-            raw = open(stills[name], 'rb').read(); im = Image.open(stills[name]).convert('RGB'); kb = []
+        im = Image.open(stills[name]).convert('RGB'); kb = []
+        for shape, ratio in SHAPES.items():
+            c = crop(im, p[shape], ratio)
             for w, q in SIZES:
-                f = os.path.join(out, f'{name}-{w}.webp'); w2 = min(w, im.width)
-                im.resize((w2, round(im.height * w2 / im.width)), Image.LANCZOS).save(f, 'WEBP', quality=q, method=6); kb.append(os.path.getsize(f) // 1024)
-            done[name] = hashlib.sha1(raw).hexdigest()[:8]; print(name, im.size, 'KB', kb)
-        listed[field] = dict(p, v=done[name])
+                f = os.path.join(out, f'{name}-{shape}-{w}.webp')
+                c.resize((w, round(w / ratio)), Image.LANCZOS).save(f, 'WEBP', quality=q, method=6); kb.append(os.path.getsize(f) // 1024)
+        tag = hashlib.sha1(open(stills[name], 'rb').read() + json.dumps(p).encode()).hexdigest()[:8]
+        listed[field] = {'file': name, 'v': tag}; print(name, im.size, 'KB', kb)
     with open(os.path.join(ROOT, 'js', 'field-parks-list.js'), 'w') as f:
         f.write('/* Made by scripts/field-parks.py: which 3D park each field shows (js/field-parks.js). */\nwindow.FIELD_PARKS = ' + json.dumps(listed, indent=1) + ';\n')
 

@@ -95,8 +95,9 @@
   // word of four letters or more. The same match js/up-next.js uses for
   // where Directions goes.
   function facilityFor(facilities, place) {
-    const p = ' ' + norm(place) + ' ';
+    let p = ' ' + norm(place) + ' ';
     if (!p.trim()) return null;
+    if (/ marshall (park )?(baseball|lower) /.test(p)) p = ' powell field '; // its old name
     const list = (facilities || []).slice().sort((x, y) => (y.home ? 1 : 0) - (x.home ? 1 : 0));
     const first = n => norm(n).split(' ')[0];
     return list.find(f => p.indexOf(' ' + norm(f.name) + ' ') >= 0)
@@ -108,7 +109,7 @@
     AMENITIES.forEach(a => { const v = rec && typeof rec[a.k] === 'boolean' ? rec[a.k] : base.has(a.k); if (v) out[a.k] = true; });
     return out;
   }
-  // One of a park's fields shows its own diamond only: Marshall Park Baseball
+  // One of a park's fields shows its own diamond only: Fitzgerald Park Baseball
   // isn't its softball diamond, nor the one on another street.
   function diamondsAt(fac, name) {
     const sport = (String(name || '').match(/softball|baseball/i) || [''])[0].toLowerCase(), all = (fac && fac.diamonds) || [];

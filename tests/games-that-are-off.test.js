@@ -20,6 +20,7 @@ checks('games-that-are-off', [
     const list = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/league-info.json'), 'utf8')).facilities;
     const at = n => D.diamondsAt(D.facilityFor(list, n), n).join();
     assert.match(at('Marshall Park Softball'), /^Softball diamond/); assert.ok(!/Softball|Chestnut/.test(at('Marshall Park Baseball')));
+    ['Powell Field', 'Marshall Park Baseball', 'Marshall Lower'].forEach(n => assert.match(at(n), /^Baseball diamond, bases at 60 & 70$/, n)); assert.match(at('Marshall Softball Field'), /^Softball diamond, bases at 60$/);
     assert.match(at('Fitzgerald Park Baseball'), /^Baseball diamond[^S]*$/); assert.match(at('McNally Park'), /Baseball/); p.close();
   }],
 ]);

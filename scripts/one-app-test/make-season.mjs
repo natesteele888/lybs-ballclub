@@ -50,5 +50,5 @@ db.leagueResults = { minors: round('Minors Blue', ['Minors Black', 'Ashford', 'M
 // Two other games already going when the copy opens.
 db.gameDayLive = { [TODAY]: {} };
 for (const f of Object.keys(F.slots)) for (const [time, x] of Object.entries(F.slots[f][TODAY] || {})) if (x.kind === 'game' && !['mcnally', 'marshall-lower'].includes(f) && Object.keys(db.gameDayLive[TODAY]).length < 2) db.gameDayLive[TODAY][`f-${f}_${TODAY}_${time}`] = { home: name(f, x.team), away: x.oppTeam ? name(f, x.oppTeam) : x.opp, h: 2 + rnd(4), a: 1 + rnd(4), inn: 2 + rnd(2), half: rnd(2) ? 'top' : 'bot', st: 'live', how: 'simple', t: time, place: F.fields[f].name };
-fs.writeFileSync(path.join(here, 'season.json'), JSON.stringify(db) + '\n');
+fs.writeFileSync(path.join(here, 'season.json'), JSON.stringify(db).replaceAll('Marshall Park Baseball', 'Powell Field').replaceAll('Marshall Park Softball', 'Marshall Softball Field') + '\n'); // what the league calls them
 console.log('written', JSON.stringify(db).length, 'bytes; live now', Object.keys(db.gameDayLive[TODAY]).length);

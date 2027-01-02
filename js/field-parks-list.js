@@ -2,62 +2,22 @@
 window.FIELD_PARKS = {
  "mcnally": {
   "file": "mcnally",
-  "at": [
-   62,
-   58
-  ],
-  "row": [
-   72,
-   56
-  ],
-  "v": "73740321"
+  "v": "e89754a7"
  },
  "marshall-lower": {
   "file": "marshall-baseball-powell",
-  "at": [
-   45,
-   56
-  ],
-  "row": [
-   45,
-   56
-  ],
-  "v": "d22adffa"
+  "v": "d798dc0d"
  },
  "marshall-upper": {
   "file": "marshall-softball-upper",
-  "at": [
-   50,
-   52
-  ],
-  "row": [
-   50,
-   50
-  ],
-  "v": "cb8fe0c9"
+  "v": "d5c9c770"
  },
  "fitz-softball": {
   "file": "fitzgerald-softball",
-  "at": [
-   50,
-   56
-  ],
-  "row": [
-   50,
-   54
-  ],
-  "v": "4725844e"
+  "v": "f70e32d4"
  },
  "fitz-baseball": {
   "file": "fitzgerald-baseball",
-  "at": [
-   50,
-   58
-  ],
-  "row": [
-   50,
-   56
-  ],
-  "v": "cad53d1e"
+  "v": "7b30b373"
  }
 };
