@@ -8,8 +8,11 @@ in percent of the still: home plate, the infield and the dugouts.
   view   most cards, twice as wide as tall
   strip  the scoreboard during a game, four times as wide as tall
 Change the numbers (or swap a still under the same name) and run it again.
-A park's 360 video goes beside its still as {file}-360.mp4 (twice as wide as
-tall, no sound, a few MB at most) and plays on Home's game card.
+A park's 360 video (no sound, a few MB at most) plays on Home's game card. Its
+"video" in the json names three files: {video}.mp4 for computers,
+{video}-small.mp4 for phones and {video}-first-frame.jpg, which shows until it
+plays. They come out as {file}-360*, and git leaves those out (.gitignore): they
+are big and get redone. Without them the card keeps the still.
 Out come assets/fields/{file}-{view|strip}-{400,800,1400}.webp and
 js/field-parks-list.js, which says what each field shows. Needs Pillow."""
 import hashlib, json, os, shutil, sys
@@ -45,9 +48,15 @@ def main(*dirs):
             for w, q in SIZES:
                 f = os.path.join(out, f'{name}-{shape}-{w}.webp')
                 c.resize((w, round(w / ratio)), Image.LANCZOS).save(f, 'WEBP', quality=q, method=6); kb.append(os.path.getsize(f) // 1024)
-        tag = hashlib.sha1(open(stills[name], 'rb').read() + json.dumps(p).encode()).hexdigest()[:8]
-        listed[field] = {'file': name, 'v': tag}; clip = files.get(f'{name}-360.mp4')
-        if clip: shutil.copyfile(clip, os.path.join(out, f'{name}-360.mp4')); listed[field]['video'] = f'{name}-360.mp4'
+        tag = hashlib.sha1(open(stills[name], 'rb').read() + json.dumps(p).encode()); listed[field] = {'file': name}
+        big, small, first = (files.get(p.get('video', '') + end) for end in ('.mp4', '-small.mp4', '-first-frame.jpg'))
+        if big and small and first:
+            shutil.copyfile(big, os.path.join(out, f'{name}-360.mp4')); shutil.copyfile(small, os.path.join(out, f'{name}-360-small.mp4'))
+            c = crop(Image.open(first).convert('RGB'), [0, 0, 100, 100], SHAPES['view'])
+            for w, q in SIZES: c.resize((w, round(w / 2)), Image.LANCZOS).save(os.path.join(out, f'{name}-360-first-{w}.webp'), 'WEBP', quality=q, method=6)
+            tag.update(open(small, 'rb').read()); listed[field]['video'] = f'{name}-360'
+        elif p.get('video'): print('no video for', field, f"({p['video']})")
+        listed[field]['v'] = tag.hexdigest()[:8]
         print(name, im.size, 'KB', kb)
     with open(os.path.join(ROOT, 'js', 'field-parks-list.js'), 'w') as f:
         f.write('/* Made by scripts/field-parks.py: which 3D park each field shows (js/field-parks.js). */\nwindow.FIELD_PARKS = ' + json.dumps(listed, indent=1) + ';\n')

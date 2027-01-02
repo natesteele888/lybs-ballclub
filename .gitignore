@@ -29,3 +29,7 @@ data/dashboard-contacts-import.json
 # list and matching (functions/dashboard-sync.js). A copy, never the source.
 functions/shared/
 __pycache__/
+
+# The fields' 360 videos and their first frames (scripts/field-parks.py makes
+# them): megabytes each and redone often. The card shows the still without them.
+assets/fields/*-360*

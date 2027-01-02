@@ -43,7 +43,7 @@
   function gameCard(x) {
     const s = x.games.find(g => g.date === x.today && !g.off) || x.games.find(g => g.date > x.today && !g.off); if (!s) return '';
     const g = GD().of(x.team).games[s.id], sc = g && GD().Score.score(g), now = s.date === x.today, simple = g && (g.how === 'simple' || g.st === 'final');
-    return `<section class="oaGame fpCard ${now ? '' : 'oaGameNext'}">${x.pic(s.field, 'hero')}<button type="button" class="oaGameBody" data-tab="game"><small>${now ? (g ? (g.st === 'final' ? 'Final' : 'Playing now') : 'Game today') : `Next game, ${esc(x.dayWord(s.date))}`}</small><b>${esc(s.home ? 'vs' : 'at')} ${esc(s.opp)}</b><span>${g && simple ? `${sc.us} to ${sc.them}${g.st === 'live' ? `, ${g.half === 'top' ? 'top' : 'bottom'} of inning ${g.inn}` : ''}` : `${x.time(s.time)} · ${esc(s.place)}`}</span></button>
+    return `<section class="oaGame fpCard ${now ? '' : 'oaGameNext'}">${x.pic(s.field, now ? 'hero' : 'card')}<button type="button" class="oaGameBody" data-tab="game"><small>${now ? (g ? (g.st === 'final' ? 'Final' : 'Playing now') : 'Game today') : `Next game, ${esc(x.dayWord(s.date))}`}</small><b>${esc(s.home ? 'vs' : 'at')} ${esc(s.opp)}</b><span>${g && simple ? `${sc.us} to ${sc.them}${g.st === 'live' ? `, ${g.half === 'top' ? 'top' : 'bottom'} of inning ${g.inn}` : ''}` : `${x.time(s.time)} · ${esc(s.place)}`}</span></button>
       <div class="oaGameBtns"><button type="button" class="ssBtn oaGold" data-tab="game">${g ? (g.st === 'final' ? 'See the game' : 'Back to the game') : now ? 'Open game day' : 'Get ready'}</button><button type="button" class="ssBtn oaClear" data-oadir="${esc(s.dir)}">Directions</button></div></section>`;
   }
   function home(x) {
@@ -182,7 +182,7 @@
     };
     on('[data-oaok]', e => settle(e.dataset.oaok, true)); on('[data-oano]', e => noSheet(x, Object.assign({ rid: e.dataset.oano }, b.asks[e.dataset.oano]), settle));
     on('[data-oaedit]', e => playerSheet(x, e.dataset.oaedit, draw)); on('[data-oasong]', e => songSheet(x, e.dataset.oasong, draw)); on('[data-oafam]', () => FS().sheet(x, draw)); if (FS()) FS().wire(app, x, draw);
-    if (window.FieldParks) window.FieldParks.wake(app.querySelector('.oaGame .fpPic'));
+    if (window.FieldParks) window.FieldParks.wake(app.querySelector('.oaGame .fp-hero'));
   }
   window.OneApp = { load, home, team, wire, side: s => { if (s) side = s; return side; }, standings, _test: { divKey, putKid } };
 })();

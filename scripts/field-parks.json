@@ -1,6 +1,6 @@
 {
   "mcnally": { "file": "mcnally", "view": [11, 26, 97, 96], "strip": [11, 39, 97, 77] },
-  "marshall-lower": { "file": "marshall-baseball-powell", "view": [2, 15, 99, 93], "strip": [2, 24, 99, 66] },
+  "marshall-lower": { "file": "marshall-baseball-powell", "video": "powell-360", "view": [2, 15, 99, 93], "strip": [2, 24, 99, 66] },
   "marshall-upper": { "file": "marshall-softball-upper", "view": [16, 32, 85, 94], "strip": [16, 33, 85, 64] },
   "fitz-softball": { "file": "fitzgerald-softball", "view": [16, 32, 87, 96], "strip": [16, 35, 87, 67] },
   "fitz-baseball": { "file": "fitzgerald-baseball", "view": [16, 32, 84, 92], "strip": [16, 36, 84, 66] }

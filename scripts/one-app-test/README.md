@@ -42,8 +42,11 @@ to main puts them live by itself if the repo's Firebase secrets are ever set
 
 Still with no rules: `gameDay`, `gameDayLive`, `leagueResults` (simple scoring).
 
-The 360 video on Home's game card: put `{file}-360.mp4` beside the still (twice
-as wide as tall, no sound) and run `scripts/field-parks.py` again.
+The 360 video on Home's Game today card: name it as "video" in
+`scripts/field-parks.json`, put its three files (`NAME.mp4`, `NAME-small.mp4`,
+`NAME-first-frame.jpg`) in a folder, and give `scripts/field-parks.py` that
+folder too. Git leaves the videos out, so run that first in a fresh copy of the
+repo; without them the card keeps the still.
 
 Walk-ups: one tap says the name, then plays the song (`js/announcer.js`, whose
 header says where each sound goes). The reading voice is the phone's own and

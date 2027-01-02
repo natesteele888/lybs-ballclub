@@ -6,7 +6,8 @@ window.FIELD_PARKS = {
  },
  "marshall-lower": {
   "file": "marshall-baseball-powell",
-  "v": "21a3fc72"
+  "video": "marshall-baseball-powell-360",
+  "v": "7eda8d4e"
  },
  "marshall-upper": {
   "file": "marshall-softball-upper",
