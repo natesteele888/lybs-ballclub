@@ -103,7 +103,7 @@
   let paint = () => {};
   function stopSong(quiet) { clearTimeout(player.timer); const s = player.stop; player.pid = ''; player.stop = null; if (s) s(); if (!quiet) paint(); }
   async function fileUrl(song, team) {
-    const path = song.kind === 'library' ? `walkupLibraryFiles/${song.lib}` : `songFiles/${team}/${song.file}`, rec = await window.dbGet(path);
+    const path = song.kind === 'library' ? `walkupLibraryFiles/${song.lib}` : `songFiles/${team}/${song.file}`, rec = song.rec || (await (window.SongForm ? window.SongForm.getFile(path) : window.dbGet(path)));
     if (!rec || !rec.data) return '';
     const bin = atob(rec.data), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return URL.createObjectURL(new Blob([bytes], { type: rec.type || 'audio/mpeg' }));
@@ -114,8 +114,8 @@
     const secs = song.secs || SONG_SECS; player.pid = pid; player.at = Date.now();
     const done = () => { if (player.pid === pid) stopSong(); };
     try {
-      if (song.kind === 'demo') player.stop = window.DemoTunes.play(song.tune, secs);
-      else if (song.kind === 'link') { player.pid = ''; window.showToast('That song is a link. Open it from the roster.', 'info'); return; }
+      if (song.kind === 'demo') player.stop = window.DemoTunes.play(song.tune, secs, song.start);
+      else if (song.kind === 'link') { player.pid = ''; paint(); window.showToast('That song is a link. Open it from the kid’s card on My team.', 'info'); return; }
       else {
         const url = await fileUrl(song, team); if (player.pid !== pid) return;
         if (!url) { player.pid = ''; window.showToast('That song isn’t loading. Try again in a minute.'); paint(); return; }
@@ -315,5 +315,5 @@
   // Another page's play buttons (My team's roster) and scores.
   function use(ctx, repaint) { x = ctx; host = null; paint = repaint; }
 
-  window.GameDay = { load, mount, use, of, record, recordText, finals, play, stopSong, playBtn, playing: () => player.pid, scoreSheet, orderSheet, lineHtml: (ctx, g) => { x = ctx; return lineHtml(g); }, eq, icon, tonight: () => tonight, Score, _test: { Score, ORD } };
+  window.GameDay = { load, mount, use, painter: fn => { paint = fn; }, of, record, recordText, finals, play, stopSong, playBtn, playing: () => player.pid, scoreSheet, orderSheet, lineHtml: (ctx, g) => { x = ctx; return lineHtml(g); }, eq, icon, tonight: () => tonight, Score, _test: { Score, ORD } };
 })();

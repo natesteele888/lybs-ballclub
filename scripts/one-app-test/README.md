@@ -22,3 +22,12 @@ Before any of it goes live:
 The pictures behind the location cards are stills of the 3D parks: put one big
 still a park in a folder, name them in `scripts/field-parks.json`, then run
 `python3 scripts/field-parks.py FOLDER`. A field with none gets plain grass.
+
+Players and songs: a tap on a player edits them (`js/one-app.js` playerSheet),
+and `js/song-form.js` is the walk-up song form for a coach and for families.
+See it as "A Minors Blue family" in the bar at the top. Live, both save where
+LYBS Select does, so the rules already cover them; how a family gets in without
+a team sign-in is still to be settled.
+
+The 360 video on Home's game card: put `{file}-360.mp4` beside the still (twice
+as wide as tall, no sound) and run `scripts/field-parks.py` again.

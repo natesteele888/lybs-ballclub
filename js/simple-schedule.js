@@ -910,6 +910,7 @@
 
   const slimNow = () => !!me() || !!who.isBoard;
   function draw() {
+    if (who && who.songTeam) return; // a family's song form (js/song-form.js) has the page
     if (switching) return;
     const m = me(), mt = myTeam();
     const reqs = Object.entries(st.requests || {});
@@ -1695,6 +1696,8 @@
     return { team: m || '', name: teamTitle(mt), division: team.division || '', color: team.color || '#2E52E8', sub: m ? [team.division, f.name].filter(Boolean).join(' · ') : 'Every field and team', today: t, games, all: todayGames, roster: czRoster, fieldName: f.name || '',
       time: T.fmtTime, dayWord: d => ES.dayWord(d, t), badge, openN, openWords: openN ? `${openN} open this week` : 'See the field', week: m ? `${T.weekUse(st, m, T.mondayOf(t))}${cap ? `/${cap}` : ''}` : '',
       icon: k => ES.icon(k, 'oaI'), sheet, pic: fieldPic,
+      // change: the newest list in, the new one out. Read again first, so another coach's change stays.
+      saveRoster: async change => { const p = window.teamPath ? window.teamPath(m, 'roster') : `teams/${m}/roster`, now = await window.dbGet(p), next = change((Array.isArray(now) ? now : Object.values(now || {})).filter(r => r && r.name)); await window.dbPut(p, next); czRoster = next; },
       asks: (toAnswer.length ? `<section class="oaAlert"><h2>Needs your answer</h2><p><b>${esc(tname(toAnswer[0][1].from))}</b> ${toAnswer[0][1].give ? 'asks to swap times' : 'asks for your time'}</p><div class="oaSwap">${toAnswer[0][1].give ? `<span><small>You get</small>${esc(T.fmtKey(toAnswer[0][1].give, st.settings))}</span>` : ''}<span><small>You give</small>${esc(T.fmtKey(toAnswer[0][1].want, st.settings))}</span></div><button type="button" class="ssBtn" data-chatgo="coaches">Answer it</button></section>` : '')
         + (toOk.length ? ES.list([ES.link({ label: `${toOk.length} change request${toOk.length === 1 ? '' : 's'} waiting for your OK`, hot: true, attrs: 'data-chatgo="coaches"' })]) : '') + elsewhereHtml(),
       coming: evs.length ? ES.label(m ? 'Coming up' : `Coming up at ${f.name || 'the field'}`, '<button class="ssLink" data-tab="week" data-side="team">See the calendar</button>') + ES.list(evs.map(e => eventRow(e, mt, { months: true }))) : '',
@@ -2430,6 +2433,8 @@
     back.addEventListener('click', e => { if (e.target === back || e.target.closest('[data-close]')) close(); });
     ES.wire(back.firstElementChild, close); // a swipe down closes it
     onWire(back.querySelector('.ssSheet'), close);
+    // data-calm: no field is picked for them, so a phone's keyboard stays down.
+    if (back.querySelector('[data-calm]')) { event = true; back.firstElementChild.tabIndex = -1; }
     const first = event ? back.firstElementChild : back.querySelector('button:not([data-close]), input, select, textarea');
     if (first) first.focus({ preventScroll: true });
   }
@@ -3240,7 +3245,7 @@
   async function boot() {
     app = document.getElementById('app');
     // The test copy sets who itself (window.__ssTestWho).
-    if (window.__ssTestWho) { const w = window.__ssTestWho(); if (w) { who = w; if (!familiesOn() && !w.isCoach && !w.isBoard) return coachesOnlyScreen({ name: w.name }); return start(); } }
+    if (window.__ssTestWho) { const w = window.__ssTestWho(); if (w) { who = w; if (w.songTeam) return window.SongForm.page(app, w.songTeam, w.name); if (!familiesOn() && !w.isCoach && !w.isBoard) return coachesOnlyScreen({ name: w.name }); return start(); } }
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
     // An emailed sign-in link comes first, even on a phone that once used a coach code.

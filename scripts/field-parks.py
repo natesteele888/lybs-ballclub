@@ -7,9 +7,11 @@ in percent of the still: home plate, the infield and the dugouts.
   view   most cards, twice as wide as tall
   strip  the scoreboard during a game, four times as wide as tall
 Change the numbers (or swap a still under the same name) and run it again.
+A park's 360 video goes beside its still as {file}-360.mp4 (twice as wide as
+tall, no sound, a few MB at most) and plays on Home's game card.
 Out come assets/fields/{file}-{view|strip}-{400,800,1400}.webp and
 js/field-parks-list.js, which says what each field shows. Needs Pillow."""
-import hashlib, json, os, sys
+import hashlib, json, os, shutil, sys
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -42,7 +44,9 @@ def main(src):
                 f = os.path.join(out, f'{name}-{shape}-{w}.webp')
                 c.resize((w, round(w / ratio)), Image.LANCZOS).save(f, 'WEBP', quality=q, method=6); kb.append(os.path.getsize(f) // 1024)
         tag = hashlib.sha1(open(stills[name], 'rb').read() + json.dumps(p).encode()).hexdigest()[:8]
-        listed[field] = {'file': name, 'v': tag}; print(name, im.size, 'KB', kb)
+        listed[field] = {'file': name, 'v': tag}; clip = os.path.join(src, f'{name}-360.mp4')
+        if os.path.exists(clip): shutil.copyfile(clip, os.path.join(out, f'{name}-360.mp4')); listed[field]['video'] = f'{name}-360.mp4'
+        print(name, im.size, 'KB', kb)
     with open(os.path.join(ROOT, 'js', 'field-parks-list.js'), 'w') as f:
         f.write('/* Made by scripts/field-parks.py: which 3D park each field shows (js/field-parks.js). */\nwindow.FIELD_PARKS = ' + json.dumps(listed, indent=1) + ';\n')
 

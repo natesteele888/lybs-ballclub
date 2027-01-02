@@ -16,7 +16,14 @@
    FieldParks.html(fieldId, where)  goes first inside a card:
      the picture, or a drawn diamond for a field with none.
      where 'row' (a date's card), 'mini' (a tile), 'card', 'wide',
-     'strip' (the scoreboard during a game: long and short)
+     'strip' (the scoreboard during a game: long and short),
+     'hero' (Home's game card, which plays the field's video if it has one)
+   FieldParks.wake(el)  starts that video, quiet and looping, over the still
+     (Nathan, Jan 2: "a little like 360 video... Just have it on that one,
+     but not on the lower coming up cards"). The still stays when there is
+     no video, while it loads, when it won't play, and when the phone asks
+     for less motion or less data. It stops off screen. The video is
+     STILLS_DIR/{file}-360.mp4: twice as wide as tall, no sound.
    FieldParks.has(fieldId)
    The card itself needs the class fpCard. Styles: css/one-app.css.
    Loaded only where SCHEDULE_CONFIG.oneApp is on.
@@ -27,9 +34,33 @@
   const has = id => !!PARKS[id];
   function html(id, where) {
     const p = PARKS[id], shape = where === 'strip' ? 'strip' : 'view', src = w => `assets/fields/${p.file}-${shape}-${w}.webp${p.v ? `?v=${p.v}` : ''}`;
-    return `<span class="fpPic fp-${where || 'card'}" aria-hidden="true">${p ? `<img src="${src(400)}" srcset="${WIDTHS.map(w => `${src(w)} ${w}w`).join(', ')}" sizes="${SIZES[where] || SIZES.card}" alt="" decoding="async">` : ''}</span>`;
+    return `<span class="fpPic fp-${where || 'card'}" ${where === 'hero' ? `data-park="${window.escapeHtml(id || '')}" ` : ''}aria-hidden="true">${p ? `<img src="${src(400)}" srcset="${WIDTHS.map(w => `${src(w)} ${w}w`).join(', ')}" sizes="${SIZES[where] || SIZES.card}" alt="" decoding="async">` : ''}</span>`;
   }
   // No signal, or a picture that isn't there: the drawn diamond under it shows instead.
   document.addEventListener('error', e => { const i = e.target; if (i && i.tagName === 'IMG' && i.parentNode && i.parentNode.classList.contains('fpPic')) i.remove(); }, true);
-  window.FieldParks = { html, has };
+  // One video for the page, kept as the card is drawn again, so it doesn't start over.
+  let vid = null, seen = null;
+  const OFF = 'lybsFieldVideoOff', isOff = () => { try { return localStorage.getItem(OFF) === '1'; } catch (e) { return false; } };
+  const calm = () => { const c = navigator.connection || {}; return window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(prefers-reduced-data: reduce)').matches || !!c.saveData || /(^|-)2g$|^3g$/.test(c.effectiveType || ''); };
+  const go = () => { if (!vid || isOff() || document.hidden || !vid.isConnected) return; const p = vid.play(); if (p) p.catch(() => {}); };
+  function wake(el) {
+    const id = el && el.dataset.park, p = id && PARKS[id];
+    if (seen) { seen.disconnect(); seen = null; }
+    if (!p || !p.video || calm()) { if (vid) vid.pause(); return; }
+    const url = `assets/fields/${p.video}${p.v ? `?v=${p.v}` : ''}`;
+    if (!vid || vid.dataset.src !== url) {
+      if (vid) vid.pause();
+      vid = document.createElement('video'); vid.dataset.src = url;
+      Object.assign(vid, { muted: true, defaultMuted: true, loop: true, playsInline: true, preload: 'auto', disableRemotePlayback: true }); ['muted', 'playsinline'].forEach(a => vid.setAttribute(a, '')); vid.tabIndex = -1;
+      vid.addEventListener('playing', () => vid.classList.add('fpOn')); vid.addEventListener('error', () => { vid.classList.remove('fpOn'); const b = vid.closest('.fpCard'); const s = b && b.querySelector('.fpStop'); if (s) s.remove(); });
+      vid.src = url;
+    }
+    el.append(vid);
+    const card = el.closest('.fpCard'), btn = document.createElement('button'), face = () => { const off = isOff(); btn.setAttribute('aria-label', off ? 'Play the field video' : 'Pause the field video'); btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${off ? '<path d="M8 5.500v13l11-6.500z"/>' : '<path d="M7 6h3.500v12H7zM13.500 6H17v12h-3.500z"/>'}</svg>`; };
+    btn.type = 'button'; btn.className = 'fpStop'; face(); card.append(btn);
+    btn.addEventListener('click', e => { e.stopPropagation(); const off = !isOff(); try { if (off) localStorage.setItem(OFF, '1'); else localStorage.removeItem(OFF); } catch (x) {} if (off) vid.pause(); else go(); face(); });
+    if ('IntersectionObserver' in window) { seen = new IntersectionObserver(l => { if (l[l.length - 1].isIntersecting) go(); else vid.pause(); }); seen.observe(el); } else go();
+  }
+  document.addEventListener('visibilitychange', () => { if (!vid) return; if (document.hidden) vid.pause(); else go(); });
+  window.FieldParks = { html, has, wake };
 })();

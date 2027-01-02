@@ -1,5 +1,5 @@
 /* Made-up walk-up tunes for the test copy, played by the browser itself: no
-   recordings and no real songs. DemoTunes.play(n, secs) returns a stop(). */
+   recordings and no real songs. DemoTunes.play(n, secs, from) returns a stop(). */
 (function () {
   let ac = null;
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -19,7 +19,7 @@
     [100, 38, MIN, '0..0.3..0..0.4.3', '....8.7...5.7...', 'x..x....x..x....', '....x.......x...', 'x.xxx.x.x.xxx.x.', 'sawtooth'],
     [84, 45, MAJ, '0..0..3.3..4..3.', '5...7...9.8.7...', 'x.....x.x.......', '....x.......x...', 'x.x.x.x.x.x.x.x.', 'sawtooth'],
   ];
-  function play(n, secs) {
+  function play(n, secs, from) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw new Error('no sound');
     ac = ac || new AC(); ac.resume();
     const [bpm, key, scale, bass, lead, kick, snare, hat, wave] = SONGS[n % SONGS.length], out = ac.createGain(), comp = ac.createDynamicsCompressor(), t0 = ac.currentTime + .06, step = 60 / bpm / 4, end = t0 + secs;
@@ -29,7 +29,7 @@
     const note = (f, t, len, type, vol, cut) => { const o = ac.createOscillator(), g = ac.createGain(), l = ac.createBiquadFilter(); o.type = type; o.frequency.value = f; l.type = 'lowpass'; l.frequency.value = cut; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(l); l.connect(g); g.connect(out); o.start(t); o.stop(t + len + .02); };
     const hit = (t, len, vol, hp) => { const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); s.buffer = noise; f.type = 'highpass'; f.frequency.value = hp; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + len); };
     const drum = t => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(44, t + .13); g.gain.setValueAtTime(.95, t); g.gain.exponentialRampToValueAtTime(.0001, t + .22); o.connect(g); g.connect(out); o.start(t); o.stop(t + .24); };
-    for (let i = 0, t = t0; t < end; i++, t += step) {
+    for (let i = Math.round((from || 0) / step), t = t0; t < end; i++, t += step) {
       const k = i % 16, bar = Math.floor(i / 16), b = bass[k], m = lead[k];
       if (kick[k] === 'x') drum(t); if (snare[k] === 'x') hit(t, .16, .5, 1400); if (hat[k] === 'x') hit(t, .04, .16, 7000);
       if (b !== '.') note(hz(key + scale[Number(b)] - 0), t, step * 1.7, 'sawtooth', .34, 520);

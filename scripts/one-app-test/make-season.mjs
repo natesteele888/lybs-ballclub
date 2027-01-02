@@ -29,6 +29,7 @@ for (const t of Object.keys(kids)) {
   db.teams[t] = { roster, walkupSongs: songs, songRequests: asks };
   db.gameDay[t] = { how: t === 'majors-blue' ? 'gc' : 'simple', order: roster.map(p => p.id), games: {} };
 }
+db.walkupLibrary = Object.fromEntries(tunes.map((title, tune) => [`t${tune}`, { title, tune }])); // the league's songs
 // Scores for the games already played, and the rest of each division.
 const field = { 'minors-blue': 'mcnally', 'majors-blue': 'marshall-lower' }, name = (f, t) => F.teams[f][t].name;
 const inns = total => { const l = [0, 0, 0, 0, 0, 0]; for (let i = 0; i < total; i++) l[rnd(6)]++; return l; };

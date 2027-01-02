@@ -15,7 +15,7 @@ const V = crypto.createHash('sha1').update(season).digest('hex').slice(0, 8);
 let html = read('schedule.html');
 const css = [...html.matchAll(/href="(css\/[\w-]+\.css)/g)].map(m => m[1]).filter(f => f !== 'css/coaching.css').concat('css/one-app.css');
 const js = [...html.matchAll(/src="(js\/[\w-]+\.js)/g)].map(m => m[1]).filter(f => !OUT.includes(f));
-js.splice(js.indexOf('js/simple-schedule.js'), 0, 'js/field-parks-list.js', 'js/field-parks.js', 'js/game-day.js', 'js/one-app.js');
+js.splice(js.indexOf('js/simple-schedule.js'), 0, 'js/field-parks-list.js', 'js/field-parks.js', 'js/game-day.js', 'js/song-form.js', 'js/one-app.js');
 for (const f of [...new Set(css.concat(js))]) put(f, read(f));
 put('js/field-parks-list.js', read('js/field-parks-list.js').replace(/,\s*"v": "\w+"/g, '')); // plain addresses: a private page keeps its own versions
 for (const f of ['lybs-icon.png', 'lybs-wordmark.png']) { fs.mkdirSync(path.join(out, 'assets/images'), { recursive: true }); fs.copyFileSync(path.join(root, 'assets/images', f), path.join(out, 'assets/images', f)); }
