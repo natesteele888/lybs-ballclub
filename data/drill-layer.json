@@ -19909,8 +19909,13 @@
     ]
    },
    "checked": "keep",
-   "sport": "baseball",
-   "crew": "minors"
+   "sport": "both",
+   "crew": "minors",
+   "softball": {
+    "byLevel": {
+     "minors": "Our rule: slide or avoid contact on a close play. So every kid learns this feet first slide."
+    }
+   }
   },
   {
    "id": "mi_both_splash_slide",
@@ -19988,7 +19993,7 @@
     ]
    },
    "checked": "keep",
-   "sport": "baseball",
+   "sport": "both",
    "crew": "minors"
   },
   {
@@ -20091,8 +20096,11 @@
     ]
    },
    "checked": "adjust",
-   "sport": "baseball",
-   "crew": "minors"
+   "sport": "both",
+   "crew": "minors",
+   "softball": {
+    "setup": "A kid pitcher throws from the circle to a catcher, and each hitter steps in with the count already at one ball and two strikes."
+   }
   },
   {
    "id": "mi_both_count_bp",
@@ -20205,8 +20213,13 @@
     ]
    },
    "checked": "adjust",
-   "sport": "baseball",
-   "crew": "minors"
+   "sport": "both",
+   "crew": "minors",
+   "softball": {
+    "byLevel": {
+     "minors": "Use only two counts at first: 2 and 0, and 1 and 2. Runners go on the release, not before."
+    }
+   }
   },
   {
    "id": "mi_both_bullpen_tracker",
@@ -20313,7 +20326,7 @@
     ]
    },
    "checked": "adjust",
-   "sport": "baseball",
+   "sport": "both",
    "crew": "minors"
   },
   {
@@ -20415,8 +20428,13 @@
     ]
    },
    "checked": "keep",
-   "sport": "baseball",
-   "crew": "minors"
+   "sport": "both",
+   "crew": "minors",
+   "softball": {
+    "byLevel": {
+     "minors": "Use a coach or a steady kid pitcher at 35 feet. Plastic balls work fine for the no swing round."
+    }
+   }
   },
   {
    "id": "mi_both_live_arm_five",
@@ -20561,8 +20579,14 @@
     ]
    },
    "checked": "adjust",
-   "sport": "baseball",
-   "crew": "minors"
+   "sport": "both",
+   "crew": "minors",
+   "softball": {
+    "byLevel": {
+     "minors": "Mix it up: coach throws from closer behind the screen for timing, then kid pitchers from 35 feet so hitters see what they see in games."
+    },
+    "setup": "A coach throws from in front of the circle behind an L screen (or a kid throws from the circle), while the rest of the team plays the field."
+   }
   },
   {
    "id": "mi_both_cage_rotation",
@@ -20690,8 +20714,13 @@
     ]
    },
    "checked": "adjust",
-   "sport": "baseball",
-   "crew": "minors"
+   "sport": "both",
+   "crew": "minors",
+   "softball": {
+    "byLevel": {
+     "minors": "This is where hitters face kid pitching all practice long. Pitchers throw from 35 feet."
+    }
+   }
   },
   {
    "id": "mi_both_drop_step",
@@ -20797,7 +20826,7 @@
     ]
    },
    "checked": "keep",
-   "sport": "baseball",
+   "sport": "both",
    "crew": "minors"
   },
   {
@@ -20901,7 +20930,7 @@
     ]
    },
    "checked": "keep",
-   "sport": "baseball",
+   "sport": "both",
    "crew": "minors"
   },
   {
@@ -21068,9 +21097,14 @@
     ]
    },
    "checked": "keep",
-   "sport": "baseball",
+   "sport": "both",
    "crew": "minors",
-   "adapted": "Written for softball; the backing up works the same in baseball."
+   "adapted": "Written for softball; the backing up works the same in baseball.",
+   "softball": {
+    "byLevel": {
+     "minors": "Start with no runners. Rotate every pitcher through."
+    }
+   }
   },
   {
    "id": "mi_both_short_field",
@@ -21224,8 +21258,13 @@
     ]
    },
    "checked": "keep",
-   "sport": "baseball",
-   "crew": "minors"
+   "sport": "both",
+   "crew": "minors",
+   "softball": {
+    "byLevel": {
+     "minors": "Great early in the year, when everyone is learning who backs up whom."
+    }
+   }
   },
   {
    "id": "mi_both_concentration",
@@ -21420,8 +21459,13 @@
     ]
    },
    "checked": "adjust",
-   "sport": "baseball",
-   "crew": "minors"
+   "sport": "both",
+   "crew": "minors",
+   "softball": {
+    "byLevel": {
+     "minors": "Use simple rules: infield grounder to first, outfield ball to second. Add one rule at a time."
+    }
+   }
   },
   {
    "id": "mi_both_controlled_fungo",
@@ -21610,9 +21654,19 @@
     ]
    },
    "checked": "adjust",
-   "sport": "baseball",
+   "sport": "both",
    "crew": "minors",
-   "adapted": "Written for softball; it works the same in baseball."
+   "adapted": "Written for softball; it works the same in baseball.",
+   "softball": {
+    "byLevel": {
+     "minors": "Start with one runner on first and one out. Add more runners as kids get it. Runners go on the release."
+    },
+    "points": [
+     "Before every pitch: how many outs, where are the runners, where is my throw?",
+     "Runners follow our rules: go on the release, slide or avoid on a close play.",
+     "Fielders throw ahead of the runner."
+    ]
+   }
   },
   {
    "id": "mi_both_number_throws",
@@ -21758,7 +21812,7 @@
     ]
    },
    "checked": "keep",
-   "sport": "baseball",
+   "sport": "both",
    "crew": "minors"
   },
   {
@@ -21915,7 +21969,7 @@
     ]
    },
    "checked": "keep",
-   "sport": "baseball",
+   "sport": "both",
    "crew": "minors"
   },
   {
@@ -21957,7 +22011,7 @@
    },
    "diagram": null,
    "checked": "keep",
-   "sport": "baseball",
+   "sport": "both",
    "crew": "minors"
   },
   {
@@ -21998,7 +22052,7 @@
    },
    "diagram": null,
    "checked": "adjust",
-   "sport": "baseball",
+   "sport": "both",
    "crew": "minors"
   },
   {
@@ -22042,7 +22096,7 @@
    },
    "diagram": null,
    "checked": "keep",
-   "sport": "baseball",
+   "sport": "both",
    "crew": "minors"
   },
   {
@@ -22144,7 +22198,7 @@
     ]
    },
    "checked": "keep",
-   "sport": "baseball",
+   "sport": "both",
    "crew": "minors"
   },
   {
@@ -22248,7 +22302,7 @@
     ]
    },
    "checked": "adjust",
-   "sport": "baseball",
+   "sport": "both",
    "crew": "minors"
   },
   {
@@ -23802,7 +23856,7 @@
     ]
    },
    "checked": "keep",
-   "sport": "softball",
+   "sport": "both",
    "crew": "minors"
   },
   {

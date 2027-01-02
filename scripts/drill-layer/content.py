@@ -966,7 +966,8 @@ def build():
     soft = {d['id']: d for d in DRILLS}
     for i, f in SOFTBALL_RULES['drills'].items():
         d = soft[i]
-        assert ('softball' in f) == (d['sport'] == 'both'), (i, d['sport'])
+        # 'sport': 'both' opens a drill one sport had alone; only a shared drill can carry softball's words.
+        assert 'softball' not in f or f.get('sport', d['sport']) == 'both', (i, d['sport'])
         assert set(f.get('softball', {}).get('byLevel', {})) <= set(d['levels']), i
         d.update(f)
     for lv in LEVELS:

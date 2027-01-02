@@ -15,7 +15,7 @@ const open = async sport => {
   tap(`[data-sport="${sport}"]`);
   return { w, $, tap, text: () => $('#m').textContent.replace(/\s+/g, ' ') };
 };
-const BASEBALL_WORDS = /crosses the plate|MAC League|25 to 30 pitches|stolen only on a passed ball|12 innings a day/;
+const BASEBALL_WORDS = /crosses the plate|leave as the pitch crosses|46 feet|no stealing first|from the mound|MAC League|25 to 30 pitches|stolen only on a passed ball|12 innings a day/;
 (async () => {
   const s = await open('softball');
   const want = { rookies: /No stealing and no bunting/, minors: /can steal second or third, one base at a time/, majors: /up to 9 innings a week/ };
@@ -36,6 +36,9 @@ const BASEBALL_WORDS = /crosses the plate|MAC League|25 to 30 pitches|stolen onl
   assert.ok(seen > 200);
   // Plans built for 8U never hold a bunting drill; season titles use softball's timing
   assert.ok(!api.drillsForSkill('h_contact', 'rookies', 'softball').some(d => d.id === 'rk_s_bunt_line'));
+  // The Minors drills written for both sports show for both; the three on baseball's timing stay with baseball
+  const shared = D.drills.filter(d => d.id.startsWith('mi_both_')), alone = shared.filter(d => d.sport !== 'both').map(d => d.id).sort();
+  assert.deepStrictEqual(alone, ['mi_both_dirt_go', 'mi_both_go_on_cross', 'mi_both_lead_line']); assert.strictEqual(shared.length - alone.length, 22);
   // Handouts and quizzes
   for (const lv of ['rookies', 'minors', 'majors']) { assert.doesNotMatch(JSON.stringify(D.bookletDocs[lv].softball), BASEBALL_WORDS); assert.doesNotMatch(JSON.stringify(D.quiz[lv].filter(q => q.sport === 'softball')), BASEBALL_WORDS); }
   // Baseball is as it was

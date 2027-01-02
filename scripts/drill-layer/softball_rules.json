@@ -154,6 +154,126 @@
      "majors": "Our rule: slide or avoid contact on every play at a base. Teach it feet first."
     }
    }
+  },
+  "mi_both_slide_progression": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "Our rule: slide or avoid contact on a close play. So every kid learns this feet first slide."
+    }
+   }
+  },
+  "mi_both_splash_slide": {
+   "sport": "both"
+  },
+  "mi_both_one_two_battle": {
+   "sport": "both",
+   "softball": {
+    "setup": "A kid pitcher throws from the circle to a catcher, and each hitter steps in with the count already at one ball and two strikes."
+   }
+  },
+  "mi_both_count_bp": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "Use only two counts at first: 2 and 0, and 1 and 2. Runners go on the release, not before."
+    }
+   }
+  },
+  "mi_both_bullpen_tracker": {
+   "sport": "both"
+  },
+  "mi_both_color_dots": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "Use a coach or a steady kid pitcher at 35 feet. Plastic balls work fine for the no swing round."
+    }
+   }
+  },
+  "mi_both_live_arm_five": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "Mix it up: coach throws from closer behind the screen for timing, then kid pitchers from 35 feet so hitters see what they see in games."
+    },
+    "setup": "A coach throws from in front of the circle behind an L screen (or a kid throws from the circle), while the rest of the team plays the field."
+   }
+  },
+  "mi_both_cage_rotation": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "This is where hitters face kid pitching all practice long. Pitchers throw from 35 feet."
+    }
+   }
+  },
+  "mi_both_drop_step": {
+   "sport": "both"
+  },
+  "mi_both_football_fly": {
+   "sport": "both"
+  },
+  "mi_both_pitcher_backup": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "Start with no runners. Rotate every pitcher through."
+    }
+   }
+  },
+  "mi_both_short_field": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "Great early in the year, when everyone is learning who backs up whom."
+    }
+   }
+  },
+  "mi_both_concentration": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "Use simple rules: infield grounder to first, outfield ball to second. Add one rule at a time."
+    }
+   }
+  },
+  "mi_both_controlled_fungo": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "Start with one runner on first and one out. Add more runners as kids get it. Runners go on the release."
+    },
+    "points": [
+     "Before every pitch: how many outs, where are the runners, where is my throw?",
+     "Runners follow our rules: go on the release, slide or avoid on a close play.",
+     "Fielders throw ahead of the runner."
+    ]
+   }
+  },
+  "mi_both_number_throws": {
+   "sport": "both"
+  },
+  "mi_both_force_home": {
+   "sport": "both"
+  },
+  "mi_both_repeat_it_back": {
+   "sport": "both"
+  },
+  "mi_both_fill_tanks": {
+   "sport": "both"
+  },
+  "mi_both_attendance_plan": {
+   "sport": "both"
+  },
+  "mi_both_home_popups": {
+   "sport": "both"
+  },
+  "mi_both_home_soft_toss": {
+   "sport": "both"
+  },
+  "mi_both_home_target_throw": {
+   "sport": "both"
   }
  },
  "levels": {
