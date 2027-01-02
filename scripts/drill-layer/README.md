@@ -12,6 +12,8 @@ It reads `data/drill-layer.json`, built by `content.py` from:
   lybs-reporting/skills.js), level rules for both sports, the first 64 drills, season plans.
 - `drill_sources.json`: the published source each of those 64 drills was checked against.
 - `guide_quiz.py`: coach guide, kid quizzes, booklet picks.
+- `softball_rules.json`: softball's own rules (North Central Mass Softball, not MAC), laid over
+  the drills, level rules and short booklet words last.
 - `crews/<level>/`: the level crews' baseball and softball drills, quizzes and booklets
   (falls back to the project's coaching-content folder while they're still being written).
 

@@ -1,6 +1,6 @@
 [
  {
-  "q": "Who pitches in the first half of the season?",
+  "q": "Who pitches at the start of the 8U season?",
   "c": [
    "A coach",
    "A pitching machine",
@@ -18,7 +18,7 @@
   "a": 0
  },
  {
-  "q": "How far is the pitcher from home plate in Rookies softball?",
+  "q": "How far is the pitcher from home plate in 8U softball?",
   "c": [
    "35 feet",
    "60 feet",
@@ -27,11 +27,11 @@
   "a": 0
  },
  {
-  "q": "How many innings can a kid pitch in one game?",
+  "q": "How many pitches do you get before the tee comes out?",
   "c": [
-   "One inning",
-   "Three innings",
-   "As many as they want"
+   "4",
+   "10",
+   "As many as you want"
   ],
   "a": 0
  },
@@ -72,10 +72,10 @@
   "a": 1
  },
  {
-  "q": "Can you steal a base in Rookies?",
+  "q": "Can you steal a base in 8U?",
   "c": [
    "Yes, any time",
-   "No, not in Rookies"
+   "No, not in 8U"
   ],
   "a": 1
  },

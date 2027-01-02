@@ -723,13 +723,13 @@ SEASON = {
         {'title': 'Practice 3: right base', 'focus': ['p_strikes', 'f_throw_target', 'h_two_strike', 'b_secondary']},
         {'title': 'Practice 4: backups', 'focus': ['p_strikes', 'c_blocks', 'a_backup', 'f_slow_roller', 'h_contact']},
         {'title': 'Practice 5: know the situation', 'focus': ['p_strikes', 'a_count', 'f_fly_ball', 'h_two_strike']},
-        {'title': 'Practice 6: go on the cross', 'focus': ['p_strikes', 'c_blocks', 'b_secondary', 'f_throw_target', 'h_strike_zone']},
+        {'title': 'Practice 6: go on the cross', 'softTitle': 'Practice 6: go on the release', 'focus': ['p_strikes', 'c_blocks', 'b_secondary', 'f_throw_target', 'h_strike_zone']},
         {'title': 'Practice 7: head start', 'focus': ['p_strikes', 'a_count', 'f_clean_field', 'h_two_strike'], 'headStart': True},
         {'title': 'Practice 8: head start', 'focus': ['p_strikes', 'c_blocks', 'a_backup', 'f_fly_ball', 'b_read_ball'], 'headStart': True},
     ],
     'majors': [
         {'title': 'Practice 1: fundamentals', 'focus': ['f_clean_field', 'h_contact', 'b_run_through', 'p_strikes']},
-        {'title': 'Practice 2: fly balls and leads', 'focus': ['f_fly_ball', 'h_strike_zone', 'b_secondary', 'c_blocks']},
+        {'title': 'Practice 2: fly balls and leads', 'softTitle': 'Practice 2: fly balls and the release', 'focus': ['f_fly_ball', 'h_strike_zone', 'b_secondary', 'c_blocks']},
         {'title': 'Practice 3: right base', 'focus': ['f_throw_target', 'h_two_strike', 'b_read_ball', 'a_signs']},
         {'title': 'Practice 4: backups', 'focus': ['a_backup', 'f_slow_roller', 'h_contact', 'p_strikes']},
         {'title': 'Practice 5: know the situation', 'focus': ['a_count', 'f_fly_ball', 'h_two_strike', 'c_blocks']},
@@ -914,6 +914,8 @@ LABEL_FIXES = json.loads((pathlib.Path(__file__).resolve().parent / 'label_fixes
 ROLE_PROBLEMS = {}
 REVIEW_FIXES = json.loads((pathlib.Path(__file__).resolve().parent / 'review_fixes.json').read_text())
 
+SOFTBALL_RULES = json.loads((pathlib.Path(__file__).resolve().parent / 'softball_rules.json').read_text())
+
 
 def build():
     from roles import legend
@@ -960,6 +962,17 @@ def build():
         if f.get('source'): d['source'] = dict(d.get('source') or {}, **f['source'])
         if f.get('adapted'): d['adapted'] = f['adapted']
     assert set(REVIEW_FIXES) <= {d['id'] for d in DRILLS}, set(REVIEW_FIXES) - {d['id'] for d in DRILLS}
+    # Softball's own league rules (softball_rules.json). Runs last, so nothing puts baseball's back.
+    soft = {d['id']: d for d in DRILLS}
+    for i, f in SOFTBALL_RULES['drills'].items():
+        d = soft[i]
+        assert ('softball' in f) == (d['sport'] == 'both'), (i, d['sport'])
+        assert set(f.get('softball', {}).get('byLevel', {})) <= set(d['levels']), i
+        d.update(f)
+    for lv in LEVELS:
+        lv.update(SOFTBALL_RULES['levels'].get(lv['id'], {}))
+    for lv, f in SOFTBALL_RULES['booklet'].items():
+        BOOKLET[lv]['softball'].update(f)
     for lvl, by in crew_quiz.items():
         mine = QUIZ.get(lvl, [])
         keep = [q for q in mine if (q.get('sport') or 'both') not in by and not ((q.get('sport') or 'both') == 'both' and len(by) == 2)]
@@ -1006,7 +1019,7 @@ def build():
                 assert s in skill_ids
     return {
         'version': 1,
-        'source': 'Skills and tiers: LYBS Dashboard, Season > Development (starter catalogue, word for word). Rules: MAC League division rules in data/rules-seed.json. Drills: first drafts for the Director of Development to replace.',
+        'source': 'Skills and tiers: LYBS Dashboard, Season > Development (starter catalogue, word for word). Rules: MAC League division rules in data/rules-seed.json for baseball, North Central Mass Softball (NCMS) for softball. Drills: first drafts for the Director of Development to replace.',
         'domains': DOMAINS,
         'skills': [{'id': a, 'domain': b, 'label': c, 'look': d} for a, b, c, d in SKILLS],
         'tiers': TIERS,
