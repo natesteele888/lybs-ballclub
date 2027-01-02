@@ -1,0 +1,6 @@
+#oaBar { display: flex; align-items: center; gap: 8px; padding: 5px 12px; background: #1A2CBD; color: #fff; font: 600 12.5px Inter, sans-serif; }
+#oaBar b { flex: none; font: 600 12px Oswald, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
+#oaBar label { flex: 1 1 0; min-width: 0; max-width: 300px; }
+#oaBar select { width: 100%; min-height: 34px; border: 1px solid rgba(255,255,255,.45); border-radius: 17px; background: #1A2CBD; color: #fff; font: 600 14px Inter, sans-serif; padding: 0 10px; }
+#oaBar button { flex: none; min-height: 34px; margin-left: auto; border: 0; background: none; color: #fff; font: 600 13px Inter, sans-serif; text-decoration: underline; cursor: pointer; padding: 0 4px; }
+@media (min-width: 1024px) { #oaBar { padding: 6px 32px; } }

@@ -39,6 +39,10 @@
   const esc = s => window.escapeHtml(s == null ? '' : String(s));
   const ES = window.EventSheet; // the rows, the header's next event and the event sheet (js/event-sheet.js)
   const CFG = () => window.SCHEDULE_CONFIG || {};
+  // The one coaches app (Nathan, Jan 1 2027): Home, Schedule, Game day, My
+  // team and More in the older LYBS Select look. Off unless the page asks for
+  // it. js/one-app.js, js/game-day.js, css/one-app.css.
+  const oneApp = () => !!(CFG().oneApp && window.OneApp && window.GameDay);
 
   /* ---------- Save to your phone ----------
      A small bar at the bottom offering to add the schedule to the home
@@ -70,6 +74,12 @@
         : { tab: 'week', title: 'Schedule: each field’s week', text: 'Pick a field at the top to see every team’s times on it. Tap a time to book it for a team or change it. Switch to Month to see the whole month.' },
       { tab: 'chat', title: 'Requests: swaps and messages', text: 'When a coach books an open time, asks to change one or swaps with another coach, it shows here. You don’t need to OK anything. Use Message coaches to reach every team, a program, a division, a field’s teams or one team.' },
       { tab: 'more', title: 'More: the board’s tools', text: 'Turn on Board phone alerts here to hear about bookings and change requests. Field use by week, the GameChanger export and your settings are here too. Tap How it works to see this walk-through again.' }
+    ];
+    if (oneApp()) return [
+      { tab: 'home', title: 'Welcome to LYBS Team', text: 'Your next game, anything waiting on you and your record, all on one page.' },
+      { tab: 'week', title: 'Schedule', text: 'Your practices and games by month or week. Tap Field to see what’s open and book it.' },
+      { tab: 'game', title: 'Game day', text: 'Three big buttons keep the score, and each kid’s walk-up song is one tap. Use GameChanger? Pick that, and the songs still run from here.' },
+      { tab: 'team', title: 'My team', text: 'Your roster, every result and where you stand. Scores land here when a game is final.' }
     ];
     return [
       { tab: 'home', title: 'Welcome to LYBS Team', text: 'Home shows the team you’re scheduling for, what’s next and anything waiting on you. Coach more than one team? Switch teams in the box at the top. Here’s how it works in four quick steps.' },
@@ -201,7 +211,7 @@
   const CZ_SECTIONS = [['level', 'Level and skills', 'What the next level asks for, and what the rules add'], ['drills', 'Drills', 'Every drill, with a diagram and its source'], ['plans', 'Practices', 'Season plans, the practice builder and your saved practices'], ['players', 'Home practice', 'Drills to send home for one of your players'], ['guide', 'Coach guide', 'Running a practice, how long is too long'], ['families', 'Kids and families', 'Quizzes and the family booklet']];
   const czPrefs = () => { try { return Object.assign({ focus: true }, JSON.parse(localStorage.getItem(CZ_KEY) || '{}')); } catch (e) { return { focus: true }; } };
   const czOnList = () => { const p = czPrefs(); return CZ_SECTIONS.map(x => x[0]).filter(k => p[k] !== false); };
-  const coachOn = () => !!(me() || who.isBoard) && czOnList().length > 0;
+  const coachOn = () => !oneApp() && !!(me() || who.isBoard) && czOnList().length > 0;
   const canPostFocus = () => !!(who.isBoard || who.isAdmin || who.isDev);
   const FOCUS = 'coachingFocus', FOCUS_READS = 'coachingFocusReads';
   // Home practice a coach sends to a player's family (Nathan, Dec 23): the
@@ -881,6 +891,7 @@
     posts = got[3] || {};
     boardFeed = null;
     if (mt && feedOn()) await loadFeed(mt, !!(m === mt || who.isBoard)); else feed = { likes: {}, comments: {}, queue: {}, mine: [] };
+    if (oneApp()) { const g = gamesTeam(), d = g && st.teams[g] ? st.teams[g].division : ''; await Promise.all([window.GameDay.load(m || '', today()), d ? window.OneApp.load(d) : null, loadToday()]); if (old()) return; }
     if (!view.monday) {
       const s = st.settings, t = today();
       view.monday = T.mondayOf(t < s.seasonStart ? s.seasonStart : (t > s.seasonEnd ? s.seasonEnd : t));
@@ -888,7 +899,7 @@
     // A computer opens on the calendar: a team's month, the board's every field.
     if (view.first) { view.first = false; if (view.tab === 'home' && slimNow() && wideNow()) view.tab = 'week'; }
     if (window.LYBSCoaching && window.LYBSCoaching.hasShared() && coachOn()) view.tab = 'coach';
-    if (!['home', 'team', 'events', 'week', 'chat', 'coach', 'more'].includes(view.tab) || (view.tab === 'chat' && !chatOn()) || (view.tab === 'coach' && !coachOn())) view.tab = 'home';
+    if (!['home', 'team', 'events', 'week', 'chat', 'coach', 'more'].concat(oneApp() ? 'game' : []).includes(view.tab) || (view.tab === 'chat' && !chatOn()) || (view.tab === 'coach' && !coachOn())) view.tab = 'home';
     if (old()) return;
     switching = false; shown = { fieldId: view.fieldId, monday: view.monday, st, fields };
     if (live1 && halfDone()) { live.dirty = true; return; } // they started typing while it loaded
@@ -922,14 +933,17 @@
     // Team, Events and Field.
     const slim = slimNow();
     if (slim && view.tab === 'events') { view.tab = 'week'; if (m) { view.side = 'team'; view.tmMode = 'list'; } }
-    if (slim && !['home', 'team', 'week', 'chat', 'coach', 'more'].includes(view.tab)) view.tab = 'home';
+    if (slim && !['home', 'team', 'week', 'chat', 'coach', 'more'].concat(oneApp() ? 'game' : []).includes(view.tab)) view.tab = 'home';
     if (view.tab === 'team' && !m) view.tab = 'home';
     const teamSide = slim && !!m && view.tab === 'week' && view.side !== 'field';
     if (view.tab === 'coach' && !coachOn()) view.tab = 'home';
     const czTab = coachOn() ? tabBtn('coach', 'Coaching') : '';
-    const tabs = slim ? `${tabBtn('home', 'Home', familiesOn() && m ? joins.length : 0)}${tabBtn('week', 'Schedule')}${tabBtn('chat', 'Requests', badge)}${czTab}${tabBtn('more', 'More')}`
+    const one = slim && oneApp();
+    const tabs = one ? `${tabBtn('home', 'Home', badge)}${tabBtn('week', 'Schedule')}${tabBtn('game', 'Game day')}${m ? tabBtn('team', 'My team') : ''}${tabBtn('more', 'More')}`
+      : slim ? `${tabBtn('home', 'Home', familiesOn() && m ? joins.length : 0)}${tabBtn('week', 'Schedule')}${tabBtn('chat', 'Requests', badge)}${czTab}${tabBtn('more', 'More')}`
       : `${tabBtn('home', mt ? 'Team' : 'Home', m ? joins.length : 0)}${tabBtn('events', 'Events')}${tabBtn('week', 'Field')}${chatOn() ? tabBtn('chat', 'Requests', badge) : ''}${czTab}${tabBtn('more', 'More')}`;
-    const main = { home: homeHtml, team: teamPageHtml, events: eventsHtml, week: slim ? scheduleHtml : weekHtml, chat: chatHtml, coach: () => '<div id="czHost"><div class="ssLoading">Loading the coaching sections…</div></div>', more: moreHtml }[view.tab] || homeHtml;
+    const x1 = one ? oneData(m, badge, toAnswer, toOk) : null;
+    const main = { home: one ? () => window.OneApp.home(x1) : homeHtml, team: one ? () => window.OneApp.team(x1) : teamPageHtml, game: () => '<div id="gdHost"></div>', events: eventsHtml, week: slim ? scheduleHtml : weekHtml, chat: chatHtml, coach: () => '<div id="czHost"><div class="ssLoading">Loading the coaching sections…</div></div>', more: moreHtml }[view.tab] || homeHtml;
     // No bar of teams at the top (Nathan, Dec 9: he didn't like it stuck up
     // there while scrolling): the team's name is in the home banner. The
     // header keeps only the board's field and team pickers, and the tabs
@@ -965,9 +979,9 @@
     // and on Home the next event. Not sticky: it scrolls away with the page.
     const SA = window.ScheduleAlerts, box = !SA ? '' : mt || (who.isBoard ? A.LEAGUE_INBOX : ''), ringing = box && SA.state(box) === 'on';
     const bell = box ? `<button type="button" class="ssHeadBtn ${ringing ? 'ssHeadOn' : ''}" data-gomore="${mt ? 'alerts' : 'balerts'}" aria-label="${mt ? 'Phone alerts' : 'Board phone alerts'}${ringing ? ', on' : ''}">${ES.icon('bell')}</button>` : '';
-    const brand = `<div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/lybs-icon.png" alt="" width="30" height="30"></span>
+    const brand = `<div class="ssBrand"><span class="ssBrandMark"><img src="assets/images/${one ? 'lybs-wordmark' : 'lybs-icon'}.png" alt="" width="30" height="30"></span>
       <div class="ssBrandName">${hat || `<b class="ssTeamName ${teamTitle(mt).length > 17 ? 'ssLongName' : ''}">${esc(teamTitle(mt))}</b>`}<span class="ssLiveDot" title="Changes show up here as they happen"><span class="ssSr">Live</span></span></div>
-      <nav class="ssTabs ssTabsTop" role="tablist" aria-label="Sections">${tabs}</nav><div class="ssHeadBtns">${bell}${themeBtn()}</div>${view.tab === 'home' ? homeHero(m) : ''}</div>`;
+      <nav class="ssTabs ssTabsTop" role="tablist" aria-label="Sections">${tabs}</nav><div class="ssHeadBtns">${bell}${themeBtn()}</div>${view.tab === 'home' && !one ? homeHero(m) : ''}</div>`;
     // The field's name, or the pick of fields, sits with the field's calendar
     // and wherever the pick changes what's shown: a note to a field's coaches,
     // and the board's Home and More.
@@ -980,16 +994,18 @@
       app.innerHTML = `${brand}
         <div class="ssDeskPage ${cal ? 'ssDeskCal' : ''}"><main class="ssMain ssMain-${esc(view.tab)}">${over}${cal ? deskHtml(m) : main(m, toAnswer, toOk)}</main></div>`;
       wire();
+      if (one) oneWire(x1);
       installNudge(true);
       tourMaybe();
       if (view.tab === 'coach') mountCoaching();
       return;
     }
     app.innerHTML = `
-      ${brand}
+      ${brand}${one ? `<nav class="ssTabs oaTabs" aria-label="Sections">${tabs}</nav>` : ''}
       <main class="ssMain ssMain-${esc(view.tab)}">${over}${main(m, toAnswer, toOk)}</main>
-      <nav class="ssTabs ssTabsBottom" aria-label="Sections">${tabs}</nav>`;
+      ${one ? '' : `<nav class="ssTabs ssTabsBottom" aria-label="Sections">${tabs}</nav>`}`;
     wire();
+    if (one) oneWire(x1);
     installNudge(true);
     tourMaybe();
     if (view.tab === 'coach') mountCoaching();
@@ -1133,9 +1149,9 @@
     if (who.isBoard) return 'League board';
     return (who.teamNames && who.teamNames[who.teamId]) || (who.isCoach && who.teamId ? 'Your team' : 'LYBS Team');
   }
-  const tabOn = id => view.tab === id || (id === 'home' && view.tab === 'team'); // Team opens from Home
+  const tabOn = id => view.tab === id || (id === 'home' && (view.tab === 'team' ? !oneApp() : oneApp() && view.tab === 'chat')); // Team opens from Home
   function tabBtn(id, label, n) {
-    return `<button role="tab" class="ssTab ${tabOn(id) ? 'ssTabOn' : ''}" aria-selected="${tabOn(id)}" data-tab="${id}"><svg class="ssTabIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">${ICONS[id === 'events' ? 'week' : id]}</svg><span class="ssTabLabel">${label}${n ? ` <span class="ssBadge">${n}</span>` : ''}</span></button>`;
+    return `<button role="tab" class="ssTab ${tabOn(id) ? 'ssTabOn' : ''}" aria-selected="${tabOn(id)}" data-tab="${id}"><svg class="ssTabIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">${ICONS[id === 'events' ? 'week' : id] || ICONS.field}</svg><span class="ssTabLabel">${label}${n ? ` <span class="ssBadge">${n}</span>` : ''}</span></button>`;
   }
 
   /* ---------- Schedule: the whole week on one row ----------
@@ -1663,6 +1679,33 @@
         <button class="ssPost" data-chatgo="team"><span>${esc(post.text || 'Posted a photo')}</span><span class="ssMuted ssSmall">${esc(post.by || 'Coach')} · ${esc(ago(post.ok || post.at))}</span></button>` : ''}`;
   }
 
+  /* ---------- The one coaches app: what its screens are given ---------- */
+  let todayGames = []; // every field's games today, for tonight's scoreboard
+  async function loadToday() {
+    const ids = Object.keys(fields).filter(id => fields[id].live), t = today();
+    const got = await Promise.all(ids.map(id => deskState(id) || A.loadField(id).catch(() => null)));
+    todayGames = got.flatMap((s, i) => (s ? T.flatSlots({ [t]: s.slots[t] || {} }).filter(x => x.kind === 'game').map(x => ({ id: T.gameId(ids[i], x.key, x), time: x.time, home: T.teamName(s, x.team), away: T.oppName(s, x) || 'TBD', place: fields[ids[i]].name, off: T.offWord(x.st) })) : [])).sort((a, b) => a.time.localeCompare(b.time));
+  }
+  function oneData(m, badge, toAnswer, toOk) {
+    const mt = myTeam(), t = today(), team = (m && st.teams[m]) || {}, f = fields[view.fieldId] || {};
+    const games = m ? teamEvents(m).filter(e => e.kind === 'game').map(e => ({ id: e.fieldId === AWAY ? e.id : T.gameId(e.fieldId, e.key, e), date: e.date, time: e.time, title: e.title, opp: e.title.replace(/^(vs|@) /, ''), home: !/^@ /.test(e.title), off: e.off, place: placeOf(e), dir: `${e.fieldId}|${e.key}` })) : [];
+    const evs = (m ? teamEvents(m) : eventsFor('')).filter(e => e.date >= t && !(e.kind === 'game' && e.date === t)).slice(0, 4);
+    const days = T.weekDates(T.mondayOf(t)), openN = days.reduce((n, d) => n + dayLook(d, m).open, 0), cap = Number(st.settings.practicesPerWeek) || 0;
+    return { team: m || '', name: teamTitle(mt), division: team.division || '', color: team.color || '#2E52E8', sub: m ? [team.division, f.name].filter(Boolean).join(' · ') : 'Every field and team', today: t, games, all: todayGames, roster: czRoster, fieldName: f.name || '',
+      time: T.fmtTime, dayWord: d => ES.dayWord(d, t), badge, openN, openWords: openN ? `${openN} open this week` : 'See the field', week: m ? `${T.weekUse(st, m, T.mondayOf(t))}${cap ? `/${cap}` : ''}` : '',
+      icon: k => ES.icon(k, 'oaI'), sheet,
+      asks: (toAnswer.length ? `<section class="oaAlert"><h2>Needs your answer</h2><p><b>${esc(tname(toAnswer[0][1].from))}</b> ${toAnswer[0][1].give ? 'asks to swap times' : 'asks for your time'}</p><div class="oaSwap">${toAnswer[0][1].give ? `<span><small>You get</small>${esc(T.fmtKey(toAnswer[0][1].give, st.settings))}</span>` : ''}<span><small>You give</small>${esc(T.fmtKey(toAnswer[0][1].want, st.settings))}</span></div><button type="button" class="ssBtn" data-chatgo="coaches">Answer it</button></section>` : '')
+        + (toOk.length ? ES.list([ES.link({ label: `${toOk.length} change request${toOk.length === 1 ? '' : 's'} waiting for your OK`, hot: true, attrs: 'data-chatgo="coaches"' })]) : '') + elsewhereHtml(),
+      coming: evs.length ? ES.label(m ? 'Coming up' : `Coming up at ${f.name || 'the field'}`, '<button class="ssLink" data-tab="week" data-side="team">See the calendar</button>') + ES.list(evs.map(e => eventRow(e, mt, { months: true }))) : '',
+      directions: k => { const [fid, key] = k.split('|'), e = teamEvents(m).find(z => z.fieldId === fid && z.key === key); if (e) goDirections(e); },
+      go: (tab, side) => { if (side) window.OneApp.side(side); view.tab = tab; view.morePage = ''; draw(); window.scrollTo(0, 0); } };
+  }
+  function oneWire(x) {
+    const again = () => { const y = window.scrollY || 0; if (who && st) draw(); window.scrollTo(0, y); };
+    if (view.tab === 'game') window.GameDay.mount(app.querySelector('#gdHost'), x); else window.GameDay.use(x, view.tab === 'team' ? again : () => {});
+    window.OneApp.wire(app, x, again);
+  }
+
   /* ---------- Chat: the team's updates, and notes between coaches ---------- */
   // Families have nothing in Chat but the team feed; coaches and the board keep their messages.
   const chatOn = () => feedOn() || !!(me() || who.isBoard);
@@ -1762,7 +1805,7 @@
     const pages = [
       who.isBoard && { id: 'use', title: 'Field use by week', html: () => usageHtml() || '<p class="ssMuted">No teams on this field yet.</p>' },
       who.isBoard && { id: 'export', title: 'GameChanger export', html: exportHtml },
-      coach && { id: 'team', go: 'team', title: 'Team roster', val: czRoster.length ? String(czRoster.length) : '' },
+      coach && !oneApp() && { id: 'team', go: 'team', title: 'Team roster', val: czRoster.length ? String(czRoster.length) : '' },
       coach && { id: 'name', title: 'Team name', val: team.nick || 'Add', html: () => teamNameHtml(m) },
       coach && familiesOn() && { id: 'code', title: 'Team code', val: teamCode || 'None yet', html: () => `<section class="ssCard">
         <h2>Team code</h2>
@@ -1785,8 +1828,8 @@
       // access, people's emails and permissions live on their own page,
       // for the access admins only (enforced in database.rules.json too).
       who.isAdmin && { id: 'access', title: 'Access', html: () => `<section class="ssCard"><h2>Access</h2><p class="ssMuted">Who can sign in, coaches, board members and admins are on their own page, for the league’s access admins only.</p><a class="ssBtn ssWide" href="access.html">Open the access page</a></section>` },
-      (coach || who.isBoard) && { id: 'coaching', title: 'Coaching', val: czOnList().length === CZ_SECTIONS.length ? '' : `${czOnList().length} of ${CZ_SECTIONS.length}`, html: coachingSwitchesHtml },
-      canPostFocus() && { id: 'focus', title: 'Coaching focus', html: focusAdminHtml },
+      (coach || who.isBoard) && !oneApp() && { id: 'coaching', title: 'Coaching', val: czOnList().length === CZ_SECTIONS.length ? '' : `${czOnList().length} of ${CZ_SECTIONS.length}`, html: coachingSwitchesHtml },
+      canPostFocus() && !oneApp() && { id: 'focus', title: 'Coaching focus', html: focusAdminHtml },
       { id: 'tour', title: 'How it works', html: () => `<section class="ssCard"><h2>How it works</h2><p class="ssMuted">A quick walk-through of the Schedule, Requests and More.</p><button class="ssBtn ssWide" data-tour-start>Show me</button></section>` },
       { id: 'look', title: 'Light or dark', val: { light: 'Light', dark: 'Dark', auto: 'Match my phone' }[themePick()], html: () => `<section class="ssCard"><h2>Light or dark</h2><p class="ssMuted">Pick how this page looks on this phone.</p>
         <div class="ssLookBtns">${[['light', 'Light', SUN], ['dark', 'Dark', MOON], ['auto', 'Match my phone', MORE_ICONS.look ? `<svg class="evIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">${MORE_ICONS.look}</svg>` : '']].map(([v, l, ic]) => `<button class="ssLookBtn ${themePick() === v ? 'ssLookOn' : ''}" data-theme-set="${v}" aria-pressed="${themePick() === v}">${ic}<span>${l}</span></button>`).join('')}</div></section>` },
