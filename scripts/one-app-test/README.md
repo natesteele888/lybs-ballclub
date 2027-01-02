@@ -31,3 +31,8 @@ a team sign-in is still to be settled.
 
 The 360 video on Home's game card: put `{file}-360.mp4` beside the still (twice
 as wide as tall, no sound) and run `scripts/field-parks.py` again.
+
+Walk-ups: one tap says the name, then plays the song (`js/announcer.js`, whose
+header says where each sound goes). The reading voice is the phone's own and
+doesn't work in headless Chromium or in some apps' built-in browser windows, so
+test it by ear on a real phone: Game day, Speaker, Test speaker.

@@ -18,6 +18,8 @@
      gameDay/{team}/noOuts             true for T-ball, where nobody counts outs
      gameDay/{team}/order              [player ids], the usual batting order
      gameDay/{team}/games/{gameId}     one game, see Score.fresh()
+     gameDay/{team}/names/{pid}        how a name is said: {say} and maybe a
+                                       coach's recording {rec}; coaches only
      gameDayLive/{date}/{gameId}       the score only, for tonight's scoreboard
      teams/{team}/roster, teams/{team}/walkupSongs, teams/{team}/songRequests
                                        LYBS Select's own (js/song-requests.js)
@@ -83,11 +85,11 @@
     const [gd, songs, asks, live] = await Promise.all([team ? get(`gameDay/${team}`) : null, team ? get(`${base}/walkupSongs`) : null, team ? get(`${base}/songRequests`) : null, date ? get(`gameDayLive/${date}`) : null]);
     if (date) tonight = live || {};
     if (!team) return;
-    const b = box[team] = { how: (gd && gd.how) || '', order: list(gd && gd.order), noOuts: !!(gd && gd.noOuts), games: (gd && gd.games) || {}, songs: songs || {}, asks: asks || {} };
+    const b = box[team] = { how: (gd && gd.how) || '', order: list(gd && gd.order), noOuts: !!(gd && gd.noOuts), games: (gd && gd.games) || {}, songs: songs || {}, asks: asks || {}, names: (gd && gd.names) || {} };
     // A tap made with no signal stays on this phone: the newest copy counts.
     Object.keys(b.games).forEach(id => { const d = draft(team, id); if (d && (d.at2 || 0) > (b.games[id].at2 || 0)) b.games[id] = d; });
   }
-  const of = team => box[team] || { how: '', order: [], games: {}, songs: {}, asks: {} };
+  const of = team => box[team] || { how: '', order: [], games: {}, songs: {}, asks: {}, names: {} };
   const finals = team => Object.keys(of(team).games).map(id => Object.assign({ id }, of(team).games[id])).filter(g => g.st === 'final');
   function record(team) {
     return finals(team).reduce((r, g) => { const s = Score.score(g); r.rf += s.us; r.ra += s.them; r[s.us > s.them ? 'w' : s.us < s.them ? 'l' : 't']++; return r; }, { w: 0, l: 0, t: 0, rf: 0, ra: 0 });
@@ -97,36 +99,62 @@
   /* ---------- Songs ----------
      An approved song is a file the family or the league uploaded, or a link
      to one of the music services, which can only open there. kind 'demo' is
-     the test copy's made-up tunes (window.DemoTunes). */
-  const SONG_SECS = 20;
-  const player = { pid: '', stop: null, timer: 0, at: 0 };
+     the test copy's made-up tunes (window.DemoTunes). The name comes first,
+     from js/announcer.js. */
+  const SONG_SECS = 20, AN = () => window.Announcer;
+  const player = { pid: '', stop: null, timer: 0, at: 0, saying: false, turn: 0 };
   let paint = () => {};
-  function stopSong(quiet) { clearTimeout(player.timer); const s = player.stop; player.pid = ''; player.stop = null; if (s) s(); if (!quiet) paint(); }
-  async function fileUrl(song, team) {
-    const path = song.kind === 'library' ? `walkupLibraryFiles/${song.lib}` : `songFiles/${team}/${song.file}`, rec = song.rec || (await (window.SongForm ? window.SongForm.getFile(path) : window.dbGet(path)));
-    if (!rec || !rec.data) return '';
-    const bin = atob(rec.data), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return URL.createObjectURL(new Blob([bytes], { type: rec.type || 'audio/mpeg' }));
+  // What's playing, with a big Stop, wherever the page is scrolled to. It steps
+  // aside while the batter's own big button (Stop, by then) is on the screen.
+  function bar(what, sub) {
+    let b = document.getElementById('gdNow'); if (!what) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('div'); b.id = 'gdNow'; b.addEventListener('click', e => { if (e.target.closest('button')) stopSong(); }); document.body.appendChild(b); }
+    b.innerHTML = `${eq}<div><b>${esc(what)}</b><small role="status">${esc(sub)}</small></div><button type="button">${icon('stop')}Stop</button>`; aside();
   }
-  async function play(team, pid, song) {
+  function aside() {
+    const b = document.getElementById('gdNow'); if (!b) return; const big = document.querySelector('.gdPlayBig.gdPlaying'), r = big && big.getBoundingClientRect();
+    b.hidden = !!(r && r.top >= 0 && r.bottom <= window.innerHeight);
+  }
+  if (window.document) { window.addEventListener('scroll', aside, { passive: true }); window.addEventListener('resize', aside); }
+  function stopSong(quiet) { clearTimeout(player.timer); const s = player.stop; player.pid = ''; player.stop = null; player.saying = false; player.turn++; if (AN()) AN().stop(); if (s) s(); bar(); if (!quiet) paint(); }
+  // A song file, read once and cut to the part that plays. The last few stay ready, so the next kid's starts right away.
+  const ready = new Map();
+  function songPart(song, team) {
+    const path = song.kind === 'library' ? `walkupLibraryFiles/${song.lib}` : `songFiles/${team}/${song.file}`, from = Number(song.start) || 0, secs = song.secs || SONG_SECS, k = `${path}|${from}|${secs}`;
+    const get = async () => { const rec = song.rec || (await (window.SongForm ? window.SongForm.getFile(path) : window.dbGet(path))), buf = await AN().buffer(rec); return buf && AN().part(buf, from, secs); };
+    if (song.rec) return get();
+    if (!ready.has(k)) { const q = get(); ready.set(k, q); q.then(b => { if (!b) ready.delete(k); }, () => ready.delete(k)); while (ready.size > 4) ready.delete(ready.keys().next().value); }
+    return ready.get(k);
+  }
+  const isFile = s => !!s && s.kind !== 'demo' && s.kind !== 'link';
+  // who: the kid, when the announcer should say their name first. A song that already says it plays by itself.
+  async function play(team, pid, song, who) {
     const was = player.pid; stopSong(true);
-    if (was === pid || !song) { paint(); return; }
-    const secs = song.secs || SONG_SECS; player.pid = pid; player.at = Date.now();
-    const done = () => { if (player.pid === pid) stopSong(); };
+    const named = who && AN().prefs.on && !(song && song.says);
+    if (was === pid || (!song && !named)) { paint(); return; }
+    AN().unlock(); const me = player.turn, mine = () => player.turn === me, secs = (song && song.secs) || SONG_SECS, file = isFile(song) ? songPart(song, team).catch(() => null) : null;
+    player.pid = pid; player.at = Date.now();
+    const show = sub => { if (who) bar(who.name, sub); };
+    if (named) {
+      player.saying = true; show('Saying the name'); paint();
+      const got = await AN().say(Object.assign({}, who, of(team).names[pid])); if (!mine()) return;
+      player.saying = false; if (got === 'silent') quietVoice();
+    }
+    if (!song || song.kind === 'link') { if (song) window.showToast(`${song.title} is a link, so it opens in its own app from My team.`, 'info'); stopSong(); return; }
+    show(song.title); player.at = Date.now();
     try {
       if (song.kind === 'demo') player.stop = window.DemoTunes.play(song.tune, secs, song.start);
-      else if (song.kind === 'link') { player.pid = ''; paint(); window.showToast('That song is a link. Open it from the kid’s card on My team.', 'info'); return; }
       else {
-        const url = await fileUrl(song, team); if (player.pid !== pid) return;
-        if (!url) { player.pid = ''; window.showToast('That song isn’t loading. Try again in a minute.'); paint(); return; }
-        const a = new Audio(url); a.currentTime = Number(song.start) || 0;
-        player.stop = () => { let v = a.volume; const t = setInterval(() => { v -= .1; if (v <= 0) { clearInterval(t); a.pause(); URL.revokeObjectURL(url); } else a.volume = v; }, 60); };
-        await a.play();
+        const b = await file; if (!mine()) return;
+        if (!b) { stopSong(); window.showToast('That song isn’t loading. Try again in a minute.'); return; }
+        player.at = Date.now(); player.stop = AN().play(b, { secs, fade: 1.2, gain: .85 });
       }
-      player.timer = setTimeout(done, secs * 1000);
-    } catch (e) { player.pid = ''; player.stop = null; window.showToast('This phone wouldn’t play it. Tap again.'); }
+      player.timer = setTimeout(() => { if (mine()) stopSong(); }, secs * 1000);
+    } catch (e) { stopSong(); window.showToast('This phone wouldn’t play it. Tap again.'); return; }
     paint();
   }
+  let told = false; // once a visit is enough
+  function quietVoice() { if (told) return; told = true; window.showToast(AN().can() ? 'This phone didn’t read the name. Tap Speaker to test it.' : 'This window can’t read names out loud. Open the page in Chrome or Safari.', 'info'); }
 
   /* ---------- Pieces ---------- */
   const I = {
@@ -134,13 +162,13 @@
     undo: '<path d="M9 7L4.500 11.500 9 16M5 11.500h9a5 5 0 0 1 0 10h-2"/>', swap: '<path d="M7 4L3.500 7.500 7 11M4 7.500h13M17 13l3.500 3.500L17 20M20 16.500H7"/>',
     order: '<path d="M9 6.500h11M9 12h11M9 17.500h11M4 6.500h.300M4 12h.300M4 17.500h.300"/>', flag: '<path d="M6 21V4M6 4.500c4-2 7 2 12 0v9c-5 2-8-2-12 0"/>',
     up: '<path d="M6 14.500l6-6 6 6"/>', down: '<path d="M6 9.500l6 6 6-6"/>', music: '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>',
-    gc: '<path d="M14 5h5v5M19 5l-8 8M17 13.500V19H5V7h5.500"/>', edit: '<path d="M5 19l1-4L16 5l3 3L9 18z"/>',
+    speaker: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', gc: '<path d="M14 5h5v5M19 5l-8 8M17 13.500V19H5V7h5.500"/>', edit: '<path d="M5 19l1-4L16 5l3 3L9 18z"/>',
   };
   const icon = k => `<svg class="gdI" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
   const eq = '<span class="gdEq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
   const num = p => `<i class="gdNum">${esc((p && p.number) || '?')}</i>`;
   const first = p => String((p && p.name) || 'Player').trim();
-  const playBtn = (team, pid, cls) => { const s = of(team).songs[pid], on = player.pid === pid; return s ? `<button type="button" class="gdPlay ${cls || ''} ${on ? 'gdPlaying' : ''}" data-gdplay="${esc(pid)}" aria-pressed="${on}" aria-label="${on ? 'Stop' : 'Play'} ${esc(s.title)}"><svg class="gdRing" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/>${on ? `<circle class="gdRun" cx="24" cy="24" r="22" style="animation-duration:${s.secs || SONG_SECS}s;animation-delay:-${Math.round((Date.now() - player.at) / 100) / 10}s"/>` : ''}</svg>${icon(on ? 'stop' : 'play')}</button>` : ''; };
+  const playBtn = (team, pid, cls, always) => { const s = of(team).songs[pid], on = player.pid === pid; return s || always ? `<button type="button" class="gdPlay ${cls || ''} ${on ? 'gdPlaying' : ''}" data-gdplay="${esc(pid)}" aria-pressed="${on}" aria-label="${on ? 'Stop' : s ? `Play ${esc(s.title)}` : 'Say the name'}"><svg class="gdRing" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/>${on && !player.saying ? `<circle class="gdRun" cx="24" cy="24" r="22" style="animation-duration:${(s && s.secs) || SONG_SECS}s;animation-delay:-${Math.round((Date.now() - player.at) / 100) / 10}s"/>` : ''}</svg>${icon(on ? 'stop' : 'play')}</button>` : ''; };
   // The ballpark at the top of the scoreboard: lights, a fence and the diamond.
   const PARK = '<svg class="gdPark" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="gdBeams"><path d="M44 22L-30 120H118z"/><path d="M356 22L282 120h148z"/></g><g class="gdLights"><path d="M44 30v62M356 30v62"/><rect x="24" y="12" width="40" height="19" rx="3"/><rect x="336" y="12" width="40" height="19" rx="3"/><g class="gdBulbs"><circle cx="32" cy="18" r="3"/><circle cx="44" cy="18" r="3"/><circle cx="56" cy="18" r="3"/><circle cx="32" cy="26" r="3"/><circle cx="44" cy="26" r="3"/><circle cx="56" cy="26" r="3"/><circle cx="344" cy="18" r="3"/><circle cx="356" cy="18" r="3"/><circle cx="368" cy="18" r="3"/><circle cx="344" cy="26" r="3"/><circle cx="356" cy="26" r="3"/><circle cx="368" cy="26" r="3"/></g></g><path class="gdHill" d="M0 82c60-14 130-20 200-20s140 6 200 20v60H0z"/><path class="gdDirt" d="M200 80l56 22-56 22-56-22z"/><path class="gdGrass" d="M200 88l36 14-36 14-36-14z"/></svg>';
 
@@ -158,7 +186,11 @@
     if (g.date === x.today) { up[DB.live(g.date, gid)] = lv; tonight[gid] = lv; }
     return window.dbUpdate(up).catch(() => {}); // kept on this phone; the next tap sends it all again
   };
-  async function awake(on) { try { if (on && !wake && navigator.wakeLock) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } else if (!on && wake) { await wake.release(); wake = null; } } catch (e) {} }
+// The screen stays on while this tab is open, so a phone that locks can't cut a song off.
+  let noWake = false;
+  async function awake(on) { try { if (on && !wake) { if (!navigator.wakeLock) { noWake = true; return; } wake = await navigator.wakeLock.request('screen'); noWake = false; wake.addEventListener('release', () => { wake = null; }); } else if (!on && wake) { const k = wake; wake = null; await k.release(); } } catch (e) { noWake = true; } }
+  const keepOn = () => awake(!!(host && host.isConnected && x && x.team && document.visibilityState === 'visible'));
+  if (window.document) document.addEventListener('visibilitychange', keepOn); // a phone lets go of it whenever the page is left
 
   const games = () => x.games; // this team's games, oldest first: {id, date, time, title, opp, home, off, place}
   function current() {
@@ -188,10 +220,10 @@
   const btn = (act, cls, big, small) => `<button type="button" class="gdAct ${cls}" data-gdact="${act}"><b>${big}</b><small>${small}</small></button>`;
   const tool = (attr, ic, label, off) => `<button type="button" class="gdTool" ${attr} ${off ? 'disabled' : ''}>${icon(ic)}<span>${label}</span></button>`;
   function batterCard(g, gc) {
-    const n = g.order.length, p = kid(g.order[g.at]), song = p && S().songs[p.id], on = p && player.pid === String(p.id);
+    const n = g.order.length, p = kid(g.order[g.at]), song = p && S().songs[p.id], on = p && player.pid === String(p.id), says = AN().prefs.on;
     if (!p) return '';
     const nextUp = [1, 2].filter(i => i < n).map(i => kid(g.order[(g.at + i) % n])).filter(Boolean);
-    return `<section class="gdBat ${on ? 'gdBatOn' : ''}"><div class="gdBatTop">${num(p)}<div class="gdWho"><small>Now batting</small><b>${esc(first(p))}</b><span class="gdSong">${song ? `${on ? eq : icon('music')}${esc(song.title)}` : 'No song picked yet'}</span></div>${playBtn(x.team, String(p.id), 'gdPlayBig')}</div>
+    return `<section class="gdBat ${on ? 'gdBatOn' : ''}"><div class="gdBatTop">${num(p)}<div class="gdWho"><small>Now batting</small><b>${esc(first(p))}</b><span class="gdSong">${on && player.saying ? `${eq}Saying the name` : song ? `${on ? eq : icon('music')}${esc(song.title)}` : says ? 'Name only, no song yet' : 'No song picked yet'}</span></div>${playBtn(x.team, String(p.id), 'gdPlayBig', says)}</div>
       ${gc ? '' : `<div class="gdActs">${btn('run', 'gdRunBtn', '+1 Run', 'a run scores')}${btn('safe', 'gdSafe', g.countOuts ? 'On base' : 'Next kid', 'next kid up')}${g.countOuts ? btn('out', 'gdOut', 'Out', 'next kid up') : ''}</div>`}
       ${gc ? `<button type="button" class="ssBtn ssWide" data-gdact="safe">Next kid up</button>` : ''}
       <p class="gdDeck"><b>On deck</b> ${nextUp.map(k => `#${esc(k.number)} ${esc(first(k))}`).join(' <b>then</b> ')}</p></section>`;
@@ -201,7 +233,7 @@
     return `<section class="gdBat gdField"><div class="gdBatTop"><span class="gdGlove" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 29c-4-5-4-10-1-11 2-.700 4 1 5 4-1-7-1-13 2.500-13.500 2.500-.300 3.700 3 4 7 .300-5 1.500-9 4.500-8.700 3 .300 3.300 4.700 3 9 1.200-4 3-7 5.500-6 3.500 1.400 1.500 9 .500 14-1.500 8-4 15-12 16-6.500.800-9-5.500-12-10.800z" fill="#B4703A" stroke="#6E3F18" stroke-width="2"/><circle cx="25" cy="27" r="6.500" fill="#fff" stroke="#C9CED6"/><path d="M21 22.500c2 2.500 2 6.500 0 9M29 22.500c-2 2.500-2 6.500 0 9" stroke="#C62F25" stroke-width="1.400" fill="none"/></svg></span><div class="gdWho"><small>${esc(g.opp)} is batting</small><b>We’re in the field</b>${p ? `<span class="gdSong">${esc(first(p))} leads off next for us</span>` : ''}</div></div>
       <div class="gdActs gdActs2">${btn('run', 'gdRunBtn', '+1 Run', `for ${esc(g.opp.replace(/^(Minors|Majors|Rookies) /, ''))}`)}${g.countOuts ? btn('out', 'gdGotOut', 'Got an out', '3 switches sides') : btn('flip', 'gdGotOut', 'Our turn to bat', 'switch sides')}</div></section>`;
   }
-  const orderStrip = g => `<div class="gdHead"><h2>Batting order</h2><button type="button" class="evPill" data-gdorder>Change it</button></div>
+  const orderStrip = g => `<div class="gdHead"><h2>Batting order</h2><div class="oaHeadBtns"><button type="button" class="evPill" data-gdspk>${icon('speaker')}Speaker</button><button type="button" class="evPill" data-gdorder>Change it</button></div></div>
     <div class="gdStrip" role="group" aria-label="Batting order. Tap a kid to put them up and play their song">${g.order.map((id, i) => { const p = kid(id); if (!p) return ''; const on = player.pid === String(id), s = S().songs[id]; return `<button type="button" class="gdKid ${i === g.at ? 'gdKidUp' : ''} ${on ? 'gdKidOn' : ''}" data-gdkid="${i}" aria-label="${esc(`${first(p)}, number ${p.number}${i === g.at ? ', up now' : ''}${s ? `. Plays ${s.title}` : ''}`)}">${num(p)}<b>${esc(first(p).split(' ')[0])}</b><small>${on ? eq : s ? icon('music') : '–'}</small></button>`; }).join('')}</div>`;
 
   function beforeHtml(s) {
@@ -211,7 +243,8 @@
       <button type="button" class="ssBtn ssWide gdStart" data-gdstart>${isToday ? 'Start the game' : 'Start it early'}</button>
       <div class="gdCard"><h2>How do you want to score?</h2><div class="gdPicks">${sw('simple', 'Simple scoring', 'Runs and outs, here')}${sw('gc', 'GameChanger', 'Full stats, their app')}</div>
         ${h === 'simple' ? `<div class="ssSwitchRow"><span>Count outs<span class="ssMuted ssSmall gdBlock">Off for T-ball, where everybody bats</span></span><button type="button" class="ssSwitch ${mine.noOuts ? '' : 'ssSwitchOn'}" role="switch" aria-checked="${!mine.noOuts}" aria-label="Count outs" data-gdouts></button></div>` : '<p class="ssMuted">Songs and the batting order still run from here. Type in the final score after, and your results and standings stay up to date.</p>'}</div>
-      <div class="gdTiles"><button type="button" class="gdTile" data-gdorder><b>${o.length}</b><span>in the batting order</span></button><button type="button" class="gdTile" data-gdteam><b>${ready}</b><span>of ${o.length} have a walk-up song</span></button></div>`;
+      <div class="gdTiles"><button type="button" class="gdTile" data-gdorder><b>${o.length}</b><span>in the batting order</span></button><button type="button" class="gdTile" data-gdteam><b>${ready}</b><span>of ${o.length} have a walk-up song</span></button></div>
+      <button type="button" class="evLink gdSpkRow" data-gdspk>${icon('speaker')}<b>Speaker and announcer</b><span>Test it</span><span class="evGo"></span></button>`;
   }
   function liveHtml(s, g) {
     const gc = how(g) === 'gc', we = Score.weBat(g);
@@ -245,7 +278,8 @@
     const strip = host.querySelector('.gdStrip'), was = strip ? strip.scrollLeft : 0;
     host.innerHTML = html();
     const s2 = host.querySelector('.gdStrip'); if (s2) { const up = s2.querySelector('.gdKidUp'); s2.scrollLeft = was; if (up && (up.offsetLeft < s2.scrollLeft || up.offsetLeft + up.offsetWidth > s2.scrollLeft + s2.clientWidth)) s2.scrollLeft = up.offsetLeft - s2.clientWidth / 2 + up.offsetWidth / 2; }
-    const s = x.team && current(), g = s && S().games[s.id]; awake(!!(g && g.st === 'live'));
+    aside(); keepOn(); const s = x.team && current(), g = s && S().games[s.id];
+    if (g && g.st === 'live' && g.order.length) [0, 1].forEach(i => { const sg = S().songs[g.order[(g.at + i) % g.order.length]]; if (isFile(sg)) songPart(sg, x.team).catch(() => {}); });
   }
 
   /* ---------- Pop-ups ---------- */
@@ -285,10 +319,45 @@
     x.sheet(`<h2>End the game?</h2><p class="ssBig">${esc(x.name)} ${sc.us}<br>${esc(s.opp)} ${sc.them}</p><div class="ssSheetBtns"><button class="ssBtn" data-ok>That’s the final</button><button class="ssBtn ssBtnGhost" data-close>Keep playing</button></div>`, (el, close) => el.querySelector('[data-ok]').addEventListener('click', () => { stopSong(true); save(s.id, Score.step(g, 'final')); close(); render(); window.scrollTo(0, 0); }));
   }
 
+  /* The speaker: the phone pairs it, this tests it. Both sounds have to come out of it. */
+  function speakerSheet() {
+    let hushTest = () => {}; const A = AN(), vs = A.voices(), step = (n, t) => `<li><i>${n}</i><div>${t}</div></li>`;
+    x.sheet(`<div class="ssSheetTop"><h2>Speaker</h2><button class="ssX" data-close aria-label="Close">×</button></div>
+      <ol class="gdSteps">${step(1, '<b>Connect it.</b> Turn the speaker on and pick it in your phone’s Bluetooth settings. Once it’s connected there, this app plays through it.')}${step(2, '<b>Test it.</b> You should hear a name, then a bit of music.')}</ol>
+      <button type="button" class="ssBtn ssWide oaGold" data-spk="test">${icon('speaker')}<span>Test speaker</span></button>
+      <div data-spkask hidden><p class="gdAsk">Did it all come out of the speaker?</p><div class="oaPills"><button type="button" class="oaPill" data-spk="yes">Yes</button><button type="button" class="oaPill" data-spk="cut">The start was cut off</button><button type="button" class="oaPill" data-spk="voice">No name</button><button type="button" class="oaPill" data-spk="none">Nothing</button></div></div>
+      <p class="gdTip" role="status" data-spktip ${A.can() ? 'hidden' : ''}>${A.can() ? '' : 'This window can’t read names out loud, so only songs and your own recordings play here. Open the page in Chrome or Safari for the announcer.'}</p>
+      <div class="ssSwitchRow"><span>Say the name first<span class="ssMuted ssSmall gdBlock">“Now batting. Number 7.” and the name</span></span><button type="button" class="ssSwitch ${A.prefs.on ? 'ssSwitchOn' : ''}" role="switch" aria-checked="${A.prefs.on}" aria-label="Say the name first" data-spk="on"></button></div>
+      ${vs.length > 1 ? `<label class="ssLabel" for="spkV">Announcer’s voice</label><select id="spkV" class="ssInput" data-spkv>${vs.slice(0, 12).map((v, i) => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === A.prefs.voice ? 'selected' : ''}>${esc(v.name)}${i ? '' : ' (best match)'}</option>`).join('')}</select>` : ''}
+      <p class="ssMuted ssSmall" data-spkwake>${noWake ? 'This browser won’t hold the screen on. Set your phone’s screen timeout to 10 minutes or more before the game.' : 'The screen stays on while Game day is open.'}</p>`, (el, close) => {
+      const $ = q => el.querySelector(q), label = t => { $('[data-spk="test"] span').textContent = t; }, tip = t => { const p = $('[data-spktip]'); p.hidden = !t; p.textContent = t; };
+      let on = 0, off = () => {};
+      const quiet = () => { on++; off(); off = () => {}; A.stop(); label('Test speaker'); };
+      const test = async () => {
+        stopSong(true); quiet(); const me = on; A.unlock(); label('Stop'); tip('');
+        const got = await A.say({ name: 'Your speaker works', number: 7, test: true }); if (me !== on) return;
+        const m = A.riff(); off = m.stop; await new Promise(r => setTimeout(r, m.secs * 1000)); if (me !== on) return;
+        off = () => {}; label('Test it again'); $('[data-spkask]').hidden = false; if (got === 'silent') tip(NO_VOICE());
+      };
+      const NO_VOICE = () => (A.can() ? 'The phone’s own voice didn’t play. Pick another voice below, or record the names yourself: My team, tap a player.' : 'This window can’t read names out loud. Open the page in Chrome or Safari, or record the names yourself: My team, tap a player.');
+      el.addEventListener('click', e => {
+        const b = e.target.closest('[data-spk]'); if (!b) return; const k = b.dataset.spk;
+        if (k === 'test') { if (b.textContent.trim() === 'Stop') quiet(); else test(); }
+        if (k === 'yes') { quiet(); close(); window.showToast('You’re set. Tap the big play button when a kid is up.', 'info'); }
+        if (k === 'cut') { A.set({ lead: Math.min(3000, A.prefs.lead + 800) }); test(); tip('Waiting a little longer before the name now. Listen again.'); }
+        if (k === 'voice') tip(NO_VOICE());
+        if (k === 'none') tip('Turn up the phone’s media volume and the speaker. Then check that your phone’s Bluetooth settings show the speaker as connected for media audio.');
+        if (k === 'on') { A.set({ on: !A.prefs.on }); b.classList.toggle('ssSwitchOn', A.prefs.on); b.setAttribute('aria-checked', A.prefs.on); }
+      });
+      const v = $('[data-spkv]'); if (v) v.addEventListener('change', () => { A.set({ voice: v.value }); test(); });
+      hushTest = quiet;
+    }, () => { hushTest(); paint(); });
+  }
   function press(e) {
     const q = a => e.target.closest(`[${a}]`), b0 = e.target.closest('button, [role="button"], a'); if (!b0) return;
     let b; const s = x.team && current(), g = s && S().games[s.id];
-    if ((b = q('data-gdplay'))) return void play(x.team, b.dataset.gdplay, S().songs[b.dataset.gdplay]);
+    if ((b = q('data-gdplay'))) return void play(x.team, b.dataset.gdplay, S().songs[b.dataset.gdplay], kid(b.dataset.gdplay));
+    if (q('data-gdspk')) return speakerSheet();
     if ((b = q('data-gdpick'))) { pick = b.dataset.gdpick; return render(); }
     if ((b = q('data-gdhow'))) { S().how = b.dataset.gdhow; window.dbPut(`gameDay/${x.team}/how`, b.dataset.gdhow).catch(() => {}); return render(); }
     if (q('data-gdouts')) { S().noOuts = !S().noOuts; window.dbPut(`gameDay/${x.team}/noOuts`, S().noOuts || null).catch(() => {}); return render(); }
@@ -296,7 +365,7 @@
     if ((b = q('data-gdteam'))) return x.go('team', b.dataset.gdteam || 'roster');
     if (q('data-gdstart')) { const n = Score.fresh({ us: s.home ? 'home' : 'away', opp: s.opp, date: s.date, t: s.time, place: s.place, how: how(null), countOuts: !S().noOuts, order: usual() }); pick = s.id; save(s.id, n); if (n.how === 'simple') say(Score.weBat(n) ? 'Play ball! We bat first.' : `Play ball! ${s.opp} bats first.`); render(); window.scrollTo(0, 0); return; }
     if ((b = q('data-gdfix'))) return scoreSheet(s, b.dataset.gdfix === 'final');
-    if ((b = q('data-gdkid'))) { const i = Number(b.dataset.gdkid), id = String(g.order[i]), song = S().songs[id]; if (i !== g.at) { stopSong(true); save(s.id, Score.step(g, 'up', i)); } render(); if (song) play(x.team, id, song); return; }
+    if ((b = q('data-gdkid'))) { const i = Number(b.dataset.gdkid), id = String(g.order[i]), song = S().songs[id]; if (i !== g.at) { stopSong(true); save(s.id, Score.step(g, 'up', i)); } render(); play(x.team, id, song, kid(id)); return; }
     if ((b = q('data-gdact'))) {
       const act = b.dataset.gdact; if (act === 'final') return endSheet(s, g);
       const n = Score.step(g, act), turned = n.half !== g.half || n.inn !== g.inn;
@@ -313,7 +382,7 @@
     h.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-gdfix][role="button"]')) { e.preventDefault(); press(e); } });
   }
   // Another page's play buttons (My team's roster) and scores.
-  function use(ctx, repaint) { x = ctx; host = null; paint = repaint; }
+  function use(ctx, repaint) { x = ctx; host = null; paint = repaint; keepOn(); }
 
-  window.GameDay = { load, mount, use, painter: fn => { paint = fn; }, of, record, recordText, finals, play, stopSong, playBtn, playing: () => player.pid, scoreSheet, orderSheet, lineHtml: (ctx, g) => { x = ctx; return lineHtml(g); }, eq, icon, tonight: () => tonight, Score, _test: { Score, ORD } };
+  window.GameDay = { load, mount, use, painter: fn => { paint = fn; }, of, record, recordText, finals, play, stopSong, playBtn, playing: () => player.pid, scoreSheet, orderSheet, speakerSheet, lineHtml: (ctx, g) => { x = ctx; return lineHtml(g); }, eq, icon, tonight: () => tonight, Score, _test: { Score, ORD } };
 })();

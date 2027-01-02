@@ -31,7 +31,7 @@
     if (!s.pid) return { miss: 'Tap your player’s number first.', at: 'who' };
     const r = { pid: String(s.pid), kind: s.kind, start: Math.round(Number(s.start) || 0), at: new Date().toISOString() };
     if (s.kind === 'library') { const l = lib[s.lib]; if (!l) return { miss: 'Pick a song first.', at: 'song' }; r.title = tidy(l.title); if (l.tune === undefined) r.lib = s.lib; else { r.kind = 'demo'; r.tune = l.tune; r.secs = 15; } }
-    else if (s.kind === 'upload') { if (!s.file) return { miss: 'Choose a song file first.', at: 'song' }; r.title = tidy(s.file.name.replace(/\.[a-z0-9]{2,4}$/i, '')) || 'Uploaded song'; }
+    else if (s.kind === 'upload') { if (!s.file) return { miss: 'Choose a song file first.', at: 'song' }; r.title = tidy(s.file.name.replace(/\.[a-z0-9]{2,4}$/i, '')) || 'Uploaded song'; if (s.says) r.says = true; }
     else { r.link = link(s.link); if (!r.link) return { miss: 'Paste the song’s link first.', at: 'song' }; r.title = tidy(s.title) || 'Song from a link'; }
     return { r };
   }
@@ -62,7 +62,7 @@
     const kindBtn = (k, l) => `<button type="button" class="oaSeg ${s.kind === k ? 'oaSegOn' : ''}" data-sfkind="${k}" aria-pressed="${s.kind === k}">${l}</button>`;
     const songsHtml = () => { const q = s.find.toLowerCase(), show = ids.filter(id => !q || String(lib[id].title).toLowerCase().includes(q)); return show.map(id => { const on = s.lib === id, pl = GD().playing() === 'sf' + id; return `<div class="sfSong sfC${ids.indexOf(id) % 6} ${on ? 'sfOn' : ''}"><button type="button" class="sfPick" data-sflib="${esc(id)}" aria-pressed="${on}"><b>${esc(lib[id].title)}</b><small>${on ? 'Picked' : 'Pick it'}</small></button><button type="button" class="sfPlay" data-sfplay="${esc(id)}" aria-label="${pl ? 'Stop' : 'Listen to'} ${esc(lib[id].title)}">${GD().icon(pl ? 'stop' : 'play')}</button></div>`; }).join('') || '<p class="ssMuted">No song by that name. Try your own file.</p>'; };
     const pane = () => s.kind === 'library' ? `${ids.length > 12 ? `<input class="ssInput" data-sffind placeholder="Find a song" aria-label="Find a song" value="${esc(s.find)}">` : ''}<div class="sfSongs">${songsHtml()}</div>`
-      : s.kind === 'upload' ? `<label class="sfDrop ${s.file ? 'sfHas' : ''}">${GD().icon('music')}<b>${s.file ? esc(s.file.name) : 'Choose a song file'}</b><span>${s.file ? 'Tap to pick another' : 'MP3, M4A or WAV, up to 7 MB'}</span><input type="file" accept="audio/*" data-sffile></label>${window.__TEST_COPY__ ? '<p class="ssMuted ssSmall">In this test copy a file stays on your phone and only until the page reloads.</p>' : ''}`
+      : s.kind === 'upload' ? `<label class="sfDrop ${s.file ? 'sfHas' : ''}">${GD().icon('music')}<b>${s.file ? esc(s.file.name) : 'Choose a song file'}</b><span>${s.file ? 'Tap to pick another' : 'MP3, M4A or WAV, up to 7 MB'}</span><input type="file" accept="audio/*" data-sffile></label><label class="sfSays"><input type="checkbox" data-sfsays ${s.says ? 'checked' : ''}><span>It already says the player’s name, so skip the announcer</span></label>${window.__TEST_COPY__ ? '<p class="ssMuted ssSmall">In this test copy a file stays on your phone and only until the page reloads.</p>' : ''}`
       : `<label class="ssLabel" for="sfLink">Link to the song</label><input id="sfLink" class="ssInput" type="url" inputmode="url" data-sflink placeholder="From YouTube, Spotify or Apple Music" value="${esc(s.link)}"><label class="ssLabel" for="sfTitle">Song name</label><input id="sfTitle" class="ssInput" maxlength="120" data-sftitle placeholder="Artist, song" value="${esc(s.title)}"><p class="ssMuted ssSmall">A link opens in its own app, so it can’t play from the batting order. A league song or a file can.</p>`;
     const startHtml = () => `<div class="sfWave" aria-hidden="true">${bars.map((h, i) => { const t = i / bars.length * s.max; return `<i class="${t >= s.start && t < s.start + 15 ? 'sfIn' : ''}" style="height:${h}%"></i>`; }).join('')}</div><input type="range" min="0" max="${s.max}" step="1" value="${s.start}" data-sfstart aria-label="Start the song at"><div class="sfStartRow"><b data-sfclock>${clock(s.start)}</b><span>It plays about 15 seconds from here.</span>${s.kind === 'link' ? '' : `<button type="button" class="evPill" data-sfhear>${GD().icon(GD().playing() === 'sfhear' ? 'stop' : 'play')}${GD().playing() === 'sfhear' ? 'Stop' : 'Hear it'}</button>`}</div>`;
     let n = 1;
@@ -91,6 +91,7 @@
       if ('sffind' in d) { s.find = t.value; $('.sfSongs').innerHTML = songsHtml(); }
     });
     host.addEventListener('change', async e => {
+      if ('sfsays' in e.target.dataset) { s.says = e.target.checked; return; }
       if ('sfstart' in e.target.dataset) { if (GD().playing() === 'sfhear') { hush(); GD().play(o.team, 'sfhear', songNow()); } return; }
       if (!('sffile' in e.target.dataset)) return;
       const f = e.target.files[0], err = $('[data-sferr]'); if (!f) return;

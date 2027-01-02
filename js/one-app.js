@@ -10,7 +10,8 @@
    OneApp.home(x)   the coach's or the board's front page
    OneApp.team(x)   My team: Roster, Results and Standings
    OneApp.wire(app, x, draw)
-   A tap on a player opens their card (playerSheet): number, name, position,
+   A tap on a player opens their card (playerSheet): number, name, how the
+   announcer says it (or the coach's own recording), position,
    bats and throws, and their walk-up song (js/song-form.js).
    leagueResults/{division}  [{h, a, hs, as}], scores between the other
                              teams, for the standings (no database rule yet)
@@ -18,7 +19,7 @@
    ============================================================ */
 (function () {
   const esc = s => window.escapeHtml(s == null ? '' : String(s));
-  const GD = () => window.GameDay;
+  const GD = () => window.GameDay, AN = () => window.Announcer;
   const bare = n => String(n).replace(/^(Minors|Majors|Rookies) /, '');
   let side = 'roster', others = [];
   const divKey = d => String(d || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -106,32 +107,47 @@
   }
   function playerSheet(x, id, draw) {
     const was = x.roster.find(p => String(p.id) === String(id)), b = GD().of(x.team), pid = was ? String(was.id) : '', [bt, th] = spots(was && was.batsThrows);
-    const v = { at: spots(was && was.position), bats: bt || '', throws: th || '' }, song = pid && b.songs[pid];
+    const v = { at: spots(was && was.position), bats: bt || '', throws: th || '' }, song = pid && b.songs[pid], nm = Object.assign({}, b.names[pid]), nm0 = JSON.stringify(nm); let hushSay = () => {};
     const pill = (k, val, l) => `<button type="button" class="oaPill" data-pv="${k}|${val}" aria-pressed="${k === 'at' ? v.at.includes(val) : v[k] === val}">${l || val}</button>`;
     x.sheet(`<div class="ssSheetTop"><h2>${was ? 'Edit player' : 'Add a player'}</h2><button class="ssX" data-close aria-label="Close">×</button></div>
       <div class="oaJersey" ${was ? 'data-calm' : ''}><svg viewBox="0 0 120 110" aria-hidden="true"><path d="M38 8 14 20 4 46l18 8 6-10v58h64V44l6 10 18-8-10-26L82 8c-4 9-12 13-22 13S42 17 38 8z"/></svg><b data-pnum>${esc((was && was.number) || '?')}</b></div>
       <div class="oaFields"><label>Number<input class="ssInput" data-pf="number" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc((was && was.number) || '')}"></label><label>First name and last initial<input class="ssInput" data-pf="name" maxlength="60" autocomplete="off" autocapitalize="words" value="${esc((was && was.name) || '')}"></label></div>
       <p class="oaWarn" data-pwarn hidden></p>
+      <h3 class="oaLab">Announcer</h3><div class="oaSay"><p data-saywords></p><div class="oaSayBtns"><button type="button" class="evPill" data-sayhear>${GD().icon('play')}<span>Hear it</span></button>${AN().canRecord() ? '<button type="button" class="evPill" data-sayrec><i class="oaDot"></i><span>Record it</span></button>' : ''}<button type="button" class="ssLink" data-sayoff hidden>Use the announcer</button></div><label data-saybox>Sounds wrong? Spell it like it sounds<input class="ssInput" data-pf="say" maxlength="60" autocomplete="off" placeholder="Like: My-low Finch" value="${esc(nm.say || '')}"></label><p class="sfErr" role="status" data-saynote></p></div>
       <h3 class="oaLab">Positions</h3><div class="oaPills" role="group" aria-label="Positions">${SPOTS.map(p => pill('at', p)).join('')}</div>
       <div class="oaTwo"><div><h3 class="oaLab">Bats</h3><div class="oaPills" role="group" aria-label="Bats">${pill('bats', 'R', 'Right')}${pill('bats', 'L', 'Left')}${pill('bats', 'S', 'Both')}</div></div><div><h3 class="oaLab">Throws</h3><div class="oaPills" role="group" aria-label="Throws">${pill('throws', 'R', 'Right')}${pill('throws', 'L', 'Left')}</div></div></div>
       ${was ? `<h3 class="oaLab">Walk-up song</h3><div class="oaSongRow"><div>${song ? `<b>${esc(song.title)}</b>` : 'None yet'}</div>${song && song.kind === 'link' ? `<a class="evPill" href="${esc(song.link)}" target="_blank" rel="noopener">Open it</a>` : ''}<button type="button" class="evPill" data-psong>${song ? 'Change it' : 'Pick one'}</button></div>` : ''}
       <p class="sfErr" role="alert" data-perr></p><div class="ssSheetBtns"><button class="ssBtn ssWide" data-psave>${was ? 'Save' : 'Add to the team'}</button></div>${was ? '<button type="button" class="ssLink oaOff" data-poff>Take off the team</button>' : ''}`, (el, close) => {
       const $ = q => el.querySelector(q), val = k => $(`[data-pf="${k}"]`).value.replace(/\s+/g, ' ').trim();
       const warn = () => { const n = val('number'), t = n && x.roster.find(p => String(p.id) !== pid && String(p.number) === n); $('[data-pnum]').textContent = n || '?'; $('[data-pwarn]').hidden = !t; if (t) $('[data-pwarn]').textContent = `${t.name} wears ${n} too.`; };
-      el.addEventListener('input', warn);
+      el.addEventListener('input', e => { warn(); if (e.target.dataset.pf) sayDraw(); });
+      // How the name gets said: the phone reads it, spelled the coach's way if need be, or the coach's own voice.
+      let rec = null, busy = '', go = 0; const A = AN(), kidNow = () => ({ name: val('name') || 'the player’s name', number: val('number'), say: val('say'), rec: nm.rec, test: true }), word = (q, t) => { const z = $(`${q} span`); if (z) z.textContent = t; }, note = t => { $('[data-saynote]').textContent = t || ''; };
+      const sayDraw = () => { $('[data-saywords]').innerHTML = nm.rec ? '<b>Your recording</b> plays for this player.' : `Says <b>“${esc(A.words(kidNow()))}”</b>`; $('[data-saybox]').hidden = !!nm.rec; $('[data-sayoff]').hidden = !nm.rec; word('[data-sayhear]', busy === 'hear' ? 'Stop' : 'Hear it'); word('[data-sayrec]', busy === 'rec' ? 'Stop recording' : nm.rec ? 'Record again' : 'Record it'); const r = $('[data-sayrec]'); if (r) r.classList.toggle('oaRecOn', busy === 'rec'); };
+      hushSay = () => { go++; A.stop(); if (rec) { const r = rec; rec = null; r.stop(); } busy = ''; }; sayDraw();
+      $('[data-sayhear]').addEventListener('click', async () => { const was = busy; hushSay(); note(); if (was === 'hear') return sayDraw(); const me = go; A.unlock(); busy = 'hear'; sayDraw(); const got = await A.say(kidNow()); if (me !== go) return; busy = ''; sayDraw(); if (got === 'silent') note(A.can() ? 'This phone’s voice didn’t play. You can record the name instead.' : 'This window can’t read names out loud. Open the page in Chrome or Safari.'); });
+      const rb = $('[data-sayrec]'); if (rb) rb.addEventListener('click', async () => {
+        if (busy === 'rec') { if (rec) rec.stop(); return; }
+        hushSay(); const me = go; busy = 'rec'; note('Say it: “Now batting, number ' + (val('number') || '7') + ',” and the name.'); sayDraw();
+        try { const r = await A.record(8000); if (me !== go) return r.stop(); rec = r; const got = await r.got; if (me !== go) return; nm.rec = got; note('Got it. Hear it, then save.'); }
+        catch (e) { if (me !== go) return; note(e && e.message === 'quiet' ? 'That was too quiet to use. Hold the phone closer and try again.' : 'The microphone didn’t open. Allow it for this page, or open the page in Chrome or Safari.'); }
+        rec = null; busy = ''; sayDraw();
+      });
+      $('[data-sayoff]').addEventListener('click', () => { hushSay(); delete nm.rec; note(); sayDraw(); });
       el.addEventListener('click', e => { const p = e.target.closest('[data-pv]'); if (!p) return; const [k, z] = p.dataset.pv.split('|'); if (k === 'at') v.at = v.at.includes(z) ? v.at.filter(q => q !== z) : v.at.concat(z); else v[k] = v[k] === z ? '' : z; el.querySelectorAll('[data-pv]').forEach(q => { const [a, c] = q.dataset.pv.split('|'); q.setAttribute('aria-pressed', a === 'at' ? v.at.includes(c) : v[a] === c); }); });
-      const save = async (btn, change, said) => { const w = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…'; try { await x.saveRoster(change); } catch (e) { btn.disabled = false; btn.textContent = w; $('[data-perr]').textContent = e.why || 'That didn’t save. Check your signal and try again.'; return; } close(); window.showToast(said, 'info'); draw(); };
+      const save = async (btn, change, said, kid) => { hushSay(); const w = btn.textContent; btn.disabled = true; btn.textContent = 'Saving…'; try { await x.saveRoster(change); await saveName(String(kid ? kid.id : pid), !kid); } catch (e) { btn.disabled = false; btn.textContent = w; $('[data-perr]').textContent = e.why || 'That didn’t save. Check your signal and try again.'; return; } close(); window.showToast(said, 'info'); draw(); };
       $('[data-psave]').addEventListener('click', e => {
         const kid = { id: was ? was.id : window.uid('r'), name: val('name'), number: val('number'), position: v.at.join(' / '), batsThrows: v.bats || v.throws ? `${v.bats || '?'}/${v.throws || '?'}` : '' };
-        save(e.target, l => { const got = putKid(l, kid); if (got.miss) throw Object.assign(new Error(got.miss), { why: got.miss }); return got.list; }, was ? `${kid.name} is saved.` : `${kid.name} is on the team, last in the batting order.`);
+        save(e.target, l => { const got = putKid(l, kid); if (got.miss) throw Object.assign(new Error(got.miss), { why: got.miss }); return got.list; }, was ? `${kid.name} is saved.` : `${kid.name} is on the team, last in the batting order.`, kid);
       });
       const so = $('[data-psong]'); if (so) so.addEventListener('click', () => { close(); setTimeout(() => songSheet(x, pid, draw), 0); });
+      const saveName = async (id, gone) => { nm.say = val('say'); if (!nm.say) delete nm.say; if (!gone && JSON.stringify(nm) === nm0) return; const v2 = !gone && (nm.say || nm.rec) ? nm : null; if (gone && nm0 === '{}') return; await window.dbPut(`gameDay/${x.team}/names/${id}`, v2); if (v2) b.names[id] = v2; else delete b.names[id]; };
       const off = $('[data-poff]'); if (off) off.addEventListener('click', e => {
         if (Object.values(b.games).some(g => g.st === 'live' && (g.order || []).map(String).includes(pid))) { $('[data-perr]').textContent = `${was.name} is in the game going on now. End it first.`; return; }
         if (!off.dataset.sure) { off.dataset.sure = '1'; off.classList.add('oaSure'); off.textContent = `Yes, take ${was.name} off the team`; return; }
         save(off, l => l.filter(p => String(p.id) !== pid), `${was.name} is off the team.`);
       });
-    });
+    }, () => hushSay());
   }
   function songSheet(x, pid, draw) {
     const kid = x.roster.find(p => String(p.id) === pid); if (!kid) return;
@@ -156,7 +172,7 @@
     on('[data-oadir]', e => x.directions(e.dataset.oadir));
     on('[data-oaorder]', () => GD().orderSheet(draw));
     on('[data-oares]', e => gameSheet(x, e.dataset.oares, draw));
-    on('.oaPlayer [data-gdplay]', e => GD().play(x.team, e.dataset.gdplay, b.songs[e.dataset.gdplay]));
+    on('.oaPlayer [data-gdplay]', e => GD().play(x.team, e.dataset.gdplay, b.songs[e.dataset.gdplay], x.roster.find(p => String(p.id) === e.dataset.gdplay)));
     on('[data-oaask]', e => GD().play(x.team, 'ask' + e.dataset.oaask, b.asks[e.dataset.oaask]));
     const settle = async (rid, ok, note) => {
       const r = b.asks[rid]; if (!r) return;

@@ -21,10 +21,10 @@
   ];
   function play(n, secs, from) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw new Error('no sound');
-    ac = ac || new AC(); ac.resume();
+    ac = ac || (window.Announcer && window.Announcer.ctx()) || new AC(); ac.resume(); // the app's one sound output, where there is one
     const [bpm, key, scale, bass, lead, kick, snare, hat, wave] = SONGS[n % SONGS.length], out = ac.createGain(), comp = ac.createDynamicsCompressor(), t0 = ac.currentTime + .06, step = 60 / bpm / 4, end = t0 + secs;
     out.gain.setValueAtTime(.55, t0); out.gain.setValueAtTime(.55, end - 1.2); out.gain.linearRampToValueAtTime(.0001, end);
-    out.connect(comp); comp.connect(ac.destination);
+    out.connect(comp); comp.connect(window.Announcer ? window.Announcer.output() : ac.destination);
     const noise = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate), d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const note = (f, t, len, type, vol, cut) => { const o = ac.createOscillator(), g = ac.createGain(), l = ac.createBiquadFilter(); o.type = type; o.frequency.value = f; l.type = 'lowpass'; l.frequency.value = cut; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(l); l.connect(g); g.connect(out); o.start(t); o.stop(t + len + .02); };
     const hit = (t, len, vol, hp) => { const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); s.buffer = noise; f.type = 'highpass'; f.frequency.value = hp; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + len); };
@@ -35,7 +35,7 @@
       if (b !== '.') note(hz(key + scale[Number(b)] - 0), t, step * 1.7, 'sawtooth', .34, 520);
       if (m !== '.' && bar > 0) { const f = hz(key + 12 + scale[Number(m)]); note(f, t, step * 2.2, wave, .2, 2600); note(f * 1.005, t, step * 2.2, wave, .12, 2600); }
     }
-    return () => { const t = ac.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(.4, t); out.gain.linearRampToValueAtTime(.0001, t + .25); setTimeout(() => { try { out.disconnect(); } catch (e) {} }, 300); };
+    return () => { const t = ac.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(.4, t); out.gain.linearRampToValueAtTime(.0001, t + .12); setTimeout(() => { try { out.disconnect(); } catch (e) {} }, 300); };
   }
   window.DemoTunes = { play, count: SONGS.length };
 })();
