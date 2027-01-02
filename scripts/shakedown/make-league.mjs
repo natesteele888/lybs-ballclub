@@ -13,8 +13,8 @@ const YEAR = 2027;
 /* ---------- Fields: the seven the app already has (js/field-schedule.js) ---------- */
 const FIELDS = {
   'fitz-softball': { name: 'Fitzgerald Park Softball', site: 'Fitzgerald Park', sport: 'Softball', divisions: ['8U Softball', '10U Softball'], live: true, order: 1 },
-  'marshall-upper': { name: 'Marshall Park Softball', site: 'Marshall Park', sport: 'Softball', divisions: ['12U Softball', '16U Softball'], live: true, order: 2 },
-  'marshall-lower': { name: 'Marshall Park Baseball', site: 'Marshall Park', sport: 'Baseball', divisions: ['12U / Majors'], live: true, order: 3 },
+  'marshall-upper': { name: 'Marshall Softball Field', site: 'Marshall Park', sport: 'Softball', divisions: ['12U Softball', '16U Softball'], live: true, order: 2 },
+  'marshall-lower': { name: 'Powell Field', site: 'Marshall Park', sport: 'Baseball', divisions: ['12U / Majors'], live: true, order: 3 },
   mcnally: { name: 'McNally Park', site: 'McNally Park', sport: 'Baseball', divisions: ['Minors'], live: true, order: 4 },
   'fitz-baseball': { name: 'Fitzgerald Park Baseball', site: 'Fitzgerald Park', sport: 'Baseball', divisions: ['Rookies'], live: true, order: 5 },
   'passios-tball-1': { name: 'TC Passios Field 1', site: 'TC Passios Fields', sport: 'T-Ball', divisions: ['Coed T-Ball'], live: true, order: 6 },

@@ -41,20 +41,17 @@
   let cache = null, cacheAt = 0;
 
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  // Marshall Park's two diamonds go by other names (Nathan, Jan 2 2027: "We
-  // refer to it as Powell Field", and Marshall is the softball field), so a
-  // place written the old way still finds its field.
-  const AKA = { 'marshall-lower': ['Powell', 'Marshall Park Baseball', 'Marshall Baseball', 'Marshall Lower', 'Marshall Park Lower'], 'marshall-upper': ['Marshall Park Softball', 'Marshall Softball', 'Marshall Upper', 'Marshall Park Upper'] };
   // fields: {fieldId: {name, site}}; teamFields: field ids the team plays on.
   function matchField(fields, place, teamFields) {
     const p = ' ' + norm(place) + ' ';
     if (!p.trim()) return null;
     const ids = Object.keys(fields || {});
     const has = s => { const n = norm(s); return n && p.indexOf(' ' + n + ' ') >= 0; };
-    const byName = ids.filter(id => has(fields[id].name));
-    if (byName.length) return byName.sort((a, b) => norm(fields[b].name).length - norm(fields[a].name).length)[0];
-    const byOld = ids.find(id => (AKA[id] || []).some(has));
-    if (byOld) return byOld;
+    // By name, today's or an older one (DEFAULT_FIELDS' was): the longest wins.
+    const names = ((window.FieldSchedule || {}).DEFAULT_FIELDS) || {}, hit = {};
+    ids.forEach(id => { hit[id] = Math.max(0, ...[fields[id].name].concat((names[id] || {}).was || []).filter(has).map(n => norm(n).length)); });
+    const byName = ids.filter(id => hit[id]);
+    if (byName.length) return byName.sort((a, b) => hit[b] - hit[a])[0];
     const bySite = ids.filter(id => has(fields[id].site));
     if (bySite.length === 1) return bySite[0];
     const mine = bySite.filter(id => (teamFields || []).indexOf(id) >= 0);

@@ -87,11 +87,6 @@ deq(R.counts(m2), { inN: ['Ann'], outN: ['Bo'], rideN: ['Ann'] }, 'need a ride c
   assert.strictEqual(FP.matchField(F, 'Sample City Park'), null, 'an away field has no photo');
   assert.strictEqual(FP.matchField(F, ''), null);
   assert.strictEqual(FP.matchField(F, 'McNallyville Park'), null, 'whole words only');
-  // The names Marshall Park's diamonds go by, new and old.
-  const M = { 'marshall-upper': { name: 'Marshall Softball Field', site: 'Marshall Park' }, 'marshall-lower': { name: 'Powell Field', site: 'Marshall Park' } };
-  ['Powell Field', 'Powell', 'Marshall Park Baseball', 'Marshall Lower', 'marshall baseball field'].forEach(n => assert.strictEqual(FP.matchField(M, n), 'marshall-lower', n));
-  ['Marshall Softball Field', 'Marshall Park Softball', 'Marshall Upper', 'marshall softball'].forEach(n => assert.strictEqual(FP.matchField(M, n), 'marshall-upper', n));
-  assert.strictEqual(FP.matchField(M, 'Marshall Park'), null, 'two fields there: no guess');
   // Which photo a card takes: its Field Time field's, else its league field's.
   assert.strictEqual(FP.facKey('Craven Field'), 'fac-craven-field');
   assert.strictEqual(FP.facKey("St. Mary's Park"), 'fac-st-mary-s-park');

@@ -100,7 +100,9 @@
     if (/ marshall (park )?(baseball|lower) /.test(p)) p = ' powell field '; // its old name
     const list = (facilities || []).slice().sort((x, y) => (y.home ? 1 : 0) - (x.home ? 1 : 0));
     const first = n => norm(n).split(' ')[0];
-    return list.find(f => p.indexOf(' ' + norm(f.name) + ' ') >= 0)
+    // "Powell Field, Marshall Park" is Powell Field: the one named first.
+    const at = f => p.indexOf(' ' + norm(f.name) + ' ');
+    return list.filter(f => at(f) >= 0).sort((a, b) => at(a) - at(b))[0]
       || list.find(f => first(f.name).length >= 4 && p.indexOf(' ' + first(f.name) + ' ') >= 0) || null;
   }
   // What the field has: the Facilities list, then an admin's yes or no on top.
@@ -128,7 +130,7 @@
     const p = ' ' + norm(place) + ' ';
     if (!p.trim()) return null;
     if (window.FieldPhotos && window.FieldPhotos.matchField) { const id = window.FieldPhotos.matchField(fields, place); if (id) return id; }
-    const ids = Object.keys(fields || {}).filter(id => { const w = norm(fields[id].name).split(' ')[0]; return w.length >= 4 && p.indexOf(' ' + w + ' ') >= 0; });
+    const ids = Object.keys(fields || {}).filter(id => [fields[id].name, fields[id].site].some(n => { const w = norm(n).split(' ')[0]; return w.length >= 4 && p.indexOf(' ' + w + ' ') >= 0; }));
     return ids.length === 1 ? ids[0] : null;
   }
 
