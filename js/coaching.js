@@ -61,10 +61,12 @@
   // adds, the drills, the quiz and the booklet.
   const sport = () => (S.sport === 'softball' ? 'softball' : 'baseball');
   const sportOk = d => !d.sport || d.sport === 'both' || d.sport === sport();
-  const drills = () => D.drills.filter(sportOk);
+  // A drill both sports share can carry softball's own words where the rules differ.
+  const inSport = d => { const s = sport() === 'softball' && d && d.softball; return s ? Object.assign({}, d, s, { byLevel: Object.assign({}, d.byLevel, s.byLevel) }) : d; };
+  const drills = () => D.drills.filter(sportOk).map(inSport);
   function adapt(l) {
     if (sport() !== 'softball') return l;
-    return Object.assign({}, l, { label: l.softLabel || l.label, unlocks: l.softUnlocks || l.unlocks, coreNote: l.softCoreNote || l.coreNote, headStartNote: l.softHeadStartNote || l.headStartNote, ages: l.softAges || l.ages });
+    return Object.assign({}, l, { label: l.softLabel || l.label, unlocks: l.softUnlocks || l.unlocks, coreNote: l.softCoreNote || l.coreNote, headStartNote: l.softHeadStartNote || l.headStartNote, headStartDrills: l.headStartDrills.filter(id => drill(id) && sportOk(drill(id))), ages: l.softAges || l.ages });
   }
   const lvls = () => D.levels.map(adapt);
   const quizFor = id => (D.quiz[id] || []).filter(q => !q.sport || q.sport === sport());
@@ -74,7 +76,7 @@
   // With no sport given (a post that goes to both), the words cover both: "mound or circle".
   const skillIn = (k, sp) => { if (!k || !/\bmound\b/.test(k.label + ' ' + k.look) || sp === 'baseball') return k; const w = sp === 'softball' ? 'circle' : 'mound or circle'; return Object.assign({}, k, { label: k.label.replace(/\bmound\b/g, w), look: k.look.replace(/\bmound\b/g, w) }); };
   const skill = id => skillIn(D.skills.find(s => s.id === id), sport());
-  const drill = id => D.drills.find(d => d.id === id);
+  const drill = id => inSport(D.drills.find(d => d.id === id));
   const domain = key => D.domains.find(d => d.key === key) || { key: 'every', label: '' };
   const tier = id => D.tiers.find(t => t.id === id);
   const levelLabel = id => (lvls().find(l => l.id === id) || {}).label || id;
@@ -581,7 +583,7 @@
   }
   function seasonPlans(lv) {
     const len = view.seasonLen || lv.length;
-    return (D.season[lv.id] || []).map((p, i) => buildPlan({ level: lv.id, length: len, coaches: 2, focus: p.focus, headStart: !!p.headStart, title: p.title, seed: i }));
+    return (D.season[lv.id] || []).map((p, i) => buildPlan({ level: lv.id, length: len, coaches: 2, focus: p.focus, headStart: !!p.headStart, title: (sport() === 'softball' && p.softTitle) || p.title, seed: i }));
   }
   function renderSeason() {
     const lv = level(); const len = view.seasonLen || lv.length;

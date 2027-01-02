@@ -9,15 +9,17 @@ What we ask of every player is the same thing we ask at every level: **give your
 ## Page 2: The rules that are new or different
 
 - **Field:** 40-foot pitching distance and 60-foot base paths.
-- **Ball:** 12U uses a 12-inch ball (the 11-inch ball is for 10U).
-- **Leaving the base:** no leads like baseball. Runners can go once the pitch leaves the pitcher's hand. Leave early and you're out.
+- **Ball:** a 12-inch ball. 10U uses the 11-inch.
+- **Leaving the base:** no leads like baseball. Runners can go, and steal, once the pitch leaves the pitcher's hand. Leave early and you're out.
 - **The circle rule:** when the pitcher has the ball inside the circle and isn't making a play, a runner off the base has to go right away, back to the base or on to the next one.
-- **Dropped third strike:** the batter can run to first.
-- **Double first base:** the batter-runner touches the orange (colored) half.
-- **Pitching:** Little League Softball has no pitch counts. It limits innings: a pitcher can throw up to 12 innings a day, and 7 or more innings means one day of rest. Once a pitcher comes out, she can't come back in to pitch that game. Our league can add its own limits.
-- **Gear:** a helmet with a face mask for every batter and runner, a bat stamped "Official Softball" or "Official Fastpitch", and plastic cleats. Many coaches also have the pitcher, first and third base wear a fielder's face mask.
+- **Dropped third strike:** the batter can run when first base is open, or with two outs.
+- **Close plays:** slide or avoid contact, or you’re out.
+- **Runs:** five a team per inning, with the sixth inning open.
+- **Pitching limit:** nine innings per pitcher in a calendar week. Use more than one pitcher a game.
+- **Double first base:** if the field has one, batters run through the orange half.
+- **Gear:** a helmet with a face mask for every batter and runner, a face shield for the pitcher, first base and third base, a bat stamped "Official Softball" or "Official Fastpitch", and rubber cleats.
 
-These rules come from Little League Softball and USA Softball. Where LYBS or MAC League sets its own softball rule, the league's rule wins, and your coach will tell you.
+These are North Central Mass Softball (NCMS) rules, with Babe Ruth Softball rules where NCMS is silent. NCMS is updating its rules for 2027, so check with your coach before the season.
 
 ## Page 3: Off-season (fall and winter)
 
@@ -34,7 +36,7 @@ Ten to fifteen minutes, three or four days a week, is plenty.
 ## Page 4: In-season
 
 - Play catch every day you don't have a game or practice.
-- Pitchers: follow the rest days, and tell the coach about any pitching for another team. Quality reps at home beat a lot of reps.
+- Pitchers: stay under nine innings a week, and tell the coach about any pitching for another team. Quality reps at home beat a lot of reps.
 - Catchers: practice dropping to block on the grass. Keep the ball in front.
 - Hitters: work on one short-game skill each week, a bunt or a slap, along with full swings.
 - Runners: practice the first step on the release.

@@ -21,7 +21,7 @@ These are the softball words your player will hear at the next level, so it help
 - **Ground balls:** feet and glove make a **triangle**. Get low, field it in the middle, alligator hands.
 - **Throwing:** stand sideways with glove, shoulder and hip pointing at the target. Make an "L" with the throwing arm. Point at the target when you let go.
 - **Hitting:** line up the "door knocking" knuckles, turn the bellybutton to the pitcher, and **squish the bug** with the back toes. Drop the bat (never throw it) and RUN.
-- **Running to first:** softball uses a double base at first. Run hard **through the orange base**.
+- **Running to first:** run hard **through the base**. If the field has a double base, softball players run through the **orange** one.
 - **Safety:** if a ball is coming at you and you can't get away, turn your back to it.
 - **Being a teammate:** cheer loud, and after a mistake say "That's okay, flush it! Get ready for the next play."
 

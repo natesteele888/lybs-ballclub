@@ -1,0 +1,326 @@
+{
+ "_about": "Softball plays North Central Mass Softball (NCMS) rules, not the MAC baseball league's. content.py lays these over the drills, level rules and short booklet words. 'softball' inside a drill is the softball wording of a drill both sports share (js/coaching.js shows it when Softball is picked). Checked Jan 2 2027 against the league website's Moving Up page and the NCMS 2024 rules; NCMS is updating its rules for 2027.",
+ "drills": {
+  "rk_s_full_target": {
+   "run": [
+    "Pivot foot on the rubber, stride foot slightly behind it.",
+    "Swing back, push off like a sprinter, and turn sideways into the K.",
+    "Whip the arm down past the hip to the catcher's glove; ball, glove and stride foot all go down the line.",
+    "If the pitches keep missing one way, move the target (for example the catcher's other knee) instead of fixing everything.",
+    "Throw 10 to 15 pitches, then switch."
+   ],
+   "byLevel": {
+    "rookies": "8U players can pitch from midseason if the coach allows it. Keep each pitcher to about 15 here, begin closer than 35 feet and move back as strikes come."
+   }
+  },
+  "rk_s_take_high": {
+   "byLevel": {
+    "rookies": "Softball pitches rise toward the batter, and 6 to 8 year olds chase high ones. An 8U batter gets 4 pitches before the tee comes out, so a good eye helps now and in 10U."
+   }
+  },
+  "rk_s_bunt_line": {
+   "levels": [
+    "minors"
+   ],
+   "byLevel": {
+    "minors": "8U games have no bunting, so this is where it starts. One slow toss per player; helmets with face masks for batters, fielder's masks at first and third."
+   }
+  },
+  "rk_s_b_run_first": {
+   "setup": "One line of batters in helmets waits well behind home; the batter stands in the box with a PVC pipe; first base is set at the 8U distance."
+  },
+  "rk_s_b_go_on_pitch": {
+   "title": "Go on the Pitch (wait for it to pass home)",
+   "run": [
+    "Runner stands with one foot on the base, knees bent, eyes on the coach.",
+    "Coach pitches; the runner stays touching the base until the ball passes home plate.",
+    "Once it passes, the runner takes three quick steps toward second.",
+    "Catcher catches it: coach yells 'Back!' and the runner goes back. Ball gets past the catcher: coach yells 'Go!' and the runner goes to second. That part is practice for 10U, since 8U games have no stealing."
+   ],
+   "points": [
+    "Foot on the base until the ball passes home plate.",
+    "Three hard steps, then listen to the coach."
+   ],
+   "byLevel": {
+    "rookies": "8U runners can step off once the ball passes home plate. In 10U they go as soon as the pitcher lets go, so tell kids moving up that the timing changes."
+   },
+   "adapted": "The source teaches leaving on the release; waiting for the ball to pass home plate and the Back/Go calls follow our 8U rules."
+  },
+  "mi_sb_here_to_ear": {
+   "byLevel": {
+    "minors": "Good throws back keep the game moving and keep runners honest. Runners here go on the release, so a quick exchange matters."
+   }
+  },
+  "mi_sb_extra_base": {
+   "run": [
+    "Runner at home: the coach fakes a pitch, the runner runs to first like an infield hit, rounds the bag and looks to foul ground.",
+    "The tosser past first rolls a ball toward the fence like a bad throw. The runner goes to second and slides.",
+    "Runner at first: stay on the bag until the pitcher lets go, then go and look to the third base coach to wave you on or tell you to slide.",
+    "Runner at third: stay on the bag. The tosser by the backstop tosses a ball away like an infield throw home that got past the catcher, and the runner scores only on that overthrow.",
+    "Run the loop two or three times so everyone works every base."
+   ],
+   "points": [
+    "Actually see the ball. React to what really happens.",
+    "Leave early and you lose the base you took, so stay on the bag until the release.",
+    "Feet first slide into second, never headfirst."
+   ],
+   "byLevel": {
+    "minors": "10U runners can steal second or third, one base at a time. An overthrow is worth one more base, but not when it's the catcher's throw to stop a steal."
+   },
+   "adapted": "The source includes a lead and a dive back; we left those out, and the overthrow rule is from our softball league."
+  },
+  "mi_sb_arm_care": {
+   "run": [
+    "Warm up before pitching and cool down after.",
+    "Track innings: our softball league allows 6 pitched innings per pitcher per calendar week.",
+    "A pitcher who hits 5 batters in a game is done pitching that game.",
+    "Ask parents if she pitched for any other team this week, and count it."
+   ],
+   "byLevel": {
+    "minors": "Kid pitch all season means arms get tired fast. Use 3 or 4 pitchers each week and stay under the league limit, which is stricter than Little League's."
+   },
+   "source": {
+    "name": "North Central Mass Softball (NCMS) league rules, 2024",
+    "url": "https://www.templetonma.gov/DocumentCenter/View/1367/North-central-mass-rules-2024-final-PDF",
+    "says": "NCMS rules for 10U: a pitcher may pitch 6 innings in a calendar week, and a pitcher who hits 5 batters in a game is done pitching that game."
+   },
+   "adapted": "The limits are the league’s; the tracking routine is ours."
+  },
+  "ev_scrimmage": {
+   "softball": {
+    "byLevel": {
+     "rookies": "Coach pitches. One base at a time, or two when the ball reaches the outfield grass, like in games.",
+     "majors": "Kid pitchers throw, inside their weekly innings. Runners go on the release."
+    }
+   }
+  },
+  "h1_live_rounds": {
+   "softball": {
+    "byLevel": {
+     "rookies": "Coach pitch. From midseason, players who pitch can take a turn.",
+     "minors": "Kid pitchers throw, inside their weekly innings."
+    }
+   }
+  },
+  "b2_find_ball": {
+   "softball": {
+    "byLevel": {
+     "rookies": "One base at a time, or two when the ball reaches the outfield grass. Start with a foot on the base and go when the ball is hit.",
+     "minors": "Add fly balls: go halfway, wait and read. Runners go on the release."
+    },
+    "run": [
+     "Runner goes when the pitcher lets go of the ball, or in 8U when the ball is hit.",
+     "Coach hits it to the outfield; runner finds the ball.",
+     "If the outfielder has to move more than a step to the side, keep going to third; otherwise hold at second.",
+     "Rotate runners."
+    ]
+   }
+  },
+  "b3_cross": {
+   "softball": {
+    "byLevel": {
+     "rookies": "Head start only. In 10U, runners go as soon as the pitcher lets go.",
+     "minors": "Runners go when the pitcher lets go, never before. Practice the timing so nobody leaves early.",
+     "majors": "No lead before the pitch. Go on the release, then shuffle and read."
+    },
+    "setup": "Runner starts on first base in an athletic stance, one foot on the bag; add a pitcher and catcher once the footwork is smooth."
+   }
+  },
+  "b3_dirt": {
+   "softball": {
+    "byLevel": {
+     "minors": "Soft balls in the dirt to start. No lead before the pitch: runners go on the release.",
+     "majors": "Real balls. No lead before the pitch: runners go on the release."
+    },
+    "run": [
+     "Runners go on the release on every pitch.",
+     "Catcher blocks every dirt ball, finds it, and comes up ready to throw.",
+     "Runners go if it kicks away; hold if the catcher keeps it in front."
+    ]
+   }
+  },
+  "a1_look": {
+   "softball": {
+    "byLevel": {
+     "rookies": "Two signs only: hold and go."
+    }
+   }
+  },
+  "u_slide": {
+   "softball": {
+    "byLevel": {
+     "rookies": "Head start only. Slide or avoid comes in 10U.",
+     "minors": "Our rule: slide or avoid contact on a close play.",
+     "majors": "Our rule: slide or avoid contact on every play at a base. Teach it feet first."
+    }
+   }
+  },
+  "mi_both_slide_progression": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "Our rule: slide or avoid contact on a close play. So every kid learns this feet first slide."
+    }
+   }
+  },
+  "mi_both_splash_slide": {
+   "sport": "both"
+  },
+  "mi_both_one_two_battle": {
+   "sport": "both",
+   "softball": {
+    "setup": "A kid pitcher throws from the circle to a catcher, and each hitter steps in with the count already at one ball and two strikes."
+   }
+  },
+  "mi_both_count_bp": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "Use only two counts at first: 2 and 0, and 1 and 2. Runners go on the release, not before."
+    }
+   }
+  },
+  "mi_both_bullpen_tracker": {
+   "sport": "both"
+  },
+  "mi_both_color_dots": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "Use a coach or a steady kid pitcher at 35 feet. Plastic balls work fine for the no swing round."
+    }
+   }
+  },
+  "mi_both_live_arm_five": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "Mix it up: coach throws from closer behind the screen for timing, then kid pitchers from 35 feet so hitters see what they see in games."
+    },
+    "setup": "A coach throws from in front of the circle behind an L screen (or a kid throws from the circle), while the rest of the team plays the field."
+   }
+  },
+  "mi_both_cage_rotation": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "This is where hitters face kid pitching all practice long. Pitchers throw from 35 feet."
+    }
+   }
+  },
+  "mi_both_drop_step": {
+   "sport": "both"
+  },
+  "mi_both_football_fly": {
+   "sport": "both"
+  },
+  "mi_both_pitcher_backup": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "Start with no runners. Rotate every pitcher through."
+    }
+   }
+  },
+  "mi_both_short_field": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "Great early in the year, when everyone is learning who backs up whom."
+    }
+   }
+  },
+  "mi_both_concentration": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "Use simple rules: infield grounder to first, outfield ball to second. Add one rule at a time."
+    }
+   }
+  },
+  "mi_both_controlled_fungo": {
+   "sport": "both",
+   "softball": {
+    "byLevel": {
+     "minors": "Start with one runner on first and one out. Add more runners as kids get it. Runners go on the release."
+    },
+    "points": [
+     "Before every pitch: how many outs, where are the runners, where is my throw?",
+     "Runners follow our rules: go on the release, slide or avoid on a close play.",
+     "Fielders throw ahead of the runner."
+    ]
+   }
+  },
+  "mi_both_number_throws": {
+   "sport": "both"
+  },
+  "mi_both_force_home": {
+   "sport": "both"
+  },
+  "mi_both_repeat_it_back": {
+   "sport": "both"
+  },
+  "mi_both_fill_tanks": {
+   "sport": "both"
+  },
+  "mi_both_attendance_plan": {
+   "sport": "both"
+  },
+  "mi_both_home_popups": {
+   "sport": "both"
+  },
+  "mi_both_home_soft_toss": {
+   "sport": "both"
+  },
+  "mi_both_home_target_throw": {
+   "sport": "both"
+  }
+ },
+ "levels": {
+  "rookies": {
+   "softUnlocks": [
+    "Coaches pitch. Players can pitch from midseason if the coach allows it, windmill from 35 feet",
+    "Each batter gets 4 pitches or 3 swinging strikes, then the tee comes out. Everyone bats every inning",
+    "Runners can step off once the ball passes home plate. No stealing and no bunting",
+    "One base at a time, or two when the ball reaches the outfield grass",
+    "An 11-inch safety ball, and face shields for the infielders closest to the batter"
+   ],
+   "softCoreNote": "Every 10U game is kid pitch. Start any player who wants to pitch early, with a windmill block in practice from the third week on.",
+   "softHeadStartNote": "Late in the season, kids moving up to 10U can start on going on the release, sliding, and catching in gear."
+  },
+  "minors": {
+   "softUnlocks": [
+    "Kid pitch the whole season, windmill from 35 feet, up to 6 innings a week for each pitcher",
+    "Runners go when the pitcher lets go of the ball, and can steal second or third, one base at a time",
+    "Bunting is allowed",
+    "Two walks an inning, then the coach pitches to any batter who reaches ball four",
+    "Four runs an inning, with the sixth inning open"
+   ],
+   "softCoreNote": "10U is kid pitch the whole season. Windmill pitching and catching go in every practice, and every inning counts toward the weekly limit.",
+   "softHeadStartNote": "Late in the season, kids moving up to 12U can start on playing without prompts and knowing the situation."
+  },
+  "majors": {
+   "softUnlocks": [
+    "Windmill from 40 feet with a 12-inch ball, up to 9 innings a week for each pitcher",
+    "Runners can steal as soon as the pitcher lets go, any number of bases",
+    "Dropped third strike, when first is open or there are two outs",
+    "Slide or avoid contact on every play at a base",
+    "Five runs an inning, with the sixth inning open"
+   ],
+   "softCoreNote": "Windmill pitching and catching stay in every practice."
+  }
+ },
+ "booklet": {
+  "rookies": {
+   "welcome": "8U is coach pitch. From the middle of the season, a coach can let players pitch windmill too, so they are ready for 10U.",
+   "pitching": "Players can start pitching windmill from the middle of the 8U season if the coach allows it, and every 10U game is kid pitch. Any player who wants to pitch can start now with easy catch and the arm circle. Keep it short: arms need rest."
+  },
+  "minors": {
+   "welcome": "10U is live windmill pitching, stealing second and third, and sliding. Players learn where the play is before the ball comes.",
+   "pitching": "10U is kid pitch all season. Pitchers work on the windmill motion and hitting a target, and pitch 6 innings a week at most."
+  },
+  "majors": {
+   "pitching": "Pitchers keep working on the windmill and a target, and pitch 9 innings a week at most."
+  }
+ }
+}

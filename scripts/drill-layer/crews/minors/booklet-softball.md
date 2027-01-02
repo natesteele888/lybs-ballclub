@@ -11,29 +11,24 @@ What we ask of every player is the same at every level: give your best effort, a
 ## Page 2: The rules at this level
 
 - **Pitching distance:** 35 feet.
-- **Ball:** 11 inch optic yellow ball with raised seams.
-- **Bat:** Bat stamped Official Softball or Official Fastpitch.
-- Kid pitch every game, all season.
-- 60 foot base paths.
-- No leading. Runners leave only once the pitch crosses the plate, and can steal any base but first.
-- Home can be stolen only on a passed ball or wild pitch, two times per team per inning at most.
-- Slide or avoid the tag on a close play at second, third or home. A headfirst slide into the next base is an out.
-- No infield fly rule and no dropped third strike at this level.
-- Four runs a team per inning, except the last inning, which has no limit.
-- Every player gets 6 outs in the field in a 6 inning game. Four outfielders are recommended, and outfielders stay off the infield dirt.
-- Catchers wear full gear. Plastic cleats only.
-- No balks are called. A new pitcher gets 6 warm up pitches, a returning one 4. A second coach visit to the pitcher in one inning means a new pitcher.
-- A pitcher who hits 4 batters in a game is done pitching that game. Once pulled, a pitcher can't come back to pitch.
+- **Ball:** 11-inch optic yellow ball with raised seams.
+- **Bat:** stamped Official Softball or Official Fastpitch.
+- Kid pitch every game, all season. Bunting is allowed.
+- **Leaving the base:** runners go when the pitcher lets go of the ball. Leave early and you go back.
+- **Stealing:** second or third only, one base at a time. A throw back to the pitcher ends the play.
+- **Overthrows:** one extra base, and one more if the next throw gets away too. Nobody moves up if it's the catcher's throw to stop a steal.
+- **Close plays:** slide or avoid contact. A runner who runs into a fielder is out.
+- **Walks:** two an inning. After that, the coach pitches to a batter who reaches ball four.
+- **Runs:** four a team per inning, with the sixth inning open.
+- **Everyone plays:** at least 6 outs in the field for every player.
+- Catchers wear full gear. Rubber cleats only.
 
 **Pitching rules that keep arms healthy:**
 
-- Windmill pitching, kid pitch all season.
-- Spring: 6 pitched innings per league week (Monday to Sunday) at most.
-- Summer and fall: 3 innings a game at most.
-- No pitching in two games the same day, and no pitching 3 days in a row.
-- The league recommends not catching and pitching in the same game.
-- Pitcher, first base and third base wear a fielder's face mask. Batters wear helmets with face masks.
-- A hit batter only counts on a direct hit or a single bounce, not a ball that rolls or bounces more.
+- Six pitched innings per pitcher in a calendar week, at most.
+- A pitcher who hits five batters in a game is done pitching that game.
+- The pitcher, first base and third base wear a face shield. Batters and runners wear a helmet with a face mask.
+- Resting is part of the plan. Use several pitchers every week.
 
 Your coach tracks this, but it helps if families know it too. If your child pitches for another team or in a clinic, tell the coach.
 
@@ -109,6 +104,6 @@ Set a target on the ground about 10 feet in front of a wall or fence, then step 
 
 ## Page 6: Getting ready for Majors
 
-Late in the season, players moving up start on leads and the dropped third strike, which come in at Majors. Pitching gets faster at Majors, so the circle and the strike zone matter even more. The players who are ready are the ones who kept working a little every week, not the ones who were biggest at 9.
+Late in the season, players moving up start on knowing the situation and playing without prompts. In Majors, pitchers throw from 40 feet with a 12-inch ball, and the dropped third strike comes in. The players who are ready are the ones who kept working a little every week, not the ones who were biggest at 9.
 
 *Questions? Ask your coach, or reach the league through the LYBS website.*

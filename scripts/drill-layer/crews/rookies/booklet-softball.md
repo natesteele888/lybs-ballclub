@@ -1,28 +1,24 @@
 # LYBS Rookies Softball (8U): Family Booklet
 
-*Ages about 6 to 8. Coach pitch first, kid windmill pitching from the middle of the season.*
+*Ages about 6 to 8. Coaches pitch, and players can start pitching windmill at midseason.*
 
 ## Page 1: Welcome to Rookies softball
 
-This is where your player learns fastpitch softball. Coaches pitch for the first half of the season so kids get hittable balls and plenty of action in the field. From the middle of the season on, kids pitch, windmill style. That is on purpose: Minors softball is kid pitch all season, from the same 35-foot distance, so pitching starts here.
+This is where your player learns fastpitch softball. Coaches pitch so kids get hittable balls and plenty of action in the field. From the middle of the season, a coach can let players pitch too, windmill style. Minors softball is kid pitch all season from the same 35 feet, so this is the place to start.
 
 Our message for every player: **try your best every time, and keep getting better.** We expect both. Effort shows up every practice. Getting better shows up a little every week.
 
 ## Page 2: The rules that matter most
 
-- **Coach pitch, then kid pitch.** Coaches pitch the first half. Kid pitch is required from the midpoint of the season.
-- **Kid pitch limits.** One inning per pitcher, 25 to 30 pitches at most. Kids pitch from **35 feet**, the same distance as softball Minors.
-- **No walks.** After 4 balls, a coach finishes pitching that at-bat, then the kid pitcher comes back.
-- **Coaches call balls and strikes** for both coach and kid pitch, to teach the strike zone.
-- **Running.** Runners can take up to 2 bases on a hit. From week 5, a runner can keep going on a ball hit to the outfield until the outfielder throws it.
-- **No stealing.** Leaving the base after the pitch crosses the plate is allowed.
-- **Sliding** is allowed and encouraged, feet first only. No headfirst slides.
-- **Bunting** is allowed, and coaches teach it.
-- **Everyone bats** in a continuous order, and playing time is as equal as we can make it. Ten players field, with four outfielders.
-- **Ball and bat.** An 11-inch optic yellow safety ball with raised seams. Bats must say "Official Softball Bat" or "Official Fastpitch Bat".
-- **Masks.** Every batter and runner wears a helmet **with a face mask**. The pitcher, first baseman and third baseman wear a fielder's face mask. Catchers wear full gear. Plastic cleats, no jewelry.
-- **Games** run 1 hour 45 minutes. There are no standings or playoffs at this level.
-- **Lightning:** everyone off the field right away, and nobody goes back until 15 minutes after the last strike.
+- **Coaches pitch.** Players can pitch from midseason if the coach allows it, from **35 feet**, the same distance as Minors softball.
+- **Batting.** Every player bats every inning. Each batter gets 4 pitches or 3 swinging strikes, and then the tee comes out. No strikeouts.
+- **Running.** One base at a time, or up to two when the ball reaches the outfield grass. Runners can step off once the ball passes home plate.
+- **No stealing and no bunting** at this level.
+- **In the field.** Up to ten players, and outfielders stay in the outfield.
+- **Ball.** An 11-inch optic yellow safety ball with raised seams.
+- **Masks.** First base, third base and the player next to the pitching coach wear a face shield. So does any player who pitches. Every batter and runner wears a helmet **with a face mask**.
+- **Games** are six innings, with no new inning after 1 hour 45 minutes. No official scoring and no playoffs.
+- **Lightning:** everyone off the field right away.
 
 ## Page 3: Pitching starts here (this is a big one)
 
@@ -55,7 +51,7 @@ Minors softball is kid pitch all season, so the kids who start windmill pitching
 - **Effort we can see:** run hard through first base every time (through the orange outside half if the field has a double base), hustle on and off the field, cheer for teammates, and try the coach's tip on the very next rep.
 - **New this year:** running through first, rounding first and finding the ball, throwing to the right base, and windmill pitching.
 - **Getting ready for Minors:** by the end of the season, players work toward the league's "Ready for Minors" standard: fielding a routine grounder cleanly, charging a slow roller, throwing to the right base, putting the ball in play against live pitching, laying off pitches way out of the zone (especially the high ones), running through first, finding the ball, and checking the coach's signs.
-- **Head start late in the season:** leaving the base when the pitch crosses the plate, catching fly balls, and catching in gear. Those are everyday skills in Minors.
+- **Head start late in the season:** going when the pitcher lets go of the ball, catching fly balls, and catching in gear. Those are everyday skills in Minors.
 - Mistakes are part of it. Our team says "next one!" and keeps going.
 
 *Questions? Ask your coach. Coaches' contact info is in the LYBS Team app and on the league site.*

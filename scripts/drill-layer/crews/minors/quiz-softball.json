@@ -30,7 +30,7 @@
    "a": 1
   },
   {
-   "q": "How many innings can a pitcher pitch in one spring week?",
+   "q": "How many innings can one pitcher throw in a week?",
    "c": [
     "3",
     "6",
@@ -78,27 +78,28 @@
    "q": "When can a runner leave the base in Minors?",
    "c": [
     "Before the pitch",
-    "When the pitch crosses the plate",
+    "When the pitcher lets go of the ball",
     "Only on a hit"
    ],
    "a": 1
   },
   {
-   "q": "Close play at third. How do you slide?",
+   "q": "Close play at third. What do you do?",
    "c": [
-    "Feet first",
-    "Headfirst",
-    "You don't, you stop"
+    "Slide or avoid the fielder",
+    "Run into the fielder",
+    "Stop and stand there"
    ],
    "a": 0
   },
   {
-   "q": "A pitch rolls into you after bouncing three times. Do you get first base?",
+   "q": "How many bases can you steal on one play?",
    "c": [
-    "Yes",
-    "No, only a direct hit or one bounce counts"
+    "One",
+    "Two",
+    "As many as you want"
    ],
-   "a": 1
+   "a": 0
   },
   {
    "q": "You have two strikes. What changes?",
