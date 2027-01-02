@@ -12,13 +12,14 @@
    Google sign-in only, on purpose: the league's free plan sends 5 sign-in
    emails a day, and those are for coaches.
 
-     joinRequests/{team}/{uid}         the ask, as before; note is "#11"
+     joinRequests/{team}/{uid}         the ask, as before; note is "#11", for is
+                                       'songs' so it can't open the whole team
      teamFamilies/{team}/{uid}         {name, player, kids: {pid: {player, num}}}
      familySongs/{team}/{uid}/{rid}    a family's song asks, st 'pending'
      walkupLibrary                     the league's songs
 
-   Before this can be live, the rules need kids on teamFamilies, familySongs,
-   and a song file from a family (scripts/one-app-test/README.md).
+   The rules are in database.rules.json on this branch, not live yet
+   (tests/family-songs-rules.emulator.mjs, scripts/one-app-test/README.md).
 
    FamilySongs.signIn(ui, code, msg)   what a family sees first
    FamilySongs.open(ui, user, o)       signed in: join, wait, or their kid
@@ -72,7 +73,7 @@
     ui.on('[data-fsgo]', async b => {
       const err = ui.app().querySelector('.ssErr'), player = v('player').split(' ')[0].slice(0, 40), num = digits(v('num')), name = v('name');
       if (!player) { err.textContent = 'Type your player’s first name.'; return; } if (!name) { err.textContent = 'Type your name, so the coach knows who’s asking.'; return; }
-      const rec = { name, email: tidy(user.email, 120), code, st: 'pending', at: Date.now(), rel: 'parent', player }; if (num) rec.note = `#${num}`;
+      const rec = { name, email: tidy(user.email, 120), code, st: 'pending', at: Date.now(), rel: 'parent', for: 'songs', player }; if (num) rec.note = `#${num}`;
       b.disabled = true; try { await window.dbPut(joinAt(team, user.uid), rec); } catch (e) { b.disabled = false; err.textContent = 'That didn’t go through. Check your signal and try again.'; return; }
       ui.keepCode(''); wait(st, team, rec);
     });

@@ -70,12 +70,16 @@ await ok('an approved family cannot ask again', assertFails(set(ref(fam, `joinRe
 await ok('the coach cannot let in someone who never asked', assertFails(set(ref(coachA, `access/${A}/nobody`), 'parent')));
 
 // Team Schedule page (Dec 9): a request says who they are to the team,
-// and a coach who asks as a coach can be let in as a coach.
+// and someone who asks as a coach waits for the access admin.
 const asst = google('asstU', 'jo@example.com');
 await ok('a request can say Player, Parent, Family or Coach', assertSucceeds(set(ref(asst, `joinRequests/${A}/asstU`), Object.assign(reqRec(CODE, 'jo@example.com'), { rel: 'coach' }))));
 await ok('any other relationship is refused', assertFails(set(ref(asst, `joinRequests/${A}/asstU/rel`), 'owner')));
 await ok('another team\'s coach cannot make them a coach', assertFails(update(ref(coachB), { [`access/${A}/asstU`]: 'coach', [`joinRequests/${A}/asstU`]: null })));
-await ok('the coach lets an assistant coach in as a coach', assertSucceeds(update(ref(gateA), { [`access/${A}/asstU`]: 'coach', [`joinRequests/${A}/asstU`]: null })));
+// Since Jan 2 2027 a coach can't: "only admin can add and remove and I am the admin".
+await ok('the coach cannot let an assistant in as a coach', assertFails(update(ref(gateA), { [`access/${A}/asstU`]: 'coach', [`joinRequests/${A}/asstU`]: null })));
+await env.withSecurityRulesDisabled(c => set(ref(c.database(), 'accessAdmins/admin@example,com'), true));
+await ok('the access admin can', assertSucceeds(update(ref(google('adminU', 'admin@example.com')), { [`access/${A}/asstU`]: 'coach' })));
+await env.withSecurityRulesDisabled(c => set(ref(c.database(), `joinRequests/${A}/asstU`), null));
 await ok('the new coach reads the waiting list', assertSucceeds(get(ref(asst, `joinRequests/${A}`))));
 
 await ok('a second family asks', assertSucceeds(set(ref(fam2, `joinRequests/${A}/fam2`), reqRec(CODE, 'lee@example.com'))));

@@ -28,17 +28,19 @@ Families sign in with Google and see only their own kid (`js/family-songs.js`,
 flag `SCHEDULE_CONFIG.familySongs`). Views in the bar: "A new family" starts at
 the sign-in, "A family, signed in" is already let in.
 
-Rules this needs before it can be live (none of it is in database.rules.json):
+The rules for it are in this branch's `database.rules.json`, tried in the
+Firebase emulator (`tests/family-songs-rules.emulator.mjs`) and not live. Merging
+to main puts them live by itself if the repo's Firebase secrets are ever set
+(`.github/workflows/database-rules.yml`), so don't merge without a yes.
 
-- `teamFamilies/{team}/{uid}/kids/{pid}` `{player, num}`, written by that team's
-  coach, read by that one family and the coach. The family must not be able to
-  write it: it decides which kid they can ask for.
-- `familySongs/{team}/{uid}`: the family reads its own and adds new asks only
-  (`st` pending, `pid` one of its `teamFamilies` kids); the coach reads and answers.
-- `songFiles/{team}/{file}`: a let-in family may add one, size capped, and read none.
-- Never `access/{team}/{uid} = 'parent'` for these families. Today that opens the
-  whole `teams/{team}` node (every kid's name, and lineups) and the bookings and
-  requests in `fieldSched`. LYBS Select's own family sign-in still does.
+- A family is tied to a kid by that team's coach, after they ask. Only that
+  kid's songs open: no roster, other songs, contact details or bookings.
+- An ask marked `for: 'songs'` can't be turned into `access/{team}/{uid}` by
+  LYBS Select's own Let in, which opens the whole team.
+- Only an access admin makes a coach. Until these are live, a coach can also
+  do it, by letting in somebody who asked to join their team as a coach.
+
+Still with no rules: `gameDay`, `gameDayLive`, `leagueResults` (simple scoring).
 
 The 360 video on Home's game card: put `{file}-360.mp4` beside the still (twice
 as wide as tall, no sound) and run `scripts/field-parks.py` again.
