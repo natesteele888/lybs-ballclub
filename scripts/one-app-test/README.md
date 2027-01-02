@@ -18,3 +18,7 @@ Before any of it goes live:
 - `sw.js` needs the three new files in its list, and `schedule.html` the tags, the fonts and `data-look="select"`.
 - Standings read `leagueResults/`; LYBS Select's come from the MAC League mirror (`js/standings.js`). Pick one.
 - A song that is a link (Spotify, YouTube) can't play inside the page; files and the league library can.
+
+The pictures behind the location cards are stills of the 3D parks: put one big
+still a park in a folder, name them in `scripts/field-parks.json`, then run
+`python3 scripts/field-parks.py FOLDER`. A field with none gets plain grass.

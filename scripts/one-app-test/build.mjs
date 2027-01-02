@@ -15,9 +15,10 @@ const V = crypto.createHash('sha1').update(season).digest('hex').slice(0, 8);
 let html = read('schedule.html');
 const css = [...html.matchAll(/href="(css\/[\w-]+\.css)/g)].map(m => m[1]).filter(f => f !== 'css/coaching.css').concat('css/one-app.css');
 const js = [...html.matchAll(/src="(js\/[\w-]+\.js)/g)].map(m => m[1]).filter(f => !OUT.includes(f));
-js.splice(js.indexOf('js/simple-schedule.js'), 0, 'js/game-day.js', 'js/one-app.js');
+js.splice(js.indexOf('js/simple-schedule.js'), 0, 'js/field-parks-list.js', 'js/field-parks.js', 'js/game-day.js', 'js/one-app.js');
 for (const f of [...new Set(css.concat(js))]) put(f, read(f));
 for (const f of ['lybs-icon.png', 'lybs-wordmark.png']) { fs.mkdirSync(path.join(out, 'assets/images'), { recursive: true }); fs.copyFileSync(path.join(root, 'assets/images', f), path.join(out, 'assets/images', f)); }
+if (fs.existsSync(path.join(root, 'assets/fields'))) fs.cpSync(path.join(root, 'assets/fields'), path.join(out, 'assets/fields'), { recursive: true });
 fs.mkdirSync(path.join(out, 'assets/fonts'), { recursive: true }); for (const f of ['dm-sans.woff2', 'bebas-neue.woff2']) fs.copyFileSync(path.join(root, 'assets/fonts', f), path.join(out, 'assets/fonts', f));
 put('demo/season.js', `window.DEMO_V = '${V}'; window.DEMO_SEASON = ${season};\nwindow.DEMO_PLACES = ${JSON.stringify(places)};\n`);
 for (const f of ['demo.js', 'tunes.js', 'demo.css']) put(`demo/${f}`, fs.readFileSync(path.join(here, f), 'utf8'));

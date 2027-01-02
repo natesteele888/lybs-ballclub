@@ -186,7 +186,9 @@
         <a class="btn fdOpen" href="${esc(mapsHref)}" target="_blank" rel="noopener" data-fd-maps>Open in Maps</a>
         <div class="sectionLabel">At the field</div>
         ${pillsHtml(haveFor(fac, rec), diamondsAt(fac, name))}`;
-      if (photoKey) window.FieldPhotos.apply(body.querySelector('.fdView .fieldBanner'), photos[photoKey]);
+      const banner = body.querySelector('.fdView .fieldBanner');
+      if (photoKey) window.FieldPhotos.apply(banner, photos[photoKey]);
+      else if (window.FieldParks && banner) { banner.classList.add('fpCard'); banner.insertAdjacentHTML('afterbegin', window.FieldParks.html(fid, 'wide')); }
     }
     if (!field) { draw('<span class="fdMuted">Tap Open in Maps for the drive.</span>'); return true; }
     draw('<span class="fdMuted">Finding where you are&hellip;</span>');

@@ -13,6 +13,7 @@
      tag: one short amber word, only when it needs somebody
      today: today's date, to mark today and name another month
      months: true when the rows aren't already under a month's name
+     pic: the field's picture, behind the row (js/field-parks.js)
    EventSheet.result(o)    a game played, 50px {date, title, us, them, attrs}
    EventSheet.link(o)      a setting or a way somewhere, 48px
      {label, value, hot, attrs, tag}: tag 'a' for a link with href in attrs
@@ -21,7 +22,8 @@
    EventSheet.hero(o)      the next event, inside the header card
      {when, title, place, off, tag, attrs, buttons}
    EventSheet.html(o)      what's in the sheet
-     {kind, title, off, lines: [{icon, main, sub, html, mark}], rsvp, extra, buttons}
+     {kind, title, off, lines: [{icon, main, sub, html, mark}], rsvp, extra, buttons,
+      pic: the field's picture, behind the title}
    EventSheet.wire(sheet, close)  the swipe down that closes it
    EventSheet.open(o, onWire, onClose)  LYBS Select's own pop-up; LYBS Team
      puts html(o) in its own (js/simple-schedule.js sheet()). Resolves
@@ -77,8 +79,8 @@
   function row(o) {
     const other = o.months && o.date && o.today && o.date.slice(0, 7) !== o.today.slice(0, 7), now = o.date && o.date === o.today;
     const time = `${other ? `${monthName(o.date)} ${at(o.date).getDate()}${o.time ? ', ' : ''}` : now ? `Today${o.time ? ', ' : ''}` : ''}${o.time || (other || now ? '' : o.date ? 'No time yet' : 'No date yet')}`;
-    return `<button type="button" class="evRow ${o.game ? 'evGame' : 'evPractice'}${o.off ? ' evOff' : ''}${now ? ' evToday' : ''}${o.past ? ' evPast' : ''}${o.cls ? ' ' + o.cls : ''}" ${o.attrs || ''} aria-label="${esc(said(o, [o.off || o.time, o.tag]))}">
-      ${dayTile(o.date)}<span class="evMain"><b class="evTitle">${esc(o.title)}</b><span class="evTime">${o.off ? `<em>${esc(o.off)}</em>` : esc(time)}</span></span>
+    return `<button type="button" class="evRow ${o.game ? 'evGame' : 'evPractice'}${o.off ? ' evOff' : ''}${now ? ' evToday' : ''}${o.past ? ' evPast' : ''}${o.cls ? ' ' + o.cls : ''}${o.pic ? ' fpCard' : ''}" ${o.attrs || ''} aria-label="${esc(said(o, [o.off || o.time, o.tag]))}">
+      ${o.pic || ''}${dayTile(o.date)}<span class="evMain"><b class="evTitle">${esc(o.title)}</b><span class="evTime">${o.off ? `<em>${esc(o.off)}</em>` : esc(time)}</span></span>
       ${o.tag && !o.off ? `<span class="evTag">${esc(o.tag)}</span>` : ''}<span class="evGo" aria-hidden="true"></span></button>`;
   }
   const scoreWords = (us, them) => `${us > them ? 'Won' : us < them ? 'Lost' : 'Tied'} ${us} to ${them}`;
@@ -108,8 +110,8 @@
     return `<div class="evGrab" aria-hidden="true"></div>
       <button type="button" class="evX" data-close aria-label="Close">${icon('x')}</button>
       <div class="evScroll">
-        <p class="evKind">${esc(o.kind)}</p>
-        <h2 class="evName" id="evName">${esc(o.title)}</h2>
+        ${o.pic ? `<div class="evPic fpCard">${o.pic}` : ''}<p class="evKind">${esc(o.kind)}</p>
+        <h2 class="evName" id="evName">${esc(o.title)}</h2>${o.pic ? '</div>' : ''}
         ${o.off ? `<p class="evNotice">${esc(o.off)}</p>` : ''}
         ${(o.lines || []).map(line).join('')}
         ${o.rsvp ? '<div class="evWho" data-ev-rsvp><p class="evQuiet">Loading who’s going…</p></div>' : ''}

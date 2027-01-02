@@ -962,7 +962,7 @@
     if (coachFields && !pick.length && fields[view.fieldId]) pick.push(view.fieldId);
     // My team covers every field the team is on, so there's no field to pick there.
     const fieldPick = teamSide ? '' : pick.length > 1 ? `<label class="ssFieldSel"><span class="ssSr">Field</span><select data-fieldsel aria-label="Field">${pick.map(id => `<option value="${esc(id)}" ${id === view.fieldId ? 'selected' : ''}>${esc(fields[id].name)}</option>`).join('')}</select></label>`
-      : pick.length === 1 && slim ? `<div class="ssFieldSel ssFieldOne" title="Your team's field">${esc((fields[pick[0]] || {}).name || '')}</div>` : '';
+      : pick.length === 1 && slim ? `<div class="ssFieldSel ssFieldOne${oneApp() ? ' fpCard' : ''}" title="Your team's field">${fieldPic(pick[0], 'wide')}${esc((fields[pick[0]] || {}).name || '')}</div>` : '';
     const hat = hatHtml();
     // A computer gets its own layout (Nathan, Dec 16: "big calendar windows
     // ... and side panels"; Dec 30: the demo's): the sections as pills in the
@@ -1268,7 +1268,8 @@
   // One of the times as a row: the day, what it is and when. Everything else is in its sheet.
   const offShort = why => (!why || why === 'Postponed' || why === 'Cancelled' ? why || '' : 'Field closed');
   // o.months: name another month before the time, for a list with no month names over it.
-  const eventRow = (x, team, o) => ES.row({ date: x.date, today: today(), title: evTitle(x, team), time: x.end ? rangeTo(x.time, x.end) : T.fmtTime(x.time), game: x.kind === 'game', off: offShort(x.off), past: x.date < today(), months: !!(o && o.months), attrs: evAct(x) });
+  const fieldPic = (id, shape) => (oneApp() && window.FieldParks ? window.FieldParks.html(id, shape) : '');
+  const eventRow = (x, team, o) => ES.row({ pic: fieldPic(x.fieldId || view.fieldId, 'row'), date: x.date, today: today(), title: evTitle(x, team), time: x.end ? rangeTo(x.time, x.end) : T.fmtTime(x.time), game: x.kind === 'game', off: offShort(x.off), past: x.date < today(), months: !!(o && o.months), attrs: evAct(x) });
   // Rows under each month's name. right: what goes beside the first one.
   function monthRows(evs, team, right) {
     let html = '', month = '', rows = [];
@@ -1684,16 +1685,16 @@
   async function loadToday() {
     const ids = Object.keys(fields).filter(id => fields[id].live), t = today();
     const got = await Promise.all(ids.map(id => deskState(id) || A.loadField(id).catch(() => null)));
-    todayGames = got.flatMap((s, i) => (s ? T.flatSlots({ [t]: s.slots[t] || {} }).filter(x => x.kind === 'game').map(x => ({ id: T.gameId(ids[i], x.key, x), time: x.time, home: T.teamName(s, x.team), away: T.oppName(s, x) || 'TBD', place: fields[ids[i]].name, off: T.offWord(x.st) })) : [])).sort((a, b) => a.time.localeCompare(b.time));
+    todayGames = got.flatMap((s, i) => (s ? T.flatSlots({ [t]: s.slots[t] || {} }).filter(x => x.kind === 'game').map(x => ({ id: T.gameId(ids[i], x.key, x), time: x.time, home: T.teamName(s, x.team), away: T.oppName(s, x) || 'TBD', place: fields[ids[i]].name, field: ids[i], off: T.offWord(x.st) })) : [])).sort((a, b) => a.time.localeCompare(b.time));
   }
   function oneData(m, badge, toAnswer, toOk) {
     const mt = myTeam(), t = today(), team = (m && st.teams[m]) || {}, f = fields[view.fieldId] || {};
-    const games = m ? teamEvents(m).filter(e => e.kind === 'game').map(e => ({ id: e.fieldId === AWAY ? e.id : T.gameId(e.fieldId, e.key, e), date: e.date, time: e.time, title: e.title, opp: e.title.replace(/^(vs|@) /, ''), home: !/^@ /.test(e.title), off: e.off, place: placeOf(e), dir: `${e.fieldId}|${e.key}` })) : [];
+    const games = m ? teamEvents(m).filter(e => e.kind === 'game').map(e => ({ id: e.fieldId === AWAY ? e.id : T.gameId(e.fieldId, e.key, e), date: e.date, time: e.time, title: e.title, opp: e.title.replace(/^(vs|@) /, ''), home: !/^@ /.test(e.title), off: e.off, place: placeOf(e), field: e.fieldId, dir: `${e.fieldId}|${e.key}` })) : [];
     const evs = (m ? teamEvents(m) : eventsFor('')).filter(e => e.date >= t && !(e.kind === 'game' && e.date === t)).slice(0, 4);
     const days = T.weekDates(T.mondayOf(t)), openN = days.reduce((n, d) => n + dayLook(d, m).open, 0), cap = Number(st.settings.practicesPerWeek) || 0;
     return { team: m || '', name: teamTitle(mt), division: team.division || '', color: team.color || '#2E52E8', sub: m ? [team.division, f.name].filter(Boolean).join(' · ') : 'Every field and team', today: t, games, all: todayGames, roster: czRoster, fieldName: f.name || '',
       time: T.fmtTime, dayWord: d => ES.dayWord(d, t), badge, openN, openWords: openN ? `${openN} open this week` : 'See the field', week: m ? `${T.weekUse(st, m, T.mondayOf(t))}${cap ? `/${cap}` : ''}` : '',
-      icon: k => ES.icon(k, 'oaI'), sheet,
+      icon: k => ES.icon(k, 'oaI'), sheet, pic: fieldPic,
       asks: (toAnswer.length ? `<section class="oaAlert"><h2>Needs your answer</h2><p><b>${esc(tname(toAnswer[0][1].from))}</b> ${toAnswer[0][1].give ? 'asks to swap times' : 'asks for your time'}</p><div class="oaSwap">${toAnswer[0][1].give ? `<span><small>You get</small>${esc(T.fmtKey(toAnswer[0][1].give, st.settings))}</span>` : ''}<span><small>You give</small>${esc(T.fmtKey(toAnswer[0][1].want, st.settings))}</span></div><button type="button" class="ssBtn" data-chatgo="coaches">Answer it</button></section>` : '')
         + (toOk.length ? ES.list([ES.link({ label: `${toOk.length} change request${toOk.length === 1 ? '' : 's'} waiting for your OK`, hot: true, attrs: 'data-chatgo="coaches"' })]) : '') + elsewhereHtml(),
       coming: evs.length ? ES.label(m ? 'Coming up' : `Coming up at ${f.name || 'the field'}`, '<button class="ssLink" data-tab="week" data-side="team">See the calendar</button>') + ES.list(evs.map(e => eventRow(e, mt, { months: true }))) : '',
@@ -2769,7 +2770,7 @@
     const evKey = !rsvpOn ? '' : game ? window.Rsvp.gameKey(T.gameId(view.fieldId, key, slot)) : window.Rsvp.fieldKey(view.fieldId, d, time);
     const b = (attr, label, main) => `<button type="button" class="evBtn${main ? ' evBtnMain' : ''}" ${attr}>${label}</button>`;
     const wait = canChange && game && off && off !== 'Cancelled'; // it can still get a new day or time
-    sheet(ES.html({ kind, title, off: off ? `${offNote(off)}.` : '',
+    sheet(ES.html({ pic: fieldPic(view.fieldId, 'wide'), kind, title, off: off ? `${offNote(off)}.` : '',
       lines: [
         { icon: 'when', main: off ? `Was ${dayLong(d)}` : ES.dayLong(d, t), sub: when },
         { icon: 'where', main: f.name || 'The field', html: '<span data-ev-address></span><span data-ev-facts></span>' },

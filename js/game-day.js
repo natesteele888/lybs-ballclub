@@ -175,7 +175,8 @@
       : how(g) === 'gc' ? '<div class="gdMid"><span class="gdVs">vs</span></div>'
       : `<div class="gdMid"><span class="gdInn"><i class="${g.half === 'top' ? 'gdTop' : 'gdBot'}"></i>${ORD(g.inn)}</span>${g.countOuts ? `<span class="gdOuts" aria-label="${g.outs} out${g.outs === 1 ? '' : 's'}"><i class="${g.outs > 0 ? 'on' : ''}"></i><i class="${g.outs > 1 ? 'on' : ''}"></i><small>${g.outs === 1 ? '1 out' : `${g.outs} outs`}</small></span>` : ''}</div>`;
     const showN = g && (how(g) === 'simple' || g.st === 'final');
-    return `<section class="gdBoard ${g ? 'gdBoardOn' : ''}">${PARK}<p class="gdWhere">${esc(when(s))}${s.place ? ` · ${esc(s.place)}` : ''}</p>
+    const real = window.FieldParks && window.FieldParks.has(s.field); // the field itself, else the drawn one
+    return `<section class="gdBoard ${g ? 'gdBoardOn' : ''} ${real ? 'fpCard' : ''}">${real ? x.pic(s.field, 'card') : PARK}<p class="gdWhere">${esc(when(s))}${s.place ? ` · ${esc(s.place)}` : ''}</p>
       <div class="gdMatch">${team(x.name, showN ? sc.us : null, 'us', x.color, we)}${mid}${team(s.opp, showN ? sc.them : null, 'them', s.oppColor || '#5E6480', live && !we)}</div>
       ${g && showN ? lineHtml(g) : ''}</section>`;
   }
@@ -229,7 +230,7 @@
   // Every score in the league today, from whoever is scoring.
   function tonightHtml(skip) {
     const all = (x.all || []).filter(g => g.id !== skip); if (!all.length) return '';
-    return `<div class="gdHead"><h2>${x.team ? 'Around the league today' : 'Every field'}</h2></div><div class="gdAround">${all.map(g => { const l = tonight[g.id], on = l && l.st === 'live' && l.how !== 'gc', fin = l && l.st === 'final'; const side = (nm, n, w) => `<span class="${w ? 'gdLead' : ''}">${esc(nm)}<b>${on || fin ? n : ''}</b></span>`; return `<div class="gdMini ${on ? 'gdMiniOn' : ''}"><small>${on ? `${l.half === 'top' ? 'Top' : 'Bottom'} ${ORD(l.inn)}` : fin ? 'Final' : g.off ? esc(g.off) : x.time(g.time)}</small>${side(g.away, l && l.a, l && l.a > l.h)}${side(g.home, l && l.h, l && l.h > l.a)}<em>${esc(g.place)}</em></div>`; }).join('')}</div>`;
+    return `<div class="gdHead"><h2>${x.team ? 'Around the league today' : 'Every field'}</h2></div><div class="gdAround">${all.map(g => { const l = tonight[g.id], on = l && l.st === 'live' && l.how !== 'gc', fin = l && l.st === 'final'; const side = (nm, n, w) => `<span class="${w ? 'gdLead' : ''}">${esc(nm)}<b>${on || fin ? n : ''}</b></span>`; return `<div class="gdMini fpCard ${on ? 'gdMiniOn' : ''}">${x.pic(g.field, 'mini')}<small>${on ? `${l.half === 'top' ? 'Top' : 'Bottom'} ${ORD(l.inn)}` : fin ? 'Final' : g.off ? esc(g.off) : x.time(g.time)}</small>${side(g.away, l && l.a, l && l.a > l.h)}${side(g.home, l && l.h, l && l.h > l.a)}<em>${esc(g.place)}</em></div>`; }).join('')}</div>`;
   }
   function html() {
     if (!x.team) return `<div class="gdCard"><h2>Today’s games</h2><p class="ssMuted">Coaches score from their own phones. It shows here as they tap.</p></div>${tonightHtml('') || '<p class="ssEmpty">No games today.</p>'}`;

@@ -1,0 +1,5 @@
+{
+  "mcnally": { "file": "mcnally-whole-park", "at": [45, 62], "row": [40, 55] },
+  "marshall-lower": { "file": "marshall-whole-park", "at": [70, 85], "row": [70, 88] },
+  "marshall-upper": { "file": "marshall-whole-park", "at": [100, 45], "row": [100, 48] }
+}
