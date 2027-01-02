@@ -5,6 +5,11 @@
 (function () {
   const S = window.DEMO_SEASON, DAY = '2027-05-18', MOCK_KEY = 'lybsBallclubMockDb', Real = Date;
   window.__TEST_COPY__ = true;
+  // A page shown in a locked-down frame has no storage: keep it in memory there.
+  ['localStorage', 'sessionStorage'].forEach(n => { try { window[n].setItem('oaTry', '1'); window[n].removeItem('oaTry'); } catch (e) {
+    const m = new Map(), mem = { getItem: k => (m.has(String(k)) ? m.get(String(k)) : null), setItem: (k, v) => { m.set(String(k), String(v)); }, removeItem: k => { m.delete(String(k)); }, clear: () => m.clear(), key: i => [...m.keys()][i] || null, get length() { return m.size; } };
+    try { Object.defineProperty(window, n, { configurable: true, value: mem }); } catch (x) {}
+  } });
   const off = new Real(DAY + 'T17:05:00').getTime() - Real.now();
   window.Date = class extends Real { constructor(...a) { if (a.length) super(...a); else super(Real.now() + off); } static now() { return Real.now() + off; } };
   window.fetch = () => Promise.reject(new TypeError('Test copy: no live services'));
