@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Crops and sizes the 3D park stills for the cards: python3 scripts/field-parks.py STILLS_DIR
+"""Crops and sizes the 3D park stills for the cards: python3 scripts/field-parks.py STILLS_DIR [NEWER_DIR ...]
 
 STILLS_DIR holds one big still a park, named as in scripts/field-parks.json.
+A still or video in a later folder wins over the same name in an earlier one.
 That file also says what each card must show, as [left, top, right, bottom]
 in percent of the still: home plate, the infield and the dugouts.
   view   most cards, twice as wide as tall
@@ -29,10 +30,11 @@ def crop(im, box, ratio):
     x = min(max((x0 + x1 - w) / 2, 0), W - w); y = min(max((y0 + y1 - h) / 2, 0), H - h)
     return im.crop((round(x), round(y), round(x + w), round(y + h)))
 
-def main(src):
+def main(*dirs):
     parks = json.load(open(os.path.join(ROOT, 'scripts', 'field-parks.json')))
     out = os.path.join(ROOT, 'assets', 'fields'); os.makedirs(out, exist_ok=True)
-    stills = {os.path.splitext(f)[0]: os.path.join(src, f) for f in os.listdir(src) if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp'))}
+    files = {f: os.path.join(d, f) for d in dirs for f in sorted(os.listdir(d))}
+    stills = {os.path.splitext(f)[0]: path for f, path in files.items() if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp'))}
     listed = {}
     for field, p in parks.items():
         name = p['file']
@@ -44,12 +46,12 @@ def main(src):
                 f = os.path.join(out, f'{name}-{shape}-{w}.webp')
                 c.resize((w, round(w / ratio)), Image.LANCZOS).save(f, 'WEBP', quality=q, method=6); kb.append(os.path.getsize(f) // 1024)
         tag = hashlib.sha1(open(stills[name], 'rb').read() + json.dumps(p).encode()).hexdigest()[:8]
-        listed[field] = {'file': name, 'v': tag}; clip = os.path.join(src, f'{name}-360.mp4')
-        if os.path.exists(clip): shutil.copyfile(clip, os.path.join(out, f'{name}-360.mp4')); listed[field]['video'] = f'{name}-360.mp4'
+        listed[field] = {'file': name, 'v': tag}; clip = files.get(f'{name}-360.mp4')
+        if clip: shutil.copyfile(clip, os.path.join(out, f'{name}-360.mp4')); listed[field]['video'] = f'{name}-360.mp4'
         print(name, im.size, 'KB', kb)
     with open(os.path.join(ROOT, 'js', 'field-parks-list.js'), 'w') as f:
         f.write('/* Made by scripts/field-parks.py: which 3D park each field shows (js/field-parks.js). */\nwindow.FIELD_PARKS = ' + json.dumps(listed, indent=1) + ';\n')
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2: sys.exit(__doc__)
-    main(sys.argv[1])
+    if len(sys.argv) < 2: sys.exit(__doc__)
+    main(*sys.argv[1:])
