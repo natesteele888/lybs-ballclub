@@ -139,10 +139,12 @@
   const DEFAULT_FIELDS = {
     // Names follow the league website's Our Facilities page (Dec 2026):
     // Fitzgerald Park, Marshall Park, McNally Park and TC Passios Fields.
+    // The baseball field at Marshall Park is Powell Field (Nathan, Jan 2 2027).
+    // was: what a field used to be called, so a place typed that way still finds it.
     // The ids stay as they were, since saved schedules are keyed by them.
     'fitz-softball': { name: 'Fitzgerald Park Softball', site: 'Fitzgerald Park', sport: 'Softball', divisions: ['8U Softball', '10U Softball'], live: true, order: 1 },
-    'marshall-upper': { name: 'Marshall Park Softball', site: 'Marshall Park', sport: 'Softball', divisions: ['12U Softball', '16U Softball'], live: false, order: 2 },
-    'marshall-lower': { name: 'Marshall Park Baseball', site: 'Marshall Park', sport: 'Baseball', divisions: ['12U / Majors'], live: false, order: 3 },
+    'marshall-upper': { name: 'Marshall Softball Field', was: ['Marshall Park Softball', 'Marshall Softball'], site: 'Marshall Park', sport: 'Softball', divisions: ['12U Softball', '16U Softball'], live: false, order: 2 },
+    'marshall-lower': { name: 'Powell Field', was: ['Marshall Park Baseball', 'Marshall Baseball'], site: 'Marshall Park', sport: 'Baseball', divisions: ['12U / Majors'], live: false, order: 3 },
     mcnally: { name: 'McNally Park', site: 'McNally Park', sport: 'Baseball', divisions: ['Minors'], live: false, order: 4 },
     'fitz-baseball': { name: 'Fitzgerald Park Baseball', site: 'Fitzgerald Park', sport: 'Baseball', divisions: ['Rookies'], live: false, order: 5 },
     // Coed T-Ball plays on two fields in the green space behind TC Passios.
@@ -2415,7 +2417,7 @@
         // closed: the league closed that night after it was booked (a
         // blackout or a closed weekday), so families see it's off.
         const closed = x.date >= st.settings.seasonStart && x.date <= st.settings.seasonEnd ? closedWhy(st.settings, x.date) : '';
-        if (x.kind !== 'game') { practices.push({ key: x.key, date: x.date, t: x.time, end: endOf(st.settings, x), fieldId: fid, when: fmtKey(x.key, st.settings, x), what: 'Practice', field: f.name, site: f.site || '', kind: x.kind, note: x.note || '', closed }); return; }
+        if (x.kind !== 'game') { practices.push({ key: x.key, date: x.date, t: x.time, end: endOf(st.settings, x), fieldId: fid, when: fmtKey(x.key, st.settings, x), what: 'Practice', field: f.name, site: f.site || '', was: f.was || [], kind: x.kind, note: x.note || '', closed }); return; }
         const visiting = x.oppTeam === teamId;
         games.push({ id: gameId(fid, x.key, x), named: !!x.id, date: x.date, t: x.time, fieldId: fid, opponent: visiting ? teamName(st, x.team) : oppName(st, x), homeAway: visiting ? 'Away' : 'Home',
           place: f.name + (f.site && f.name.indexOf(f.site) < 0 ? `, ${f.site}` : ''), note: x.note || '', st: x.st || (closed ? 'postponed' : ''), why: x.st ? '' : closed, at: x.at || 0 });

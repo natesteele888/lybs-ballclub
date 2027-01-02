@@ -63,7 +63,7 @@
   const WHICH = [['upper', 'lower'], ['baseball', 'softball', 'tball'], ['1', '2', '3', '4']];
   const words = v => String(v || '').toLowerCase().replace(/t[ -]ball/g, 'tball').replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w && !/^(the|at|our|usual|park|parks|field|fields|town|lunenburg|ma|lybs|practice|diamond)$/.test(w));
   function samePlace(typed, b) {
-    const t = words(typed), f = words(`${b.field} ${b.site || ''} ${String(b.fieldId).replace(/-/g, ' ')}`);
+    const t = words(typed), f = words(`${b.field} ${(b.was || []).join(' ')} ${b.site || ''} ${String(b.fieldId).replace(/-/g, ' ')}`);
     if (!t.length) return true;
     if (WHICH.some(g => { const x = g.filter(w => t.includes(w)), y = g.filter(w => f.includes(w)); return x.length && y.length && !x.some(w => y.includes(w)); })) return false;
     const which = [].concat(...WHICH), names = t.filter(w => !which.includes(w));
