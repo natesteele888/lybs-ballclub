@@ -30,6 +30,12 @@ for (const t of Object.keys(kids)) {
   db.gameDay[t] = { how: t === 'majors-blue' ? 'gc' : 'simple', order: roster.map(p => p.id), games: {} };
 }
 db.walkupLibrary = Object.fromEntries(tunes.map((title, tune) => [`t${tune}`, { title, tune }])); // the league's songs
+// One family that's in with a song waiting, one waiting to be let in, and the codes.
+db.joinCodesByTeam = { 'minors-blue': 'KNGHT7', 'majors-blue': 'BRANDT' }; db.joinCodes = { KNGHT7: 'minors-blue', BRANDT: 'majors-blue' };
+const ask = db.teams['minors-blue'].songRequests.r1; db.teams['minors-blue'].songRequests = {};
+db.teamFamilies = { 'minors-blue': { 'demo-family': { name: 'Pat Lark', player: 'Otis', kids: { 'minors-blue-11': { player: 'Otis', num: '24' } } } } };
+db.familySongs = { 'minors-blue': { 'demo-family': { r1: Object.assign(ask, { by: 'Pat Lark' }) } } };
+db.joinRequests = { 'minors-blue': { 'demo-waiting': { name: 'Sam Pike', email: 'sam@example.com', code: 'KNGHT7', st: 'pending', at: Date.parse('2027-05-18T12:00:00Z'), rel: 'parent', player: 'Jonah', note: '#8' } } };
 // Scores for the games already played, and the rest of each division.
 const field = { 'minors-blue': 'mcnally', 'majors-blue': 'marshall-lower' }, name = (f, t) => F.teams[f][t].name;
 const inns = total => { const l = [0, 0, 0, 0, 0, 0]; for (let i = 0; i < total; i++) l[rnd(6)]++; return l; };

@@ -82,10 +82,10 @@
   let tonight = {}; // today's scores, every team
   async function load(team, date) {
     const get = p => window.dbGet(p).catch(() => null), base = `teams/${team}`;
-    const [gd, songs, asks, live] = await Promise.all([team ? get(`gameDay/${team}`) : null, team ? get(`${base}/walkupSongs`) : null, team ? get(`${base}/songRequests`) : null, date ? get(`gameDayLive/${date}`) : null]);
+    const [gd, songs, asks, live, fams] = await Promise.all([team ? get(`gameDay/${team}`) : null, team ? get(`${base}/walkupSongs`) : null, team ? get(`${base}/songRequests`) : null, date ? get(`gameDayLive/${date}`) : null, team && window.FamilySongs ? get(`familySongs/${team}`) : null]);
     if (date) tonight = live || {};
     if (!team) return;
-    const b = box[team] = { how: (gd && gd.how) || '', order: list(gd && gd.order), noOuts: !!(gd && gd.noOuts), games: (gd && gd.games) || {}, songs: songs || {}, asks: asks || {}, names: (gd && gd.names) || {} };
+    const b = box[team] = { how: (gd && gd.how) || '', order: list(gd && gd.order), noOuts: !!(gd && gd.noOuts), games: (gd && gd.games) || {}, songs: songs || {}, asks: Object.assign({}, asks, ...Object.keys(fams || {}).map(u => Object.fromEntries(Object.keys(fams[u]).map(r => [r, Object.assign({ fam: u }, fams[u][r])])))), names: (gd && gd.names) || {} };
     // A tap made with no signal stays on this phone: the newest copy counts.
     Object.keys(b.games).forEach(id => { const d = draft(team, id); if (d && (d.at2 || 0) > (b.games[id].at2 || 0)) b.games[id] = d; });
   }

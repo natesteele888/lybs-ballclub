@@ -19,7 +19,7 @@
    ============================================================ */
 (function () {
   const esc = s => window.escapeHtml(s == null ? '' : String(s));
-  const GD = () => window.GameDay, AN = () => window.Announcer;
+  const GD = () => window.GameDay, AN = () => window.Announcer, FS = () => window.FamilySongs;
   const bare = n => String(n).replace(/^(Minors|Majors|Rookies) /, '');
   let side = 'roster', others = [];
   const divKey = d => String(d || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -48,11 +48,12 @@
   }
   function home(x) {
     if (!x.team) return boardHome(x);
-    const r = GD().record(x.team), left = x.games.filter(g => g.date >= x.today && !g.off && (GD().of(x.team).games[g.id] || {}).st !== 'final').length, asks = pending(x).length;
+    const r = GD().record(x.team), left = x.games.filter(g => g.date >= x.today && !g.off && (GD().of(x.team).games[g.id] || {}).st !== 'final').length, asks = pending(x).length, fams = x.joins.length;
     return `${gameCard(x)}
       ${x.asks}
       ${hero(x, [stat(GD().recordText(r), 'record', 'data-oaside="results"'), stat(left, 'games left', 'data-tab="week" data-side="team" data-tmset="list"'), stat(x.week, 'practices this week', 'data-tab="week" data-side="field"')])}
       <div class="oaDo"><button type="button" class="oaBig" data-tab="week" data-side="field">${x.icon('cal')}<b>Book a practice</b><span>${esc(x.openWords)}</span></button><button type="button" class="oaBig" data-chatgo="coaches">${x.icon('feed')}<b>Requests</b><span>${x.badge ? `${x.badge} new` : 'Swaps and notes'}</span></button></div>
+      ${fams ? `<button type="button" class="oaNudge" data-oaside="roster">${GD().icon('music')}<span><b>${fams} famil${fams === 1 ? 'y' : 'ies'} to let in</b>To pick a walk-up song</span><span class="evGo"></span></button>` : ''}
       ${asks ? `<button type="button" class="oaNudge" data-oaside="roster">${GD().icon('music')}<span><b>${asks} walk-up song${asks === 1 ? '' : 's'} to OK</b>From your families</span><span class="evGo"></span></button>` : ''}
       ${x.coming}`;
   }
@@ -73,10 +74,10 @@
   function rosterHtml(x) {
     const b = GD().of(x.team), asks = pending(x), who = pid => x.roster.find(p => String(p.id) === String(pid)) || {};
     const rows = x.roster.slice().sort((a, c) => (Number(a.number) || 999) - (Number(c.number) || 999));
-    return `${asks.length ? `<section class="oaAsk"><h2>Walk-up songs to OK</h2>${asks.map(r => `<div class="oaAskRow">${songBtn(x, r)}<div><b>${esc(who(r.pid).name)}</b><span>${esc(r.title)}${r.by ? `, from ${esc(String(r.by).replace(/^A /, 'a '))}` : ''}</span></div><button type="button" class="ssBtn" data-oaok="${esc(r.rid)}">OK</button><button type="button" class="ssBtn ssBtnGhost" data-oano="${esc(r.rid)}">No</button></div>`).join('')}</section>` : ''}
+    return `${FS() ? FS().waiting(x) : ''}${asks.length ? `<section class="oaAsk"><h2>Walk-up songs to OK</h2>${asks.map(r => `<div class="oaAskRow">${songBtn(x, r)}<div><b>${esc(who(r.pid).name)}</b><span>${esc(r.title)}${r.by ? `, from ${esc(String(r.by).replace(/^A /, 'a '))}` : ''}</span></div><button type="button" class="ssBtn" data-oaok="${esc(r.rid)}">OK</button><button type="button" class="ssBtn ssBtnGhost" data-oano="${esc(r.rid)}">No</button></div>`).join('')}</section>` : ''}
       <div class="gdHead"><h2>${rows.length} players</h2><span class="oaHeadBtns"><button type="button" class="evPill" data-oaorder>Batting order</button><button type="button" class="evPill evPillMain" data-oaedit="">+ Player</button></span></div>
       <div class="oaRoster">${rows.map(p => { const id = String(p.id), s = b.songs[id], on = GD().playing() === id; return `<div class="oaPlayer ${on ? 'oaPlayOn' : ''}"><button type="button" class="oaKid" data-oaedit="${esc(id)}" aria-label="${esc(p.name)}, number ${esc(p.number || 'not set')}. Open to change"><i class="gdNum">${esc(p.number || '?')}</i><span class="oaKidMain"><b>${esc(p.name)}</b><span>${p.position ? `<em>${esc(p.position)}</em>` : ''}${s ? `${on ? GD().eq : ''}${esc(s.title)}` : 'No walk-up song yet'}</span></span></button>${s ? GD().playBtn(x.team, id) : `<button type="button" class="oaAdd" data-oasong="${esc(id)}" aria-label="Pick a song for ${esc(p.name)}">${GD().icon('music')}</button>`}</div>`; }).join('') || '<p class="ssEmpty">No players yet. Tap + Player to add the first one.</p>'}</div>
-      <button type="button" class="oaNudge oaFam" data-oafam>${GD().icon('music')}<span><b>Song form for families</b>They pick a song, you OK it here</span><span class="evGo"></span></button>`;
+      <button type="button" class="oaNudge oaFam" data-oafam>${GD().icon('music')}<span><b>Families</b>${FS() && FS().families().length ? `${FS().families().length} signed in. ` : ''}Invite them to pick a song</span><span class="evGo"></span></button>`;
   }
   function resultsHtml(x) {
     const b = GD().of(x.team), r = GD().record(x.team), past = x.games.filter(g => g.date < x.today || (b.games[g.id] || {}).st === 'final').reverse();
@@ -145,17 +146,13 @@
       const off = $('[data-poff]'); if (off) off.addEventListener('click', e => {
         if (Object.values(b.games).some(g => g.st === 'live' && (g.order || []).map(String).includes(pid))) { $('[data-perr]').textContent = `${was.name} is in the game going on now. End it first.`; return; }
         if (!off.dataset.sure) { off.dataset.sure = '1'; off.classList.add('oaSure'); off.textContent = `Yes, take ${was.name} off the team`; return; }
-        save(off, l => l.filter(p => String(p.id) !== pid), `${was.name} is off the team.`);
+        save(off, async l => { if (FS()) await FS().dropKid(x.team, pid); return l.filter(p => String(p.id) !== pid); }, `${was.name} is off the team.`);
       });
     }, () => hushSay());
   }
   function songSheet(x, pid, draw) {
     const kid = x.roster.find(p => String(p.id) === pid); if (!kid) return;
     x.sheet(`<div class="ssSheetTop"><h2>${esc(kid.name)}’s song</h2><button class="ssX" data-close aria-label="Close">×</button></div><div data-sfhost></div>`, (el, close) => window.SongForm.mount(el.querySelector('[data-sfhost]'), { team: x.team, pid, coach: true, done: song => { GD().of(x.team).songs[pid] = song; close(); window.showToast(`${song.title} is ${kid.name}’s song.`, 'info'); draw(); } }), () => { GD().stopSong(true); draw(); });
-  }
-  // The coach's look at what a family fills in. It works: what they send lands in songs to OK.
-  function familySheet(x, draw) {
-    x.sheet(`<div class="ssSheetTop"><h2>What families see</h2><button class="ssX" data-close aria-label="Close">×</button></div><p class="ssMuted">Numbers only, no names. What they send waits here for your OK.</p><div data-sfhost></div>`, (el, close) => window.SongForm.mount(el.querySelector('[data-sfhost]'), { team: x.team, roster: x.roster, done: (ask, pid, rid) => { GD().of(x.team).asks[rid] = ask; close(); window.showToast('Sent. It’s at the top, waiting for your OK.', 'info'); draw(); window.scrollTo(0, 0); } }), () => { GD().stopSong(true); draw(); });
   }
   // No, with a word for the family about why.
   function noSheet(x, r, settle) {
@@ -176,15 +173,15 @@
     on('[data-oaask]', e => GD().play(x.team, 'ask' + e.dataset.oaask, b.asks[e.dataset.oaask]));
     const settle = async (rid, ok, note) => {
       const r = b.asks[rid]; if (!r) return;
-      const song = Object.assign({}, r, { at: new Date().toISOString(), rid }); ['st', 'note', 'by', 'decidedAt', 'pid'].forEach(k => delete song[k]);
-      const up = { [`teams/${x.team}/songRequests/${rid}/st`]: ok ? 'approved' : 'declined', [`teams/${x.team}/songRequests/${rid}/decidedAt`]: new Date().toISOString() };
-      if (ok) up[`teams/${x.team}/walkupSongs/${r.pid}`] = song; else if (note) up[`teams/${x.team}/songRequests/${rid}/note`] = note;
+      const song = Object.assign({}, r, { at: new Date().toISOString(), rid }); ['st', 'note', 'by', 'decidedAt', 'pid', 'fam'].forEach(k => delete song[k]);
+      const at = r.fam ? `familySongs/${x.team}/${r.fam}/${rid}` : `teams/${x.team}/songRequests/${rid}`, up = { [`${at}/st`]: ok ? 'approved' : 'declined', [`${at}/decidedAt`]: new Date().toISOString() };
+      if (ok) up[`teams/${x.team}/walkupSongs/${r.pid}`] = song; else if (note) up[`${at}/note`] = note;
       try { await window.dbUpdate(up); } catch (e) { window.showToast('That didn’t save. Try again.'); return; }
       r.st = ok ? 'approved' : 'declined'; if (ok) b.songs[r.pid] = song; GD().stopSong(true);
       window.showToast(ok ? `${r.title} is their song now.` : 'Told the family to pick another.', 'info'); draw();
     };
     on('[data-oaok]', e => settle(e.dataset.oaok, true)); on('[data-oano]', e => noSheet(x, Object.assign({ rid: e.dataset.oano }, b.asks[e.dataset.oano]), settle));
-    on('[data-oaedit]', e => playerSheet(x, e.dataset.oaedit, draw)); on('[data-oasong]', e => songSheet(x, e.dataset.oasong, draw)); on('[data-oafam]', () => familySheet(x, draw));
+    on('[data-oaedit]', e => playerSheet(x, e.dataset.oaedit, draw)); on('[data-oasong]', e => songSheet(x, e.dataset.oasong, draw)); on('[data-oafam]', () => FS().sheet(x, draw)); if (FS()) FS().wire(app, x, draw);
     if (window.FieldParks) window.FieldParks.wake(app.querySelector('.oaGame .fpPic'));
   }
   window.OneApp = { load, home, team, wire, side: s => { if (s) side = s; return side; }, standings, _test: { divKey, putKid } };

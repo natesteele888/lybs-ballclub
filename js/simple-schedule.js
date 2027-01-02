@@ -163,6 +163,11 @@
   // app, so team codes, rosters, family sign-ins and the team feed stay off
   // until SCHEDULE_CONFIG.families is set to true.
   const familiesOn = () => !!CFG().families;
+  // The one coaches app only: a family signs in for their own kid's walk-up
+  // song and nothing else (js/family-songs.js). Separate from familiesOn.
+  const famSongs = () => oneApp() && !!CFG().familySongs && !familiesOn();
+  const famUi = () => ({ app: () => app, screen, clear: () => clearTimeout(waitTimer), cleanCode, codeOk: c => CODE_OK.test(c), keepCode, signOut, google: tryGoogle, coach: () => coachSignIn(),
+    on: (q, fn) => app.querySelectorAll(q).forEach(b => b.addEventListener('click', () => fn(b))) });
   const DAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -315,6 +320,7 @@
   let waitTimer = null;
   function screen(html) { clearTimeout(waitTimer); installReady = false; app.classList.remove('ssFill', 'ssDesk'); app.innerHTML = `<main class="ssSignIn"><img src="assets/images/lybs-icon.png" alt="" class="ssCrest" width="72" height="72">${html}</main>`; }
   function signInScreen(msg) {
+    if (famSongs() && pendingCode()) return window.FamilySongs.signIn(famUi(), pendingCode(), msg);
     if (!familiesOn()) return coachSignIn(msg);
     screen(`
         <h1>LYBS Team</h1>
@@ -362,8 +368,10 @@
           <input id="ssCode" class="ssInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Coach code">
           <button class="ssBtn ssWide" data-go-code>Open my team’s schedule</button>
         </details>
+        ${famSongs() ? '<button class="ssLink" data-go-family>Family? Pick a walk-up song</button>' : ''}
         ${otherWaysBlock()}`);
-    const code = app.querySelector('#ssCode');
+    const code = app.querySelector('#ssCode'), famBtn = app.querySelector('[data-go-family]');
+    if (famBtn) famBtn.addEventListener('click', () => window.FamilySongs.signIn(famUi(), ''));
     app.querySelector('[data-go-account]').addEventListener('click', () => accountScreen(''));
     app.querySelector('[data-go-code]').addEventListener('click', () => tryCode(code.value));
     code.addEventListener('keydown', e => { if (e.key === 'Enter') tryCode(code.value); });
@@ -633,6 +641,10 @@
     if (!realName(user) && typedName && window.googleAuth.setName) { try { user = await window.googleAuth.setName(typedName); } catch (e) { user = Object.assign({}, user, { realName: typedName }); } }
     if (user.email) window.dbPut(window.personPath(user.uid), { name: realName(user), email: user.email }, token, { quiet: true }).catch(() => {});
     const coachOf = ids.filter((id, i) => roles[i] === 'coach'), famOf = familiesOn() ? ids.filter((id, i) => roles[i] === 'parent') : [];
+    if (famSongs() && !isBoard && !coachOf.length) {
+      who = { kind: 'account', isFamily: true, songsOnly: true, isCoach: false, isBoard: false, teamId: '', teams: [], coachTeams: [], name: realName(user) || '', email: user.email || '', uid: user.uid, teamNames: {} };
+      return window.FamilySongs.open(famUi(), user, { ids, teams, code: pendingCode() });
+    }
     if (!familiesOn()) { keepCode(''); if (!isBoard && !coachOf.length) { who = null; await dropOldAlerts(); return coachesOnlyScreen(user, isAdmin); } }
     const code = pendingCode();
     let joinTeam = '';
@@ -862,8 +874,8 @@
     const m = me(), mt = myTeam();
     const got = await Promise.all([
       m ? A.loadInbox(m) : {},
-      m && familiesOn() ? window.dbGet(`joinRequests/${m}`).catch(() => null) : null,
-      m && familiesOn() ? window.dbGet(`joinCodesByTeam/${m}`).catch(() => null) : null,
+      m && (familiesOn() || famSongs()) ? window.dbGet(`joinRequests/${m}`).catch(() => null) : null,
+      m && (familiesOn() || famSongs()) ? window.dbGet(`joinCodesByTeam/${m}`).catch(() => null) : null,
       mt && feedOn() ? window.dbGet(`teamFeed/${mt}/posts`).catch(() => null) : null,
       who.isBoard ? A.loadInbox(A.LEAGUE_INBOX) : {},
       mt && familiesOn() ? window.dbGet(window.teamPath ? window.teamPath(mt, 'roster') : `teams/${mt}/roster`).catch(() => null) : null,
@@ -891,7 +903,7 @@
     posts = got[3] || {};
     boardFeed = null;
     if (mt && feedOn()) await loadFeed(mt, !!(m === mt || who.isBoard)); else feed = { likes: {}, comments: {}, queue: {}, mine: [] };
-    if (oneApp()) { const g = gamesTeam(), d = g && st.teams[g] ? st.teams[g].division : ''; await Promise.all([window.GameDay.load(m || '', today()), d ? window.OneApp.load(d) : null, loadToday()]); if (old()) return; }
+    if (oneApp()) { const g = gamesTeam(), d = g && st.teams[g] ? st.teams[g].division : ''; await Promise.all([window.GameDay.load(m || '', today()), famSongs() ? window.FamilySongs.load(m || '') : null, d ? window.OneApp.load(d) : null, loadToday()]); if (old()) return; }
     if (!view.monday) {
       const s = st.settings, t = today();
       view.monday = T.mondayOf(t < s.seasonStart ? s.seasonStart : (t > s.seasonEnd ? s.seasonEnd : t));
@@ -910,7 +922,7 @@
 
   const slimNow = () => !!me() || !!who.isBoard;
   function draw() {
-    if (who && who.songTeam) return; // a family's song form (js/song-form.js) has the page
+    if (who && who.songsOnly) return; // a family's song page (js/family-songs.js) is up
     if (switching) return;
     const m = me(), mt = myTeam();
     const reqs = Object.entries(st.requests || {});
@@ -1695,9 +1707,9 @@
     const days = T.weekDates(T.mondayOf(t)), openN = days.reduce((n, d) => n + dayLook(d, m).open, 0), cap = Number(st.settings.practicesPerWeek) || 0;
     return { team: m || '', name: teamTitle(mt), division: team.division || '', color: team.color || '#2E52E8', sub: m ? [team.division, f.name].filter(Boolean).join(' · ') : 'Every field and team', today: t, games, all: todayGames, roster: czRoster, fieldName: f.name || '',
       time: T.fmtTime, dayWord: d => ES.dayWord(d, t), badge, openN, openWords: openN ? `${openN} open this week` : 'See the field', week: m ? `${T.weekUse(st, m, T.mondayOf(t))}${cap ? `/${cap}` : ''}` : '',
-      icon: k => ES.icon(k, 'oaI'), sheet, pic: fieldPic,
+      icon: k => ES.icon(k, 'oaI'), sheet, pic: fieldPic, joins: famSongs() && m ? joins : [], teamCode, newCode, reload: () => reload(),
       // change: the newest list in, the new one out. Read again first, so another coach's change stays.
-      saveRoster: async change => { const p = window.teamPath ? window.teamPath(m, 'roster') : `teams/${m}/roster`, now = await window.dbGet(p), next = change((Array.isArray(now) ? now : Object.values(now || {})).filter(r => r && r.name)); await window.dbPut(p, next); czRoster = next; },
+      saveRoster: async change => { const p = window.teamPath ? window.teamPath(m, 'roster') : `teams/${m}/roster`, now = await window.dbGet(p), next = await change((Array.isArray(now) ? now : Object.values(now || {})).filter(r => r && r.name)); await window.dbPut(p, next); czRoster = next; },
       asks: (toAnswer.length ? `<section class="oaAlert"><h2>Needs your answer</h2><p><b>${esc(tname(toAnswer[0][1].from))}</b> ${toAnswer[0][1].give ? 'asks to swap times' : 'asks for your time'}</p><div class="oaSwap">${toAnswer[0][1].give ? `<span><small>You get</small>${esc(T.fmtKey(toAnswer[0][1].give, st.settings))}</span>` : ''}<span><small>You give</small>${esc(T.fmtKey(toAnswer[0][1].want, st.settings))}</span></div><button type="button" class="ssBtn" data-chatgo="coaches">Answer it</button></section>` : '')
         + (toOk.length ? ES.list([ES.link({ label: `${toOk.length} change request${toOk.length === 1 ? '' : 's'} waiting for your OK`, hot: true, attrs: 'data-chatgo="coaches"' })]) : '') + elsewhereHtml(),
       coming: evs.length ? ES.label(m ? 'Coming up' : `Coming up at ${f.name || 'the field'}`, '<button class="ssLink" data-tab="week" data-side="team">See the calendar</button>') + ES.list(evs.map(e => eventRow(e, mt, { months: true }))) : '',
@@ -3245,7 +3257,7 @@
   async function boot() {
     app = document.getElementById('app');
     // The test copy sets who itself (window.__ssTestWho).
-    if (window.__ssTestWho) { const w = window.__ssTestWho(); if (w) { who = w; if (w.songTeam) return window.SongForm.page(app, w.songTeam, w.name); if (!familiesOn() && !w.isCoach && !w.isBoard) return coachesOnlyScreen({ name: w.name }); return start(); } }
+    if (window.__ssTestWho) { const w = window.__ssTestWho(); if (w) { who = w; if (!familiesOn() && !w.isCoach && !w.isBoard) return coachesOnlyScreen({ name: w.name }); return start(); } }
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
     // An emailed sign-in link comes first, even on a phone that once used a coach code.
@@ -3262,7 +3274,7 @@
       window.googleAuth.onReady(user => { if (user) fromAccount(user).catch(() => signInScreen()); else signInScreen(); });
       return;
     }
-    if (CODE_OK.test(fromUrl)) return accountScreen(fromUrl);
+    if (CODE_OK.test(fromUrl) && !famSongs()) return accountScreen(fromUrl);
     signInScreen();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

@@ -23,11 +23,22 @@ The pictures behind the location cards are stills of the 3D parks: put one big
 still a park in a folder, name them in `scripts/field-parks.json`, then run
 `python3 scripts/field-parks.py FOLDER`. A field with none gets plain grass.
 
-Players and songs: a tap on a player edits them (`js/one-app.js` playerSheet),
-and `js/song-form.js` is the walk-up song form for a coach and for families.
-See it as "A Minors Blue family" in the bar at the top. Live, both save where
-LYBS Select does, so the rules already cover them; how a family gets in without
-a team sign-in is still to be settled.
+Players and songs: a tap on a player edits them (`js/one-app.js` playerSheet).
+Families sign in with Google and see only their own kid (`js/family-songs.js`,
+flag `SCHEDULE_CONFIG.familySongs`). Views in the bar: "A new family" starts at
+the sign-in, "A family, signed in" is already let in.
+
+Rules this needs before it can be live (none of it is in database.rules.json):
+
+- `teamFamilies/{team}/{uid}/kids/{pid}` `{player, num}`, written by that team's
+  coach, read by that one family and the coach. The family must not be able to
+  write it: it decides which kid they can ask for.
+- `familySongs/{team}/{uid}`: the family reads its own and adds new asks only
+  (`st` pending, `pid` one of its `teamFamilies` kids); the coach reads and answers.
+- `songFiles/{team}/{file}`: a let-in family may add one, size capped, and read none.
+- Never `access/{team}/{uid} = 'parent'` for these families. Today that opens the
+  whole `teams/{team}` node (every kid's name, and lineups) and the bookings and
+  requests in `fieldSched`. LYBS Select's own family sign-in still does.
 
 The 360 video on Home's game card: put `{file}-360.mp4` beside the still (twice
 as wide as tall, no sound) and run `scripts/field-parks.py` again.
